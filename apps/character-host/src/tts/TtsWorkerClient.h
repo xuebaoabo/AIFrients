@@ -43,6 +43,32 @@ public:
         std::string diagnostic;
     };
 
+    struct GenerationOptions final
+    {
+        enum class SeedMode : std::uint32_t
+        {
+            Fixed = 0,
+            Random = 1,
+        };
+
+        SeedMode seedMode = SeedMode::Fixed;
+        std::uint64_t seed = 0;
+        float temperature = 0.0f;
+        std::uint32_t topK = 0;
+        float topP = 0.0f;
+        float repetitionPenalty = 0.0f;
+        float subtalkerTemperature = 0.0f;
+        std::uint32_t subtalkerTopK = 0;
+        float subtalkerTopP = 0.0f;
+        std::uint32_t codecChunkFrames = 8;
+        std::uint32_t segmentationMinChars = 60;
+        std::uint32_t segmentationTargetChars = 90;
+        std::uint32_t segmentationSoftMaxChars = 120;
+        std::uint32_t segmentationTailMergeMaxChars = 140;
+        std::wstring speaker;
+        std::wstring instruct;
+    };
+
     using EventCallback = std::function<void(Event)>;
     using PcmCallback =
         std::function<void(std::uint64_t, std::vector<std::uint8_t>)>;
@@ -63,6 +89,7 @@ public:
     [[nodiscard]] bool Speak(
         std::uint64_t requestId,
         std::wstring_view text,
+        const GenerationOptions& options,
         ULONGLONG startedAtTick) noexcept;
     void Cancel(std::uint64_t requestId) noexcept;
     void LogTiming(

@@ -1,5 +1,7 @@
 add_executable(AIFriendsCharacterHost WIN32
     src/main.cpp
+    src/audio/PcmAudioProcessor.cpp
+    src/audio/PcmAudioProcessor.h
     src/audio/PcmPlayer.cpp
     src/audio/PcmPlayer.h
     src/app/CharacterApplication.cpp

@@ -5,12 +5,15 @@ from __future__ import annotations
 import argparse
 import ctypes
 from ctypes import wintypes
+from dataclasses import replace
+import secrets
 import sys
 import threading
 import time
 import traceback
 
 from streaming_types import GenerationCancelled
+from semantic_segmentation import segment_text
 from tts_config import (
     CHANNELS,
     SAMPLE_FORMAT,
@@ -23,8 +26,10 @@ from tts_protocol import (
     SAMPLE_FORMAT_S16LE,
     SAMPLE_RATE as PROTOCOL_SAMPLE_RATE,
     Frame,
+    GenerationOptions,
     MessageType,
     decode_header,
+    decode_speak_payload,
     encode_header,
 )
 
@@ -304,7 +309,7 @@ class Worker:
         self._cancel_event: threading.Event | None = None
         self._active_request_id = 0
         self._active_started_at = 0.0
-        self._pending_generation: tuple[int, str, float] | None = None
+        self._pending_generation: tuple[int, str, GenerationOptions, float] | None = None
         self._shutdown = False
         self._state_lock = threading.Lock()
 
@@ -348,11 +353,10 @@ class Worker:
         started_at = time.perf_counter()
         log_generation_stage("request received", frame.request_id, started_at)
         try:
-            text = frame.payload.decode("utf-8")
-        except UnicodeDecodeError as error:
-            self._send_error(frame.request_id, f"Speak text is not valid UTF-8: {error}")
+            text, generation_options = decode_speak_payload(frame.payload)
+        except (UnicodeDecodeError, ValueError) as error:
+            self._send_error(frame.request_id, f"Speak payload is invalid: {error}")
             return
-
         cancelled_request_id = 0
         cancelled_started_at = 0.0
         replaced_pending_request_id = 0
@@ -364,11 +368,17 @@ class Worker:
                     cancelled_started_at = self._active_started_at
                 if self._pending_generation is not None:
                     replaced_pending_request_id = self._pending_generation[0]
-                self._pending_generation = (frame.request_id, text, started_at)
+                self._pending_generation = (
+                    frame.request_id,
+                    text,
+                    generation_options,
+                    started_at,
+                )
             else:
                 generation_thread = self._prepare_generation_locked(
                     frame.request_id,
                     text,
+                    generation_options,
                     started_at,
                 )
                 log_generation_stage(
@@ -391,6 +401,7 @@ class Worker:
         self,
         request_id: int,
         text: str,
+        generation_options: GenerationOptions,
         started_at: float,
     ) -> threading.Thread:
         cancel_event = threading.Event()
@@ -399,7 +410,7 @@ class Worker:
         self._active_started_at = started_at
         generation_thread = threading.Thread(
             target=self._generate,
-            args=(request_id, text, cancel_event, started_at),
+            args=(request_id, text, generation_options, cancel_event, started_at),
             name="AIFriendsNextTtsGeneration",
             daemon=True,
         )
@@ -410,15 +421,67 @@ class Worker:
         self,
         request_id: int,
         text: str,
+        generation_options: GenerationOptions,
         cancel_event: threading.Event,
         started_at: float,
     ) -> None:
+        resolved_generation_options = generation_options
+        segments = [text]
         try:
             runtime = self._runtime
             if runtime is None:
                 raise RuntimeError("TTS runtime is not initialized.")
             if cancel_event.is_set():
                 raise GenerationCancelled("Generation cancelled before start")
+            resolved_seed = (
+                generation_options.seed
+                if generation_options.seed_mode == "fixed"
+                else secrets.randbits(63)
+            )
+            resolved_generation_options = replace(
+                generation_options,
+                seed=resolved_seed,
+            )
+            segments = segment_text(
+                text,
+                min_chars=resolved_generation_options.segmentation_min_chars,
+                target_chars=resolved_generation_options.segmentation_target_chars,
+                soft_max_chars=resolved_generation_options.segmentation_soft_max_chars,
+                tail_merge_max_chars=(
+                    resolved_generation_options.segmentation_tail_merge_max_chars
+                ),
+            )
+            print(
+                f"Generation start: request_id={request_id} "
+                f"{runtime.generation_log_detail(resolved_generation_options)} "
+                f"seed_mode={generation_options.seed_mode} "
+                f"resolved_seed={resolved_seed} "
+                f"temperature={generation_options.temperature:.2f} "
+                f"top_k={generation_options.top_k} "
+                f"top_p={generation_options.top_p:.2f} "
+                f"repetition_penalty={generation_options.repetition_penalty:.2f} "
+                f"subtalker_temperature={generation_options.subtalker_temperature:.2f} "
+                f"subtalker_top_k={generation_options.subtalker_top_k} "
+                f"subtalker_top_p={generation_options.subtalker_top_p:.2f} "
+                f"codec_chunk_frames={generation_options.codec_chunk_frames}",
+                file=sys.stderr,
+                flush=True,
+            )
+            print(
+                f"TTS: segmented request_id={request_id} "
+                f"text_chars={len(text)} segments={len(segments)} "
+                f"segmentation_min_chars="
+                f"{resolved_generation_options.segmentation_min_chars} "
+                f"segmentation_target_chars="
+                f"{resolved_generation_options.segmentation_target_chars} "
+                f"segmentation_soft_max_chars="
+                f"{resolved_generation_options.segmentation_soft_max_chars} "
+                f"segmentation_tail_merge_max_chars="
+                f"{resolved_generation_options.segmentation_tail_merge_max_chars}",
+                file=sys.stderr,
+                flush=True,
+            )
+            runtime.begin_speak(resolved_seed)
             self._pipe.send(Frame(MessageType.GENERATION_STARTED, request_id))
             first_pcm_emitted = False
 
@@ -448,12 +511,25 @@ class Worker:
                 log_generation_stage(stage, request_id, started_at)
 
             log_generation_stage("Generation call begin", request_id, started_at)
-            runtime.generate(
-                text,
-                cancel_event,
-                emit_pcm,
-                on_stage,
-            )
+            segment_count = len(segments)
+            for segment_index, segment in enumerate(segments, start=1):
+                if cancel_event.is_set():
+                    raise GenerationCancelled(
+                        "Generation cancelled before segment start"
+                    )
+                print(
+                    f"TTS: segment_start request_id={request_id} "
+                    f"segment={segment_index}/{segment_count} chars={len(segment)}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                runtime.generate(
+                    segment,
+                    resolved_generation_options,
+                    cancel_event,
+                    emit_pcm,
+                    on_stage,
+                )
             if cancel_event.is_set():
                 self._pipe.send(Frame(MessageType.CANCELLED, request_id))
             else:
@@ -463,13 +539,39 @@ class Worker:
             log_generation_stage("Generation cancelled", request_id, started_at)
             self._pipe.send(Frame(MessageType.CANCELLED, request_id))
         except Exception as error:
+            error_reason = str(error)
+            for segment in segments:
+                if segment:
+                    error_reason = error_reason.replace(
+                        segment,
+                        "<user text redacted>",
+                    )
+            if generation_options.instruct:
+                error_reason = error_reason.replace(
+                    generation_options.instruct,
+                    "<instruct redacted>",
+                )
+            options_detail = (
+                f"temperature={generation_options.temperature:.2f} "
+                f"top_k={generation_options.top_k} "
+                f"top_p={generation_options.top_p:.2f} "
+                f"repetition_penalty={generation_options.repetition_penalty:.2f} "
+                f"subtalker_temperature={generation_options.subtalker_temperature:.2f} "
+                f"subtalker_top_k={generation_options.subtalker_top_k} "
+                f"subtalker_top_p={generation_options.subtalker_top_p:.2f} "
+                f"seed_mode={generation_options.seed_mode} "
+                f"resolved_seed={resolved_generation_options.seed}"
+            )
             log_generation_stage(
                 "Generation error",
                 request_id,
                 started_at,
-                detail=f"error_type={type(error).__name__}",
+                detail=(
+                    f"{options_detail} error_type={type(error).__name__} "
+                    f"error_reason={error_reason}"
+                ),
             )
-            self._send_error(request_id, str(error))
+            self._send_error(request_id, error_reason)
         finally:
             log_generation_stage("generation thread exiting", request_id, started_at)
             with self._state_lock:
@@ -487,7 +589,7 @@ class Worker:
                         next_generation = self._pending_generation
                         self._pending_generation = None
                         next_thread = self._prepare_generation_locked(*next_generation)
-                        next_request_id, _, next_started_at = next_generation
+                        next_request_id, _, _, next_started_at = next_generation
                         log_generation_stage(
                             "next request generation starting",
                             next_request_id,
@@ -536,8 +638,8 @@ def main() -> int:
     parser.add_argument("--pipe", required=True)
     parser.add_argument("--model-dir", required=True)
     parser.add_argument("--benchmark-dir", required=True)
-    parser.add_argument("--voice-wav", required=True)
-    parser.add_argument("--reference-text", required=True)
+    parser.add_argument("--voice-wav")
+    parser.add_argument("--reference-text")
     args = parser.parse_args()
     configure_runtime_paths(
         args.model_dir,

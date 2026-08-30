@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import random
 import sys
 import threading
 import time
 from typing import Callable
 
+import numpy as np
 import pcm_streaming_pipeline
 from pcm_streaming_pipeline import StreamingCodecPipeline
 from standalone_parity import (
@@ -15,9 +17,9 @@ from standalone_parity import (
     FastTalkerPatch,
 )
 from streaming_types import GenerationCancelled
+from tts_protocol import GenerationOptions
 from tts_config import (
     CHANNELS,
-    CHUNK_FRAMES,
     DEVICE,
     GENERATION_ARGUMENTS,
     LANGUAGE,
@@ -25,13 +27,12 @@ from tts_config import (
     REF_TEXT,
     SAMPLE_FORMAT,
     SAMPLE_RATE,
-    SEED,
     VOICE_WAV,
 )
 
 
 class ParityRuntime:
-    """One resident model and one full-reply generation at a time."""
+    """One resident model and one sequential Speak generation at a time."""
 
     def __init__(self) -> None:
         print(
@@ -48,9 +49,6 @@ class ParityRuntime:
         )
         if not MODEL_DIR.is_dir():
             raise FileNotFoundError(f"TTS model directory does not exist: {MODEL_DIR}")
-        if not VOICE_WAV.is_file():
-            raise FileNotFoundError(f"TTS voice prompt does not exist: {VOICE_WAV}")
-
         import torch
         from qwen_tts import Qwen3TTSModel
 
@@ -63,21 +61,53 @@ class ParityRuntime:
         )
         self._model.model.eval()
         self._root = self._model.model
-        if self._root.tts_model_type != "base":
-            raise RuntimeError("The frozen parity path requires the Qwen3-TTS Base model.")
-
-        prompt_items = self._model.create_voice_clone_prompt(
-            ref_audio=str(VOICE_WAV),
-            ref_text=REF_TEXT,
-            x_vector_only_mode=False,
-        )
-        if len(prompt_items) != 1 or prompt_items[0].ref_code is None:
-            raise RuntimeError("The voice prompt did not provide one reference-code item.")
-        self._voice_prompt = self._model._prompt_items_to_voice_clone_prompt(prompt_items)
-        self._ref_ids = [
-            self._model._tokenize_texts([self._model._build_ref_text(REF_TEXT)])[0]
-        ]
-        self._reference_codes = prompt_items[0].ref_code
+        self._voice_prompt = None
+        self._ref_ids = None
+        self._reference_codes = None
+        self._supported_speaker_by_casefold: dict[str, str] = {}
+        if self._root.tts_model_type == "base":
+            self._model_kind = "base_voice_clone"
+            if VOICE_WAV is None or not VOICE_WAV.is_file():
+                raise FileNotFoundError(
+                    f"TTS voice prompt does not exist: {VOICE_WAV}"
+                )
+            prompt_items = self._model.create_voice_clone_prompt(
+                ref_audio=str(VOICE_WAV),
+                ref_text=REF_TEXT,
+                x_vector_only_mode=False,
+            )
+            if len(prompt_items) != 1 or prompt_items[0].ref_code is None:
+                raise RuntimeError(
+                    "The voice prompt did not provide one reference-code item."
+                )
+            self._voice_prompt = self._model._prompt_items_to_voice_clone_prompt(
+                prompt_items
+            )
+            self._ref_ids = [
+                self._model._tokenize_texts(
+                    [self._model._build_ref_text(REF_TEXT)]
+                )[0]
+            ]
+            self._reference_codes = prompt_items[0].ref_code
+        elif self._root.tts_model_type == "custom_voice":
+            self._model_kind = "custom_voice"
+            supported_speakers = self._root.get_supported_speakers()
+            if supported_speakers is None:
+                raise RuntimeError(
+                    "The CustomVoice model does not expose supported speakers."
+                )
+            self._supported_speaker_by_casefold = {
+                str(speaker).casefold(): str(speaker)
+                for speaker in supported_speakers
+            }
+            if not self._supported_speaker_by_casefold:
+                raise RuntimeError(
+                    "The CustomVoice model exposes an empty supported-speaker list."
+                )
+        else:
+            raise RuntimeError(
+                f"Unsupported Qwen3-TTS model type: {self._root.tts_model_type}"
+            )
 
         self._predictor_patch = FastCodePredictorPatch(
             self._root.talker.code_predictor,
@@ -103,27 +133,100 @@ class ParityRuntime:
     def stream_format(self) -> tuple[int, int, str]:
         return SAMPLE_RATE, CHANNELS, SAMPLE_FORMAT
 
+    @property
+    def model_kind(self) -> str:
+        return self._model_kind
+
+    @property
+    def model_dir(self) -> str:
+        return str(MODEL_DIR)
+
+    def generation_log_detail(self, generation_options: GenerationOptions) -> str:
+        common = f"model_kind={self._model_kind} model_dir={MODEL_DIR}"
+        if self._model_kind == "base_voice_clone":
+            return f"{common} voice_profile=xiaomian"
+        self._canonicalize_custom_voice_speaker(generation_options.speaker)
+        return (
+            f"{common} speaker={generation_options.speaker} "
+            f"instruct_present={'true' if generation_options.instruct else 'false'}"
+        )
+
+    def _canonicalize_custom_voice_speaker(self, speaker: str) -> str:
+        canonical_speaker = self._supported_speaker_by_casefold.get(
+            speaker.casefold()
+        )
+        if canonical_speaker is not None:
+            return canonical_speaker
+        supported = ", ".join(
+            sorted(self._supported_speaker_by_casefold.values())
+        )
+        requested = speaker or "<empty>"
+        raise ValueError(
+            f"Unsupported CustomVoice speaker: {requested}. "
+            f"Supported speakers: {supported}"
+        )
+
+    def _prepare_generation_inputs(
+        self,
+        input_ids: list[object],
+        generation_options: GenerationOptions,
+    ) -> dict[str, object]:
+        if self._model_kind == "base_voice_clone":
+            return {
+                "input_ids": input_ids,
+                "ref_ids": self._ref_ids,
+                "voice_clone_prompt": self._voice_prompt,
+                "languages": [LANGUAGE],
+            }
+
+        canonical_speaker = self._canonicalize_custom_voice_speaker(
+            generation_options.speaker
+        )
+        instruct_id = None
+        if generation_options.instruct:
+            instruct_id = self._model._tokenize_texts(
+                [self._model._build_instruct_text(generation_options.instruct)]
+            )[0]
+        return {
+            "input_ids": input_ids,
+            "instruct_ids": [instruct_id],
+            "languages": [LANGUAGE],
+            "speakers": [canonical_speaker],
+        }
+
+    def begin_speak(self, seed: int) -> None:
+        """Initialize RNG state once; subsequent segments share its progression."""
+        random.seed(seed)
+        np.random.seed(seed % (2**32))
+        self._torch.manual_seed(seed)
+        self._torch.cuda.manual_seed_all(seed)
+
     def generate(
         self,
         text: str,
+        generation_options: GenerationOptions,
         cancel_event: threading.Event,
         emit_pcm: Callable[[bytes], None],
         on_stage: Callable[[str], None],
     ) -> None:
         if not text.strip():
             raise ValueError("Speak text must not be blank.")
+        if cancel_event.is_set():
+            raise GenerationCancelled("Generation cancelled before segment setup")
 
         started_at = time.perf_counter()
-        self._torch.manual_seed(SEED)
-        self._torch.cuda.manual_seed_all(SEED)
         input_ids = self._model._tokenize_texts(
             [self._model._build_assistant_text(text)]
+        )
+        generation_inputs = self._prepare_generation_inputs(
+            input_ids,
+            generation_options,
         )
         generation_kwargs = self._model._merge_generate_kwargs(**GENERATION_ARGUMENTS)
         pipeline = StreamingCodecPipeline(
             self._root.speech_tokenizer,
             reference_codes=self._reference_codes,
-            chunk_frames=CHUNK_FRAMES,
+            chunk_frames=generation_options.codec_chunk_frames,
             utterance_started_at=started_at,
             cancel_event=cancel_event,
             emit_pcm=emit_pcm,
@@ -141,18 +244,26 @@ class ParityRuntime:
             if codec_frame_count in (1, 8, 16):
                 on_stage(f"codec frame #{codec_frame_count}")
             pipeline.submit_code_frame(code_frame)
-            if codec_frame_count == CHUNK_FRAMES:
-                on_stage("first 8-frame chunk queued")
+            if codec_frame_count == generation_options.codec_chunk_frames:
+                on_stage(
+                    f"first {generation_options.codec_chunk_frames}-frame chunk queued"
+                )
 
         pipeline_stopping_logged = False
         try:
-            with self._talker_patch.capture_stream(submit_code_frame):
+            with self._talker_patch.capture_stream(
+                submit_code_frame,
+                temperature=generation_options.temperature,
+                top_k=generation_options.top_k,
+                top_p=generation_options.top_p,
+                repetition_penalty=generation_options.repetition_penalty,
+                subtalker_temperature=generation_options.subtalker_temperature,
+                subtalker_top_k=generation_options.subtalker_top_k,
+                subtalker_top_p=generation_options.subtalker_top_p,
+            ):
                 talker_codes_list, _ = self._root.generate(
-                    input_ids=input_ids,
-                    ref_ids=self._ref_ids,
-                    voice_clone_prompt=self._voice_prompt,
-                    languages=[LANGUAGE],
                     non_streaming_mode=True,
+                    **generation_inputs,
                     **generation_kwargs,
                 )
             on_stage("root.generate returned")

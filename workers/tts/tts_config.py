@@ -35,21 +35,20 @@ REF_TEXT = (
 def configure_runtime_paths(
     model_dir: str,
     benchmark_dir: str,
-    voice_wav: str,
-    reference_text: str,
+    voice_wav: str | None,
+    reference_text: str | None,
 ) -> None:
     """Apply explicit native startup options before parity_runtime is imported."""
     global MODEL_DIR, BENCHMARK_DIR, VOICE_WAV, REF_TEXT
     MODEL_DIR = Path(model_dir).expanduser().resolve()
     BENCHMARK_DIR = Path(benchmark_dir).expanduser().resolve()
-    VOICE_WAV = Path(voice_wav).expanduser().resolve()
-    REF_TEXT = reference_text
+    VOICE_WAV = Path(voice_wav).expanduser().resolve() if voice_wav else None
+    REF_TEXT = reference_text or ""
 
 
 LANGUAGE = "Chinese"
 DEVICE = "cuda:0"
 SEED = 1234
-CHUNK_FRAMES = 8
 SAMPLE_RATE = 24000
 CHANNELS = 1
 SAMPLE_FORMAT = "s16le"

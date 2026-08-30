@@ -447,6 +447,7 @@ CharacterApplication::~CharacterApplication()
     tuningWindow_.SetRefreshOllamaCallback({});
     tuningWindow_.SetRefreshTtsCallback({});
     tuningWindow_.SetApplyVoiceModelCallback({});
+    tuningWindow_.SetPreviewVoiceCallback({});
     tuningWindow_.SetResumeRuntimeCallback({});
     tuningWindow_.SetSaveCallback({});
     tuningWindow_.SetReloadCallback({});
@@ -606,6 +607,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             ApplyVoiceModel();
         });
+    tuningWindow_.SetPreviewVoiceCallback(
+        [this]
+        {
+            ttsCoordinator_.Interrupt();
+            ttsCoordinator_.Speak(L"晚上好呀，今天过得怎么样？");
+        });
     tuningWindow_.SetResumeRuntimeCallback(
         [this]
         {
@@ -642,11 +649,14 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             tuningWindow_.SetTtsRuntimeStatus(
                 status, effectiveModel, diagnostic);
         });
+    ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
     ttsCoordinator_.Start(
         GetCurrentThreadId(),
         GetExecutableDirectory(),
         CreateTtsStartOptions(runtimeConfig_.voice));
+    tuningWindow_.SetPlaybackCapabilities(
+        ttsCoordinator_.GetPlaybackCapabilities());
     RefreshOllamaModels();
     RefreshTtsModels();
     RegisterGlobalHotKeys();
@@ -744,6 +754,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     tuningWindow_.SetRefreshOllamaCallback({});
     tuningWindow_.SetRefreshTtsCallback({});
     tuningWindow_.SetApplyVoiceModelCallback({});
+    tuningWindow_.SetPreviewVoiceCallback({});
     tuningWindow_.SetResumeRuntimeCallback({});
     tuningWindow_.SetSaveCallback({});
     tuningWindow_.SetReloadCallback({});
@@ -1178,6 +1189,7 @@ void CharacterApplication::HandleVoiceChanged(
 {
     runtimeConfig_.voice = voice;
     runtimeConfig_.Validate();
+    ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
 }
 
@@ -1209,26 +1221,34 @@ void CharacterApplication::ApplyVoiceModel() noexcept
         if (!TtsModelRegistry::IsSupported(voice.modelDir))
         {
             tuningWindow_.SetTtsValidationError(
-                L"Selected model is not in the supported registry.");
+                L"所选模型不在支持列表中。");
             return;
         }
+        const TtsModelKind modelKind =
+            TtsModelRegistry::GetModelKind(voice.modelDir);
+        const bool isBaseVoiceClone =
+            modelKind == TtsModelKind::BaseVoiceClone;
         if (!std::filesystem::is_directory(voice.benchmarkDir)
-            || !std::filesystem::is_regular_file(voice.voiceProfile.referenceWav))
+            || (isBaseVoiceClone
+                && !std::filesystem::is_regular_file(
+                    voice.voiceProfile.referenceWav)))
         {
             tuningWindow_.SetTtsValidationError(
-                L"Benchmark directory or voice reference WAV does not exist.");
+                isBaseVoiceClone
+                    ? L"基准目录或音色参考 WAV 文件不存在。"
+                    : L"基准目录不存在。");
             return;
         }
         if (!ttsCoordinator_.ApplyVoiceModel(CreateTtsStartOptions(voice)))
         {
             tuningWindow_.SetTtsValidationError(
-                L"Voice model switch is already running or options are invalid.");
+                L"语音模型切换正在进行，或参数无效。");
         }
     }
     catch (...)
     {
         tuningWindow_.SetTtsValidationError(
-            L"Voice model validation failed.");
+            L"语音模型校验失败。");
     }
 }
 
@@ -1290,7 +1310,7 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
         AIFriendsRuntimeConfig::StartupDefaults());
     tuningWindow_.SetConfig(runtimeConfig_);
     HandleDialogueChanged(runtimeConfig_.dialogue);
-    ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+    HandleVoiceChanged(runtimeConfig_.voice);
     RefreshOllamaModels();
     RefreshTtsModels();
     if (!rendererInitialized_)
@@ -1315,7 +1335,7 @@ void CharacterApplication::ResetCharacterTuning() noexcept
     runtimeConfig_ = AIFriendsRuntimeConfig::BuiltInDefaults();
     tuningWindow_.SetConfig(runtimeConfig_);
     HandleDialogueChanged(runtimeConfig_.dialogue);
-    ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+    HandleVoiceChanged(runtimeConfig_.voice);
     RefreshOllamaModels();
     RefreshTtsModels();
     if (!rendererInitialized_)
@@ -1338,6 +1358,15 @@ void CharacterApplication::ResetCharacterTuning() noexcept
 TtsWorkerStartOptions CharacterApplication::CreateTtsStartOptions(
     const VoiceRuntimeConfig& voice) const
 {
+    if (TtsModelRegistry::GetModelKind(voice.modelDir)
+        == TtsModelKind::CustomVoice)
+    {
+        return TtsWorkerStartOptions{
+            voice.modelDir,
+            voice.benchmarkDir,
+            {},
+            {}};
+    }
     return TtsWorkerStartOptions{
         voice.modelDir,
         voice.benchmarkDir,

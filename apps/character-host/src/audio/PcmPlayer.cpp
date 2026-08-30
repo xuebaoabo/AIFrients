@@ -1,9 +1,12 @@
 #include "audio/PcmPlayer.h"
 
+#include "audio/PcmAudioProcessor.h"
+
 #include <Windows.h>
 #include <mmsystem.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <deque>
@@ -24,6 +27,23 @@ constexpr WORD Channels = 1;
 constexpr WORD BitsPerSample = 16;
 constexpr WORD BlockAlign = Channels * BitsPerSample / 8U;
 constexpr DWORD AverageBytesPerSecond = SampleRate * BlockAlign;
+constexpr float PlaybackSettingEpsilon = 0.0001f;
+
+void ApplyVolume(std::vector<std::uint8_t>& pcmBytes, float volume) noexcept
+{
+    const double safeVolume = std::clamp(static_cast<double>(volume), 0.0, 1.5);
+    for (std::size_t offset = 0; offset < pcmBytes.size(); offset += 2U)
+    {
+        std::int16_t sample = 0;
+        std::memcpy(&sample, pcmBytes.data() + offset, sizeof(sample));
+        const double scaled = std::clamp(
+            static_cast<double>(sample) * safeVolume,
+            static_cast<double>(std::numeric_limits<std::int16_t>::min()),
+            static_cast<double>(std::numeric_limits<std::int16_t>::max()));
+        const std::int16_t adjusted = static_cast<std::int16_t>(std::lround(scaled));
+        std::memcpy(pcmBytes.data() + offset, &adjusted, sizeof(adjusted));
+    }
+}
 
 void LogFallback(std::wstring_view message) noexcept
 {
@@ -151,6 +171,11 @@ struct PcmPlayer::State final
     DWORD playbackEventCreationError = ERROR_SUCCESS;
     DWORD uiThreadId = 0;
     std::uint64_t desiredRequestId = 0;
+    PlaybackSettings desiredSettings;
+    ULONGLONG desiredStreamStartedAtTick = 0;
+    std::uint64_t pendingBytes = 0;
+    std::uint64_t pcmChunksReceived = 0;
+    std::uint64_t totalPcmBytesReceived = 0;
     bool inputComplete = false;
     bool resetRequested = false;
     bool stopping = false;
@@ -228,7 +253,9 @@ void PcmPlayer::Start(DWORD uiThreadId) noexcept
     }
 }
 
-void PcmPlayer::BeginStream(std::uint64_t requestId) noexcept
+void PcmPlayer::BeginStream(
+    std::uint64_t requestId,
+    const PlaybackSettings& settings) noexcept
 {
     if (!started_ || requestId == 0)
     {
@@ -237,7 +264,12 @@ void PcmPlayer::BeginStream(std::uint64_t requestId) noexcept
     {
         const std::scoped_lock lock(state_->mutex);
         state_->desiredRequestId = requestId;
+        state_->desiredSettings = settings;
+        state_->desiredStreamStartedAtTick = GetTickCount64();
         state_->pending.clear();
+        state_->pendingBytes = 0;
+        state_->pcmChunksReceived = 0;
+        state_->totalPcmBytesReceived = 0;
         state_->inputComplete = false;
         state_->resetRequested = true;
     }
@@ -273,6 +305,9 @@ void PcmPlayer::Submit(
             state_->pending.push_back(State::PendingChunk{
                 requestId,
                 std::move(pcmBytes)});
+            state_->pendingBytes += static_cast<std::uint64_t>(byteCount);
+            ++state_->pcmChunksReceived;
+            state_->totalPcmBytesReceived += static_cast<std::uint64_t>(byteCount);
         }
     }
 
@@ -282,9 +317,6 @@ void PcmPlayer::Submit(
         return;
     }
 
-    std::wostringstream message;
-    message << L"Submit queued: bytes=" << byteCount;
-    state_->Log(message.str(), requestId);
     state_->SignalChange();
 }
 
@@ -324,7 +356,11 @@ void PcmPlayer::Stop() noexcept
     {
         const std::scoped_lock lock(state_->mutex);
         state_->desiredRequestId = 0;
+        state_->desiredStreamStartedAtTick = 0;
         state_->pending.clear();
+        state_->pendingBytes = 0;
+        state_->pcmChunksReceived = 0;
+        state_->totalPcmBytesReceived = 0;
         state_->inputComplete = false;
         state_->resetRequested = true;
     }
@@ -341,6 +377,7 @@ void PcmPlayer::Shutdown() noexcept
         const std::scoped_lock lock(state_->mutex);
         state_->stopping = true;
         state_->pending.clear();
+        state_->pendingBytes = 0;
         state_->resetRequested = true;
     }
     state_->SignalChange();
@@ -359,6 +396,11 @@ bool PcmPlayer::HandleThreadMessage(const MSG& message) noexcept
     }
     DrainCompletions();
     return true;
+}
+
+PcmPlayer::Capabilities PcmPlayer::GetCapabilities() const noexcept
+{
+    return capabilities_;
 }
 
 void PcmPlayer::DrainCompletions() noexcept
@@ -402,7 +444,15 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
     std::list<std::unique_ptr<SubmittedBuffer>> activeBuffers;
     std::uint64_t currentRequestId = 0;
     std::uint64_t statsLoggedRequestId = 0;
+    ULONGLONG currentStreamStartedAtTick = 0;
+    std::uint64_t pcmChunksCompleted = 0;
+    std::uint64_t underrunCount = 0;
+    std::uint64_t prebufferQueuedPcmMs = 0;
+    std::size_t prebufferChunksBuffered = 0;
     bool playbackStarted = false;
+    bool prebufferReady = false;
+    bool underrunActive = false;
+    PlaybackSettings currentSettings;
 
     const auto openWaveOut = [&](std::uint64_t requestId)
     {
@@ -435,6 +485,7 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             waveOut = nullptr;
             return false;
         }
+
         return true;
     };
 
@@ -444,9 +495,12 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             waveOut,
             &buffer.header,
             sizeof(buffer.header));
-        state->Log(
-            FormatMmResult(L"waveOutUnprepareHeader", result),
-            buffer.requestId);
+        if (result != MMSYSERR_NOERROR)
+        {
+            state->Log(
+                FormatMmResult(L"waveOutUnprepareHeader", result),
+                buffer.requestId);
+        }
         return result == MMSYSERR_NOERROR;
     };
 
@@ -465,11 +519,14 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
                 continue;
             }
 
-            state->Log(L"WHDR_DONE received", buffer.requestId);
             if (!unprepareBuffer(buffer))
             {
                 ++iterator;
                 continue;
+            }
+            if (buffer.requestId == currentRequestId)
+            {
+                ++pcmChunksCompleted;
             }
             iterator = activeBuffers.erase(iterator);
         }
@@ -490,10 +547,6 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             for (auto iterator = activeBuffers.begin(); iterator != activeBuffers.end();)
             {
                 SubmittedBuffer& buffer = **iterator;
-                if ((buffer.header.dwFlags & WHDR_DONE) != 0)
-                {
-                    state->Log(L"WHDR_DONE received", buffer.requestId);
-                }
                 if (!unprepareBuffer(buffer))
                 {
                     ++iterator;
@@ -590,7 +643,15 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
         {
             const std::uint64_t resetRequestId = currentRequestId;
             currentRequestId = state->desiredRequestId;
+            currentSettings = state->desiredSettings;
+            currentStreamStartedAtTick = state->desiredStreamStartedAtTick;
             statsLoggedRequestId = 0;
+            pcmChunksCompleted = 0;
+            underrunCount = 0;
+            prebufferQueuedPcmMs = 0;
+            prebufferChunksBuffered = 0;
+            prebufferReady = false;
+            underrunActive = false;
             state->resetRequested = false;
             lock.unlock();
             resetPlayback(resetRequestId);
@@ -602,7 +663,23 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             }
         }
 
-        while (!state->pending.empty())
+        if (currentRequestId != 0 && !prebufferReady && !state->pending.empty())
+        {
+            const std::uint64_t queuedBytes = state->pendingBytes;
+            const bool thresholdReached = currentSettings.prebufferMs <= 0
+                || queuedBytes * 1000ULL
+                    >= static_cast<std::uint64_t>(currentSettings.prebufferMs)
+                        * AverageBytesPerSecond;
+            if (thresholdReached || state->inputComplete)
+            {
+                prebufferQueuedPcmMs =
+                    queuedBytes * 1000ULL / AverageBytesPerSecond;
+                prebufferChunksBuffered = state->pending.size();
+                prebufferReady = true;
+            }
+        }
+
+        while (prebufferReady && !state->pending.empty())
         {
             if (state->resetRequested || state->stopping)
             {
@@ -611,6 +688,7 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
 
             State::PendingChunk chunk = std::move(state->pending.front());
             state->pending.pop_front();
+            state->pendingBytes -= static_cast<std::uint64_t>(chunk.bytes.size());
             if (chunk.requestId != currentRequestId)
             {
                 const std::uint64_t staleRequestId = chunk.requestId;
@@ -620,12 +698,21 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
                 continue;
             }
 
-            const std::size_t byteCount = chunk.bytes.size();
             lock.unlock();
 
-            std::wostringstream dequeueMessage;
-            dequeueMessage << L"Audio thread dequeued PCM: bytes=" << byteCount;
-            state->Log(dequeueMessage.str(), chunk.requestId);
+            if (!PcmAudioProcessor::Process(
+                    chunk.bytes,
+                    currentSettings.playbackRate,
+                    currentSettings.pitchSemitones))
+            {
+                state->Log(
+                    L"PCM DSP failed; submitting the original buffer",
+                    chunk.requestId);
+            }
+            if (std::abs(currentSettings.volume - 1.0f) > PlaybackSettingEpsilon)
+            {
+                ApplyVolume(chunk.bytes, currentSettings.volume);
+            }
 
             auto buffer = std::make_unique<SubmittedBuffer>(
                 chunk.requestId,
@@ -643,11 +730,11 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
                 waveOut,
                 &buffer->header,
                 sizeof(buffer->header));
-            state->Log(
-                FormatMmResult(L"waveOutPrepareHeader", prepareResult),
-                buffer->requestId);
             if (prepareResult != MMSYSERR_NOERROR)
             {
+                state->Log(
+                    FormatMmResult(L"waveOutPrepareHeader", prepareResult),
+                    buffer->requestId);
                 lock.lock();
                 continue;
             }
@@ -656,11 +743,11 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
                 waveOut,
                 &buffer->header,
                 sizeof(buffer->header));
-            state->Log(
-                FormatMmResult(L"waveOutWrite", writeResult),
-                buffer->requestId);
             if (writeResult != MMSYSERR_NOERROR)
             {
+                state->Log(
+                    FormatMmResult(L"waveOutWrite", writeResult),
+                    buffer->requestId);
                 if (!unprepareBuffer(*buffer))
                 {
                     activeBuffers.push_back(std::move(buffer));
@@ -671,13 +758,46 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
 
             const std::uint64_t submittedRequestId = buffer->requestId;
             activeBuffers.push_back(std::move(buffer));
-            state->Log(L"Playback buffer submitted", submittedRequestId);
+            underrunActive = false;
             if (!playbackStarted)
             {
                 playbackStarted = true;
+                const ULONGLONG waitingMs = currentStreamStartedAtTick == 0
+                    ? 0
+                    : GetTickCount64() - currentStreamStartedAtTick;
+                std::wostringstream message;
+                message << L"prebuffer_ready queued_pcm_ms="
+                        << prebufferQueuedPcmMs
+                        << L" pcm_chunks_buffered="
+                        << prebufferChunksBuffered
+                        << L" time_waiting_ms=" << waitingMs;
+                state->Log(message.str(), submittedRequestId);
                 state->Log(L"Playback started", submittedRequestId);
             }
             lock.lock();
+        }
+
+        if (currentRequestId != 0
+            && playbackStarted
+            && !state->inputComplete
+            && state->pending.empty()
+            && activeBuffers.empty()
+            && !underrunActive)
+        {
+            underrunActive = true;
+            ++underrunCount;
+            const std::uint64_t chunksReceived = state->pcmChunksReceived;
+            lock.unlock();
+            std::wostringstream message;
+            message << L"UNDERRUN underrun_count=" << underrunCount
+                    << L" pcm_chunks_received=" << chunksReceived
+                    << L" pcm_chunks_completed=" << pcmChunksCompleted;
+            state->Log(message.str(), currentRequestId);
+            lock.lock();
+            if (state->resetRequested || state->stopping)
+            {
+                continue;
+            }
         }
 
         const bool completed = currentRequestId != 0
@@ -687,8 +807,12 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
         if (completed)
         {
             const std::uint64_t completedRequestId = currentRequestId;
+            const std::uint64_t totalPcmMs =
+                state->totalPcmBytesReceived * 1000ULL / AverageBytesPerSecond;
+            const std::uint64_t chunksReceived = state->pcmChunksReceived;
             currentRequestId = 0;
             state->desiredRequestId = 0;
+            state->desiredStreamStartedAtTick = 0;
             state->inputComplete = false;
             if (playbackStarted)
             {
@@ -696,6 +820,12 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
                 playbackStarted = false;
             }
             lock.unlock();
+            std::wostringstream message;
+            message << L"playback_complete underrun_count=" << underrunCount
+                    << L" pcm_chunks_received=" << chunksReceived
+                    << L" pcm_chunks_completed=" << pcmChunksCompleted
+                    << L" total_pcm_ms=" << totalPcmMs;
+            state->Log(message.str(), completedRequestId);
             closeWaveOut(completedRequestId);
             state->NotifyCompletion(completedRequestId);
         }

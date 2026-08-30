@@ -5,14 +5,17 @@
 
 #include <Windows.h>
 
+#include <charconv>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 namespace
@@ -33,6 +36,7 @@ struct JsonValue final
     std::map<std::string, JsonValue> object;
     std::vector<JsonValue> array;
     std::string string;
+    std::string numberText;
     double number = 0.0;
     bool boolean = false;
 };
@@ -228,7 +232,8 @@ private:
 
         JsonValue value;
         value.type = JsonValue::Type::Number;
-        value.number = std::stod(std::string(json_.substr(start, position_ - start)));
+        value.numberText = std::string(json_.substr(start, position_ - start));
+        value.number = std::stod(value.numberText);
         return value;
     }
 
@@ -430,6 +435,35 @@ void AssignFloat(const JsonValue* value, float& target) noexcept
     }
 }
 
+void AssignInt(const JsonValue* value, int& target) noexcept
+{
+    if (value != nullptr && value->type == JsonValue::Type::Number
+        && std::isfinite(value->number)
+        && std::floor(value->number) == value->number
+        && value->number >= static_cast<double>(std::numeric_limits<int>::min())
+        && value->number <= static_cast<double>(std::numeric_limits<int>::max()))
+    {
+        target = static_cast<int>(value->number);
+    }
+}
+
+void AssignInt64(const JsonValue* value, std::int64_t& target) noexcept
+{
+    if (value == nullptr || value->type != JsonValue::Type::Number
+        || value->numberText.empty())
+    {
+        return;
+    }
+    std::int64_t parsed = 0;
+    const char* begin = value->numberText.data();
+    const char* end = begin + value->numberText.size();
+    const auto [position, error] = std::from_chars(begin, end, parsed);
+    if (error == std::errc{} && position == end && parsed >= 0)
+    {
+        target = parsed;
+    }
+}
+
 void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
 {
     if (root.type != JsonValue::Type::Object)
@@ -469,6 +503,82 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             config.voice.modelsRoot = config.voice.modelDir.parent_path();
         }
         AssignPath(Find(*voice, "benchmarkDir"), config.voice.benchmarkDir);
+        AssignFloat(Find(*voice, "volume"), config.voice.volume);
+        AssignFloat(Find(*voice, "playbackRate"), config.voice.playbackRate);
+        AssignFloat(Find(*voice, "pitchSemitones"), config.voice.pitchSemitones);
+        AssignFloat(Find(*voice, "temperature"), config.voice.temperature);
+        AssignInt(Find(*voice, "topK"), config.voice.topK);
+        AssignFloat(Find(*voice, "topP"), config.voice.topP);
+        AssignFloat(
+            Find(*voice, "repetitionPenalty"),
+            config.voice.repetitionPenalty);
+        AssignFloat(
+            Find(*voice, "subtalkerTemperature"),
+            config.voice.subtalkerTemperature);
+        AssignInt(Find(*voice, "subtalkerTopK"), config.voice.subtalkerTopK);
+        AssignFloat(Find(*voice, "subtalkerTopP"), config.voice.subtalkerTopP);
+        int codecChunkFrames = config.voice.codecChunkFrames;
+        AssignInt(Find(*voice, "codecChunkFrames"), codecChunkFrames);
+        if (codecChunkFrames >= VoiceRuntimeConfig::MinimumCodecChunkFrames
+            && codecChunkFrames <= VoiceRuntimeConfig::MaximumCodecChunkFrames)
+        {
+            config.voice.codecChunkFrames = codecChunkFrames;
+        }
+        int playbackPrebufferMs = config.voice.playbackPrebufferMs;
+        AssignInt(Find(*voice, "playbackPrebufferMs"), playbackPrebufferMs);
+        if (playbackPrebufferMs >= VoiceRuntimeConfig::MinimumPlaybackPrebufferMs
+            && playbackPrebufferMs <= VoiceRuntimeConfig::MaximumPlaybackPrebufferMs)
+        {
+            config.voice.playbackPrebufferMs = playbackPrebufferMs;
+        }
+        int segmentationMinChars = config.voice.segmentationMinChars;
+        int segmentationTargetChars = config.voice.segmentationTargetChars;
+        int segmentationSoftMaxChars = config.voice.segmentationSoftMaxChars;
+        int segmentationTailMergeMaxChars =
+            config.voice.segmentationTailMergeMaxChars;
+        AssignInt(
+            Find(*voice, "segmentationMinChars"),
+            segmentationMinChars);
+        AssignInt(
+            Find(*voice, "segmentationTargetChars"),
+            segmentationTargetChars);
+        AssignInt(
+            Find(*voice, "segmentationSoftMaxChars"),
+            segmentationSoftMaxChars);
+        AssignInt(
+            Find(*voice, "segmentationTailMergeMaxChars"),
+            segmentationTailMergeMaxChars);
+        if (VoiceRuntimeConfig::AreSegmentationSettingsValid(
+                segmentationMinChars,
+                segmentationTargetChars,
+                segmentationSoftMaxChars,
+                segmentationTailMergeMaxChars))
+        {
+            config.voice.segmentationMinChars = segmentationMinChars;
+            config.voice.segmentationTargetChars = segmentationTargetChars;
+            config.voice.segmentationSoftMaxChars = segmentationSoftMaxChars;
+            config.voice.segmentationTailMergeMaxChars =
+                segmentationTailMergeMaxChars;
+        }
+        AssignString(
+            Find(*voice, "customVoiceSpeaker"),
+            config.voice.customVoiceSpeaker);
+        AssignString(
+            Find(*voice, "customVoiceInstruct"),
+            config.voice.customVoiceInstruct);
+        if (const JsonValue* seedMode = Find(*voice, "seedMode");
+            seedMode != nullptr && seedMode->type == JsonValue::Type::String)
+        {
+            if (seedMode->string == "fixed")
+            {
+                config.voice.seedMode = VoiceRuntimeConfig::SeedMode::Fixed;
+            }
+            else if (seedMode->string == "random")
+            {
+                config.voice.seedMode = VoiceRuntimeConfig::SeedMode::Random;
+            }
+        }
+        AssignInt64(Find(*voice, "seed"), config.voice.seed);
         if (const JsonValue* profile = Find(*voice, "voiceProfile"))
         {
             AssignString(Find(*profile, "id"), config.voice.voiceProfile.id);
@@ -614,6 +724,36 @@ bool RuntimeTuningStore::Save(
         WriteJsonString(output, config.voice.modelDir.wstring());
         output << ",\n    \"benchmarkDir\": ";
         WriteJsonString(output, config.voice.benchmarkDir.wstring());
+        output << ",\n    \"customVoiceSpeaker\": ";
+        WriteJsonString(output, config.voice.customVoiceSpeaker);
+        output << ",\n    \"customVoiceInstruct\": ";
+        WriteJsonString(output, config.voice.customVoiceInstruct);
+        output << ",\n    \"volume\": " << config.voice.volume
+               << ",\n    \"playbackRate\": " << config.voice.playbackRate
+               << ",\n    \"pitchSemitones\": " << config.voice.pitchSemitones
+               << ",\n    \"temperature\": " << config.voice.temperature
+               << ",\n    \"topK\": " << config.voice.topK
+               << ",\n    \"topP\": " << config.voice.topP
+               << ",\n    \"repetitionPenalty\": " << config.voice.repetitionPenalty
+               << ",\n    \"subtalkerTemperature\": " << config.voice.subtalkerTemperature
+               << ",\n    \"subtalkerTopK\": " << config.voice.subtalkerTopK
+               << ",\n    \"subtalkerTopP\": " << config.voice.subtalkerTopP
+               << ",\n    \"codecChunkFrames\": " << config.voice.codecChunkFrames
+               << ",\n    \"playbackPrebufferMs\": " << config.voice.playbackPrebufferMs
+               << ",\n    \"segmentationMinChars\": "
+               << config.voice.segmentationMinChars
+               << ",\n    \"segmentationTargetChars\": "
+               << config.voice.segmentationTargetChars
+               << ",\n    \"segmentationSoftMaxChars\": "
+               << config.voice.segmentationSoftMaxChars
+               << ",\n    \"segmentationTailMergeMaxChars\": "
+               << config.voice.segmentationTailMergeMaxChars
+               << ",\n    \"seedMode\": \""
+               << (config.voice.seedMode == VoiceRuntimeConfig::SeedMode::Fixed
+                    ? "fixed"
+                    : "random")
+               << "\""
+               << ",\n    \"seed\": " << config.voice.seed;
         output << ",\n    \"voiceProfile\": {\n      \"id\": ";
         WriteJsonString(output, config.voice.voiceProfile.id);
         output << ",\n      \"displayName\": ";

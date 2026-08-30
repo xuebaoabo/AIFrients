@@ -4,9 +4,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cerrno>
 #include <cmath>
+#include <cstdint>
 #include <cwchar>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <stdexcept>
 #include <system_error>
@@ -15,7 +18,7 @@
 namespace
 {
 constexpr wchar_t WindowClassName[] = L"AIFriendsRuntimeTuningWindow";
-constexpr wchar_t WindowTitle[] = L"AIFriends Runtime Tuning Panel V2";
+constexpr wchar_t WindowTitle[] = L"AIFriends 运行时调试面板 V3";
 constexpr int TabControlId = 100;
 constexpr int PositionXSliderId = 101;
 constexpr int PositionXEditId = 102;
@@ -37,15 +40,52 @@ constexpr int TtsModelComboId = 502;
 constexpr int VoiceProfileComboId = 503;
 constexpr int RefreshTtsButtonId = 504;
 constexpr int ApplyVoiceButtonId = 505;
+constexpr int VolumeSliderId = 510;
+constexpr int VolumeEditId = 511;
+constexpr int PlaybackRateSliderId = 512;
+constexpr int PlaybackRateEditId = 513;
+constexpr int PitchSliderId = 514;
+constexpr int PitchEditId = 515;
+constexpr int ExpressivenessSliderId = 516;
+constexpr int ExpressivenessEditId = 517;
+constexpr int PreviewVoiceButtonId = 518;
+constexpr int RestoreVoiceBaselineButtonId = 519;
+constexpr int TemperatureEditId = 520;
+constexpr int TopKEditId = 521;
+constexpr int TopPEditId = 522;
+constexpr int RepetitionPenaltyEditId = 523;
+constexpr int SeedModeComboId = 524;
+constexpr int SeedEditId = 525;
+constexpr int SubtalkerTemperatureEditId = 526;
+constexpr int SubtalkerTopKEditId = 527;
+constexpr int SubtalkerTopPEditId = 528;
+constexpr int CustomVoiceSpeakerComboId = 529;
+constexpr int CustomVoiceInstructEditId = 530;
+constexpr int CodecChunkFramesEditId = 531;
+constexpr int PlaybackPrebufferEditId = 532;
+constexpr int SegmentationMinCharsEditId = 533;
+constexpr int SegmentationTargetCharsEditId = 534;
+constexpr int SegmentationSoftMaxCharsEditId = 535;
+constexpr int SegmentationTailMergeMaxCharsEditId = 536;
 constexpr int SaveButtonId = 601;
 constexpr int ReloadButtonId = 602;
 constexpr int ResetButtonId = 603;
-constexpr int InitialWidthDip = 660;
-constexpr int InitialHeightDip = 610;
+constexpr int InitialWidthDip = 1080;
+constexpr int InitialHeightDip = 1100;
 constexpr int MarginDip = 12;
 constexpr int GapDip = 8;
 constexpr int RowHeightDip = 28;
 constexpr int ButtonHeightDip = 30;
+constexpr std::array<const wchar_t*, 9> CustomVoiceSpeakers{
+    L"Vivian",
+    L"Serena",
+    L"Uncle_Fu",
+    L"Dylan",
+    L"Eric",
+    L"Ryan",
+    L"Aiden",
+    L"Ono_Anna",
+    L"Sohee"};
 
 int Dip(int value, unsigned int dpi) noexcept
 {
@@ -85,6 +125,30 @@ void SetFloatText(HWND edit, float value, int decimals) noexcept
     SetWindowTextW(edit, text);
 }
 
+void SetIntegerText(HWND edit, std::uint64_t value) noexcept
+{
+    wchar_t text[32]{};
+    std::swprintf(
+        text,
+        std::size(text),
+        L"%llu",
+        static_cast<unsigned long long>(value));
+    SetWindowTextW(edit, text);
+}
+
+std::wstring GetControlText(HWND control)
+{
+    const int length = GetWindowTextLengthW(control);
+    if (length <= 0)
+    {
+        return {};
+    }
+    std::wstring value(static_cast<std::size_t>(length) + 1U, L'\0');
+    const int copied = GetWindowTextW(control, value.data(), length + 1);
+    value.resize(copied > 0 ? static_cast<std::size_t>(copied) : 0U);
+    return value;
+}
+
 bool TryReadFloat(HWND edit, float& value) noexcept
 {
     wchar_t text[64]{};
@@ -106,6 +170,54 @@ bool TryReadFloat(HWND edit, float& value) noexcept
     return true;
 }
 
+bool TryReadUint32(HWND edit, std::uint32_t& value) noexcept
+{
+    wchar_t text[64]{};
+    if (GetWindowTextW(edit, text, static_cast<int>(std::size(text))) <= 0
+        || text[0] == L'-')
+    {
+        return false;
+    }
+    wchar_t* end = nullptr;
+    errno = 0;
+    const unsigned long long parsed = std::wcstoull(text, &end, 10);
+    while (end != nullptr && *end == L' ')
+    {
+        ++end;
+    }
+    if (errno == ERANGE || end == nullptr || end == text || *end != L'\0'
+        || parsed > std::numeric_limits<std::uint32_t>::max())
+    {
+        return false;
+    }
+    value = static_cast<std::uint32_t>(parsed);
+    return true;
+}
+
+bool TryReadNonNegativeInt64(HWND edit, std::int64_t& value) noexcept
+{
+    wchar_t text[64]{};
+    if (GetWindowTextW(edit, text, static_cast<int>(std::size(text))) <= 0
+        || text[0] == L'-')
+    {
+        return false;
+    }
+    wchar_t* end = nullptr;
+    errno = 0;
+    const long long parsed = std::wcstoll(text, &end, 10);
+    while (end != nullptr && *end == L' ')
+    {
+        ++end;
+    }
+    if (errno == ERANGE || end == nullptr || end == text || *end != L'\0'
+        || parsed < 0)
+    {
+        return false;
+    }
+    value = static_cast<std::int64_t>(parsed);
+    return true;
+}
+
 void ShowControls(std::initializer_list<HWND> controls, bool visible) noexcept
 {
     for (HWND control : controls)
@@ -118,12 +230,12 @@ const wchar_t* StatusText(TtsRuntimeStatus status) noexcept
 {
     switch (status)
     {
-    case TtsRuntimeStatus::NotStarted: return L"Not Started";
-    case TtsRuntimeStatus::Loading: return L"Loading";
-    case TtsRuntimeStatus::Ready: return L"Ready";
-    case TtsRuntimeStatus::Error: return L"Error";
+    case TtsRuntimeStatus::NotStarted: return L"未启动";
+    case TtsRuntimeStatus::Loading: return L"加载中";
+    case TtsRuntimeStatus::Ready: return L"就绪";
+    case TtsRuntimeStatus::Error: return L"错误";
     }
-    return L"Error";
+    return L"错误";
 }
 
 BOOL CALLBACK SetChildFont(HWND child, LPARAM font) noexcept
@@ -198,6 +310,7 @@ void CharacterTuningWindow::Destroy() noexcept
     refreshOllamaCallback_ = {};
     refreshTtsCallback_ = {};
     applyVoiceModelCallback_ = {};
+    previewVoiceCallback_ = {};
     resumeRuntimeCallback_ = {};
     saveCallback_ = {};
     reloadCallback_ = {};
@@ -218,11 +331,37 @@ void CharacterTuningWindow::Destroy() noexcept
     dialogueModelLabel_ = dialogueModelCombo_ = refreshOllamaButton_ = nullptr;
     dialogueStatusLabel_ = dialogueStatusValue_ = nullptr;
     dialogueEffectiveLabel_ = dialogueEffectiveValue_ = nullptr;
-    ttsEnabledCheck_ = ttsEngineLabel_ = ttsEngineValue_ = nullptr;
+    voiceSetupGroup_ = ttsEnabledCheck_ = ttsEngineLabel_ = ttsEngineValue_ = nullptr;
     ttsModelLabel_ = ttsModelCombo_ = ttsSelectedLabel_ = ttsSelectedValue_ = nullptr;
     voiceProfileLabel_ = voiceProfileCombo_ = nullptr;
+    customVoiceSpeakerLabel_ = customVoiceSpeakerCombo_ = nullptr;
+    customVoiceInstructLabel_ = customVoiceInstructEdit_ = nullptr;
     refreshTtsButton_ = applyVoiceButton_ = nullptr;
     ttsStatusLabel_ = ttsStatusValue_ = ttsEffectiveLabel_ = ttsEffectiveValue_ = nullptr;
+    voiceEffectsGroup_ = volumeLabel_ = volumeSlider_ = volumeEdit_ = nullptr;
+    playbackRateLabel_ = playbackRateSlider_ = playbackRateEdit_ = nullptr;
+    playbackRateSupport_ = pitchLabel_ = pitchSlider_ = pitchEdit_ = nullptr;
+    pitchSupport_ = expressivenessLabel_ = expressivenessSlider_ = nullptr;
+    expressivenessEdit_ = expressivenessHelp_ = previewVoiceButton_ = nullptr;
+    restoreVoiceBaselineButton_ = streamingOutputGroup_ = nullptr;
+    codecChunkFramesLabel_ = codecChunkFramesEdit_ = codecChunkFramesHelp_ = nullptr;
+    playbackPrebufferLabel_ = playbackPrebufferEdit_ = playbackPrebufferHelp_ = nullptr;
+    longTextSegmentationGroup_ = nullptr;
+    segmentationMinCharsLabel_ = segmentationMinCharsEdit_ = nullptr;
+    segmentationMinCharsHelp_ = segmentationTargetCharsLabel_ = nullptr;
+    segmentationTargetCharsEdit_ = segmentationTargetCharsHelp_ = nullptr;
+    segmentationSoftMaxCharsLabel_ = segmentationSoftMaxCharsEdit_ = nullptr;
+    segmentationSoftMaxCharsHelp_ = segmentationTailMergeMaxCharsLabel_ = nullptr;
+    segmentationTailMergeMaxCharsEdit_ = segmentationTailMergeMaxCharsHelp_ = nullptr;
+    advancedGenerationGroup_ = nullptr;
+    temperatureLabel_ = temperatureEdit_ = temperatureHelp_ = nullptr;
+    topKLabel_ = topKEdit_ = topKHelp_ = topPLabel_ = topPEdit_ = topPHelp_ = nullptr;
+    repetitionPenaltyLabel_ = repetitionPenaltyEdit_ = repetitionPenaltyHelp_ = nullptr;
+    seedModeLabel_ = seedModeCombo_ = seedLabel_ = seedEdit_ = seedHelp_ = nullptr;
+    subtalkerTemperatureLabel_ = subtalkerTemperatureEdit_ = nullptr;
+    subtalkerTemperatureHelp_ = subtalkerTopKLabel_ = subtalkerTopKEdit_ = nullptr;
+    subtalkerTopKHelp_ = subtalkerTopPLabel_ = subtalkerTopPEdit_ = nullptr;
+    subtalkerTopPHelp_ = nullptr;
     saveButton_ = reloadButton_ = resetButton_ = nullptr;
     controlFont_ = nullptr;
     dialogueModels_.clear();
@@ -270,7 +409,7 @@ void CharacterTuningWindow::SetOllamaModels(
     std::wstring_view error) noexcept
 {
     PopulateDialogueModels(models);
-    std::wstring status = error.empty() ? L"Connected" : L"Error";
+    std::wstring status = error.empty() ? L"已连接" : L"错误";
     if (!error.empty())
     {
         status += L": ";
@@ -287,7 +426,7 @@ void CharacterTuningWindow::SetTtsModels(
     PopulateTtsModels(models);
     if (!error.empty())
     {
-        std::wstring message = L"Error: ";
+        std::wstring message = L"错误: ";
         message += error;
         SetWindowTextW(ttsStatusValue_, message.c_str());
     }
@@ -298,6 +437,7 @@ void CharacterTuningWindow::SetTtsRuntimeStatus(
     const std::filesystem::path& effectiveModel,
     std::wstring_view diagnostic) noexcept
 {
+    ttsRuntimeStatus_ = status;
     std::wstring statusValue = StatusText(status);
     if (!diagnostic.empty())
     {
@@ -307,15 +447,23 @@ void CharacterTuningWindow::SetTtsRuntimeStatus(
     SetWindowTextW(ttsStatusValue_, statusValue.c_str());
     SetWindowTextW(
         ttsEffectiveValue_,
-        effectiveModel.empty() ? L"None" : effectiveModel.filename().c_str());
+        effectiveModel.empty() ? L"无" : effectiveModel.filename().c_str());
+    UpdateVoiceAvailability();
 }
 
 void CharacterTuningWindow::SetTtsValidationError(
     std::wstring_view diagnostic) noexcept
 {
-    std::wstring statusValue = L"Error: ";
+    std::wstring statusValue = L"错误: ";
     statusValue += diagnostic;
     SetWindowTextW(ttsStatusValue_, statusValue.c_str());
+}
+
+void CharacterTuningWindow::SetPlaybackCapabilities(
+    PcmPlayer::Capabilities capabilities) noexcept
+{
+    playbackCapabilities_ = capabilities;
+    UpdateVoiceAvailability();
 }
 
 #define SET_CALLBACK(name, member, type) \
@@ -327,6 +475,7 @@ SET_CALLBACK(SetVoiceChangedCallback, voiceChangedCallback_, VoiceChangedCallbac
 SET_CALLBACK(SetRefreshOllamaCallback, refreshOllamaCallback_, ActionCallback)
 SET_CALLBACK(SetRefreshTtsCallback, refreshTtsCallback_, ActionCallback)
 SET_CALLBACK(SetApplyVoiceModelCallback, applyVoiceModelCallback_, ActionCallback)
+SET_CALLBACK(SetPreviewVoiceCallback, previewVoiceCallback_, ActionCallback)
 SET_CALLBACK(SetResumeRuntimeCallback, resumeRuntimeCallback_, ActionCallback)
 SET_CALLBACK(SetSaveCallback, saveCallback_, ActionCallback)
 SET_CALLBACK(SetReloadCallback, reloadCallback_, ActionCallback)
@@ -397,6 +546,14 @@ LRESULT CharacterTuningWindow::HandleMessage(
     case WM_SIZE:
         LayoutControls(static_cast<int>(LOWORD(lParam)), static_cast<int>(HIWORD(lParam)));
         return 0;
+    case WM_GETMINMAXINFO:
+    {
+        auto* limits = reinterpret_cast<MINMAXINFO*>(lParam);
+        const unsigned int dpi = GetDpiForWindow(windowHandle_);
+        limits->ptMinTrackSize.x = Dip(1040, dpi);
+        limits->ptMinTrackSize.y = Dip(1080, dpi);
+        return 0;
+    }
     case WM_DPICHANGED:
     {
         const auto* rectangle = reinterpret_cast<RECT*>(lParam);
@@ -458,10 +615,42 @@ LRESULT CharacterTuningWindow::HandleMessage(
             {
                 config_.voice.modelDir = ttsModels_[static_cast<std::size_t>(index)].modelDir;
                 UpdateVoiceSelectionText();
+                UpdateVoiceAvailability();
                 if (voiceChangedCallback_)
                 {
                     voiceChangedCallback_(config_.voice);
                 }
+            }
+            return 0;
+        }
+        if (id == CustomVoiceSpeakerComboId && notification == CBN_SELCHANGE)
+        {
+            const int index = static_cast<int>(SendMessageW(
+                customVoiceSpeakerCombo_, CB_GETCURSEL, 0, 0));
+            if (index >= 0)
+            {
+                wchar_t speaker[128]{};
+                SendMessageW(
+                    customVoiceSpeakerCombo_,
+                    CB_GETLBTEXT,
+                    index,
+                    reinterpret_cast<LPARAM>(speaker));
+                config_.voice.customVoiceSpeaker = speaker;
+                NotifyVoiceChanged();
+            }
+            return 0;
+        }
+        if (id == SeedModeComboId && notification == CBN_SELCHANGE)
+        {
+            const int index = static_cast<int>(SendMessageW(
+                seedModeCombo_, CB_GETCURSEL, 0, 0));
+            if (index >= 0)
+            {
+                config_.voice.seedMode = index == 0
+                    ? VoiceRuntimeConfig::SeedMode::Fixed
+                    : VoiceRuntimeConfig::SeedMode::Random;
+                UpdateVoiceAvailability();
+                NotifyVoiceChanged();
             }
             return 0;
         }
@@ -485,11 +674,14 @@ LRESULT CharacterTuningWindow::HandleMessage(
         {
             config_.voice.enabled = SendMessageW(
                 ttsEnabledCheck_, BM_GETCHECK, 0, 0) == BST_CHECKED;
-            if (voiceChangedCallback_) voiceChangedCallback_(config_.voice);
+            UpdateVoiceAvailability();
+            NotifyVoiceChanged();
         }
         else if (id == RefreshOllamaButtonId && refreshOllamaCallback_) refreshOllamaCallback_();
         else if (id == RefreshTtsButtonId && refreshTtsCallback_) refreshTtsCallback_();
         else if (id == ApplyVoiceButtonId && applyVoiceModelCallback_) applyVoiceModelCallback_();
+        else if (id == PreviewVoiceButtonId && previewVoiceCallback_) previewVoiceCallback_();
+        else if (id == RestoreVoiceBaselineButtonId) RestoreVerifiedVoiceBaseline();
         else if (id == ResumeRuntimeButtonId && resumeRuntimeCallback_) resumeRuntimeCallback_();
         else if (id == SaveButtonId && saveCallback_) saveCallback_();
         else if (id == ReloadButtonId && reloadCallback_) reloadCallback_();
@@ -511,65 +703,192 @@ void CharacterTuningWindow::CreateControls()
     TCITEMW tab{};
     tab.mask = TCIF_TEXT;
     std::array<wchar_t*, 3> names{
-        const_cast<wchar_t*>(L"Character"),
-        const_cast<wchar_t*>(L"Dialogue AI"),
-        const_cast<wchar_t*>(L"Voice / TTS")};
+        const_cast<wchar_t*>(L"角色"),
+        const_cast<wchar_t*>(L"对话 AI"),
+        const_cast<wchar_t*>(L"语音 / TTS")};
     for (int index = 0; index < static_cast<int>(names.size()); ++index)
     {
         tab.pszText = names[static_cast<std::size_t>(index)];
         TabCtrl_InsertItem(tabControl_, index, &tab);
     }
 
-    placementGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Character Placement", BS_GROUPBOX, 0);
-    positionXLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Position X", SS_LEFT, 0);
+    placementGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"角色位置", BS_GROUPBOX, 0);
+    positionXLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"水平位置 X", SS_LEFT, 0);
     positionXSlider_ = CreateControl(instance_, windowHandle_, 0, TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, PositionXSliderId);
     positionXEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, PositionXEditId);
-    positionYLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Position Y", SS_LEFT, 0);
+    positionYLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"垂直位置 Y", SS_LEFT, 0);
     positionYSlider_ = CreateControl(instance_, windowHandle_, 0, TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, PositionYSliderId);
     positionYEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, PositionYEditId);
-    scaleLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Scale", SS_LEFT, 0);
+    scaleLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"缩放", SS_LEFT, 0);
     scaleSlider_ = CreateControl(instance_, windowHandle_, 0, TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, ScaleSliderId);
     scaleEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, ScaleEditId);
-    previewGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Character Preview", BS_GROUPBOX, 0);
-    idleButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Idle", BS_PUSHBUTTON | WS_TABSTOP, IdleButtonId);
-    thinkingButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Thinking", BS_PUSHBUTTON | WS_TABSTOP, ThinkingButtonId);
-    smileButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Smile", BS_PUSHBUTTON | WS_TABSTOP, SmileButtonId);
-    happyButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Happy", BS_PUSHBUTTON | WS_TABSTOP, HappyButtonId);
-    shyButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Shy", BS_PUSHBUTTON | WS_TABSTOP, ShyButtonId);
-    surprisedButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Surprised", BS_PUSHBUTTON | WS_TABSTOP, SurprisedButtonId);
-    resumeRuntimeButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Resume Runtime", BS_PUSHBUTTON | WS_TABSTOP, ResumeRuntimeButtonId);
+    previewGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"表情预览", BS_GROUPBOX, 0);
+    idleButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"待机", BS_PUSHBUTTON | WS_TABSTOP, IdleButtonId);
+    thinkingButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"思考", BS_PUSHBUTTON | WS_TABSTOP, ThinkingButtonId);
+    smileButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"微笑", BS_PUSHBUTTON | WS_TABSTOP, SmileButtonId);
+    happyButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"开心", BS_PUSHBUTTON | WS_TABSTOP, HappyButtonId);
+    shyButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"害羞", BS_PUSHBUTTON | WS_TABSTOP, ShyButtonId);
+    surprisedButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"惊讶", BS_PUSHBUTTON | WS_TABSTOP, SurprisedButtonId);
+    resumeRuntimeButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"恢复自动状态", BS_PUSHBUTTON | WS_TABSTOP, ResumeRuntimeButtonId);
 
-    dialogueProviderLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Provider:", SS_LEFT, 0);
+    dialogueProviderLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"对话引擎：", SS_LEFT, 0);
     dialogueProviderValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Ollama", SS_LEFT, 0);
-    dialogueEndpointLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Endpoint:", SS_LEFT, 0);
+    dialogueEndpointLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"服务地址：", SS_LEFT, 0);
     dialogueEndpointValue_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_LEFT | ES_AUTOHSCROLL | ES_READONLY, 0);
-    dialogueModelLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Model:", SS_LEFT, 0);
+    dialogueModelLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"对话模型：", SS_LEFT, 0);
     dialogueModelCombo_ = CreateControl(instance_, windowHandle_, 0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, DialogueModelComboId);
-    refreshOllamaButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Refresh Models", BS_PUSHBUTTON | WS_TABSTOP, RefreshOllamaButtonId);
-    dialogueStatusLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Status:", SS_LEFT, 0);
-    dialogueStatusValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Not Checked", SS_LEFT, 0);
-    dialogueEffectiveLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Current Effective Model:", SS_LEFT, 0);
+    refreshOllamaButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"刷新模型", BS_PUSHBUTTON | WS_TABSTOP, RefreshOllamaButtonId);
+    dialogueStatusLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"状态：", SS_LEFT, 0);
+    dialogueStatusValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"未检查", SS_LEFT, 0);
+    dialogueEffectiveLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"当前对话模型：", SS_LEFT, 0);
     dialogueEffectiveValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"", SS_LEFT, 0);
 
-    ttsEnabledCheck_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"TTS Enabled", BS_AUTOCHECKBOX | WS_TABSTOP, TtsEnabledCheckId);
-    ttsEngineLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Engine:", SS_LEFT, 0);
+    voiceSetupGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"语音模型", BS_GROUPBOX, 0);
+    ttsEnabledCheck_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"启用语音", BS_AUTOCHECKBOX | WS_TABSTOP, TtsEnabledCheckId);
+    ttsEngineLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"语音引擎：", SS_LEFT, 0);
     ttsEngineValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Qwen3-TTS", SS_LEFT, 0);
-    ttsModelLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Model:", SS_LEFT, 0);
+    ttsModelLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"语音模型：", SS_LEFT, 0);
     ttsModelCombo_ = CreateControl(instance_, windowHandle_, 0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, TtsModelComboId);
-    ttsSelectedLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Selected:", SS_LEFT, 0);
+    ttsSelectedLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"已选择模型：", SS_LEFT, 0);
     ttsSelectedValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"", SS_LEFT, 0);
-    voiceProfileLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Voice Profile:", SS_LEFT, 0);
+    voiceProfileLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"音色：", SS_LEFT, 0);
     voiceProfileCombo_ = CreateControl(instance_, windowHandle_, 0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, VoiceProfileComboId);
-    refreshTtsButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Refresh Models", BS_PUSHBUTTON | WS_TABSTOP, RefreshTtsButtonId);
-    applyVoiceButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Apply Voice Model", BS_PUSHBUTTON | WS_TABSTOP, ApplyVoiceButtonId);
-    ttsStatusLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Status:", SS_LEFT, 0);
-    ttsStatusValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Not Started", SS_LEFT, 0);
-    ttsEffectiveLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Running:", SS_LEFT, 0);
-    ttsEffectiveValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"None", SS_LEFT, 0);
+    customVoiceSpeakerLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"预置声线：", SS_LEFT, 0);
+    customVoiceSpeakerCombo_ = CreateControl(instance_, windowHandle_, 0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, CustomVoiceSpeakerComboId);
+    customVoiceInstructLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"风格指令：", SS_LEFT, 0);
+    customVoiceInstructEdit_ = CreateControl(
+        instance_,
+        windowHandle_,
+        WS_EX_CLIENTEDGE,
+        L"EDIT",
+        L"",
+        ES_LEFT | ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN
+            | WS_VSCROLL | WS_TABSTOP,
+        CustomVoiceInstructEditId);
+    SendMessageW(customVoiceInstructEdit_, EM_SETLIMITTEXT, 4096, 0);
+    refreshTtsButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"刷新模型", BS_PUSHBUTTON | WS_TABSTOP, RefreshTtsButtonId);
+    applyVoiceButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"应用语音模型", BS_PUSHBUTTON | WS_TABSTOP, ApplyVoiceButtonId);
+    ttsStatusLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"状态：", SS_LEFT, 0);
+    ttsStatusValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"未启动", SS_LEFT, 0);
+    ttsEffectiveLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"当前运行模型：", SS_LEFT, 0);
+    ttsEffectiveValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"无", SS_LEFT, 0);
 
-    saveButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Save", BS_PUSHBUTTON | WS_TABSTOP, SaveButtonId);
-    reloadButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Reload", BS_PUSHBUTTON | WS_TABSTOP, ReloadButtonId);
-    resetButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Reset", BS_PUSHBUTTON | WS_TABSTOP, ResetButtonId);
+    voiceEffectsGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"声音效果", BS_GROUPBOX, 0);
+    volumeLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"音量（%）", SS_LEFT, 0);
+    volumeSlider_ = CreateControl(instance_, windowHandle_, 0, TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, VolumeSliderId);
+    volumeEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, VolumeEditId);
+    playbackRateLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"语速（x）", SS_LEFT, 0);
+    playbackRateSlider_ = CreateControl(instance_, windowHandle_, 0, TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, PlaybackRateSliderId);
+    playbackRateEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, PlaybackRateEditId);
+    playbackRateSupport_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"不支持", SS_LEFT, 0);
+    pitchLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"音调（半音）", SS_LEFT, 0);
+    pitchSlider_ = CreateControl(instance_, windowHandle_, 0, TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, PitchSliderId);
+    pitchEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, PitchEditId);
+    pitchSupport_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"不支持", SS_LEFT, 0);
+    expressivenessLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"表现力", SS_LEFT, 0);
+    expressivenessSlider_ = CreateControl(instance_, windowHandle_, 0, TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, ExpressivenessSliderId);
+    expressivenessEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, ExpressivenessEditId);
+    expressivenessHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"低值更稳定、克制；高值变化更多、随机性更强。建议 0.60～1.20。", SS_LEFT, 0);
+    previewVoiceButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"试听当前设置", BS_PUSHBUTTON | WS_TABSTOP, PreviewVoiceButtonId);
+    restoreVoiceBaselineButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"恢复已验收基线", BS_PUSHBUTTON | WS_TABSTOP, RestoreVoiceBaselineButtonId);
+
+    streamingOutputGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"流式输出", BS_GROUPBOX, 0);
+    codecChunkFramesLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Codec Chunk Frames", SS_LEFT, 0);
+    codecChunkFramesEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, CodecChunkFramesEditId);
+    codecChunkFramesHelp_ = CreateControl(
+        instance_,
+        windowHandle_,
+        0,
+        L"STATIC",
+        L"Streaming Codec 每次累计解码的 codec frame 数。\r\n"
+        L"较小首包更快；较大通常更抗生成抖动，但可能增加首包延迟。\r\n"
+        L"建议先尝试 8～12。",
+        SS_LEFT,
+        0);
+    playbackPrebufferLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"播放预缓冲 (ms)", SS_LEFT, 0);
+    playbackPrebufferEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, PlaybackPrebufferEditId);
+    playbackPrebufferHelp_ = CreateControl(
+        instance_,
+        windowHandle_,
+        0,
+        L"STATIC",
+        L"开始播放前累计的 PCM 时长。\r\n"
+        L"增加可提高对生成抖动的容忍度，但会增加首次开口延迟。\r\n"
+        L"0 = 关闭预缓冲。\r\n"
+        L"Codec Chunk Frames=12 时建议测试 1200～1600 ms。",
+        SS_LEFT,
+        0);
+
+    longTextSegmentationGroup_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"长文本分段", BS_GROUPBOX, 0);
+    segmentationMinCharsLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"最小分段字数", SS_LEFT, 0);
+    segmentationMinCharsEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        SegmentationMinCharsEditId);
+    segmentationMinCharsHelp_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC",
+        L"达到该长度后开始优先寻找自然分段边界。", SS_LEFT, 0);
+    segmentationTargetCharsLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"目标分段字数", SS_LEFT, 0);
+    segmentationTargetCharsEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        SegmentationTargetCharsEditId);
+    segmentationTargetCharsHelp_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC",
+        L"最希望形成的单段长度。", SS_LEFT, 0);
+    segmentationSoftMaxCharsLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"软最大字数", SS_LEFT, 0);
+    segmentationSoftMaxCharsEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        SegmentationSoftMaxCharsEditId);
+    segmentationSoftMaxCharsHelp_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC",
+        L"超过目标后继续寻找边界，但通常不希望超过该长度。", SS_LEFT, 0);
+    segmentationTailMergeMaxCharsLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"短尾合并最大字数", SS_LEFT, 0);
+    segmentationTailMergeMaxCharsEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        SegmentationTailMergeMaxCharsEditId);
+    segmentationTailMergeMaxCharsHelp_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC",
+        L"最后剩余很短时，允许与上一段合并后的最大长度。", SS_LEFT, 0);
+
+    advancedGenerationGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"Sampling", BS_GROUPBOX, 0);
+    temperatureLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Temperature", SS_LEFT, 0);
+    temperatureEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, TemperatureEditId);
+    temperatureHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"控制生成随机性，并与“表现力”双向同步。", SS_LEFT, 0);
+    topKLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Top-K", SS_LEFT, 0);
+    topKEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, TopKEditId);
+    topKHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"每步只从概率最高的 K 个候选中采样。", SS_LEFT, 0);
+    topPLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Top-P", SS_LEFT, 0);
+    topPEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, TopPEditId);
+    topPHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"限制累计概率候选范围。", SS_LEFT, 0);
+    repetitionPenaltyLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"重复抑制", SS_LEFT, 0);
+    repetitionPenaltyEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, RepetitionPenaltyEditId);
+    repetitionPenaltyHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"较高值会更强地抑制重复。", SS_LEFT, 0);
+    seedModeLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Seed Mode", SS_LEFT, 0);
+    seedModeCombo_ = CreateControl(instance_, windowHandle_, 0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, SeedModeComboId);
+    seedLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Fixed Seed", SS_LEFT, 0);
+    seedEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, SeedEditId);
+    seedHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Random 时每次 Speak 解析一次新 seed。", SS_LEFT, 0);
+    subtalkerTemperatureLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Subtalker Temp", SS_LEFT, 0);
+    subtalkerTemperatureEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, SubtalkerTemperatureEditId);
+    subtalkerTemperatureHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Code Predictor 采样温度。", SS_LEFT, 0);
+    subtalkerTopKLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Subtalker Top-K", SS_LEFT, 0);
+    subtalkerTopKEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, SubtalkerTopKEditId);
+    subtalkerTopKHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Code Predictor Top-K。", SS_LEFT, 0);
+    subtalkerTopPLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Subtalker Top-P", SS_LEFT, 0);
+    subtalkerTopPEdit_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP, SubtalkerTopPEditId);
+    subtalkerTopPHelp_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Code Predictor Top-P。", SS_LEFT, 0);
+
+    saveButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"保存", BS_PUSHBUTTON | WS_TABSTOP, SaveButtonId);
+    reloadButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"重新加载", BS_PUSHBUTTON | WS_TABSTOP, ReloadButtonId);
+    resetButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"恢复默认", BS_PUSHBUTTON | WS_TABSTOP, ResetButtonId);
 
     controlFont_ = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     EnumChildWindows(
@@ -583,6 +902,19 @@ void CharacterTuningWindow::CreateControls()
     SendMessageW(positionXSlider_, TBM_SETTICFREQ, 256, 0);
     SendMessageW(positionYSlider_, TBM_SETTICFREQ, 160, 0);
     SendMessageW(scaleSlider_, TBM_SETTICFREQ, 10, 0);
+    SendMessageW(volumeSlider_, TBM_SETRANGE, TRUE, MAKELPARAM(0, 150));
+    SendMessageW(volumeSlider_, TBM_SETTICFREQ, 10, 0);
+    SendMessageW(playbackRateSlider_, TBM_SETRANGE, TRUE, MAKELPARAM(75, 125));
+    SendMessageW(playbackRateSlider_, TBM_SETTICFREQ, 5, 0);
+    SendMessageW(pitchSlider_, TBM_SETRANGEMIN, TRUE, -40);
+    SendMessageW(pitchSlider_, TBM_SETRANGEMAX, TRUE, 40);
+    SendMessageW(pitchSlider_, TBM_SETTICFREQ, 10, 0);
+    SendMessageW(expressivenessSlider_, TBM_SETRANGE, TRUE, MAKELPARAM(10, 200));
+    SendMessageW(expressivenessSlider_, TBM_SETTICFREQ, 10, 0);
+    SendMessageW(seedModeCombo_, CB_ADDSTRING, 0,
+        reinterpret_cast<LPARAM>(L"Fixed"));
+    SendMessageW(seedModeCombo_, CB_ADDSTRING, 0,
+        reinterpret_cast<LPARAM>(L"Random"));
     SendMessageW(voiceProfileCombo_, CB_ADDSTRING, 0,
         reinterpret_cast<LPARAM>(config_.voice.voiceProfile.displayName.c_str()));
     SendMessageW(voiceProfileCombo_, CB_SETCURSEL, 0, 0);
@@ -656,15 +988,205 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
     placePair(dialogueStatusLabel_, dialogueStatusValue_, top + (row + gap) * 4);
     placePair(dialogueEffectiveLabel_, dialogueEffectiveValue_, top + (row + gap) * 5);
 
-    MoveWindow(ttsEnabledCheck_, left, top, Dip(160, dpi), row, TRUE);
-    placePair(ttsEngineLabel_, ttsEngineValue_, top + (row + gap));
-    placePair(ttsModelLabel_, ttsModelCombo_, top + (row + gap) * 2, Dip(180, dpi));
-    placePair(ttsSelectedLabel_, ttsSelectedValue_, top + (row + gap) * 3);
-    placePair(voiceProfileLabel_, voiceProfileCombo_, top + (row + gap) * 4, Dip(150, dpi));
-    MoveWindow(refreshTtsButton_, fieldLeft, top + (row + gap) * 5, Dip(140, dpi), buttonHeight, TRUE);
-    MoveWindow(applyVoiceButton_, fieldLeft + Dip(148, dpi), top + (row + gap) * 5, Dip(170, dpi), buttonHeight, TRUE);
-    placePair(ttsStatusLabel_, ttsStatusValue_, top + (row + gap) * 6);
-    placePair(ttsEffectiveLabel_, ttsEffectiveValue_, top + (row + gap) * 7);
+    const int setupHeight = Dip(330, dpi);
+    MoveWindow(voiceSetupGroup_, left, top, pageWidth, setupHeight, TRUE);
+    const int setupInnerLeft = left + Dip(14, dpi);
+    const int setupInnerTop = top + Dip(24, dpi);
+    const int setupInnerWidth = pageWidth - Dip(28, dpi);
+    const int setupColumnGap = Dip(24, dpi);
+    const int setupLeftWidth = (setupInnerWidth - setupColumnGap) * 2 / 3;
+    const int setupRightLeft = setupInnerLeft + setupLeftWidth + setupColumnGap;
+    const int compactGap = Dip(3, dpi);
+    const int setupLabelWidth = Dip(100, dpi);
+    const int setupValueLeft = setupInnerLeft + setupLabelWidth;
+    const int setupValueWidth = setupLeftWidth - setupLabelWidth;
+    auto placeSetupPair = [&](HWND label, HWND value, int y, int valueHeight = 0)
+    {
+        MoveWindow(label, setupInnerLeft, y + Dip(5, dpi), setupLabelWidth - gap, row, TRUE);
+        MoveWindow(value, setupValueLeft, y, setupValueWidth,
+            valueHeight == 0 ? row : valueHeight, TRUE);
+    };
+    MoveWindow(ttsEnabledCheck_, setupInnerLeft, setupInnerTop, Dip(130, dpi), row, TRUE);
+    placeSetupPair(ttsEngineLabel_, ttsEngineValue_, setupInnerTop + (row + compactGap));
+    placeSetupPair(ttsModelLabel_, ttsModelCombo_, setupInnerTop + (row + compactGap) * 2, Dip(170, dpi));
+    placeSetupPair(ttsSelectedLabel_, ttsSelectedValue_, setupInnerTop + (row + compactGap) * 3);
+    placeSetupPair(voiceProfileLabel_, voiceProfileCombo_, setupInnerTop + (row + compactGap) * 4, Dip(140, dpi));
+    placeSetupPair(customVoiceSpeakerLabel_, customVoiceSpeakerCombo_,
+        setupInnerTop + (row + compactGap) * 5, Dip(180, dpi));
+    placeSetupPair(customVoiceInstructLabel_, customVoiceInstructEdit_,
+        setupInnerTop + (row + compactGap) * 6, Dip(56, dpi));
+    const int setupButtonsTop =
+        setupInnerTop + (row + compactGap) * 6 + Dip(64, dpi);
+    MoveWindow(refreshTtsButton_, setupInnerLeft, setupButtonsTop, Dip(115, dpi), buttonHeight, TRUE);
+    MoveWindow(applyVoiceButton_, setupInnerLeft + Dip(123, dpi), setupButtonsTop, Dip(145, dpi), buttonHeight, TRUE);
+    MoveWindow(ttsStatusLabel_, setupRightLeft, setupInnerTop, Dip(95, dpi), row, TRUE);
+    MoveWindow(ttsStatusValue_, setupRightLeft, setupInnerTop + row,
+        setupInnerWidth - setupLeftWidth - setupColumnGap, Dip(58, dpi), TRUE);
+    MoveWindow(ttsEffectiveLabel_, setupRightLeft,
+        setupInnerTop + Dip(94, dpi), Dip(130, dpi), row, TRUE);
+    MoveWindow(ttsEffectiveValue_, setupRightLeft,
+        setupInnerTop + Dip(122, dpi),
+        setupInnerWidth - setupLeftWidth - setupColumnGap, Dip(50, dpi), TRUE);
+
+    const int lowerTop = top + setupHeight + gap;
+    const int lowerHeight = std::max(
+        Dip(300, dpi),
+        footerTop - margin - lowerTop - gap);
+    const int lowerColumnWidth = (pageWidth - gap) / 2;
+    const int advancedLeft = left + lowerColumnWidth + gap;
+    const int segmentationHeight = Dip(178, dpi);
+    const int upperLowerHeight = std::max(
+        Dip(413, dpi),
+        lowerHeight - segmentationHeight - gap);
+    const int voiceEffectsHeight = Dip(265, dpi);
+    MoveWindow(voiceEffectsGroup_, left, lowerTop, lowerColumnWidth, voiceEffectsHeight, TRUE);
+    const int streamingTop = lowerTop + voiceEffectsHeight + gap;
+    MoveWindow(streamingOutputGroup_, left, streamingTop, lowerColumnWidth,
+        std::max(1, upperLowerHeight - voiceEffectsHeight - gap), TRUE);
+    MoveWindow(advancedGenerationGroup_, advancedLeft, lowerTop,
+        pageWidth - lowerColumnWidth - gap, upperLowerHeight, TRUE);
+    const int segmentationTop = lowerTop + upperLowerHeight + gap;
+    MoveWindow(longTextSegmentationGroup_, left, segmentationTop,
+        pageWidth, segmentationHeight, TRUE);
+
+    const int effectLeft = left + Dip(14, dpi);
+    const int effectTop = lowerTop + Dip(27, dpi);
+    const int effectWidth = lowerColumnWidth - Dip(28, dpi);
+    const int effectLabelWidth = Dip(88, dpi);
+    const int effectEditWidth = Dip(56, dpi);
+    const int supportWidth = Dip(48, dpi);
+    const int effectSliderLeft = effectLeft + effectLabelWidth;
+    const int effectEditLeft = effectLeft + effectWidth - effectEditWidth;
+    auto placeEffect = [&](HWND label, HWND slider, HWND edit, HWND support, int y)
+    {
+        const int sliderRight = support == nullptr
+            ? effectEditLeft - gap
+            : effectEditLeft - supportWidth - gap;
+        MoveWindow(label, effectLeft, y + Dip(5, dpi), effectLabelWidth - gap, row, TRUE);
+        MoveWindow(slider, effectSliderLeft, y,
+            std::max(1, sliderRight - effectSliderLeft), row, TRUE);
+        if (support != nullptr)
+        {
+            MoveWindow(support, sliderRight, y + Dip(5, dpi), supportWidth, row, TRUE);
+        }
+        MoveWindow(edit, effectEditLeft, y + Dip(2, dpi), effectEditWidth, row - Dip(3, dpi), TRUE);
+    };
+    placeEffect(volumeLabel_, volumeSlider_, volumeEdit_, nullptr, effectTop);
+    placeEffect(playbackRateLabel_, playbackRateSlider_, playbackRateEdit_,
+        playbackRateSupport_, effectTop + (row + gap));
+    placeEffect(pitchLabel_, pitchSlider_, pitchEdit_, pitchSupport_,
+        effectTop + (row + gap) * 2);
+    placeEffect(expressivenessLabel_, expressivenessSlider_, expressivenessEdit_, nullptr,
+        effectTop + (row + gap) * 3);
+    MoveWindow(expressivenessHelp_, effectLeft, effectTop + (row + gap) * 4,
+        effectWidth, Dip(38, dpi), TRUE);
+    const int effectButtonsTop = effectTop + (row + gap) * 5 + Dip(12, dpi);
+    const int effectButtonWidth = (effectWidth - gap) / 2;
+    MoveWindow(previewVoiceButton_, effectLeft, effectButtonsTop,
+        effectButtonWidth, buttonHeight, TRUE);
+    MoveWindow(restoreVoiceBaselineButton_, effectLeft + effectButtonWidth + gap,
+        effectButtonsTop, effectWidth - effectButtonWidth - gap, buttonHeight, TRUE);
+
+    const int streamingInnerLeft = left + Dip(14, dpi);
+    const int streamingInnerTop = streamingTop + Dip(25, dpi);
+    const int streamingColumnGap = gap;
+    const int streamingColumnWidth = (effectWidth - streamingColumnGap) / 2;
+    const int streamingRightLeft =
+        streamingInnerLeft + streamingColumnWidth + streamingColumnGap;
+    const int streamingLabelWidth = Dip(150, dpi);
+    MoveWindow(codecChunkFramesLabel_, streamingInnerLeft,
+        streamingInnerTop + Dip(5, dpi), streamingLabelWidth, row, TRUE);
+    MoveWindow(codecChunkFramesEdit_, streamingInnerLeft + streamingLabelWidth,
+        streamingInnerTop + Dip(2, dpi), Dip(64, dpi), row - Dip(3, dpi), TRUE);
+    MoveWindow(codecChunkFramesHelp_, streamingInnerLeft,
+        streamingInnerTop + row + Dip(2, dpi), streamingColumnWidth, Dip(88, dpi), TRUE);
+    MoveWindow(playbackPrebufferLabel_, streamingRightLeft,
+        streamingInnerTop + Dip(5, dpi), streamingLabelWidth, row, TRUE);
+    MoveWindow(playbackPrebufferEdit_, streamingRightLeft + streamingLabelWidth,
+        streamingInnerTop + Dip(2, dpi), Dip(64, dpi), row - Dip(3, dpi), TRUE);
+    MoveWindow(playbackPrebufferHelp_, streamingRightLeft,
+        streamingInnerTop + row + Dip(2, dpi), streamingColumnWidth, Dip(88, dpi), TRUE);
+
+    const int segmentationInnerLeft = left + Dip(14, dpi);
+    const int segmentationInnerTop = segmentationTop + Dip(25, dpi);
+    const int segmentationLabelWidth = Dip(170, dpi);
+    const int segmentationEditWidth = Dip(64, dpi);
+    const int segmentationHelpLeft = segmentationInnerLeft
+        + segmentationLabelWidth + segmentationEditWidth + gap;
+    const int segmentationHelpWidth = pageWidth - Dip(28, dpi)
+        - segmentationLabelWidth - segmentationEditWidth - gap;
+    auto placeSegmentation = [&](HWND label, HWND edit, HWND help, int y)
+    {
+        MoveWindow(label, segmentationInnerLeft, y + Dip(5, dpi),
+            segmentationLabelWidth, row, TRUE);
+        MoveWindow(edit, segmentationInnerLeft + segmentationLabelWidth,
+            y + Dip(2, dpi), segmentationEditWidth, row - Dip(3, dpi), TRUE);
+        MoveWindow(help, segmentationHelpLeft, y + Dip(5, dpi),
+            std::max(1, segmentationHelpWidth), row, TRUE);
+    };
+    placeSegmentation(
+        segmentationMinCharsLabel_,
+        segmentationMinCharsEdit_,
+        segmentationMinCharsHelp_,
+        segmentationInnerTop);
+    placeSegmentation(
+        segmentationTargetCharsLabel_,
+        segmentationTargetCharsEdit_,
+        segmentationTargetCharsHelp_,
+        segmentationInnerTop + (row + gap));
+    placeSegmentation(
+        segmentationSoftMaxCharsLabel_,
+        segmentationSoftMaxCharsEdit_,
+        segmentationSoftMaxCharsHelp_,
+        segmentationInnerTop + (row + gap) * 2);
+    placeSegmentation(
+        segmentationTailMergeMaxCharsLabel_,
+        segmentationTailMergeMaxCharsEdit_,
+        segmentationTailMergeMaxCharsHelp_,
+        segmentationInnerTop + (row + gap) * 3);
+
+    const int advancedInnerLeft = advancedLeft + Dip(14, dpi);
+    const int advancedTop = lowerTop + Dip(27, dpi);
+    const int advancedWidth = pageWidth - lowerColumnWidth - gap - Dip(28, dpi);
+    const int advancedLabelWidth = Dip(120, dpi);
+    const int advancedEditWidth = Dip(72, dpi);
+    auto placeAdvanced = [&](HWND label, HWND edit, HWND help, int y)
+    {
+        MoveWindow(label, advancedInnerLeft, y + Dip(5, dpi), advancedLabelWidth, row, TRUE);
+        MoveWindow(edit, advancedInnerLeft + advancedLabelWidth, y + Dip(2, dpi),
+            advancedEditWidth, row - Dip(3, dpi), TRUE);
+        MoveWindow(help, advancedInnerLeft + advancedLabelWidth + advancedEditWidth + gap,
+            y + Dip(5, dpi),
+            std::max(1, advancedWidth - advancedLabelWidth - advancedEditWidth - gap),
+            row, TRUE);
+    };
+    const int seedModeTop = advancedTop;
+    MoveWindow(seedModeLabel_, advancedInnerLeft, seedModeTop + Dip(5, dpi),
+        advancedLabelWidth, row, TRUE);
+    MoveWindow(seedModeCombo_, advancedInnerLeft + advancedLabelWidth, seedModeTop,
+        Dip(90, dpi), Dip(100, dpi), TRUE);
+    placeAdvanced(seedLabel_, seedEdit_, seedHelp_, advancedTop + (row + gap));
+    placeAdvanced(temperatureLabel_, temperatureEdit_, temperatureHelp_,
+        advancedTop + (row + gap) * 2);
+    placeAdvanced(topKLabel_, topKEdit_, topKHelp_, advancedTop + (row + gap) * 3);
+    placeAdvanced(topPLabel_, topPEdit_, topPHelp_, advancedTop + (row + gap) * 4);
+    placeAdvanced(repetitionPenaltyLabel_, repetitionPenaltyEdit_, repetitionPenaltyHelp_,
+        advancedTop + (row + gap) * 5);
+    placeAdvanced(
+        subtalkerTemperatureLabel_,
+        subtalkerTemperatureEdit_,
+        subtalkerTemperatureHelp_,
+        advancedTop + (row + gap) * 6);
+    placeAdvanced(
+        subtalkerTopKLabel_,
+        subtalkerTopKEdit_,
+        subtalkerTopKHelp_,
+        advancedTop + (row + gap) * 7);
+    placeAdvanced(
+        subtalkerTopPLabel_,
+        subtalkerTopPEdit_,
+        subtalkerTopPHelp_,
+        advancedTop + (row + gap) * 8);
 
     const int footerWidth = (contentWidth - gap * 2) / 3;
     MoveWindow(saveButton_, margin, footerTop, footerWidth, buttonHeight, TRUE);
@@ -723,7 +1245,9 @@ void CharacterTuningWindow::UpdateControlsFromConfig() noexcept
     SendMessageW(voiceProfileCombo_, CB_ADDSTRING, 0,
         reinterpret_cast<LPARAM>(config_.voice.voiceProfile.displayName.c_str()));
     SendMessageW(voiceProfileCombo_, CB_SETCURSEL, 0, 0);
+    UpdateVoiceTuningControls();
     updatingControls_ = false;
+    UpdateVoiceAvailability();
     UpdatePageVisibility();
 }
 
@@ -738,10 +1262,33 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
         dialogueEndpointValue_, dialogueModelLabel_, dialogueModelCombo_, refreshOllamaButton_,
         dialogueStatusLabel_, dialogueStatusValue_, dialogueEffectiveLabel_,
         dialogueEffectiveValue_}, selected == 1);
-    ShowControls({ttsEnabledCheck_, ttsEngineLabel_, ttsEngineValue_, ttsModelLabel_,
+    ShowControls({voiceSetupGroup_, ttsEnabledCheck_, ttsEngineLabel_, ttsEngineValue_, ttsModelLabel_,
         ttsModelCombo_, ttsSelectedLabel_, ttsSelectedValue_, voiceProfileLabel_,
-        voiceProfileCombo_, refreshTtsButton_, applyVoiceButton_, ttsStatusLabel_,
-        ttsStatusValue_, ttsEffectiveLabel_, ttsEffectiveValue_}, selected == 2);
+        voiceProfileCombo_, customVoiceSpeakerLabel_, customVoiceSpeakerCombo_,
+        customVoiceInstructLabel_, customVoiceInstructEdit_, refreshTtsButton_,
+        applyVoiceButton_, ttsStatusLabel_,
+        ttsStatusValue_, ttsEffectiveLabel_, ttsEffectiveValue_, voiceEffectsGroup_,
+        volumeLabel_, volumeSlider_, volumeEdit_, playbackRateLabel_, playbackRateSlider_,
+        playbackRateEdit_, playbackRateSupport_, pitchLabel_, pitchSlider_, pitchEdit_,
+        pitchSupport_, expressivenessLabel_, expressivenessSlider_, expressivenessEdit_,
+        expressivenessHelp_, previewVoiceButton_, restoreVoiceBaselineButton_,
+        streamingOutputGroup_, codecChunkFramesLabel_, codecChunkFramesEdit_,
+        codecChunkFramesHelp_, playbackPrebufferLabel_, playbackPrebufferEdit_,
+        playbackPrebufferHelp_,
+        longTextSegmentationGroup_, segmentationMinCharsLabel_,
+        segmentationMinCharsEdit_, segmentationMinCharsHelp_,
+        segmentationTargetCharsLabel_, segmentationTargetCharsEdit_,
+        segmentationTargetCharsHelp_, segmentationSoftMaxCharsLabel_,
+        segmentationSoftMaxCharsEdit_, segmentationSoftMaxCharsHelp_,
+        segmentationTailMergeMaxCharsLabel_, segmentationTailMergeMaxCharsEdit_,
+        segmentationTailMergeMaxCharsHelp_,
+        advancedGenerationGroup_, temperatureLabel_, temperatureEdit_, temperatureHelp_,
+        topKLabel_, topKEdit_, topKHelp_, topPLabel_, topPEdit_, topPHelp_,
+        repetitionPenaltyLabel_, repetitionPenaltyEdit_, repetitionPenaltyHelp_,
+        seedModeLabel_, seedModeCombo_, seedLabel_, seedEdit_, seedHelp_,
+        subtalkerTemperatureLabel_, subtalkerTemperatureEdit_, subtalkerTemperatureHelp_,
+        subtalkerTopKLabel_, subtalkerTopKEdit_, subtalkerTopKHelp_,
+        subtalkerTopPLabel_, subtalkerTopPEdit_, subtalkerTopPHelp_}, selected == 2);
 }
 
 void CharacterTuningWindow::PopulateDialogueModels(
@@ -793,14 +1340,138 @@ void CharacterTuningWindow::PopulateTtsModels(
     UpdateVoiceSelectionText();
 }
 
+void CharacterTuningWindow::PopulateCustomVoiceSpeakers() noexcept
+{
+    SendMessageW(customVoiceSpeakerCombo_, CB_RESETCONTENT, 0, 0);
+    int selected = -1;
+    for (std::size_t index = 0; index < CustomVoiceSpeakers.size(); ++index)
+    {
+        const wchar_t* speaker = CustomVoiceSpeakers[index];
+        SendMessageW(
+            customVoiceSpeakerCombo_,
+            CB_ADDSTRING,
+            0,
+            reinterpret_cast<LPARAM>(speaker));
+        if (_wcsicmp(speaker, config_.voice.customVoiceSpeaker.c_str()) == 0)
+        {
+            selected = static_cast<int>(index);
+        }
+    }
+    if (selected < 0 && !config_.voice.customVoiceSpeaker.empty())
+    {
+        selected = static_cast<int>(SendMessageW(
+            customVoiceSpeakerCombo_,
+            CB_ADDSTRING,
+            0,
+            reinterpret_cast<LPARAM>(
+                config_.voice.customVoiceSpeaker.c_str())));
+    }
+    SendMessageW(customVoiceSpeakerCombo_, CB_SETCURSEL, selected, 0);
+}
+
 void CharacterTuningWindow::UpdateVoiceSelectionText() noexcept
 {
-    std::wstring selected = L"None";
+    std::wstring selected = L"无";
     if (!config_.voice.modelDir.empty())
     {
         selected = config_.voice.modelDir.filename().wstring();
     }
     SetWindowTextW(ttsSelectedValue_, selected.c_str());
+}
+
+void CharacterTuningWindow::UpdateVoiceTuningControls() noexcept
+{
+    const VoiceRuntimeConfig& voice = config_.voice;
+    PopulateCustomVoiceSpeakers();
+    SetWindowTextW(customVoiceInstructEdit_, voice.customVoiceInstruct.c_str());
+    SendMessageW(volumeSlider_, TBM_SETPOS, TRUE, std::lround(voice.volume * 100.0f));
+    SetFloatText(volumeEdit_, voice.volume * 100.0f, 0);
+    SendMessageW(
+        playbackRateSlider_, TBM_SETPOS, TRUE, std::lround(voice.playbackRate * 100.0f));
+    SetFloatText(playbackRateEdit_, voice.playbackRate, 2);
+    SendMessageW(
+        pitchSlider_, TBM_SETPOS, TRUE, std::lround(voice.pitchSemitones * 10.0f));
+    SetFloatText(pitchEdit_, voice.pitchSemitones, 2);
+    SendMessageW(
+        expressivenessSlider_, TBM_SETPOS, TRUE, std::lround(voice.temperature * 100.0f));
+    SetFloatText(expressivenessEdit_, voice.temperature, 2);
+    SetFloatText(temperatureEdit_, voice.temperature, 2);
+    SetIntegerText(topKEdit_, static_cast<std::uint32_t>(voice.topK));
+    SetFloatText(topPEdit_, voice.topP, 2);
+    SetFloatText(repetitionPenaltyEdit_, voice.repetitionPenalty, 2);
+    SetFloatText(subtalkerTemperatureEdit_, voice.subtalkerTemperature, 2);
+    SetIntegerText(
+        subtalkerTopKEdit_,
+        static_cast<std::uint64_t>(voice.subtalkerTopK));
+    SetFloatText(subtalkerTopPEdit_, voice.subtalkerTopP, 2);
+    SetIntegerText(
+        codecChunkFramesEdit_,
+        static_cast<std::uint64_t>(voice.codecChunkFrames));
+    SetIntegerText(
+        playbackPrebufferEdit_,
+        static_cast<std::uint64_t>(voice.playbackPrebufferMs));
+    SetIntegerText(
+        segmentationMinCharsEdit_,
+        static_cast<std::uint64_t>(voice.segmentationMinChars));
+    SetIntegerText(
+        segmentationTargetCharsEdit_,
+        static_cast<std::uint64_t>(voice.segmentationTargetChars));
+    SetIntegerText(
+        segmentationSoftMaxCharsEdit_,
+        static_cast<std::uint64_t>(voice.segmentationSoftMaxChars));
+    SetIntegerText(
+        segmentationTailMergeMaxCharsEdit_,
+        static_cast<std::uint64_t>(voice.segmentationTailMergeMaxChars));
+    SendMessageW(
+        seedModeCombo_,
+        CB_SETCURSEL,
+        voice.seedMode == VoiceRuntimeConfig::SeedMode::Fixed ? 0 : 1,
+        0);
+    SetIntegerText(seedEdit_, static_cast<std::uint64_t>(voice.seed));
+}
+
+void CharacterTuningWindow::UpdateVoiceAvailability() noexcept
+{
+    const TtsModelKind modelKind =
+        TtsModelRegistry::GetModelKind(config_.voice.modelDir);
+    const bool isBaseVoiceClone =
+        modelKind == TtsModelKind::BaseVoiceClone;
+    const bool isCustomVoice = modelKind == TtsModelKind::CustomVoice;
+    EnableWindow(voiceProfileCombo_, isBaseVoiceClone);
+    EnableWindow(voiceProfileLabel_, isBaseVoiceClone);
+    EnableWindow(customVoiceSpeakerCombo_, isCustomVoice);
+    EnableWindow(customVoiceSpeakerLabel_, isCustomVoice);
+    EnableWindow(customVoiceInstructEdit_, isCustomVoice);
+    EnableWindow(customVoiceInstructLabel_, isCustomVoice);
+    const bool supportsRate = playbackCapabilities_.supportsPlaybackRate;
+    const bool supportsPitch = playbackCapabilities_.supportsPitch;
+    EnableWindow(playbackRateSlider_, supportsRate);
+    EnableWindow(playbackRateEdit_, supportsRate);
+    SetWindowTextW(playbackRateSupport_, supportsRate ? L"软件处理" : L"不可用");
+    EnableWindow(pitchSlider_, supportsPitch);
+    EnableWindow(pitchEdit_, supportsPitch);
+    SetWindowTextW(pitchSupport_, supportsPitch ? L"软件处理" : L"不可用");
+    EnableWindow(expressivenessSlider_, TRUE);
+    EnableWindow(expressivenessEdit_, TRUE);
+    EnableWindow(temperatureEdit_, TRUE);
+    EnableWindow(topKEdit_, TRUE);
+    EnableWindow(topPEdit_, TRUE);
+    EnableWindow(repetitionPenaltyEdit_, TRUE);
+    EnableWindow(subtalkerTemperatureEdit_, TRUE);
+    EnableWindow(subtalkerTopKEdit_, TRUE);
+    EnableWindow(subtalkerTopPEdit_, TRUE);
+    EnableWindow(codecChunkFramesEdit_, TRUE);
+    EnableWindow(playbackPrebufferEdit_, TRUE);
+    EnableWindow(segmentationMinCharsEdit_, TRUE);
+    EnableWindow(segmentationTargetCharsEdit_, TRUE);
+    EnableWindow(segmentationSoftMaxCharsEdit_, TRUE);
+    EnableWindow(segmentationTailMergeMaxCharsEdit_, TRUE);
+    EnableWindow(
+        seedEdit_,
+        config_.voice.seedMode == VoiceRuntimeConfig::SeedMode::Fixed);
+    EnableWindow(
+        previewVoiceButton_,
+        ttsRuntimeStatus_ == TtsRuntimeStatus::Ready && config_.voice.enabled);
 }
 
 void CharacterTuningWindow::HandleSliderChanged(HWND slider) noexcept
@@ -826,6 +1497,43 @@ void CharacterTuningWindow::HandleSliderChanged(HWND slider) noexcept
         placement.scale = static_cast<float>(SendMessageW(slider, TBM_GETPOS, 0, 0)) / 100.0f;
         SetFloatText(scaleEdit_, placement.scale, 2);
     }
+    else if (slider == volumeSlider_)
+    {
+        config_.voice.volume =
+            static_cast<float>(SendMessageW(slider, TBM_GETPOS, 0, 0)) / 100.0f;
+        SetFloatText(volumeEdit_, config_.voice.volume * 100.0f, 0);
+        updatingControls_ = false;
+        NotifyVoiceChanged();
+        return;
+    }
+    else if (slider == playbackRateSlider_)
+    {
+        config_.voice.playbackRate =
+            static_cast<float>(SendMessageW(slider, TBM_GETPOS, 0, 0)) / 100.0f;
+        SetFloatText(playbackRateEdit_, config_.voice.playbackRate, 2);
+        updatingControls_ = false;
+        NotifyVoiceChanged();
+        return;
+    }
+    else if (slider == pitchSlider_)
+    {
+        config_.voice.pitchSemitones =
+            static_cast<float>(SendMessageW(slider, TBM_GETPOS, 0, 0)) / 10.0f;
+        SetFloatText(pitchEdit_, config_.voice.pitchSemitones, 2);
+        updatingControls_ = false;
+        NotifyVoiceChanged();
+        return;
+    }
+    else if (slider == expressivenessSlider_)
+    {
+        config_.voice.temperature =
+            static_cast<float>(SendMessageW(slider, TBM_GETPOS, 0, 0)) / 100.0f;
+        SetFloatText(expressivenessEdit_, config_.voice.temperature, 2);
+        SetFloatText(temperatureEdit_, config_.voice.temperature, 2);
+        updatingControls_ = false;
+        NotifyVoiceChanged();
+        return;
+    }
     else
     {
         updatingControls_ = false;
@@ -839,6 +1547,233 @@ void CharacterTuningWindow::HandleEditChanged(int id) noexcept
 {
     if (updatingControls_)
     {
+        return;
+    }
+    if (id == CustomVoiceInstructEditId)
+    {
+        config_.voice.customVoiceInstruct =
+            GetControlText(customVoiceInstructEdit_);
+        NotifyVoiceChanged();
+        return;
+    }
+    if (id == VolumeEditId || id == PlaybackRateEditId || id == PitchEditId
+        || id == ExpressivenessEditId || id == TemperatureEditId
+        || id == TopKEditId || id == TopPEditId
+        || id == RepetitionPenaltyEditId || id == SeedEditId
+        || id == SubtalkerTemperatureEditId || id == SubtalkerTopKEditId
+        || id == SubtalkerTopPEditId || id == CodecChunkFramesEditId
+        || id == PlaybackPrebufferEditId || id == SegmentationMinCharsEditId
+        || id == SegmentationTargetCharsEditId
+        || id == SegmentationSoftMaxCharsEditId
+        || id == SegmentationTailMergeMaxCharsEditId)
+    {
+        float value = 0.0f;
+        if (id == SeedEditId)
+        {
+            std::int64_t seed = 0;
+            if (!TryReadNonNegativeInt64(seedEdit_, seed))
+            {
+                return;
+            }
+            config_.voice.seed = seed;
+            NotifyVoiceChanged();
+            return;
+        }
+        if (id == SegmentationMinCharsEditId
+            || id == SegmentationTargetCharsEditId
+            || id == SegmentationSoftMaxCharsEditId
+            || id == SegmentationTailMergeMaxCharsEditId)
+        {
+            std::uint32_t minChars = 0;
+            std::uint32_t targetChars = 0;
+            std::uint32_t softMaxChars = 0;
+            std::uint32_t tailMergeMaxChars = 0;
+            if (!TryReadUint32(segmentationMinCharsEdit_, minChars)
+                || !TryReadUint32(segmentationTargetCharsEdit_, targetChars)
+                || !TryReadUint32(segmentationSoftMaxCharsEdit_, softMaxChars)
+                || !TryReadUint32(
+                    segmentationTailMergeMaxCharsEdit_,
+                    tailMergeMaxChars)
+                || !VoiceRuntimeConfig::AreSegmentationSettingsValid(
+                    static_cast<int>(minChars),
+                    static_cast<int>(targetChars),
+                    static_cast<int>(softMaxChars),
+                    static_cast<int>(tailMergeMaxChars)))
+            {
+                return;
+            }
+            config_.voice.segmentationMinChars = static_cast<int>(minChars);
+            config_.voice.segmentationTargetChars = static_cast<int>(targetChars);
+            config_.voice.segmentationSoftMaxChars = static_cast<int>(softMaxChars);
+            config_.voice.segmentationTailMergeMaxChars =
+                static_cast<int>(tailMergeMaxChars);
+            NotifyVoiceChanged();
+            return;
+        }
+        if (id == TopKEditId || id == SubtalkerTopKEditId
+            || id == CodecChunkFramesEditId || id == PlaybackPrebufferEditId)
+        {
+            std::uint32_t integerValue = 0;
+            HWND edit = id == TopKEditId
+                ? topKEdit_
+                : (id == SubtalkerTopKEditId
+                    ? subtalkerTopKEdit_
+                    : (id == CodecChunkFramesEditId
+                        ? codecChunkFramesEdit_
+                        : playbackPrebufferEdit_));
+            if (!TryReadUint32(edit, integerValue))
+            {
+                return;
+            }
+            if (id == TopKEditId)
+            {
+                if (integerValue < static_cast<std::uint32_t>(VoiceRuntimeConfig::MinimumTopK)
+                    || integerValue > static_cast<std::uint32_t>(VoiceRuntimeConfig::MaximumTopK))
+                {
+                    return;
+                }
+                config_.voice.topK = static_cast<int>(integerValue);
+            }
+            else if (id == SubtalkerTopKEditId)
+            {
+                if (integerValue
+                        < static_cast<std::uint32_t>(
+                            VoiceRuntimeConfig::MinimumSubtalkerTopK)
+                    || integerValue
+                        > static_cast<std::uint32_t>(
+                            VoiceRuntimeConfig::MaximumSubtalkerTopK))
+                {
+                    return;
+                }
+                config_.voice.subtalkerTopK = static_cast<int>(integerValue);
+            }
+            else if (id == CodecChunkFramesEditId)
+            {
+                if (integerValue
+                        < static_cast<std::uint32_t>(
+                            VoiceRuntimeConfig::MinimumCodecChunkFrames)
+                    || integerValue
+                        > static_cast<std::uint32_t>(
+                            VoiceRuntimeConfig::MaximumCodecChunkFrames))
+                {
+                    return;
+                }
+                config_.voice.codecChunkFrames = static_cast<int>(integerValue);
+            }
+            else
+            {
+                if (integerValue
+                        > static_cast<std::uint32_t>(
+                            VoiceRuntimeConfig::MaximumPlaybackPrebufferMs))
+                {
+                    return;
+                }
+                config_.voice.playbackPrebufferMs = static_cast<int>(integerValue);
+            }
+            NotifyVoiceChanged();
+            return;
+        }
+
+        HWND edit = nullptr;
+        float minimum = 0.0f;
+        float maximum = 0.0f;
+        if (id == VolumeEditId)
+        {
+            edit = volumeEdit_;
+            minimum = VoiceRuntimeConfig::MinimumVolume * 100.0f;
+            maximum = VoiceRuntimeConfig::MaximumVolume * 100.0f;
+        }
+        else if (id == PlaybackRateEditId)
+        {
+            if (!playbackCapabilities_.supportsPlaybackRate) return;
+            edit = playbackRateEdit_;
+            minimum = VoiceRuntimeConfig::MinimumPlaybackRate;
+            maximum = VoiceRuntimeConfig::MaximumPlaybackRate;
+        }
+        else if (id == PitchEditId)
+        {
+            if (!playbackCapabilities_.supportsPitch) return;
+            edit = pitchEdit_;
+            minimum = VoiceRuntimeConfig::MinimumPitchSemitones;
+            maximum = VoiceRuntimeConfig::MaximumPitchSemitones;
+        }
+        else if (id == ExpressivenessEditId || id == TemperatureEditId)
+        {
+            edit = id == ExpressivenessEditId ? expressivenessEdit_ : temperatureEdit_;
+            minimum = VoiceRuntimeConfig::MinimumTemperature;
+            maximum = VoiceRuntimeConfig::MaximumTemperature;
+        }
+        else if (id == TopPEditId)
+        {
+            edit = topPEdit_;
+            minimum = VoiceRuntimeConfig::MinimumTopP;
+            maximum = VoiceRuntimeConfig::MaximumTopP;
+        }
+        else if (id == RepetitionPenaltyEditId)
+        {
+            edit = repetitionPenaltyEdit_;
+            minimum = VoiceRuntimeConfig::MinimumRepetitionPenalty;
+            maximum = VoiceRuntimeConfig::MaximumRepetitionPenalty;
+        }
+        else if (id == SubtalkerTemperatureEditId)
+        {
+            edit = subtalkerTemperatureEdit_;
+            minimum = VoiceRuntimeConfig::MinimumSubtalkerTemperature;
+            maximum = VoiceRuntimeConfig::MaximumSubtalkerTemperature;
+        }
+        else
+        {
+            edit = subtalkerTopPEdit_;
+            minimum = VoiceRuntimeConfig::MinimumSubtalkerTopP;
+            maximum = VoiceRuntimeConfig::MaximumSubtalkerTopP;
+        }
+        if (!TryReadFloat(edit, value) || value < minimum || value > maximum)
+        {
+            return;
+        }
+
+        updatingControls_ = true;
+        if (id == VolumeEditId)
+        {
+            config_.voice.volume = value / 100.0f;
+            SendMessageW(volumeSlider_, TBM_SETPOS, TRUE, std::lround(value));
+        }
+        else if (id == PlaybackRateEditId)
+        {
+            config_.voice.playbackRate = value;
+            SendMessageW(playbackRateSlider_, TBM_SETPOS, TRUE, std::lround(value * 100.0f));
+        }
+        else if (id == PitchEditId)
+        {
+            config_.voice.pitchSemitones = value;
+            SendMessageW(pitchSlider_, TBM_SETPOS, TRUE, std::lround(value * 10.0f));
+        }
+        else if (id == ExpressivenessEditId || id == TemperatureEditId)
+        {
+            config_.voice.temperature = value;
+            SendMessageW(
+                expressivenessSlider_, TBM_SETPOS, TRUE, std::lround(value * 100.0f));
+            SetFloatText(expressivenessEdit_, value, 2);
+            SetFloatText(temperatureEdit_, value, 2);
+        }
+        else if (id == TopPEditId)
+        {
+            config_.voice.topP = value;
+        }
+        else if (id == RepetitionPenaltyEditId)
+        {
+            config_.voice.repetitionPenalty = value;
+        }
+        else if (id == SubtalkerTemperatureEditId)
+        {
+            config_.voice.subtalkerTemperature = value;
+        }
+        else
+        {
+            config_.voice.subtalkerTopP = value;
+        }
+        updatingControls_ = false;
+        NotifyVoiceChanged();
         return;
     }
     HWND edit = nullptr;
@@ -889,6 +1824,19 @@ void CharacterTuningWindow::RestoreEditValue(int id) noexcept
     if (id == PositionXEditId) SetFloatText(positionXEdit_, config_.character.placement.x, 2);
     else if (id == PositionYEditId) SetFloatText(positionYEdit_, config_.character.placement.y, 2);
     else if (id == ScaleEditId) SetFloatText(scaleEdit_, config_.character.placement.scale, 2);
+    else if (id == VolumeEditId || id == PlaybackRateEditId || id == PitchEditId
+        || id == ExpressivenessEditId || id == TemperatureEditId
+        || id == TopKEditId || id == TopPEditId
+        || id == RepetitionPenaltyEditId || id == SeedEditId
+        || id == SubtalkerTemperatureEditId || id == SubtalkerTopKEditId
+        || id == SubtalkerTopPEditId || id == CodecChunkFramesEditId
+        || id == PlaybackPrebufferEditId || id == SegmentationMinCharsEditId
+        || id == SegmentationTargetCharsEditId
+        || id == SegmentationSoftMaxCharsEditId
+        || id == SegmentationTailMergeMaxCharsEditId)
+    {
+        UpdateVoiceTuningControls();
+    }
     updatingControls_ = false;
 }
 
@@ -898,4 +1846,45 @@ void CharacterTuningWindow::NotifyPlacementChanged() noexcept
     {
         placementChangedCallback_(config_.character.placement);
     }
+}
+
+void CharacterTuningWindow::NotifyVoiceChanged() noexcept
+{
+    config_.Validate();
+    if (voiceChangedCallback_)
+    {
+        voiceChangedCallback_(config_.voice);
+    }
+}
+
+void CharacterTuningWindow::RestoreVerifiedVoiceBaseline() noexcept
+{
+    VoiceRuntimeConfig& voice = config_.voice;
+    voice.volume = VoiceRuntimeConfig::DefaultVolume;
+    voice.playbackRate = VoiceRuntimeConfig::DefaultPlaybackRate;
+    voice.pitchSemitones = VoiceRuntimeConfig::DefaultPitchSemitones;
+    voice.temperature = VoiceRuntimeConfig::DefaultTemperature;
+    voice.topK = VoiceRuntimeConfig::DefaultTopK;
+    voice.topP = VoiceRuntimeConfig::DefaultTopP;
+    voice.repetitionPenalty = VoiceRuntimeConfig::DefaultRepetitionPenalty;
+    voice.subtalkerTemperature = VoiceRuntimeConfig::DefaultSubtalkerTemperature;
+    voice.subtalkerTopK = VoiceRuntimeConfig::DefaultSubtalkerTopK;
+    voice.subtalkerTopP = VoiceRuntimeConfig::DefaultSubtalkerTopP;
+    voice.codecChunkFrames = VoiceRuntimeConfig::DefaultCodecChunkFrames;
+    voice.playbackPrebufferMs = VoiceRuntimeConfig::DefaultPlaybackPrebufferMs;
+    voice.segmentationMinChars =
+        VoiceRuntimeConfig::DefaultSegmentationMinChars;
+    voice.segmentationTargetChars =
+        VoiceRuntimeConfig::DefaultSegmentationTargetChars;
+    voice.segmentationSoftMaxChars =
+        VoiceRuntimeConfig::DefaultSegmentationSoftMaxChars;
+    voice.segmentationTailMergeMaxChars =
+        VoiceRuntimeConfig::DefaultSegmentationTailMergeMaxChars;
+    voice.seedMode = VoiceRuntimeConfig::SeedMode::Fixed;
+    voice.seed = VoiceRuntimeConfig::DefaultSeed;
+    updatingControls_ = true;
+    UpdateVoiceTuningControls();
+    updatingControls_ = false;
+    UpdateVoiceAvailability();
+    NotifyVoiceChanged();
 }

@@ -2,6 +2,8 @@
 
 #include <Windows.h>
 
+#include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace
@@ -128,5 +130,88 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     if (voice.voiceProfile.referenceText.empty())
     {
         voice.voiceProfile.referenceText = VoiceProfile::DefaultReferenceText;
+    }
+    if (voice.customVoiceSpeaker.empty())
+    {
+        voice.customVoiceSpeaker = VoiceRuntimeConfig::DefaultCustomVoiceSpeaker;
+    }
+    voice.volume = std::clamp(
+        std::isfinite(voice.volume) ? voice.volume : VoiceRuntimeConfig::DefaultVolume,
+        VoiceRuntimeConfig::MinimumVolume,
+        VoiceRuntimeConfig::MaximumVolume);
+    voice.playbackRate = std::clamp(
+        std::isfinite(voice.playbackRate)
+            ? voice.playbackRate
+            : VoiceRuntimeConfig::DefaultPlaybackRate,
+        VoiceRuntimeConfig::MinimumPlaybackRate,
+        VoiceRuntimeConfig::MaximumPlaybackRate);
+    voice.pitchSemitones = std::clamp(
+        std::isfinite(voice.pitchSemitones)
+            ? voice.pitchSemitones
+            : VoiceRuntimeConfig::DefaultPitchSemitones,
+        VoiceRuntimeConfig::MinimumPitchSemitones,
+        VoiceRuntimeConfig::MaximumPitchSemitones);
+    voice.temperature = std::clamp(
+        std::isfinite(voice.temperature)
+            ? voice.temperature
+            : VoiceRuntimeConfig::DefaultTemperature,
+        VoiceRuntimeConfig::MinimumTemperature,
+        VoiceRuntimeConfig::MaximumTemperature);
+    voice.topK = std::clamp(
+        voice.topK,
+        VoiceRuntimeConfig::MinimumTopK,
+        VoiceRuntimeConfig::MaximumTopK);
+    voice.topP = std::clamp(
+        std::isfinite(voice.topP) ? voice.topP : VoiceRuntimeConfig::DefaultTopP,
+        VoiceRuntimeConfig::MinimumTopP,
+        VoiceRuntimeConfig::MaximumTopP);
+    voice.repetitionPenalty = std::clamp(
+        std::isfinite(voice.repetitionPenalty)
+            ? voice.repetitionPenalty
+            : VoiceRuntimeConfig::DefaultRepetitionPenalty,
+        VoiceRuntimeConfig::MinimumRepetitionPenalty,
+        VoiceRuntimeConfig::MaximumRepetitionPenalty);
+    voice.subtalkerTemperature = std::clamp(
+        std::isfinite(voice.subtalkerTemperature)
+            ? voice.subtalkerTemperature
+            : VoiceRuntimeConfig::DefaultSubtalkerTemperature,
+        VoiceRuntimeConfig::MinimumSubtalkerTemperature,
+        VoiceRuntimeConfig::MaximumSubtalkerTemperature);
+    voice.subtalkerTopK = std::clamp(
+        voice.subtalkerTopK,
+        VoiceRuntimeConfig::MinimumSubtalkerTopK,
+        VoiceRuntimeConfig::MaximumSubtalkerTopK);
+    voice.subtalkerTopP = std::clamp(
+        std::isfinite(voice.subtalkerTopP)
+            ? voice.subtalkerTopP
+            : VoiceRuntimeConfig::DefaultSubtalkerTopP,
+        VoiceRuntimeConfig::MinimumSubtalkerTopP,
+        VoiceRuntimeConfig::MaximumSubtalkerTopP);
+    voice.codecChunkFrames = std::clamp(
+        voice.codecChunkFrames,
+        VoiceRuntimeConfig::MinimumCodecChunkFrames,
+        VoiceRuntimeConfig::MaximumCodecChunkFrames);
+    voice.playbackPrebufferMs = std::clamp(
+        voice.playbackPrebufferMs,
+        VoiceRuntimeConfig::MinimumPlaybackPrebufferMs,
+        VoiceRuntimeConfig::MaximumPlaybackPrebufferMs);
+    if (!VoiceRuntimeConfig::AreSegmentationSettingsValid(
+            voice.segmentationMinChars,
+            voice.segmentationTargetChars,
+            voice.segmentationSoftMaxChars,
+            voice.segmentationTailMergeMaxChars))
+    {
+        voice.segmentationMinChars =
+            VoiceRuntimeConfig::DefaultSegmentationMinChars;
+        voice.segmentationTargetChars =
+            VoiceRuntimeConfig::DefaultSegmentationTargetChars;
+        voice.segmentationSoftMaxChars =
+            VoiceRuntimeConfig::DefaultSegmentationSoftMaxChars;
+        voice.segmentationTailMergeMaxChars =
+            VoiceRuntimeConfig::DefaultSegmentationTailMergeMaxChars;
+    }
+    if (voice.seed < 0)
+    {
+        voice.seed = VoiceRuntimeConfig::DefaultSeed;
     }
 }

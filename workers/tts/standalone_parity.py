@@ -6,6 +6,7 @@ import importlib.util
 import sys
 from types import ModuleType
 
+from production_fast_talker import RuntimeSamplingFastTalkerPatch
 from tts_config import BENCHMARK_DIR
 
 
@@ -31,7 +32,15 @@ _streaming_codec = _load_module(
 )
 
 FastCodePredictorPatch = _fast_code_predictor.FastCodePredictorPatch
-FastTalkerPatch = _fast_talker.FastTalkerPatch
+
+
+class FastTalkerPatch(RuntimeSamplingFastTalkerPatch):
+    """Production adapter around the externally verified Fast Talker."""
+
+    def __init__(self, talker: object) -> None:
+        super().__init__(talker, _fast_talker.FastTalkerPatch)
+
+
 CodecPlaybackPipeline = _streaming_codec.CodecPlaybackPipeline
 BENCHMARK_STREAMING_CODEC_PATH = _streaming_codec.__file__
 

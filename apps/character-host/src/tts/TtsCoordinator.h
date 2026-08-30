@@ -2,6 +2,7 @@
 
 #include "audio/PcmPlayer.h"
 #include "tts/TtsWorkerClient.h"
+#include "tuning/RuntimeTuningConfig.h"
 
 #include <Windows.h>
 
@@ -45,11 +46,13 @@ public:
     void Speak(std::wstring_view completeAssistantReply) noexcept;
     void Interrupt() noexcept;
     void SetMuted(bool muted) noexcept;
+    void SetVoiceTuning(const VoiceRuntimeConfig& voice) noexcept;
     [[nodiscard]] bool ApplyVoiceModel(
         const TtsWorkerStartOptions& options) noexcept;
     void SetStatusChangedCallback(StatusChangedCallback callback) noexcept;
     [[nodiscard]] bool IsMuted() const noexcept;
     [[nodiscard]] bool IsReady() const noexcept;
+    [[nodiscard]] PcmPlayer::Capabilities GetPlaybackCapabilities() const noexcept;
     [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
 
 private:
@@ -71,6 +74,7 @@ private:
     std::atomic_bool lifecycleInProgress_ = false;
     StatusChangedCallback statusChangedCallback_;
     TtsRuntimeStatus status_ = TtsRuntimeStatus::NotStarted;
+    VoiceRuntimeConfig voiceTuning_;
     std::wstring statusDiagnostic_;
     std::uint64_t nextRequestId_ = 0;
     std::uint64_t currentRequestId_ = 0;

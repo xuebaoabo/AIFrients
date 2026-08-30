@@ -17,6 +17,20 @@ public:
     using DiagnosticCallback =
         std::function<void(std::wstring_view, std::uint64_t)>;
 
+    struct PlaybackSettings final
+    {
+        float volume = 1.0f;
+        float playbackRate = 1.0f;
+        float pitchSemitones = 0.0f;
+        int prebufferMs = 0;
+    };
+
+    struct Capabilities final
+    {
+        bool supportsPlaybackRate = true;
+        bool supportsPitch = true;
+    };
+
     PcmPlayer();
     ~PcmPlayer();
 
@@ -26,12 +40,15 @@ public:
     void SetCompletionCallback(CompletionCallback callback) noexcept;
     void SetDiagnosticCallback(DiagnosticCallback callback) noexcept;
     void Start(DWORD uiThreadId) noexcept;
-    void BeginStream(std::uint64_t requestId) noexcept;
+    void BeginStream(
+        std::uint64_t requestId,
+        const PlaybackSettings& settings) noexcept;
     void Submit(std::uint64_t requestId, std::vector<std::uint8_t> pcmBytes) noexcept;
     void EndStream(std::uint64_t requestId) noexcept;
     void Stop() noexcept;
     void Shutdown() noexcept;
     [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
+    [[nodiscard]] Capabilities GetCapabilities() const noexcept;
 
 private:
     struct State;
@@ -41,5 +58,6 @@ private:
     std::shared_ptr<State> state_;
     std::thread audioThread_;
     CompletionCallback completionCallback_;
+    Capabilities capabilities_;
     bool started_ = false;
 };

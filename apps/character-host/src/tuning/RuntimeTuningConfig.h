@@ -2,6 +2,7 @@
 
 #include "tuning/CharacterTuningConfig.h"
 
+#include <cstdint>
 #include <filesystem>
 #include <string>
 
@@ -34,6 +35,81 @@ struct VoiceProfile final
 struct VoiceRuntimeConfig final
 {
     static constexpr wchar_t DefaultEngine[] = L"Qwen3-TTS";
+    static constexpr wchar_t DefaultCustomVoiceSpeaker[] = L"Serena";
+    static constexpr float MinimumVolume = 0.0f;
+    static constexpr float MaximumVolume = 1.5f;
+    static constexpr float DefaultVolume = 1.0f;
+    static constexpr float MinimumPlaybackRate = 0.75f;
+    static constexpr float MaximumPlaybackRate = 1.25f;
+    static constexpr float DefaultPlaybackRate = 1.0f;
+    static constexpr float MinimumPitchSemitones = -4.0f;
+    static constexpr float MaximumPitchSemitones = 4.0f;
+    static constexpr float DefaultPitchSemitones = 0.0f;
+    static constexpr float MinimumTemperature = 0.1f;
+    static constexpr float MaximumTemperature = 2.0f;
+    static constexpr float DefaultTemperature = 0.9f;
+    static constexpr int MinimumTopK = 1;
+    static constexpr int MaximumTopK = 200;
+    static constexpr int DefaultTopK = 50;
+    static constexpr float MinimumTopP = 0.05f;
+    static constexpr float MaximumTopP = 1.0f;
+    static constexpr float DefaultTopP = 1.0f;
+    static constexpr float MinimumRepetitionPenalty = 0.8f;
+    static constexpr float MaximumRepetitionPenalty = 1.5f;
+    static constexpr float DefaultRepetitionPenalty = 1.05f;
+    static constexpr float MinimumSubtalkerTemperature = 0.1f;
+    static constexpr float MaximumSubtalkerTemperature = 2.0f;
+    static constexpr float DefaultSubtalkerTemperature = 0.9f;
+    static constexpr int MinimumSubtalkerTopK = 1;
+    static constexpr int MaximumSubtalkerTopK = 200;
+    static constexpr int DefaultSubtalkerTopK = 50;
+    static constexpr float MinimumSubtalkerTopP = 0.05f;
+    static constexpr float MaximumSubtalkerTopP = 1.0f;
+    static constexpr float DefaultSubtalkerTopP = 1.0f;
+    static constexpr int MinimumCodecChunkFrames = 4;
+    static constexpr int MaximumCodecChunkFrames = 24;
+    static constexpr int DefaultCodecChunkFrames = 8;
+    static constexpr int MinimumPlaybackPrebufferMs = 0;
+    static constexpr int MaximumPlaybackPrebufferMs = 3000;
+    static constexpr int DefaultPlaybackPrebufferMs = 0;
+    static constexpr int MinimumSegmentationMinChars = 20;
+    static constexpr int MaximumSegmentationMinChars = 200;
+    static constexpr int DefaultSegmentationMinChars = 60;
+    static constexpr int MinimumSegmentationTargetChars = 20;
+    static constexpr int MaximumSegmentationTargetChars = 250;
+    static constexpr int DefaultSegmentationTargetChars = 90;
+    static constexpr int MinimumSegmentationSoftMaxChars = 20;
+    static constexpr int MaximumSegmentationSoftMaxChars = 300;
+    static constexpr int DefaultSegmentationSoftMaxChars = 120;
+    static constexpr int MinimumSegmentationTailMergeMaxChars = 20;
+    static constexpr int MaximumSegmentationTailMergeMaxChars = 400;
+    static constexpr int DefaultSegmentationTailMergeMaxChars = 140;
+    static constexpr std::int64_t DefaultSeed = 1234;
+
+    [[nodiscard]] static constexpr bool AreSegmentationSettingsValid(
+        int minChars,
+        int targetChars,
+        int softMaxChars,
+        int tailMergeMaxChars) noexcept
+    {
+        return minChars >= MinimumSegmentationMinChars
+            && minChars <= MaximumSegmentationMinChars
+            && targetChars >= MinimumSegmentationTargetChars
+            && targetChars <= MaximumSegmentationTargetChars
+            && softMaxChars >= MinimumSegmentationSoftMaxChars
+            && softMaxChars <= MaximumSegmentationSoftMaxChars
+            && tailMergeMaxChars >= MinimumSegmentationTailMergeMaxChars
+            && tailMergeMaxChars <= MaximumSegmentationTailMergeMaxChars
+            && minChars <= targetChars
+            && targetChars <= softMaxChars
+            && softMaxChars <= tailMergeMaxChars;
+    }
+
+    enum class SeedMode
+    {
+        Fixed,
+        Random,
+    };
 
     bool enabled = true;
     std::wstring engine = DefaultEngine;
@@ -42,6 +118,26 @@ struct VoiceRuntimeConfig final
         LR"(C:\AI\Qwen3-TTS\models\Qwen3-TTS-12Hz-1.7B-Base)";
     std::filesystem::path benchmarkDir = LR"(C:\AI\Qwen3-TTS\benchmark)";
     VoiceProfile voiceProfile;
+    std::wstring customVoiceSpeaker = DefaultCustomVoiceSpeaker;
+    std::wstring customVoiceInstruct;
+    float volume = DefaultVolume;
+    float playbackRate = DefaultPlaybackRate;
+    float pitchSemitones = DefaultPitchSemitones;
+    float temperature = DefaultTemperature;
+    int topK = DefaultTopK;
+    float topP = DefaultTopP;
+    float repetitionPenalty = DefaultRepetitionPenalty;
+    float subtalkerTemperature = DefaultSubtalkerTemperature;
+    int subtalkerTopK = DefaultSubtalkerTopK;
+    float subtalkerTopP = DefaultSubtalkerTopP;
+    int codecChunkFrames = DefaultCodecChunkFrames;
+    int playbackPrebufferMs = DefaultPlaybackPrebufferMs;
+    int segmentationMinChars = DefaultSegmentationMinChars;
+    int segmentationTargetChars = DefaultSegmentationTargetChars;
+    int segmentationSoftMaxChars = DefaultSegmentationSoftMaxChars;
+    int segmentationTailMergeMaxChars = DefaultSegmentationTailMergeMaxChars;
+    SeedMode seedMode = SeedMode::Fixed;
+    std::int64_t seed = DefaultSeed;
 };
 
 struct AIFriendsRuntimeConfig final

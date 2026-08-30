@@ -1,11 +1,13 @@
 #include "tts/TtsWorkerClient.h"
 
 #include "TtsIpcProtocol.h"
+#include "tts/TtsModelRegistry.h"
 
 #include <Windows.h>
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <deque>
 #include <exception>
@@ -139,6 +141,35 @@ std::vector<std::uint8_t> ToUtf8(std::wstring_view text)
         return {};
     }
     return result;
+}
+
+void AppendUint32LittleEndian(
+    std::vector<std::uint8_t>& destination,
+    std::uint32_t value)
+{
+    destination.push_back(static_cast<std::uint8_t>(value & 0xFFU));
+    destination.push_back(static_cast<std::uint8_t>((value >> 8U) & 0xFFU));
+    destination.push_back(static_cast<std::uint8_t>((value >> 16U) & 0xFFU));
+    destination.push_back(static_cast<std::uint8_t>((value >> 24U) & 0xFFU));
+}
+
+void AppendUint64LittleEndian(
+    std::vector<std::uint8_t>& destination,
+    std::uint64_t value)
+{
+    AppendUint32LittleEndian(
+        destination,
+        static_cast<std::uint32_t>(value & 0xFFFFFFFFULL));
+    AppendUint32LittleEndian(
+        destination,
+        static_cast<std::uint32_t>(value >> 32U));
+}
+
+std::uint32_t EncodeSpeakScalar(float value) noexcept
+{
+    return static_cast<std::uint32_t>(std::lround(
+        static_cast<double>(value)
+        * static_cast<double>(TtsIpcProtocol::SpeakPayloadScalarScale)));
 }
 
 void WriteLogLine(HANDLE logFile, std::wstring_view text) noexcept
@@ -545,6 +576,7 @@ struct TtsWorkerClient::State final
         TtsIpcProtocol::MessageType type = TtsIpcProtocol::MessageType::Hello;
         std::uint64_t requestId = 0;
         std::wstring text;
+        GenerationOptions generationOptions;
         ULONGLONG startedAtTick = 0;
     };
 
@@ -945,6 +977,7 @@ void TtsWorkerClient::Shutdown() noexcept
 bool TtsWorkerClient::Speak(
     std::uint64_t requestId,
     std::wstring_view text,
+    const GenerationOptions& options,
     ULONGLONG startedAtTick) noexcept
 {
     if (requestId == 0 || text.empty())
@@ -958,6 +991,7 @@ bool TtsWorkerClient::Speak(
         frame.type = TtsIpcProtocol::MessageType::Speak;
         frame.requestId = requestId;
         frame.text.assign(text);
+        frame.generationOptions = options;
         frame.startedAtTick = startedAtTick;
         return state_->QueueFrame(std::move(frame));
     }
@@ -974,6 +1008,7 @@ void TtsWorkerClient::Cancel(std::uint64_t requestId) noexcept
         static_cast<void>(state_->QueueFrame(State::OutgoingFrame{
             TtsIpcProtocol::MessageType::Cancel,
             requestId,
+            {},
             {},
             state_->FindRequestStartedAt(requestId)}));
     }
@@ -1075,9 +1110,51 @@ void TtsWorkerClient::SenderThreadMain(const std::shared_ptr<State>& state) noex
         std::vector<std::uint8_t> payload;
         if (frame.type == TtsIpcProtocol::MessageType::Speak)
         {
-            payload = ToUtf8(frame.text);
-            if (payload.empty()
-                || payload.size() > TtsIpcProtocol::MaximumControlPayloadBytes)
+            std::vector<std::uint8_t> textPayload = ToUtf8(frame.text);
+            std::vector<std::uint8_t> speakerPayload =
+                ToUtf8(frame.generationOptions.speaker);
+            std::vector<std::uint8_t> instructPayload =
+                ToUtf8(frame.generationOptions.instruct);
+            const bool speakerEncodingFailed =
+                !frame.generationOptions.speaker.empty() && speakerPayload.empty();
+            const bool instructEncodingFailed =
+                !frame.generationOptions.instruct.empty() && instructPayload.empty();
+            const std::size_t variablePayloadBytes =
+                speakerPayload.size() + instructPayload.size() + textPayload.size();
+            if (textPayload.empty()
+                || speakerEncodingFailed
+                || instructEncodingFailed
+                || frame.generationOptions.codecChunkFrames
+                    < TtsIpcProtocol::MinimumCodecChunkFrames
+                || frame.generationOptions.codecChunkFrames
+                    > TtsIpcProtocol::MaximumCodecChunkFrames
+                || frame.generationOptions.segmentationMinChars
+                    < TtsIpcProtocol::MinimumSegmentationMinChars
+                || frame.generationOptions.segmentationMinChars
+                    > TtsIpcProtocol::MaximumSegmentationMinChars
+                || frame.generationOptions.segmentationTargetChars
+                    < TtsIpcProtocol::MinimumSegmentationTargetChars
+                || frame.generationOptions.segmentationTargetChars
+                    > TtsIpcProtocol::MaximumSegmentationTargetChars
+                || frame.generationOptions.segmentationSoftMaxChars
+                    < TtsIpcProtocol::MinimumSegmentationSoftMaxChars
+                || frame.generationOptions.segmentationSoftMaxChars
+                    > TtsIpcProtocol::MaximumSegmentationSoftMaxChars
+                || frame.generationOptions.segmentationTailMergeMaxChars
+                    < TtsIpcProtocol::MinimumSegmentationTailMergeMaxChars
+                || frame.generationOptions.segmentationTailMergeMaxChars
+                    > TtsIpcProtocol::MaximumSegmentationTailMergeMaxChars
+                || frame.generationOptions.segmentationMinChars
+                    > frame.generationOptions.segmentationTargetChars
+                || frame.generationOptions.segmentationTargetChars
+                    > frame.generationOptions.segmentationSoftMaxChars
+                || frame.generationOptions.segmentationSoftMaxChars
+                    > frame.generationOptions.segmentationTailMergeMaxChars
+                || speakerPayload.size() > std::numeric_limits<std::uint32_t>::max()
+                || instructPayload.size() > std::numeric_limits<std::uint32_t>::max()
+                || variablePayloadBytes
+                    > TtsIpcProtocol::MaximumControlPayloadBytes
+                        - TtsIpcProtocol::SpeakPayloadHeaderBytes)
             {
                 state->QueueEvent(Event{
                     EventType::Error,
@@ -1087,6 +1164,64 @@ void TtsWorkerClient::SenderThreadMain(const std::shared_ptr<State>& state) noex
                 state->ForgetRequest(frame.requestId);
                 continue;
             }
+            payload.reserve(
+                TtsIpcProtocol::SpeakPayloadHeaderBytes + variablePayloadBytes);
+            AppendUint32LittleEndian(
+                payload,
+                TtsIpcProtocol::SpeakPayloadVersion);
+            AppendUint32LittleEndian(
+                payload,
+                static_cast<std::uint32_t>(frame.generationOptions.seedMode));
+            AppendUint64LittleEndian(payload, frame.generationOptions.seed);
+            AppendUint32LittleEndian(
+                payload,
+                EncodeSpeakScalar(frame.generationOptions.temperature));
+            AppendUint32LittleEndian(payload, frame.generationOptions.topK);
+            AppendUint32LittleEndian(
+                payload,
+                EncodeSpeakScalar(frame.generationOptions.topP));
+            AppendUint32LittleEndian(
+                payload,
+                EncodeSpeakScalar(frame.generationOptions.repetitionPenalty));
+            AppendUint32LittleEndian(
+                payload,
+                EncodeSpeakScalar(frame.generationOptions.subtalkerTemperature));
+            AppendUint32LittleEndian(
+                payload,
+                frame.generationOptions.subtalkerTopK);
+            AppendUint32LittleEndian(
+                payload,
+                EncodeSpeakScalar(frame.generationOptions.subtalkerTopP));
+            AppendUint32LittleEndian(
+                payload,
+                static_cast<std::uint32_t>(speakerPayload.size()));
+            AppendUint32LittleEndian(
+                payload,
+                static_cast<std::uint32_t>(instructPayload.size()));
+            AppendUint32LittleEndian(
+                payload,
+                frame.generationOptions.codecChunkFrames);
+            AppendUint32LittleEndian(
+                payload,
+                frame.generationOptions.segmentationMinChars);
+            AppendUint32LittleEndian(
+                payload,
+                frame.generationOptions.segmentationTargetChars);
+            AppendUint32LittleEndian(
+                payload,
+                frame.generationOptions.segmentationSoftMaxChars);
+            AppendUint32LittleEndian(
+                payload,
+                frame.generationOptions.segmentationTailMergeMaxChars);
+            payload.insert(
+                payload.end(),
+                speakerPayload.begin(),
+                speakerPayload.end());
+            payload.insert(
+                payload.end(),
+                instructPayload.begin(),
+                instructPayload.end());
+            payload.insert(payload.end(), textPayload.begin(), textPayload.end());
             state->QueueTimingLog(
                 L"IPC Speak write begin",
                 frame.requestId,
@@ -1376,9 +1511,14 @@ void TtsWorkerClient::WorkerThreadMain(
         + L" " + QuoteCommandLineArgument(script.native())
         + L" --pipe " + QuoteCommandLineArgument(state->pipeName)
         + L" --model-dir " + QuoteCommandLineArgument(options.modelDir.native())
-        + L" --benchmark-dir " + QuoteCommandLineArgument(options.benchmarkDir.native())
-        + L" --voice-wav " + QuoteCommandLineArgument(options.voiceWav.native())
-        + L" --reference-text " + QuoteCommandLineArgument(options.referenceText);
+        + L" --benchmark-dir " + QuoteCommandLineArgument(options.benchmarkDir.native());
+    if (TtsModelRegistry::GetModelKind(options.modelDir)
+        == TtsModelKind::BaseVoiceClone)
+    {
+        commandLine +=
+            L" --voice-wav " + QuoteCommandLineArgument(options.voiceWav.native())
+            + L" --reference-text " + QuoteCommandLineArgument(options.referenceText);
+    }
     std::vector<wchar_t> mutableCommand(commandLine.begin(), commandLine.end());
     mutableCommand.push_back(L'\0');
 

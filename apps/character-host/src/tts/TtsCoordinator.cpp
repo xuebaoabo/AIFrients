@@ -1,5 +1,7 @@
 #include "tts/TtsCoordinator.h"
 
+#include "tts/TtsModelRegistry.h"
+
 #include <Windows.h>
 
 #include <sstream>
@@ -27,6 +29,7 @@ void LogWorkerDiagnostic(const std::string& diagnostic) noexcept
     OutputDebugStringA(diagnostic.empty() ? "unknown worker error" : diagnostic.c_str());
     OutputDebugStringA("\n");
 }
+
 }
 
 TtsCoordinator::TtsCoordinator()
@@ -193,7 +196,66 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
         L"Speak stage: before player reset",
         requestId,
         startedAtTick);
-    pcmPlayer_.BeginStream(currentRequestId_);
+    const PcmPlayer::PlaybackSettings playbackSnapshot{
+        voiceTuning_.volume,
+        voiceTuning_.playbackRate,
+        voiceTuning_.pitchSemitones,
+        voiceTuning_.playbackPrebufferMs};
+    const TtsModelKind modelKind = effectiveOptions_
+        ? TtsModelRegistry::GetModelKind(effectiveOptions_->modelDir)
+        : TtsModelKind::Unsupported;
+    const bool isCustomVoice = modelKind == TtsModelKind::CustomVoice;
+    const TtsWorkerClient::GenerationOptions generationSnapshot{
+        voiceTuning_.seedMode == VoiceRuntimeConfig::SeedMode::Fixed
+            ? TtsWorkerClient::GenerationOptions::SeedMode::Fixed
+            : TtsWorkerClient::GenerationOptions::SeedMode::Random,
+        static_cast<std::uint64_t>(voiceTuning_.seed),
+        voiceTuning_.temperature,
+        static_cast<std::uint32_t>(voiceTuning_.topK),
+        voiceTuning_.topP,
+        voiceTuning_.repetitionPenalty,
+        voiceTuning_.subtalkerTemperature,
+        static_cast<std::uint32_t>(voiceTuning_.subtalkerTopK),
+        voiceTuning_.subtalkerTopP,
+        static_cast<std::uint32_t>(voiceTuning_.codecChunkFrames),
+        static_cast<std::uint32_t>(voiceTuning_.segmentationMinChars),
+        static_cast<std::uint32_t>(voiceTuning_.segmentationTargetChars),
+        static_cast<std::uint32_t>(voiceTuning_.segmentationSoftMaxChars),
+        static_cast<std::uint32_t>(voiceTuning_.segmentationTailMergeMaxChars),
+        isCustomVoice ? voiceTuning_.customVoiceSpeaker : std::wstring{},
+        isCustomVoice ? voiceTuning_.customVoiceInstruct : std::wstring{}};
+    std::wostringstream snapshotMessage;
+    snapshotMessage << L"Generation options snapshot: seed_mode="
+                    << (voiceTuning_.seedMode == VoiceRuntimeConfig::SeedMode::Fixed
+                        ? L"fixed"
+                        : L"random")
+                    << L" model_kind="
+                    << (isCustomVoice ? L"custom_voice" : L"base_voice_clone");
+    workerClient_.LogTiming(
+        snapshotMessage.str(),
+        currentRequestId_,
+        currentRequestStartedAtTick_);
+    std::wostringstream playbackSnapshotMessage;
+    playbackSnapshotMessage
+        << L"Playback stream snapshot: codec_chunk_frames="
+        << generationSnapshot.codecChunkFrames
+        << L" playback_prebuffer_ms="
+        << playbackSnapshot.prebufferMs
+        << L" segmentation_min_chars="
+        << generationSnapshot.segmentationMinChars
+        << L" segmentation_target_chars="
+        << generationSnapshot.segmentationTargetChars
+        << L" segmentation_soft_max_chars="
+        << generationSnapshot.segmentationSoftMaxChars
+        << L" segmentation_tail_merge_max_chars="
+        << generationSnapshot.segmentationTailMergeMaxChars;
+    workerClient_.LogTiming(
+        playbackSnapshotMessage.str(),
+        currentRequestId_,
+        currentRequestStartedAtTick_);
+    pcmPlayer_.BeginStream(
+        currentRequestId_,
+        playbackSnapshot);
     workerClient_.LogTiming(
         L"Speak stage: after player reset",
         requestId,
@@ -205,6 +267,7 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
     const bool queued = workerClient_.Speak(
         currentRequestId_,
         completeAssistantReply,
+        generationSnapshot,
         currentRequestStartedAtTick_);
     workerClient_.LogTiming(
         L"Speak stage: after worker enqueue",
@@ -258,15 +321,37 @@ void TtsCoordinator::SetMuted(bool muted) noexcept
     }
 }
 
+void TtsCoordinator::SetVoiceTuning(const VoiceRuntimeConfig& voice) noexcept
+{
+    try
+    {
+        AIFriendsRuntimeConfig validated;
+        validated.voice = voice;
+        validated.Validate();
+        voiceTuning_ = std::move(validated.voice);
+    }
+    catch (...)
+    {
+        Log(L"Voice tuning update failed; previous values remain active.");
+    }
+}
+
 bool TtsCoordinator::ApplyVoiceModel(
     const TtsWorkerStartOptions& options) noexcept
 {
+    const TtsModelKind modelKind =
+        TtsModelRegistry::GetModelKind(options.modelDir);
+    const bool hasValidVoicePrompt =
+        modelKind == TtsModelKind::CustomVoice
+        || (modelKind == TtsModelKind::BaseVoiceClone
+            && !options.voiceWav.empty()
+            && !options.referenceText.empty());
     if (!started_
         || lifecycleInProgress_.load(std::memory_order_acquire)
         || options.modelDir.empty()
         || options.benchmarkDir.empty()
-        || options.voiceWav.empty()
-        || options.referenceText.empty())
+        || modelKind == TtsModelKind::Unsupported
+        || !hasValidVoicePrompt)
     {
         return false;
     }
@@ -303,6 +388,11 @@ bool TtsCoordinator::IsMuted() const noexcept
 bool TtsCoordinator::IsReady() const noexcept
 {
     return ready_;
+}
+
+PcmPlayer::Capabilities TtsCoordinator::GetPlaybackCapabilities() const noexcept
+{
+    return pcmPlayer_.GetCapabilities();
 }
 
 bool TtsCoordinator::HandleThreadMessage(const MSG& message) noexcept
