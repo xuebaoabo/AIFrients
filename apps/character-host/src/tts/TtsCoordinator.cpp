@@ -1,0 +1,508 @@
+#include "tts/TtsCoordinator.h"
+
+#include <Windows.h>
+
+#include <sstream>
+#include <utility>
+
+namespace
+{
+void Log(const wchar_t* message) noexcept
+{
+    OutputDebugStringW(L"TTS: ");
+    OutputDebugStringW(message);
+    OutputDebugStringW(L"\n");
+}
+
+void LogRequest(const wchar_t* message, std::uint64_t requestId) noexcept
+{
+    std::wostringstream output;
+    output << L"TTS: " << message << L" request_id=" << requestId << L".\n";
+    OutputDebugStringW(output.str().c_str());
+}
+
+void LogWorkerDiagnostic(const std::string& diagnostic) noexcept
+{
+    OutputDebugStringA("TTS: Worker error: ");
+    OutputDebugStringA(diagnostic.empty() ? "unknown worker error" : diagnostic.c_str());
+    OutputDebugStringA("\n");
+}
+}
+
+TtsCoordinator::TtsCoordinator()
+{
+    workerClient_.SetEventCallback(
+        [this](TtsWorkerClient::Event event)
+        {
+            HandleWorkerEvent(std::move(event));
+        });
+    workerClient_.SetPcmCallback(
+        [this](
+            std::uint64_t requestId,
+            std::vector<std::uint8_t> pcmBytes)
+        {
+            pcmPlayer_.Submit(requestId, std::move(pcmBytes));
+        });
+    pcmPlayer_.SetCompletionCallback(
+        [this](std::uint64_t requestId)
+        {
+            HandlePlaybackCompleted(requestId);
+        });
+    pcmPlayer_.SetDiagnosticCallback(
+        [this](std::wstring_view stage, std::uint64_t requestId)
+        {
+            workerClient_.LogTiming(stage, requestId);
+        });
+}
+
+TtsCoordinator::~TtsCoordinator()
+{
+    Shutdown();
+}
+
+void TtsCoordinator::Start(
+    DWORD uiThreadId,
+    const std::filesystem::path& executableDirectory,
+    const TtsWorkerStartOptions& options) noexcept
+{
+    if (started_)
+    {
+        return;
+    }
+    started_ = true;
+    uiThreadId_ = uiThreadId;
+    executableDirectory_ = executableDirectory;
+    pendingOptions_ = options;
+    SetStatus(TtsRuntimeStatus::Loading);
+    pcmPlayer_.Start(uiThreadId);
+    workerClient_.Start(uiThreadId, executableDirectory, options);
+}
+
+void TtsCoordinator::Shutdown() noexcept
+{
+    if (!started_)
+    {
+        return;
+    }
+    Interrupt();
+    if (lifecycleThread_.joinable())
+    {
+        lifecycleThread_.join();
+    }
+    workerClient_.Shutdown();
+    pcmPlayer_.Shutdown();
+    ready_ = false;
+    started_ = false;
+    pendingOptions_.reset();
+    effectiveOptions_.reset();
+    rollbackOptions_.reset();
+    lifecycleInProgress_.store(false, std::memory_order_release);
+    SetStatus(TtsRuntimeStatus::NotStarted);
+    uiThreadId_ = 0;
+    executableDirectory_.clear();
+    rollbackRequested_ = false;
+    rollbackAttempt_ = false;
+}
+
+void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
+{
+    const ULONGLONG startedAtTick = GetTickCount64();
+    std::uint64_t requestId = nextRequestId_ + 1;
+    if (requestId == 0)
+    {
+        requestId = 1;
+    }
+
+    workerClient_.LogTiming(
+        L"Assistant TTS callback begin",
+        requestId,
+        startedAtTick);
+    std::wostringstream callbackState;
+    callbackState << L"TTS callback state: coordinator_present=true"
+                  << L" worker_ready=" << (ready_ ? L"true" : L"false")
+                  << L" muted=" << (muted_ ? L"true" : L"false")
+                  << L" shutting_down=" << (!started_ ? L"true" : L"false")
+                  << L" text_empty="
+                  << (completeAssistantReply.empty() ? L"true" : L"false");
+    workerClient_.LogTiming(callbackState.str(), requestId, startedAtTick);
+
+    if (!started_)
+    {
+        workerClient_.LogTiming(
+            L"TTS Speak skipped: shutting_down",
+            requestId,
+            startedAtTick);
+        return;
+    }
+    if (completeAssistantReply.empty())
+    {
+        workerClient_.LogTiming(
+            L"TTS Speak skipped: empty_text",
+            requestId,
+            startedAtTick);
+        return;
+    }
+    if (muted_)
+    {
+        workerClient_.LogTiming(
+            L"TTS Speak skipped: muted",
+            requestId,
+            startedAtTick);
+        return;
+    }
+    if (!ready_)
+    {
+        workerClient_.LogTiming(
+            L"TTS Speak skipped: worker_not_ready",
+            requestId,
+            startedAtTick);
+        return;
+    }
+
+    workerClient_.LogTiming(
+        L"TtsCoordinator Speak begin",
+        requestId,
+        startedAtTick);
+    workerClient_.LogTiming(
+        L"Speak stage: coordinator lock not required; state is UI-thread-owned",
+        requestId,
+        startedAtTick);
+    workerClient_.LogTiming(
+        L"Speak stage: before interrupt",
+        requestId,
+        startedAtTick);
+    Interrupt();
+    workerClient_.LogTiming(
+        L"Speak stage: after interrupt",
+        requestId,
+        startedAtTick);
+    workerClient_.LogTiming(
+        L"Speak stage: before coordinator state update",
+        requestId,
+        startedAtTick);
+    nextRequestId_ = requestId;
+    currentRequestId_ = requestId;
+    currentRequestStartedAtTick_ = startedAtTick;
+    isSpeaking_ = true;
+    lastLoggedStaleRequestId_ = 0;
+    workerClient_.LogTiming(
+        L"Speak stage: coordinator state updated",
+        requestId,
+        startedAtTick);
+    workerClient_.LogTiming(
+        L"Speak stage: before player reset",
+        requestId,
+        startedAtTick);
+    pcmPlayer_.BeginStream(currentRequestId_);
+    workerClient_.LogTiming(
+        L"Speak stage: after player reset",
+        requestId,
+        startedAtTick);
+    workerClient_.LogTiming(
+        L"Speak stage: before worker enqueue",
+        requestId,
+        startedAtTick);
+    const bool queued = workerClient_.Speak(
+        currentRequestId_,
+        completeAssistantReply,
+        currentRequestStartedAtTick_);
+    workerClient_.LogTiming(
+        L"Speak stage: after worker enqueue",
+        requestId,
+        startedAtTick);
+    if (!queued)
+    {
+        LogRequest(L"Speak request could not be sent", currentRequestId_);
+        workerClient_.LogTiming(
+            L"TtsCoordinator Speak returned",
+            currentRequestId_,
+            currentRequestStartedAtTick_);
+        pcmPlayer_.Stop();
+        ClearCurrentRequest();
+        return;
+    }
+    workerClient_.LogTiming(
+        L"TtsCoordinator Speak queued",
+        currentRequestId_,
+        currentRequestStartedAtTick_);
+    workerClient_.LogTiming(
+        L"TtsCoordinator Speak returned",
+        currentRequestId_,
+        currentRequestStartedAtTick_);
+}
+
+void TtsCoordinator::Interrupt() noexcept
+{
+    if (currentRequestId_ == 0)
+    {
+        return;
+    }
+    const std::uint64_t requestId = currentRequestId_;
+    lastCancelledRequestId_ = requestId;
+    ClearCurrentRequest();
+    workerClient_.Cancel(requestId);
+    pcmPlayer_.Stop();
+    LogRequest(L"Cancel requested", requestId);
+}
+
+void TtsCoordinator::SetMuted(bool muted) noexcept
+{
+    if (muted_ == muted)
+    {
+        return;
+    }
+    muted_ = muted;
+    if (muted_)
+    {
+        Interrupt();
+    }
+}
+
+bool TtsCoordinator::ApplyVoiceModel(
+    const TtsWorkerStartOptions& options) noexcept
+{
+    if (!started_
+        || lifecycleInProgress_.load(std::memory_order_acquire)
+        || options.modelDir.empty()
+        || options.benchmarkDir.empty()
+        || options.voiceWav.empty()
+        || options.referenceText.empty())
+    {
+        return false;
+    }
+    Interrupt();
+    ready_ = false;
+    rollbackOptions_ = effectiveOptions_;
+    effectiveOptions_.reset();
+    pendingOptions_ = options;
+    rollbackRequested_ = false;
+    rollbackAttempt_ = false;
+    SetStatus(TtsRuntimeStatus::Loading);
+    BeginWorkerRestart(options);
+    return true;
+}
+
+void TtsCoordinator::SetStatusChangedCallback(
+    StatusChangedCallback callback) noexcept
+{
+    statusChangedCallback_ = std::move(callback);
+    if (statusChangedCallback_)
+    {
+        statusChangedCallback_(
+            status_,
+            effectiveOptions_ ? effectiveOptions_->modelDir : std::filesystem::path{},
+            statusDiagnostic_);
+    }
+}
+
+bool TtsCoordinator::IsMuted() const noexcept
+{
+    return muted_;
+}
+
+bool TtsCoordinator::IsReady() const noexcept
+{
+    return ready_;
+}
+
+bool TtsCoordinator::HandleThreadMessage(const MSG& message) noexcept
+{
+    if (message.hwnd == nullptr
+        && message.message == LifecycleCompletionMessage)
+    {
+        lifecycleInProgress_.store(false, std::memory_order_release);
+        if (lifecycleThread_.joinable())
+        {
+            lifecycleThread_.join();
+        }
+        if (rollbackRequested_)
+        {
+            BeginRollbackIfAvailable();
+        }
+        return true;
+    }
+    if (workerClient_.HandleThreadMessage(message))
+    {
+        return true;
+    }
+    return pcmPlayer_.HandleThreadMessage(message);
+}
+
+void TtsCoordinator::HandleWorkerEvent(TtsWorkerClient::Event event) noexcept
+{
+    switch (event.type)
+    {
+    case TtsWorkerClient::EventType::Ready:
+        ready_ = true;
+        if (pendingOptions_)
+        {
+            effectiveOptions_ = pendingOptions_;
+            pendingOptions_.reset();
+        }
+        rollbackOptions_.reset();
+        rollbackRequested_ = false;
+        rollbackAttempt_ = false;
+        SetStatus(TtsRuntimeStatus::Ready);
+        workerClient_.LogTiming(L"Worker ready state set=true", 0);
+        Log(L"Worker ready.");
+        return;
+    case TtsWorkerClient::EventType::WorkerStopped:
+        ready_ = false;
+        if (currentRequestId_ != 0)
+        {
+            pcmPlayer_.Stop();
+            ClearCurrentRequest();
+        }
+        Log(L"Worker stopped.");
+        if (!pendingOptions_)
+        {
+            SetStatus(TtsRuntimeStatus::NotStarted);
+        }
+        return;
+    case TtsWorkerClient::EventType::Error:
+        LogWorkerDiagnostic(event.diagnostic);
+        if (event.requestId == 0)
+        {
+            ready_ = false;
+            SetStatus(
+                TtsRuntimeStatus::Error,
+                std::wstring(event.diagnostic.begin(), event.diagnostic.end()));
+            if (rollbackOptions_ && !rollbackAttempt_)
+            {
+                if (lifecycleInProgress_.load(std::memory_order_acquire))
+                {
+                    rollbackRequested_ = true;
+                }
+                else
+                {
+                    BeginRollbackIfAvailable();
+                }
+            }
+        }
+        if (event.requestId == 0 || event.requestId == currentRequestId_)
+        {
+            pcmPlayer_.Stop();
+            ClearCurrentRequest();
+        }
+        return;
+    default:
+        break;
+    }
+
+    if (event.type == TtsWorkerClient::EventType::Cancelled
+        && event.requestId == lastCancelledRequestId_)
+    {
+        LogRequest(L"Generation cancelled", event.requestId);
+        lastCancelledRequestId_ = 0;
+        return;
+    }
+
+    if (event.requestId == 0 || event.requestId != currentRequestId_)
+    {
+        if (event.type == TtsWorkerClient::EventType::Pcm
+            && lastLoggedStaleRequestId_ != event.requestId)
+        {
+            lastLoggedStaleRequestId_ = event.requestId;
+            LogRequest(L"Stale PCM discarded", event.requestId);
+        }
+        return;
+    }
+
+    switch (event.type)
+    {
+    case TtsWorkerClient::EventType::GenerationStarted:
+        break;
+    case TtsWorkerClient::EventType::Pcm:
+        break;
+    case TtsWorkerClient::EventType::Completed:
+        pcmPlayer_.EndStream(event.requestId);
+        break;
+    case TtsWorkerClient::EventType::Cancelled:
+        LogRequest(L"Generation cancelled", event.requestId);
+        pcmPlayer_.Stop();
+        ClearCurrentRequest();
+        break;
+    default:
+        break;
+    }
+}
+
+void TtsCoordinator::HandlePlaybackCompleted(std::uint64_t requestId) noexcept
+{
+    if (requestId != currentRequestId_)
+    {
+        return;
+    }
+    LogRequest(L"Playback completed", requestId);
+    ClearCurrentRequest();
+}
+
+void TtsCoordinator::ClearCurrentRequest() noexcept
+{
+    currentRequestId_ = 0;
+    currentRequestStartedAtTick_ = 0;
+    isSpeaking_ = false;
+}
+
+void TtsCoordinator::SetStatus(
+    TtsRuntimeStatus status,
+    std::wstring diagnostic) noexcept
+{
+    status_ = status;
+    statusDiagnostic_ = std::move(diagnostic);
+    if (statusChangedCallback_)
+    {
+        try
+        {
+            statusChangedCallback_(
+                status_,
+                effectiveOptions_ ? effectiveOptions_->modelDir : std::filesystem::path{},
+                statusDiagnostic_);
+        }
+        catch (...)
+        {
+            Log(L"Status observer failed.");
+        }
+    }
+}
+
+void TtsCoordinator::BeginWorkerRestart(
+    const TtsWorkerStartOptions& options) noexcept
+{
+    if (lifecycleThread_.joinable())
+    {
+        lifecycleThread_.join();
+    }
+    lifecycleInProgress_.store(true, std::memory_order_release);
+    try
+    {
+        lifecycleThread_ = std::thread(
+            [this, options]
+            {
+                workerClient_.Shutdown();
+                workerClient_.Start(uiThreadId_, executableDirectory_, options);
+                static_cast<void>(PostThreadMessageW(
+                    uiThreadId_, LifecycleCompletionMessage, 0, 0));
+            });
+    }
+    catch (...)
+    {
+        lifecycleInProgress_.store(false, std::memory_order_release);
+        SetStatus(TtsRuntimeStatus::Error, L"Could not start TTS lifecycle thread.");
+    }
+}
+
+void TtsCoordinator::BeginRollbackIfAvailable() noexcept
+{
+    rollbackRequested_ = false;
+    if (!rollbackOptions_ || rollbackAttempt_)
+    {
+        return;
+    }
+    rollbackAttempt_ = true;
+    pendingOptions_ = rollbackOptions_;
+    SetStatus(
+        TtsRuntimeStatus::Loading,
+        L"Restoring previous voice model after startup failure.");
+    BeginWorkerRestart(*rollbackOptions_);
+}

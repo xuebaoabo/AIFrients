@@ -1,0 +1,177 @@
+"""Minimal production wrapper around the verified external parity algorithms."""
+
+from __future__ import annotations
+
+import sys
+import threading
+import time
+from typing import Callable
+
+import pcm_streaming_pipeline
+from pcm_streaming_pipeline import StreamingCodecPipeline
+from standalone_parity import (
+    BENCHMARK_STREAMING_CODEC_PATH,
+    FastCodePredictorPatch,
+    FastTalkerPatch,
+)
+from streaming_types import GenerationCancelled
+from tts_config import (
+    CHANNELS,
+    CHUNK_FRAMES,
+    DEVICE,
+    GENERATION_ARGUMENTS,
+    LANGUAGE,
+    MODEL_DIR,
+    REF_TEXT,
+    SAMPLE_FORMAT,
+    SAMPLE_RATE,
+    SEED,
+    VOICE_WAV,
+)
+
+
+class ParityRuntime:
+    """One resident model and one full-reply generation at a time."""
+
+    def __init__(self) -> None:
+        print(
+            "Production streaming wrapper loaded from: "
+            f"{pcm_streaming_pipeline.__file__}",
+            file=sys.stderr,
+            flush=True,
+        )
+        print(
+            "Benchmark streaming codec loaded from: "
+            f"{BENCHMARK_STREAMING_CODEC_PATH}",
+            file=sys.stderr,
+            flush=True,
+        )
+        if not MODEL_DIR.is_dir():
+            raise FileNotFoundError(f"TTS model directory does not exist: {MODEL_DIR}")
+        if not VOICE_WAV.is_file():
+            raise FileNotFoundError(f"TTS voice prompt does not exist: {VOICE_WAV}")
+
+        import torch
+        from qwen_tts import Qwen3TTSModel
+
+        self._torch = torch
+        self._model = Qwen3TTSModel.from_pretrained(
+            str(MODEL_DIR),
+            device_map=DEVICE,
+            dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+        )
+        self._model.model.eval()
+        self._root = self._model.model
+        if self._root.tts_model_type != "base":
+            raise RuntimeError("The frozen parity path requires the Qwen3-TTS Base model.")
+
+        prompt_items = self._model.create_voice_clone_prompt(
+            ref_audio=str(VOICE_WAV),
+            ref_text=REF_TEXT,
+            x_vector_only_mode=False,
+        )
+        if len(prompt_items) != 1 or prompt_items[0].ref_code is None:
+            raise RuntimeError("The voice prompt did not provide one reference-code item.")
+        self._voice_prompt = self._model._prompt_items_to_voice_clone_prompt(prompt_items)
+        self._ref_ids = [
+            self._model._tokenize_texts([self._model._build_ref_text(REF_TEXT)])[0]
+        ]
+        self._reference_codes = prompt_items[0].ref_code
+
+        self._predictor_patch = FastCodePredictorPatch(
+            self._root.talker.code_predictor,
+            num_code_groups=self._root.talker.config.num_code_groups,
+        )
+        self._predictor_patch.enable()
+        self._talker_patch = FastTalkerPatch(self._root.talker)
+        self._talker_patch.enable()
+
+        actual_sample_rate = int(self._root.speech_tokenizer.get_output_sample_rate())
+        if actual_sample_rate != SAMPLE_RATE:
+            raise RuntimeError(
+                f"Unexpected codec sample rate {actual_sample_rate}; expected {SAMPLE_RATE}."
+            )
+        output_layer = self._root.speech_tokenizer.model.decoder.decoder[-1]
+        actual_channels = int(output_layer.conv.out_channels)
+        if actual_channels != CHANNELS:
+            raise RuntimeError(
+                f"Unexpected codec channel count {actual_channels}; expected {CHANNELS}."
+            )
+
+    @property
+    def stream_format(self) -> tuple[int, int, str]:
+        return SAMPLE_RATE, CHANNELS, SAMPLE_FORMAT
+
+    def generate(
+        self,
+        text: str,
+        cancel_event: threading.Event,
+        emit_pcm: Callable[[bytes], None],
+        on_stage: Callable[[str], None],
+    ) -> None:
+        if not text.strip():
+            raise ValueError("Speak text must not be blank.")
+
+        started_at = time.perf_counter()
+        self._torch.manual_seed(SEED)
+        self._torch.cuda.manual_seed_all(SEED)
+        input_ids = self._model._tokenize_texts(
+            [self._model._build_assistant_text(text)]
+        )
+        generation_kwargs = self._model._merge_generate_kwargs(**GENERATION_ARGUMENTS)
+        pipeline = StreamingCodecPipeline(
+            self._root.speech_tokenizer,
+            reference_codes=self._reference_codes,
+            chunk_frames=CHUNK_FRAMES,
+            utterance_started_at=started_at,
+            cancel_event=cancel_event,
+            emit_pcm=emit_pcm,
+            on_stage=on_stage,
+        )
+        self._torch.cuda.synchronize()
+        codec_frame_count = 0
+
+        def submit_code_frame(code_frame: object) -> None:
+            nonlocal codec_frame_count
+            if cancel_event.is_set():
+                on_stage("root.generate observed cancel")
+                raise GenerationCancelled("Talker generation cancelled")
+            codec_frame_count += 1
+            if codec_frame_count in (1, 8, 16):
+                on_stage(f"codec frame #{codec_frame_count}")
+            pipeline.submit_code_frame(code_frame)
+            if codec_frame_count == CHUNK_FRAMES:
+                on_stage("first 8-frame chunk queued")
+
+        pipeline_stopping_logged = False
+        try:
+            with self._talker_patch.capture_stream(submit_code_frame):
+                talker_codes_list, _ = self._root.generate(
+                    input_ids=input_ids,
+                    ref_ids=self._ref_ids,
+                    voice_clone_prompt=self._voice_prompt,
+                    languages=[LANGUAGE],
+                    non_streaming_mode=True,
+                    **generation_kwargs,
+                )
+            on_stage("root.generate returned")
+            on_stage("codec pipeline stopping")
+            pipeline_stopping_logged = True
+            metrics = pipeline.finish()
+        except BaseException:
+            if not pipeline_stopping_logged:
+                on_stage("codec pipeline stopping")
+            pipeline.cancel()
+            try:
+                pipeline.finish()
+            except GenerationCancelled:
+                pass
+            raise
+
+        if cancel_event.is_set():
+            raise GenerationCancelled("Generation cancelled")
+        if not talker_codes_list or talker_codes_list[0].ndim != 2:
+            raise RuntimeError("Root model returned an invalid Talker code tensor.")
+        if int(talker_codes_list[0].shape[0]) != metrics.generated_frames:
+            raise RuntimeError("Streamed and returned Talker frame counts differ.")

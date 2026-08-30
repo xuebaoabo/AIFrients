@@ -1,0 +1,1399 @@
+#include "app/CharacterApplication.h"
+
+#include "platform/windows/DesktopPresentationDebugLog.h"
+#include "tts/TtsModelRegistry.h"
+#include "tuning/CharacterTuningStore.h"
+#include "tuning/RuntimeTuningStore.h"
+
+#include <Windows.h>
+
+#include <cstdint>
+#include <cstdlib>
+#include <cwctype>
+#include <filesystem>
+#include <optional>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <utility>
+#include <vector>
+
+namespace
+{
+constexpr UINT RuntimeTickIntervalMilliseconds = 100;
+constexpr int PresentationToggleHotKeyId = 1;
+constexpr int ForceRestoreFloatingHotKeyId = 2;
+constexpr int ChatToggleHotKeyId = 3;
+constexpr int TuningToggleHotKeyId = 4;
+constexpr UINT PresentationToggleHotKeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
+constexpr UINT ForceRestoreFloatingHotKeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
+constexpr UINT DefaultChatToggleHotKeyModifiers =
+    MOD_CONTROL | MOD_SHIFT | MOD_ALT | MOD_NOREPEAT;
+constexpr UINT TuningToggleHotKeyModifiers =
+    MOD_CONTROL | MOD_SHIFT | MOD_ALT | MOD_NOREPEAT;
+constexpr UINT PresentationToggleVirtualKey = 'D';
+constexpr UINT ForceRestoreFloatingVirtualKey = 'F';
+constexpr UINT DefaultChatToggleVirtualKey = 'X';
+constexpr UINT TuningToggleVirtualKey = 'P';
+constexpr wchar_t ChatHotKeyEnvironmentVariable[] = L"AI_FRIENDS_CHAT_HOTKEY";
+
+struct HotKeyBinding final
+{
+    UINT modifiers = 0;
+    UINT virtualKey = 0;
+};
+
+struct ChatHotKeyResolution final
+{
+    HotKeyBinding binding{
+        DefaultChatToggleHotKeyModifiers,
+        DefaultChatToggleVirtualKey};
+    bool hasInvalidOverride = false;
+};
+
+bool TokenEquals(std::wstring_view token, std::wstring_view expected) noexcept
+{
+    if (token.size() != expected.size())
+    {
+        return false;
+    }
+
+    for (std::size_t index = 0; index < token.size(); ++index)
+    {
+        if (std::towupper(token[index]) != std::towupper(expected[index]))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::wstring_view TrimToken(std::wstring_view token) noexcept
+{
+    while (!token.empty() && std::iswspace(token.front()))
+    {
+        token.remove_prefix(1);
+    }
+    while (!token.empty() && std::iswspace(token.back()))
+    {
+        token.remove_suffix(1);
+    }
+    return token;
+}
+
+bool TryAddModifierToken(std::wstring_view token, UINT& modifiers) noexcept
+{
+    UINT modifier = 0;
+    if (TokenEquals(token, L"CTRL") || TokenEquals(token, L"CONTROL"))
+    {
+        modifier = MOD_CONTROL;
+    }
+    else if (TokenEquals(token, L"SHIFT"))
+    {
+        modifier = MOD_SHIFT;
+    }
+    else if (TokenEquals(token, L"ALT"))
+    {
+        modifier = MOD_ALT;
+    }
+    else if (TokenEquals(token, L"WIN") || TokenEquals(token, L"WINDOWS"))
+    {
+        modifier = MOD_WIN;
+    }
+    else
+    {
+        return false;
+    }
+
+    if ((modifiers & modifier) != 0)
+    {
+        return false;
+    }
+    modifiers |= modifier;
+    return true;
+}
+
+ChatHotKeyResolution ResolveChatHotKey() noexcept
+{
+    wchar_t configuredHotKey[128]{};
+    const DWORD configuredLength = GetEnvironmentVariableW(
+        ChatHotKeyEnvironmentVariable,
+        configuredHotKey,
+        static_cast<DWORD>(_countof(configuredHotKey)));
+    if (configuredLength == 0)
+    {
+        return {};
+    }
+    if (configuredLength >= _countof(configuredHotKey))
+    {
+        ChatHotKeyResolution resolution;
+        resolution.hasInvalidOverride = true;
+        return resolution;
+    }
+
+    UINT modifiers = MOD_NOREPEAT;
+    UINT virtualKey = 0;
+    std::wstring_view remaining(configuredHotKey, configuredLength);
+    while (!remaining.empty())
+    {
+        const std::size_t separator = remaining.find(L'+');
+        const std::wstring_view token = TrimToken(remaining.substr(0, separator));
+        if (token.empty())
+        {
+            ChatHotKeyResolution resolution;
+            resolution.hasInvalidOverride = true;
+            return resolution;
+        }
+
+        if (!TryAddModifierToken(token, modifiers))
+        {
+            if (virtualKey != 0 || token.size() != 1)
+            {
+                ChatHotKeyResolution resolution;
+                resolution.hasInvalidOverride = true;
+                return resolution;
+            }
+
+            const wchar_t key = static_cast<wchar_t>(std::towupper(token.front()));
+            if ((key < L'A' || key > L'Z') && (key < L'0' || key > L'9'))
+            {
+                ChatHotKeyResolution resolution;
+                resolution.hasInvalidOverride = true;
+                return resolution;
+            }
+            virtualKey = static_cast<UINT>(key);
+        }
+
+        if (separator == std::wstring_view::npos)
+        {
+            break;
+        }
+        if (separator + 1 >= remaining.size())
+        {
+            ChatHotKeyResolution resolution;
+            resolution.hasInvalidOverride = true;
+            return resolution;
+        }
+        remaining.remove_prefix(separator + 1);
+    }
+
+    if (virtualKey == 0)
+    {
+        ChatHotKeyResolution resolution;
+        resolution.hasInvalidOverride = true;
+        return resolution;
+    }
+
+    return ChatHotKeyResolution{HotKeyBinding{modifiers, virtualKey}, false};
+}
+
+void LogHotKeyRegistrationFailure(
+    const wchar_t* hotKeyName,
+    int hotKeyId,
+    UINT modifiers,
+    UINT virtualKey,
+    DWORD error)
+{
+    std::wostringstream message;
+    message << L"RegisterHotKey " << hotKeyName
+            << L" failed; id=" << hotKeyId
+            << L", modifiers=0x" << std::hex << std::uppercase << modifiers
+            << L", virtualKey=0x" << virtualKey
+            << std::dec << L", GetLastError=" << error << L".";
+    DesktopPresentationDebugLog::Write(message.str());
+}
+
+template <typename Action>
+void RunStartupStage(const char* stage, Action&& action)
+{
+    try
+    {
+        std::forward<Action>(action)();
+    }
+    catch (const std::exception& exception)
+    {
+        const std::string message =
+            std::string(stage) + " failed: " + exception.what();
+        OutputDebugStringA(message.c_str());
+        OutputDebugStringA("\n");
+        throw std::runtime_error(message);
+    }
+    catch (...)
+    {
+        const std::string message =
+            std::string(stage) + " failed with an unknown error.";
+        OutputDebugStringA(message.c_str());
+        OutputDebugStringA("\n");
+        throw std::runtime_error(message);
+    }
+}
+
+class MessageLoopTimer final
+{
+public:
+    explicit MessageLoopTimer(UINT intervalMilliseconds)
+    {
+        timerId_ = SetTimer(nullptr, 0, intervalMilliseconds, nullptr);
+        if (timerId_ == 0)
+        {
+            throw std::system_error(
+                static_cast<int>(GetLastError()),
+                std::system_category(),
+                "SetTimer for CharacterRuntime tick failed");
+        }
+    }
+
+    ~MessageLoopTimer()
+    {
+        Stop();
+    }
+
+    MessageLoopTimer(const MessageLoopTimer&) = delete;
+    MessageLoopTimer& operator=(const MessageLoopTimer&) = delete;
+
+    [[nodiscard]] bool Matches(const MSG& message) const noexcept
+    {
+        return message.hwnd == nullptr
+            && message.message == WM_TIMER
+            && message.wParam == timerId_;
+    }
+
+    void Stop() noexcept
+    {
+        if (timerId_ != 0)
+        {
+            KillTimer(nullptr, timerId_);
+            timerId_ = 0;
+        }
+    }
+
+private:
+    UINT_PTR timerId_ = 0;
+};
+
+std::filesystem::path GetExecutableDirectory()
+{
+    std::vector<wchar_t> pathBuffer(MAX_PATH);
+
+    while (true)
+    {
+        const DWORD length = GetModuleFileNameW(
+            nullptr,
+            pathBuffer.data(),
+            static_cast<DWORD>(pathBuffer.size()));
+
+        if (length == 0)
+        {
+            throw std::system_error(
+                static_cast<int>(GetLastError()),
+                std::system_category(),
+                "GetModuleFileNameW failed");
+        }
+
+        if (length < pathBuffer.size())
+        {
+            return std::filesystem::path(std::wstring(pathBuffer.data(), length)).parent_path();
+        }
+
+        pathBuffer.resize(pathBuffer.size() * 2);
+    }
+}
+
+std::optional<CharacterExpression> GetDebugExpressionFromKey(unsigned int virtualKey)
+{
+    switch (virtualKey)
+    {
+    case '1':
+    case VK_NUMPAD1:
+        return CharacterExpression::Idle;
+    case '2':
+    case VK_NUMPAD2:
+        return CharacterExpression::Smile;
+    case '3':
+    case VK_NUMPAD3:
+        return CharacterExpression::Happy;
+    case '4':
+    case VK_NUMPAD4:
+        return CharacterExpression::Shy;
+    case '5':
+    case VK_NUMPAD5:
+        return CharacterExpression::Thinking;
+    case '6':
+    case VK_NUMPAD6:
+        return CharacterExpression::Surprised;
+    default:
+        return std::nullopt;
+    }
+}
+
+std::optional<CharacterExpression> GetAssistantReplyExpressionFromKey(
+    unsigned int virtualKey)
+{
+    switch (virtualKey)
+    {
+    case VK_F2:
+        return CharacterExpression::Smile;
+    case VK_F3:
+        return CharacterExpression::Happy;
+    case VK_F4:
+        return CharacterExpression::Shy;
+    case VK_F5:
+        return CharacterExpression::Surprised;
+    case VK_F6:
+        return CharacterExpression::Idle;
+    default:
+        return std::nullopt;
+    }
+}
+
+const wchar_t* GetExpressionName(CharacterExpression expression)
+{
+    switch (expression)
+    {
+    case CharacterExpression::Idle:
+        return L"Idle";
+    case CharacterExpression::Smile:
+        return L"Smile";
+    case CharacterExpression::Happy:
+        return L"Happy";
+    case CharacterExpression::Shy:
+        return L"Shy";
+    case CharacterExpression::Thinking:
+        return L"Thinking";
+    case CharacterExpression::Surprised:
+        return L"Surprised";
+    }
+
+    return L"Unknown";
+}
+
+void DebugExpressionChanged(CharacterExpression expression)
+{
+#if defined(_DEBUG)
+    const std::wstring message =
+        std::wstring(L"Expression changed: ") + GetExpressionName(expression) + L"\n";
+    OutputDebugStringW(message.c_str());
+#else
+    static_cast<void>(expression);
+#endif
+}
+
+const wchar_t* GetPresentationModeName(CharacterPresentationMode mode) noexcept
+{
+    return mode == CharacterPresentationMode::Desktop ? L"Desktop" : L"Floating";
+}
+
+void LogCurrentException(const wchar_t* stage) noexcept
+{
+    try
+    {
+        throw;
+    }
+    catch (const std::exception& exception)
+    {
+        wchar_t converted[2048]{};
+        std::wstring message(stage);
+        message += L" failed: ";
+        if (MultiByteToWideChar(
+                CP_ACP,
+                0,
+                exception.what(),
+                -1,
+                converted,
+                static_cast<int>(_countof(converted))) != 0)
+        {
+            message += converted;
+        }
+        else
+        {
+            message += L"unknown standard exception";
+        }
+        DesktopPresentationDebugLog::Write(message);
+    }
+    catch (...)
+    {
+        std::wstring message(stage);
+        message += L" failed with an unknown error.";
+        DesktopPresentationDebugLog::Write(message);
+    }
+}
+}
+
+CharacterApplication::CharacterApplication()
+    : characterDefinition_(CharacterDefinition::CreateXiaomian()),
+      characterRuntime_(characterDefinition_.GetDefaultExpression()),
+      presentationController_(
+          characterDefinition_.GetViewportWidthDip(),
+          characterDefinition_.GetViewportHeightDip()),
+      sceneRenderer_(renderer_, runtimeConfig_),
+      conversationCoordinator_(characterRuntime_, chatWindow_)
+{
+}
+
+CharacterApplication::~CharacterApplication()
+{
+    modelDiscovery_.Shutdown();
+    ttsCoordinator_.SetStatusChangedCallback({});
+    ttsCoordinator_.Shutdown();
+    conversationCoordinator_.SetAssistantReplyCompletedCallback({});
+    conversationCoordinator_.Shutdown();
+    chatWindow_.SetSubmitCallback({});
+    tuningWindow_.SetPlacementChangedCallback({});
+    tuningWindow_.SetPreviewCallback({});
+    tuningWindow_.SetDialogueChangedCallback({});
+    tuningWindow_.SetVoiceChangedCallback({});
+    tuningWindow_.SetRefreshOllamaCallback({});
+    tuningWindow_.SetRefreshTtsCallback({});
+    tuningWindow_.SetApplyVoiceModelCallback({});
+    tuningWindow_.SetResumeRuntimeCallback({});
+    tuningWindow_.SetSaveCallback({});
+    tuningWindow_.SetReloadCallback({});
+    tuningWindow_.SetResetCallback({});
+    tuningWindow_.Destroy();
+    chatWindow_.Destroy();
+    characterRuntime_.Shutdown();
+    if (characterWindow_.GetHwnd() != nullptr)
+    {
+        presentationController_.Exit(characterWindow_);
+    }
+    UnregisterGlobalHotKeys();
+    characterWindow_.SetResizeCallback({});
+    characterWindow_.SetKeyDownCallback({});
+    DesktopPresentationDebugLog::Shutdown();
+}
+
+int CharacterApplication::Run(HINSTANCE instance, int showCommand)
+{
+    DesktopPresentationDebugLog::Initialize();
+    DesktopPresentationDebugLog::Write(L"STARTUP");
+
+    RunStartupStage(
+        "RuntimeTuningStore::Load",
+        [this]
+        {
+            const std::filesystem::path executableDirectory = GetExecutableDirectory();
+            runtimeConfigPath_ = RuntimeTuningStore::GetConfigPath(executableDirectory);
+            legacyCharacterConfigPath_ =
+                CharacterTuningStore::GetConfigPath(executableDirectory);
+            runtimeConfig_ = RuntimeTuningStore::Load(
+                runtimeConfigPath_,
+                legacyCharacterConfigPath_,
+                AIFriendsRuntimeConfig::StartupDefaults());
+            if (!TtsModelRegistry::IsSupported(runtimeConfig_.voice.modelDir))
+            {
+                const VoiceRuntimeConfig builtInVoice =
+                    AIFriendsRuntimeConfig::BuiltInDefaults().voice;
+                runtimeConfig_.voice.modelDir = builtInVoice.modelDir;
+                runtimeConfig_.voice.modelsRoot = builtInVoice.modelsRoot;
+                DesktopPresentationDebugLog::Write(
+                    L"Configured TTS model is not supported; using the verified built-in model.");
+            }
+            conversationCoordinator_.SetRequestOptions(ChatRequestOptions{
+                runtimeConfig_.dialogue.endpoint,
+                runtimeConfig_.dialogue.model});
+        });
+
+    RunStartupStage(
+        "CharacterWindow::Create",
+        [this, instance]
+        {
+            characterWindow_.Create(
+                instance,
+                presentationController_.GetInitialWindowOptions());
+        });
+    RunStartupStage(
+        "PresentationController::EnterInitial",
+        [this]
+        {
+            presentationController_.EnterInitial(characterWindow_);
+        });
+    RunStartupStage(
+        "ChatWindow::Create",
+        [this, instance]
+        {
+            chatWindow_.Create(instance);
+        });
+    RunStartupStage(
+        "CharacterTuningWindow::Create",
+        [this, instance]
+        {
+            tuningWindow_.Create(instance, runtimeConfig_);
+        });
+
+    RunStartupStage(
+        "CharacterRenderer::Initialize",
+        [this]
+        {
+            const SIZE clientSize = characterWindow_.GetClientSize();
+            renderer_.Initialize(
+                characterWindow_.GetHwnd(),
+                static_cast<unsigned int>(clientSize.cx),
+                static_cast<unsigned int>(clientSize.cy));
+        });
+    RunStartupStage(
+        "Character asset load",
+        [this]
+        {
+            renderer_.LoadCharacterAssets(characterDefinition_, GetExecutableDirectory());
+            renderer_.SetExpression(characterRuntime_.GetExpression());
+            sceneRenderer_.LoadAssets(GetExecutableDirectory());
+            RenderCurrentPresentation();
+        });
+    DebugExpressionChanged(characterRuntime_.GetExpression());
+    rendererInitialized_ = true;
+
+    characterRuntime_.SetExpressionChangedCallback(
+        [this](CharacterExpression expression)
+        {
+            HandleRuntimeExpressionChanged(expression);
+        });
+
+    characterWindow_.SetResizeCallback(
+        [this](unsigned int widthPx, unsigned int heightPx)
+        {
+            HandleWindowResize(widthPx, heightPx);
+        });
+    characterWindow_.SetKeyDownCallback(
+        [this](unsigned int virtualKey)
+        {
+            HandleWindowKeyDown(virtualKey);
+        });
+    chatWindow_.SetSubmitCallback(
+        [this](std::wstring message)
+        {
+            const bool submitted =
+                conversationCoordinator_.SubmitUserMessage(std::move(message));
+            if (submitted)
+            {
+                ttsCoordinator_.Interrupt();
+            }
+            return submitted;
+        });
+    tuningWindow_.SetPlacementChangedCallback(
+        [this](const CharacterPlacementTuning& placement)
+        {
+            HandleTuningPlacementChanged(placement);
+        });
+    tuningWindow_.SetPreviewCallback(
+        [this](CharacterExpression expression)
+        {
+            HandlePreviewExpression(expression);
+        });
+    tuningWindow_.SetDialogueChangedCallback(
+        [this](const DialogueRuntimeConfig& dialogue)
+        {
+            HandleDialogueChanged(dialogue);
+        });
+    tuningWindow_.SetVoiceChangedCallback(
+        [this](const VoiceRuntimeConfig& voice)
+        {
+            HandleVoiceChanged(voice);
+        });
+    tuningWindow_.SetRefreshOllamaCallback(
+        [this]
+        {
+            RefreshOllamaModels();
+        });
+    tuningWindow_.SetRefreshTtsCallback(
+        [this]
+        {
+            RefreshTtsModels();
+        });
+    tuningWindow_.SetApplyVoiceModelCallback(
+        [this]
+        {
+            ApplyVoiceModel();
+        });
+    tuningWindow_.SetResumeRuntimeCallback(
+        [this]
+        {
+            ResumeRuntimeExpression();
+        });
+    tuningWindow_.SetSaveCallback(
+        [this]
+        {
+            SaveCharacterTuning();
+        });
+    tuningWindow_.SetReloadCallback(
+        [this]
+        {
+            ReloadCharacterTuning();
+        });
+    tuningWindow_.SetResetCallback(
+        [this]
+        {
+            ResetCharacterTuning();
+        });
+    conversationCoordinator_.SetAssistantReplyCompletedCallback(
+        [this](std::wstring_view completeReply)
+        {
+            ttsCoordinator_.Speak(completeReply);
+        });
+    conversationCoordinator_.Start(GetCurrentThreadId());
+    modelDiscovery_.Start(GetCurrentThreadId());
+    ttsCoordinator_.SetStatusChangedCallback(
+        [this](
+            TtsRuntimeStatus status,
+            const std::filesystem::path& effectiveModel,
+            std::wstring_view diagnostic)
+        {
+            tuningWindow_.SetTtsRuntimeStatus(
+                status, effectiveModel, diagnostic);
+        });
+    ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+    ttsCoordinator_.Start(
+        GetCurrentThreadId(),
+        GetExecutableDirectory(),
+        CreateTtsStartOptions(runtimeConfig_.voice));
+    RefreshOllamaModels();
+    RefreshTtsModels();
+    RegisterGlobalHotKeys();
+
+    MessageLoopTimer runtimeTickTimer(RuntimeTickIntervalMilliseconds);
+    RunStartupStage(
+        "CharacterWindow::Show",
+        [this, showCommand]
+        {
+            characterWindow_.Show(showCommand);
+        });
+    RunStartupStage(
+        "Desktop presentation initialization",
+        [this]
+        {
+            presentationTransitionInProgress_ = true;
+            static_cast<void>(presentationController_.EnterDesktop(characterWindow_));
+            presentationTransitionInProgress_ = false;
+            RenderCurrentPresentation();
+        });
+
+    MSG message{};
+    int exitCode = EXIT_SUCCESS;
+
+    while (true)
+    {
+        const BOOL messageResult = GetMessageW(&message, nullptr, 0, 0);
+        if (messageResult == -1)
+        {
+            pendingException_ = std::make_exception_ptr(
+                std::system_error(
+                    static_cast<int>(GetLastError()),
+                    std::system_category(),
+                    "GetMessageW failed"));
+            break;
+        }
+
+        if (messageResult == 0)
+        {
+            exitCode = static_cast<int>(message.wParam);
+            break;
+        }
+
+        if (runtimeTickTimer.Matches(message))
+        {
+            HandleRuntimeTick();
+            continue;
+        }
+
+        if (conversationCoordinator_.HandleThreadMessage(message))
+        {
+            continue;
+        }
+
+        if (modelDiscovery_.HandleThreadMessage(message))
+        {
+            continue;
+        }
+
+        if (ttsCoordinator_.HandleThreadMessage(message))
+        {
+            continue;
+        }
+
+        if (message.hwnd == nullptr && message.message == WM_HOTKEY)
+        {
+            HandleGlobalHotKey(static_cast<int>(message.wParam));
+            continue;
+        }
+
+        if (chatWindow_.PreTranslateMessage(message))
+        {
+            continue;
+        }
+        if (tuningWindow_.PreTranslateMessage(message))
+        {
+            continue;
+        }
+
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
+
+    runtimeTickTimer.Stop();
+    modelDiscovery_.Shutdown();
+    ttsCoordinator_.SetStatusChangedCallback({});
+    ttsCoordinator_.Shutdown();
+    conversationCoordinator_.SetAssistantReplyCompletedCallback({});
+    conversationCoordinator_.Shutdown();
+    chatWindow_.SetSubmitCallback({});
+    tuningWindow_.SetPlacementChangedCallback({});
+    tuningWindow_.SetPreviewCallback({});
+    tuningWindow_.SetDialogueChangedCallback({});
+    tuningWindow_.SetVoiceChangedCallback({});
+    tuningWindow_.SetRefreshOllamaCallback({});
+    tuningWindow_.SetRefreshTtsCallback({});
+    tuningWindow_.SetApplyVoiceModelCallback({});
+    tuningWindow_.SetResumeRuntimeCallback({});
+    tuningWindow_.SetSaveCallback({});
+    tuningWindow_.SetReloadCallback({});
+    tuningWindow_.SetResetCallback({});
+    tuningWindow_.Destroy();
+    chatWindow_.Destroy();
+    characterRuntime_.Shutdown();
+    UnregisterGlobalHotKeys();
+    characterWindow_.SetResizeCallback({});
+    characterWindow_.SetKeyDownCallback({});
+    presentationController_.Exit(characterWindow_);
+    rendererInitialized_ = false;
+    sceneRenderer_.Shutdown();
+    renderer_.Shutdown();
+    characterWindow_.Destroy();
+
+    if (pendingException_)
+    {
+        std::rethrow_exception(pendingException_);
+    }
+
+    return exitCode;
+}
+
+void CharacterApplication::RegisterGlobalHotKeys() noexcept
+{
+    SetLastError(ERROR_SUCCESS);
+    presentationToggleHotKeyRegistered_ = RegisterHotKey(
+        nullptr,
+        PresentationToggleHotKeyId,
+        PresentationToggleHotKeyModifiers,
+        PresentationToggleVirtualKey) != FALSE;
+    if (presentationToggleHotKeyRegistered_)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"RegisterHotKey Ctrl+Alt+D succeeded for the UI thread message queue.");
+    }
+    else
+    {
+        const DWORD error = GetLastError();
+        LogHotKeyRegistrationFailure(
+            L"Ctrl+Alt+D",
+            PresentationToggleHotKeyId,
+            PresentationToggleHotKeyModifiers,
+            PresentationToggleVirtualKey,
+            error);
+    }
+
+    SetLastError(ERROR_SUCCESS);
+    forceRestoreHotKeyRegistered_ = RegisterHotKey(
+        nullptr,
+        ForceRestoreFloatingHotKeyId,
+        ForceRestoreFloatingHotKeyModifiers,
+        ForceRestoreFloatingVirtualKey) != FALSE;
+    if (forceRestoreHotKeyRegistered_)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"RegisterHotKey Ctrl+Alt+F succeeded for the UI thread message queue.");
+    }
+    else
+    {
+        const DWORD error = GetLastError();
+        LogHotKeyRegistrationFailure(
+            L"Ctrl+Alt+F",
+            ForceRestoreFloatingHotKeyId,
+            ForceRestoreFloatingHotKeyModifiers,
+            ForceRestoreFloatingVirtualKey,
+            error);
+    }
+
+    const ChatHotKeyResolution chatHotKeyResolution = ResolveChatHotKey();
+    if (chatHotKeyResolution.hasInvalidOverride)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"AI_FRIENDS_CHAT_HOTKEY is invalid; using Ctrl+Shift+Alt+X.");
+    }
+    const HotKeyBinding chatHotKey = chatHotKeyResolution.binding;
+    SetLastError(ERROR_SUCCESS);
+    chatToggleHotKeyRegistered_ = RegisterHotKey(
+        nullptr,
+        ChatToggleHotKeyId,
+        chatHotKey.modifiers,
+        chatHotKey.virtualKey) != FALSE;
+    if (chatToggleHotKeyRegistered_)
+    {
+        std::wostringstream message;
+        message << L"RegisterHotKey Chat Overlay succeeded; id=" << ChatToggleHotKeyId
+                << L", modifiers=0x" << std::hex << std::uppercase
+                << chatHotKey.modifiers
+                << L", virtualKey=0x" << chatHotKey.virtualKey << L".";
+        DesktopPresentationDebugLog::Write(message.str());
+    }
+    else
+    {
+        const DWORD error = GetLastError();
+        LogHotKeyRegistrationFailure(
+            L"Chat Overlay",
+            ChatToggleHotKeyId,
+            chatHotKey.modifiers,
+            chatHotKey.virtualKey,
+            error);
+    }
+
+    SetLastError(ERROR_SUCCESS);
+    tuningToggleHotKeyRegistered_ = RegisterHotKey(
+        nullptr,
+        TuningToggleHotKeyId,
+        TuningToggleHotKeyModifiers,
+        TuningToggleVirtualKey) != FALSE;
+    if (tuningToggleHotKeyRegistered_)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"RegisterHotKey Ctrl+Shift+Alt+P succeeded for Runtime Tuning Panel.");
+    }
+    else
+    {
+        LogHotKeyRegistrationFailure(
+            L"Runtime Tuning Panel Ctrl+Shift+Alt+P",
+            TuningToggleHotKeyId,
+            TuningToggleHotKeyModifiers,
+            TuningToggleVirtualKey,
+            GetLastError());
+    }
+}
+
+void CharacterApplication::UnregisterGlobalHotKeys() noexcept
+{
+    if (presentationToggleHotKeyRegistered_)
+    {
+        if (!UnregisterHotKey(nullptr, PresentationToggleHotKeyId))
+        {
+            DesktopPresentationDebugLog::WriteWin32Failure(
+                L"UnregisterHotKey Ctrl+Alt+D",
+                GetLastError());
+        }
+        presentationToggleHotKeyRegistered_ = false;
+    }
+
+    if (forceRestoreHotKeyRegistered_)
+    {
+        if (!UnregisterHotKey(nullptr, ForceRestoreFloatingHotKeyId))
+        {
+            DesktopPresentationDebugLog::WriteWin32Failure(
+                L"UnregisterHotKey Ctrl+Alt+F",
+                GetLastError());
+        }
+        forceRestoreHotKeyRegistered_ = false;
+    }
+
+    if (chatToggleHotKeyRegistered_)
+    {
+        if (!UnregisterHotKey(nullptr, ChatToggleHotKeyId))
+        {
+            DesktopPresentationDebugLog::WriteWin32Failure(
+                L"UnregisterHotKey Chat Overlay",
+                GetLastError());
+        }
+        chatToggleHotKeyRegistered_ = false;
+    }
+
+    if (tuningToggleHotKeyRegistered_)
+    {
+        if (!UnregisterHotKey(nullptr, TuningToggleHotKeyId))
+        {
+            DesktopPresentationDebugLog::WriteWin32Failure(
+                L"UnregisterHotKey Runtime Tuning Panel",
+                GetLastError());
+        }
+        tuningToggleHotKeyRegistered_ = false;
+    }
+}
+
+void CharacterApplication::HandleGlobalHotKey(int hotKeyId) noexcept
+{
+    std::wostringstream event;
+    event << L"WM_HOTKEY id=" << hotKeyId
+          << L" controllerState="
+          << GetPresentationModeName(presentationController_.GetMode())
+          << L" desktopActive=" << presentationController_.IsDesktopActive()
+          << L" characterHwnd=0x" << std::hex << std::uppercase
+          << reinterpret_cast<std::uintptr_t>(characterWindow_.GetHwnd())
+          << std::dec;
+    DesktopPresentationDebugLog::Write(event.str());
+
+    if (hotKeyId == ChatToggleHotKeyId && chatToggleHotKeyRegistered_)
+    {
+        chatWindow_.Toggle();
+        return;
+    }
+
+    if (hotKeyId == TuningToggleHotKeyId && tuningToggleHotKeyRegistered_)
+    {
+        tuningWindow_.Toggle();
+        return;
+    }
+
+    if (hotKeyId == ForceRestoreFloatingHotKeyId
+        && forceRestoreHotKeyRegistered_)
+    {
+        presentationTransitionInProgress_ = true;
+        static_cast<void>(presentationController_.ForceRestoreFloating(characterWindow_));
+        presentationTransitionInProgress_ = false;
+        if (rendererInitialized_)
+        {
+            try
+            {
+                RenderCurrentPresentation();
+                DesktopPresentationDebugLog::Write(
+                    L"ForceRestoreFloating renderer Render/Commit succeeded.");
+            }
+            catch (...)
+            {
+                LogCurrentException(L"ForceRestoreFloating renderer Render/Commit");
+            }
+        }
+        return;
+    }
+
+    if (hotKeyId != PresentationToggleHotKeyId
+        || !presentationToggleHotKeyRegistered_)
+    {
+        return;
+    }
+
+    DesktopPresentationDebugLog::LogWindowState(
+        L"Ctrl+Alt+D toggle BEFORE",
+        characterWindow_.GetHwnd());
+    presentationTransitionInProgress_ = true;
+    DesktopPresentationDebugLog::Write(
+        presentationController_.IsDesktopActive()
+            ? L"Ctrl+Alt+D toggle target: Floating."
+            : L"Ctrl+Alt+D toggle target: Desktop.");
+    const bool switched = presentationController_.Toggle(characterWindow_);
+    presentationTransitionInProgress_ = false;
+    DesktopPresentationDebugLog::LogWindowState(
+        switched ? L"Ctrl+Alt+D toggle AFTER success" : L"Ctrl+Alt+D toggle AFTER failure",
+        characterWindow_.GetHwnd());
+    if (rendererInitialized_)
+    {
+        try
+        {
+            RenderCurrentPresentation();
+            DesktopPresentationDebugLog::Write(
+                switched
+                    ? L"Presentation switch renderer Render/Commit succeeded."
+                    : L"Presentation transition did not switch modes; current renderer Render/Commit succeeded.");
+        }
+        catch (...)
+        {
+            LogCurrentException(L"Presentation switch renderer Render/Commit");
+            if (presentationController_.GetMode() == CharacterPresentationMode::Desktop)
+            {
+                presentationTransitionInProgress_ = true;
+                static_cast<void>(presentationController_.ForceRestoreFloating(characterWindow_));
+                presentationTransitionInProgress_ = false;
+                try
+                {
+                    renderer_.Render();
+                }
+                catch (...)
+                {
+                    LogCurrentException(
+                        L"Presentation switch failure Floating renderer Render/Commit");
+                }
+            }
+        }
+    }
+}
+
+void CharacterApplication::HandleWindowKeyDown(unsigned int virtualKey) noexcept
+{
+    const std::optional<CharacterExpression> debugExpression =
+        GetDebugExpressionFromKey(virtualKey);
+    if (debugExpression)
+    {
+        HandleDebugExpressionRequest(*debugExpression);
+        return;
+    }
+
+    if (virtualKey == 'T')
+    {
+        HandleUserMessageStarted();
+        return;
+    }
+
+    const std::optional<CharacterExpression> assistantExpression =
+        GetAssistantReplyExpressionFromKey(virtualKey);
+    if (assistantExpression)
+    {
+        HandleAssistantReplyCompleted(*assistantExpression);
+    }
+}
+
+void CharacterApplication::HandleDebugExpressionRequest(
+    CharacterExpression expression) noexcept
+{
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        characterRuntime_.SetExpressionForDebug(expression);
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleUserMessageStarted() noexcept
+{
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        characterRuntime_.OnUserMessageStarted();
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleAssistantReplyCompleted(
+    CharacterExpression expression) noexcept
+{
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        characterRuntime_.OnAssistantReplyCompleted(expression);
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleRuntimeTick() noexcept
+{
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        conversationCoordinator_.ProcessPendingCompletion();
+        characterRuntime_.Tick(CharacterRuntime::Clock::now());
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression expression)
+{
+    std::wostringstream message;
+    message << L"Runtime expression callback; expression="
+            << GetExpressionName(expression)
+            << L" controllerMode="
+            << GetPresentationModeName(presentationController_.GetMode())
+            << L" desktopActive=" << presentationController_.IsDesktopActive();
+    DesktopPresentationDebugLog::Write(message.str());
+
+    if (previewExpressionOverride_)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Runtime expression retained while Character Tuning preview override is active.");
+        DebugExpressionChanged(expression);
+        return;
+    }
+
+    renderer_.SetExpression(expression);
+    RenderCurrentPresentation();
+    DesktopPresentationDebugLog::Write(
+        presentationController_.IsDesktopActive()
+            ? L"Runtime expression rendered through SceneRenderer."
+            : L"Runtime expression rendered through CharacterRenderer.");
+    DebugExpressionChanged(expression);
+}
+
+void CharacterApplication::HandleTuningPlacementChanged(
+    const CharacterPlacementTuning& placement) noexcept
+{
+    runtimeConfig_.character.placement = placement;
+    runtimeConfig_.Validate();
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        RenderCurrentPresentation();
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleDialogueChanged(
+    const DialogueRuntimeConfig& dialogue) noexcept
+{
+    try
+    {
+        runtimeConfig_.dialogue = dialogue;
+        runtimeConfig_.Validate();
+        conversationCoordinator_.SetRequestOptions(ChatRequestOptions{
+            runtimeConfig_.dialogue.endpoint,
+            runtimeConfig_.dialogue.model});
+    }
+    catch (...)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Dialogue runtime selection could not be applied.");
+    }
+}
+
+void CharacterApplication::HandleVoiceChanged(
+    const VoiceRuntimeConfig& voice) noexcept
+{
+    runtimeConfig_.voice = voice;
+    runtimeConfig_.Validate();
+    ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+}
+
+void CharacterApplication::RefreshOllamaModels() noexcept
+{
+    modelDiscovery_.RefreshOllama(
+        runtimeConfig_.dialogue.endpoint,
+        [this](std::vector<std::wstring> models, std::wstring error)
+        {
+            tuningWindow_.SetOllamaModels(models, error);
+        });
+}
+
+void CharacterApplication::RefreshTtsModels() noexcept
+{
+    modelDiscovery_.RefreshTts(
+        runtimeConfig_.voice.modelsRoot,
+        [this](std::vector<SupportedTtsModel> models, std::wstring error)
+        {
+            tuningWindow_.SetTtsModels(models, error);
+        });
+}
+
+void CharacterApplication::ApplyVoiceModel() noexcept
+{
+    try
+    {
+        const VoiceRuntimeConfig& voice = runtimeConfig_.voice;
+        if (!TtsModelRegistry::IsSupported(voice.modelDir))
+        {
+            tuningWindow_.SetTtsValidationError(
+                L"Selected model is not in the supported registry.");
+            return;
+        }
+        if (!std::filesystem::is_directory(voice.benchmarkDir)
+            || !std::filesystem::is_regular_file(voice.voiceProfile.referenceWav))
+        {
+            tuningWindow_.SetTtsValidationError(
+                L"Benchmark directory or voice reference WAV does not exist.");
+            return;
+        }
+        if (!ttsCoordinator_.ApplyVoiceModel(CreateTtsStartOptions(voice)))
+        {
+            tuningWindow_.SetTtsValidationError(
+                L"Voice model switch is already running or options are invalid.");
+        }
+    }
+    catch (...)
+    {
+        tuningWindow_.SetTtsValidationError(
+            L"Voice model validation failed.");
+    }
+}
+
+void CharacterApplication::HandlePreviewExpression(
+    CharacterExpression expression) noexcept
+{
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        previewExpressionOverride_ = expression;
+        renderer_.SetExpression(expression);
+        RenderCurrentPresentation();
+        DesktopPresentationDebugLog::Write(
+            std::wstring(L"Character Tuning preview override: ")
+            + GetExpressionName(expression) + L".");
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::ResumeRuntimeExpression() noexcept
+{
+    if (!rendererInitialized_)
+    {
+        previewExpressionOverride_.reset();
+        return;
+    }
+
+    try
+    {
+        previewExpressionOverride_.reset();
+        renderer_.SetExpression(characterRuntime_.GetExpression());
+        RenderCurrentPresentation();
+        DesktopPresentationDebugLog::Write(
+            L"Character Tuning preview override cleared; runtime control resumed.");
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::SaveCharacterTuning() noexcept
+{
+    static_cast<void>(RuntimeTuningStore::Save(runtimeConfigPath_, runtimeConfig_));
+}
+
+void CharacterApplication::ReloadCharacterTuning() noexcept
+{
+    runtimeConfig_ = RuntimeTuningStore::Load(
+        runtimeConfigPath_,
+        legacyCharacterConfigPath_,
+        AIFriendsRuntimeConfig::StartupDefaults());
+    tuningWindow_.SetConfig(runtimeConfig_);
+    HandleDialogueChanged(runtimeConfig_.dialogue);
+    ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+    RefreshOllamaModels();
+    RefreshTtsModels();
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        RenderCurrentPresentation();
+        DesktopPresentationDebugLog::Write(
+            L"Runtime tuning reloaded; voice model selection awaits explicit Apply.");
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::ResetCharacterTuning() noexcept
+{
+    runtimeConfig_ = AIFriendsRuntimeConfig::BuiltInDefaults();
+    tuningWindow_.SetConfig(runtimeConfig_);
+    HandleDialogueChanged(runtimeConfig_.dialogue);
+    ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+    RefreshOllamaModels();
+    RefreshTtsModels();
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+
+    try
+    {
+        RenderCurrentPresentation();
+        DesktopPresentationDebugLog::Write(
+            L"Runtime tuning reset to built-in defaults; voice model awaits explicit Apply and disk config was not changed.");
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+TtsWorkerStartOptions CharacterApplication::CreateTtsStartOptions(
+    const VoiceRuntimeConfig& voice) const
+{
+    return TtsWorkerStartOptions{
+        voice.modelDir,
+        voice.benchmarkDir,
+        voice.voiceProfile.referenceWav,
+        voice.voiceProfile.referenceText};
+}
+
+void CharacterApplication::HandleWindowResize(
+    unsigned int widthPx,
+    unsigned int heightPx) noexcept
+{
+    if (!rendererInitialized_ || widthPx == 0 || heightPx == 0)
+    {
+        return;
+    }
+
+    try
+    {
+        renderer_.Resize(widthPx, heightPx);
+        if (!presentationTransitionInProgress_)
+        {
+            RenderCurrentPresentation();
+        }
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::RenderCurrentPresentation()
+{
+    const bool isDesktopActive = presentationController_.IsDesktopActive();
+    const bool controllerModeIsDesktop =
+        presentationController_.GetMode() == CharacterPresentationMode::Desktop;
+    if (controllerModeIsDesktop != isDesktopActive)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Presentation mode mismatch detected; render routing follows DesktopPresentation active state.");
+    }
+
+    if (isDesktopActive)
+    {
+        sceneRenderer_.Render();
+        return;
+    }
+
+    renderer_.Render();
+}
+
+void CharacterApplication::HandleCallbackFailure() noexcept
+{
+    if (!pendingException_)
+    {
+        pendingException_ = std::current_exception();
+    }
+    rendererInitialized_ = false;
+    characterWindow_.Close();
+}

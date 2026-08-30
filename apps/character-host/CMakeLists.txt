@@ -1,0 +1,111 @@
+add_executable(AIFriendsCharacterHost WIN32
+    src/main.cpp
+    src/audio/PcmPlayer.cpp
+    src/audio/PcmPlayer.h
+    src/app/CharacterApplication.cpp
+    src/app/CharacterApplication.h
+    src/chat/ChatClient.cpp
+    src/chat/ChatClient.h
+    src/chat/ConversationCoordinator.cpp
+    src/chat/ConversationCoordinator.h
+    src/character/AssistantExpressionInference.cpp
+    src/character/AssistantExpressionInference.h
+    src/character/CharacterActivityState.h
+    src/character/CharacterDefinition.cpp
+    src/character/CharacterDefinition.h
+    src/character/CharacterExpression.h
+    src/character/CharacterRuntime.cpp
+    src/character/CharacterRuntime.h
+    src/character/XiaomianPrompt.cpp
+    src/character/XiaomianPrompt.h
+    src/platform/windows/CharacterWindow.cpp
+    src/platform/windows/CharacterWindow.h
+    src/platform/windows/ChatWindow.cpp
+    src/platform/windows/ChatWindow.h
+    src/platform/windows/CharacterTuningWindow.cpp
+    src/platform/windows/CharacterTuningWindow.h
+    src/platform/windows/DesktopPresentationDebugLog.cpp
+    src/platform/windows/DesktopPresentationDebugLog.h
+    src/platform/windows/DesktopShellAdapter.cpp
+    src/platform/windows/DesktopShellAdapter.h
+    src/presentation/CharacterPresentation.h
+    src/presentation/DesktopPresentation.cpp
+    src/presentation/DesktopPresentation.h
+    src/presentation/FloatingPresentation.cpp
+    src/presentation/FloatingPresentation.h
+    src/presentation/PresentationController.cpp
+    src/presentation/PresentationController.h
+    src/renderer/CharacterRenderer.cpp
+    src/renderer/CharacterRenderer.h
+    src/renderer/SceneRenderer.cpp
+    src/renderer/SceneRenderer.h
+    src/tts/TtsCoordinator.cpp
+    src/tts/TtsCoordinator.h
+    src/tts/TtsModelRegistry.cpp
+    src/tts/TtsModelRegistry.h
+    src/tts/TtsWorkerClient.cpp
+    src/tts/TtsWorkerClient.h
+    src/tuning/CharacterTuningConfig.cpp
+    src/tuning/CharacterTuningConfig.h
+    src/tuning/CharacterTuningStore.cpp
+    src/tuning/CharacterTuningStore.h
+    src/tuning/RuntimeModelDiscovery.cpp
+    src/tuning/RuntimeModelDiscovery.h
+    src/tuning/RuntimeTuningConfig.cpp
+    src/tuning/RuntimeTuningConfig.h
+    src/tuning/RuntimeTuningStore.cpp
+    src/tuning/RuntimeTuningStore.h
+)
+
+target_compile_features(AIFriendsCharacterHost PRIVATE cxx_std_20)
+
+target_compile_definitions(AIFriendsCharacterHost PRIVATE
+    UNICODE
+    _UNICODE
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
+)
+
+target_include_directories(AIFriendsCharacterHost PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${PROJECT_SOURCE_DIR}/shared/protocol"
+)
+
+if(MSVC)
+    target_compile_options(AIFriendsCharacterHost PRIVATE
+        /W4
+        /permissive-
+        /Zc:__cplusplus
+        /EHsc
+        /utf-8
+    )
+endif()
+
+target_link_libraries(AIFriendsCharacterHost PRIVATE
+    d3d11
+    dxgi
+    d2d1
+    dcomp
+    windowscodecs
+    ole32
+    user32
+    shell32
+    winhttp
+    imm32
+    comctl32
+    winmm
+)
+
+add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${PROJECT_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:AIFriendsCharacterHost>/assets"
+    COMMENT "Copying renderer assets beside AIFriendsCharacterHost"
+)
+
+add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${PROJECT_SOURCE_DIR}/workers/tts"
+        "$<TARGET_FILE_DIR:AIFriendsCharacterHost>/workers/tts"
+    COMMENT "Copying the Qwen3-TTS worker beside AIFriendsCharacterHost"
+)

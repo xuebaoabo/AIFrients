@@ -1,0 +1,86 @@
+#pragma once
+
+#include "audio/PcmPlayer.h"
+#include "tts/TtsWorkerClient.h"
+
+#include <Windows.h>
+
+#include <cstdint>
+#include <filesystem>
+#include <atomic>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <thread>
+
+enum class TtsRuntimeStatus
+{
+    NotStarted,
+    Loading,
+    Ready,
+    Error,
+};
+
+class TtsCoordinator final
+{
+public:
+    static constexpr UINT LifecycleCompletionMessage = WM_APP + 0x132;
+    using StatusChangedCallback = std::function<void(
+        TtsRuntimeStatus status,
+        const std::filesystem::path& effectiveModel,
+        std::wstring_view diagnostic)>;
+
+    TtsCoordinator();
+    ~TtsCoordinator();
+
+    TtsCoordinator(const TtsCoordinator&) = delete;
+    TtsCoordinator& operator=(const TtsCoordinator&) = delete;
+
+    void Start(
+        DWORD uiThreadId,
+        const std::filesystem::path& executableDirectory,
+        const TtsWorkerStartOptions& options) noexcept;
+    void Shutdown() noexcept;
+    void Speak(std::wstring_view completeAssistantReply) noexcept;
+    void Interrupt() noexcept;
+    void SetMuted(bool muted) noexcept;
+    [[nodiscard]] bool ApplyVoiceModel(
+        const TtsWorkerStartOptions& options) noexcept;
+    void SetStatusChangedCallback(StatusChangedCallback callback) noexcept;
+    [[nodiscard]] bool IsMuted() const noexcept;
+    [[nodiscard]] bool IsReady() const noexcept;
+    [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
+
+private:
+    void HandleWorkerEvent(TtsWorkerClient::Event event) noexcept;
+    void HandlePlaybackCompleted(std::uint64_t requestId) noexcept;
+    void ClearCurrentRequest() noexcept;
+    void SetStatus(TtsRuntimeStatus status, std::wstring diagnostic = {}) noexcept;
+    void BeginWorkerRestart(const TtsWorkerStartOptions& options) noexcept;
+    void BeginRollbackIfAvailable() noexcept;
+
+    TtsWorkerClient workerClient_;
+    PcmPlayer pcmPlayer_;
+    DWORD uiThreadId_ = 0;
+    std::filesystem::path executableDirectory_;
+    std::optional<TtsWorkerStartOptions> pendingOptions_;
+    std::optional<TtsWorkerStartOptions> effectiveOptions_;
+    std::optional<TtsWorkerStartOptions> rollbackOptions_;
+    std::thread lifecycleThread_;
+    std::atomic_bool lifecycleInProgress_ = false;
+    StatusChangedCallback statusChangedCallback_;
+    TtsRuntimeStatus status_ = TtsRuntimeStatus::NotStarted;
+    std::wstring statusDiagnostic_;
+    std::uint64_t nextRequestId_ = 0;
+    std::uint64_t currentRequestId_ = 0;
+    ULONGLONG currentRequestStartedAtTick_ = 0;
+    std::uint64_t lastCancelledRequestId_ = 0;
+    std::uint64_t lastLoggedStaleRequestId_ = 0;
+    bool ready_ = false;
+    bool muted_ = false;
+    bool isSpeaking_ = false;
+    bool started_ = false;
+    bool rollbackRequested_ = false;
+    bool rollbackAttempt_ = false;
+};

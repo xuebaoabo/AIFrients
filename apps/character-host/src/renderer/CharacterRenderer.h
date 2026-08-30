@@ -1,0 +1,81 @@
+#pragma once
+
+#include "character/CharacterDefinition.h"
+#include "character/CharacterExpression.h"
+
+#include <Windows.h>
+
+#include <d2d1_1.h>
+#include <d3d11.h>
+#include <dcomp.h>
+#include <dxgi1_2.h>
+#include <wincodec.h>
+#include <wrl/client.h>
+
+#include <filesystem>
+#include <functional>
+#include <unordered_map>
+
+class SceneRenderer;
+
+struct CharacterRenderPlacement final
+{
+    float anchorX = 0.0f;
+    float anchorY = 0.0f;
+    float scale = 1.0f;
+};
+
+class CharacterRenderer final
+{
+public:
+    CharacterRenderer() = default;
+    ~CharacterRenderer();
+
+    CharacterRenderer(const CharacterRenderer&) = delete;
+    CharacterRenderer& operator=(const CharacterRenderer&) = delete;
+
+    void Initialize(HWND windowHandle, unsigned int widthPx, unsigned int heightPx);
+    void LoadCharacterAssets(
+        const CharacterDefinition& characterDefinition,
+        const std::filesystem::path& assetRoot);
+    void SetExpression(CharacterExpression expression);
+    void Render();
+    void Render(const CharacterRenderPlacement& placement);
+    void Resize(unsigned int widthPx, unsigned int heightPx);
+    void Shutdown() noexcept;
+
+private:
+    using DrawContentCallback = std::function<void(ID2D1DeviceContext& deviceContext)>;
+
+    friend class SceneRenderer;
+
+    void CreateGraphicsDevices();
+    void CreateCompositionObjects();
+    void CreateCharacterSurface(unsigned int widthPx, unsigned int heightPx);
+    [[nodiscard]] Microsoft::WRL::ComPtr<ID2D1Bitmap1> LoadBitmap(
+        const std::filesystem::path& imagePath);
+    void RenderContent(const DrawContentCallback& drawContent);
+    void DrawCharacter(
+        ID2D1DeviceContext& deviceContext,
+        const CharacterRenderPlacement& placement) const;
+
+    HWND windowHandle_ = nullptr;
+    unsigned int viewportWidthPx_ = 0;
+    unsigned int viewportHeightPx_ = 0;
+
+    Microsoft::WRL::ComPtr<ID3D11Device> d3dDevice_;
+    Microsoft::WRL::ComPtr<ID3D11DeviceContext> d3dDeviceContext_;
+    Microsoft::WRL::ComPtr<IDXGIDevice> dxgiDevice_;
+    Microsoft::WRL::ComPtr<ID2D1Factory1> d2dFactory_;
+    Microsoft::WRL::ComPtr<ID2D1Device> d2dDevice_;
+    Microsoft::WRL::ComPtr<ID2D1DeviceContext> d2dDeviceContext_;
+    Microsoft::WRL::ComPtr<IWICImagingFactory> wicFactory_;
+    Microsoft::WRL::ComPtr<IDCompositionDevice> compositionDevice_;
+    Microsoft::WRL::ComPtr<IDCompositionTarget> compositionTarget_;
+    Microsoft::WRL::ComPtr<IDCompositionVisual> rootVisual_;
+    Microsoft::WRL::ComPtr<IDCompositionVisual> characterVisual_;
+    Microsoft::WRL::ComPtr<IDCompositionSurface> characterSurface_;
+    std::unordered_map<CharacterExpression, Microsoft::WRL::ComPtr<ID2D1Bitmap1>>
+        characterBitmaps_;
+    Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentCharacterBitmap_;
+};

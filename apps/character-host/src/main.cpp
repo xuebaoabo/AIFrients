@@ -1,0 +1,111 @@
+#include "app/CharacterApplication.h"
+
+#include <Windows.h>
+#include <objbase.h>
+
+#include <cstdlib>
+#include <iomanip>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+namespace
+{
+class ComApartment final
+{
+public:
+    ComApartment()
+    {
+        const HRESULT result = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+        if (FAILED(result))
+        {
+            std::ostringstream message;
+            message << "COM initialization failed (HRESULT 0x"
+                    << std::hex << std::uppercase << static_cast<unsigned long>(result) << ").";
+            throw std::runtime_error(message.str());
+        }
+
+        initialized_ = true;
+    }
+
+    ~ComApartment()
+    {
+        if (initialized_)
+        {
+            CoUninitialize();
+        }
+    }
+
+    ComApartment(const ComApartment&) = delete;
+    ComApartment& operator=(const ComApartment&) = delete;
+
+private:
+    bool initialized_ = false;
+};
+
+void EnablePerMonitorDpiAwareness()
+{
+    if (SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+    {
+        return;
+    }
+
+    const DWORD error = GetLastError();
+    if (error == ERROR_ACCESS_DENIED)
+    {
+        OutputDebugStringW(
+            L"DPI awareness was already configured before application startup.\n");
+        return;
+    }
+
+    std::ostringstream message;
+    message << "Per-monitor V2 DPI initialization failed (Win32 error " << error << ").";
+    throw std::runtime_error(message.str());
+}
+
+void ReportFatalError(const char* message) noexcept
+{
+    const char* safeMessage = message != nullptr ? message : "Unknown fatal error.";
+    wchar_t wideMessage[4096]{};
+    if (MultiByteToWideChar(
+            CP_ACP,
+            0,
+            safeMessage,
+            -1,
+            wideMessage,
+            static_cast<int>(_countof(wideMessage))) == 0)
+    {
+        constexpr wchar_t FallbackMessage[] = L"The character host failed to start.";
+        CopyMemory(wideMessage, FallbackMessage, sizeof(FallbackMessage));
+    }
+
+    OutputDebugStringW(wideMessage);
+    OutputDebugStringW(L"\n");
+    MessageBoxW(
+        nullptr,
+        wideMessage,
+        L"AI Friends Character Host",
+        MB_OK | MB_ICONERROR);
+}
+}
+
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand)
+{
+    try
+    {
+        EnablePerMonitorDpiAwareness();
+        ComApartment comApartment;
+        CharacterApplication application;
+        return application.Run(instance, showCommand);
+    }
+    catch (const std::exception& exception)
+    {
+        ReportFatalError(exception.what());
+        return EXIT_FAILURE;
+    }
+    catch (...)
+    {
+        ReportFatalError("The character host failed with an unknown error.");
+        return EXIT_FAILURE;
+    }
+}
