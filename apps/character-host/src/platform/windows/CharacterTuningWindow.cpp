@@ -42,6 +42,14 @@ constexpr int MotionEditCount = 11;
 constexpr int MotionEditLastId = MotionEditFirstId + MotionEditCount - 1;
 constexpr int DialogueModelComboId = 401;
 constexpr int RefreshOllamaButtonId = 402;
+constexpr int ProactiveEnabledCheckId = 410;
+constexpr int ProactiveIdleEditId = 411;
+constexpr int ProactiveCooldownEditId = 412;
+constexpr int ProactiveMaxPerDayEditId = 413;
+constexpr int ProactiveQuietHoursCheckId = 414;
+constexpr int ProactiveQuietStartEditId = 415;
+constexpr int ProactiveQuietEndEditId = 416;
+constexpr int ProactiveVoiceEnabledCheckId = 417;
 constexpr int TtsEnabledCheckId = 501;
 constexpr int TtsModelComboId = 502;
 constexpr int VoiceProfileComboId = 503;
@@ -318,6 +326,7 @@ void CharacterTuningWindow::Destroy() noexcept
     motionChangedCallback_ = {};
     previewCallback_ = {};
     dialogueChangedCallback_ = {};
+    proactiveChangedCallback_ = {};
     voiceChangedCallback_ = {};
     refreshOllamaCallback_ = {};
     refreshTtsCallback_ = {};
@@ -348,6 +357,13 @@ void CharacterTuningWindow::Destroy() noexcept
     dialogueModelLabel_ = dialogueModelCombo_ = refreshOllamaButton_ = nullptr;
     dialogueStatusLabel_ = dialogueStatusValue_ = nullptr;
     dialogueEffectiveLabel_ = dialogueEffectiveValue_ = nullptr;
+    proactiveGroup_ = proactiveEnabledCheck_ = proactiveVoiceEnabledCheck_ = nullptr;
+    proactiveIdleLabel_ = proactiveIdleEdit_ = proactiveIdleUnit_ = nullptr;
+    proactiveCooldownLabel_ = proactiveCooldownEdit_ = proactiveCooldownUnit_ = nullptr;
+    proactiveMaxPerDayLabel_ = proactiveMaxPerDayEdit_ = nullptr;
+    proactiveMaxPerDayUnit_ = proactiveQuietHoursCheck_ = nullptr;
+    proactiveQuietStartLabel_ = proactiveQuietStartEdit_ = nullptr;
+    proactiveQuietEndLabel_ = proactiveQuietEndEdit_ = nullptr;
     voiceSetupGroup_ = ttsEnabledCheck_ = ttsEngineLabel_ = ttsEngineValue_ = nullptr;
     ttsModelLabel_ = ttsModelCombo_ = ttsSelectedLabel_ = ttsSelectedValue_ = nullptr;
     voiceProfileLabel_ = voiceProfileCombo_ = nullptr;
@@ -492,6 +508,7 @@ SET_CALLBACK(SetDesktopChangedCallback, desktopChangedCallback_, DesktopChangedC
 SET_CALLBACK(SetMotionChangedCallback, motionChangedCallback_, MotionChangedCallback)
 SET_CALLBACK(SetPreviewCallback, previewCallback_, PreviewCallback)
 SET_CALLBACK(SetDialogueChangedCallback, dialogueChangedCallback_, DialogueChangedCallback)
+SET_CALLBACK(SetProactiveChangedCallback, proactiveChangedCallback_, ProactiveChangedCallback)
 SET_CALLBACK(SetVoiceChangedCallback, voiceChangedCallback_, VoiceChangedCallback)
 SET_CALLBACK(SetRefreshOllamaCallback, refreshOllamaCallback_, ActionCallback)
 SET_CALLBACK(SetRefreshTtsCallback, refreshTtsCallback_, ActionCallback)
@@ -717,6 +734,26 @@ LRESULT CharacterTuningWindow::HandleMessage(
             UpdateVoiceAvailability();
             NotifyVoiceChanged();
         }
+        else if (id == ProactiveEnabledCheckId)
+        {
+            config_.proactive.enabled = SendMessageW(
+                proactiveEnabledCheck_, BM_GETCHECK, 0, 0) == BST_CHECKED;
+            UpdateProactiveAvailability();
+            NotifyProactiveChanged();
+        }
+        else if (id == ProactiveVoiceEnabledCheckId)
+        {
+            config_.proactive.voiceEnabled = SendMessageW(
+                proactiveVoiceEnabledCheck_, BM_GETCHECK, 0, 0) == BST_CHECKED;
+            NotifyProactiveChanged();
+        }
+        else if (id == ProactiveQuietHoursCheckId)
+        {
+            config_.proactive.quietHoursEnabled = SendMessageW(
+                proactiveQuietHoursCheck_, BM_GETCHECK, 0, 0) == BST_CHECKED;
+            UpdateProactiveAvailability();
+            NotifyProactiveChanged();
+        }
         else if (id == RefreshOllamaButtonId && refreshOllamaCallback_) refreshOllamaCallback_();
         else if (id == RefreshTtsButtonId && refreshTtsCallback_) refreshTtsCallback_();
         else if (id == ApplyVoiceButtonId && applyVoiceModelCallback_) applyVoiceModelCallback_();
@@ -815,6 +852,54 @@ void CharacterTuningWindow::CreateControls()
     dialogueStatusValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"未检查", SS_LEFT, 0);
     dialogueEffectiveLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"当前对话模型：", SS_LEFT, 0);
     dialogueEffectiveValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"", SS_LEFT, 0);
+
+    proactiveGroup_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"主动陪伴", BS_GROUPBOX, 0);
+    proactiveEnabledCheck_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"启用主动陪伴",
+        BS_AUTOCHECKBOX | WS_TABSTOP, ProactiveEnabledCheckId);
+    proactiveVoiceEnabledCheck_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"主动消息语音",
+        BS_AUTOCHECKBOX | WS_TABSTOP, ProactiveVoiceEnabledCheckId);
+    proactiveIdleLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"空闲多久后：", SS_LEFT, 0);
+    proactiveIdleEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        ProactiveIdleEditId);
+    proactiveIdleUnit_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"分钟", SS_LEFT, 0);
+    proactiveCooldownLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"主动消息冷却：", SS_LEFT, 0);
+    proactiveCooldownEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        ProactiveCooldownEditId);
+    proactiveCooldownUnit_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"分钟", SS_LEFT, 0);
+    proactiveMaxPerDayLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"每日最多：", SS_LEFT, 0);
+    proactiveMaxPerDayEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        ProactiveMaxPerDayEditId);
+    proactiveMaxPerDayUnit_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"次", SS_LEFT, 0);
+    proactiveQuietHoursCheck_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"安静时段",
+        BS_AUTOCHECKBOX | WS_TABSTOP, ProactiveQuietHoursCheckId);
+    proactiveQuietStartLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"开始：", SS_LEFT, 0);
+    proactiveQuietStartEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        ProactiveQuietStartEditId);
+    proactiveQuietEndLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"结束：", SS_LEFT, 0);
+    proactiveQuietEndEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
+        ProactiveQuietEndEditId);
 
     voiceSetupGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"语音模型", BS_GROUPBOX, 0);
     ttsEnabledCheck_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"启用语音", BS_AUTOCHECKBOX | WS_TABSTOP, TtsEnabledCheckId);
@@ -1112,6 +1197,51 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
     placePair(dialogueStatusLabel_, dialogueStatusValue_, top + (row + gap) * 4);
     placePair(dialogueEffectiveLabel_, dialogueEffectiveValue_, top + (row + gap) * 5);
 
+    const int proactiveTop = top + (row + gap) * 7;
+    const int proactiveHeight = Dip(250, dpi);
+    MoveWindow(
+        proactiveGroup_, left, proactiveTop, pageWidth, proactiveHeight, TRUE);
+    const int proactiveLeft = left + Dip(14, dpi);
+    const int proactiveInnerTop = proactiveTop + Dip(25, dpi);
+    const int proactiveLabelWidth = Dip(170, dpi);
+    const int proactiveEditWidth = Dip(72, dpi);
+    const int proactiveUnitWidth = Dip(50, dpi);
+    MoveWindow(
+        proactiveEnabledCheck_, proactiveLeft, proactiveInnerTop,
+        Dip(180, dpi), row, TRUE);
+    MoveWindow(
+        proactiveVoiceEnabledCheck_, proactiveLeft,
+        proactiveInnerTop + (row + gap), Dip(180, dpi), row, TRUE);
+    auto placeProactiveValue = [&](HWND label, HWND edit, HWND unit, int y)
+    {
+        MoveWindow(label, proactiveLeft, y + Dip(5, dpi), proactiveLabelWidth, row, TRUE);
+        MoveWindow(
+            edit, proactiveLeft + proactiveLabelWidth, y + Dip(2, dpi),
+            proactiveEditWidth, row - Dip(3, dpi), TRUE);
+        MoveWindow(
+            unit,
+            proactiveLeft + proactiveLabelWidth + proactiveEditWidth + gap,
+            y + Dip(5, dpi), proactiveUnitWidth, row, TRUE);
+    };
+    placeProactiveValue(
+        proactiveIdleLabel_, proactiveIdleEdit_, proactiveIdleUnit_,
+        proactiveInnerTop + (row + gap) * 2);
+    placeProactiveValue(
+        proactiveCooldownLabel_, proactiveCooldownEdit_, proactiveCooldownUnit_,
+        proactiveInnerTop + (row + gap) * 3);
+    placeProactiveValue(
+        proactiveMaxPerDayLabel_, proactiveMaxPerDayEdit_, proactiveMaxPerDayUnit_,
+        proactiveInnerTop + (row + gap) * 4);
+    const int quietTop = proactiveInnerTop + (row + gap) * 5;
+    MoveWindow(proactiveQuietHoursCheck_, proactiveLeft, quietTop, Dip(140, dpi), row, TRUE);
+    const int quietFieldsLeft = proactiveLeft + Dip(150, dpi);
+    MoveWindow(proactiveQuietStartLabel_, quietFieldsLeft, quietTop + Dip(5, dpi), Dip(55, dpi), row, TRUE);
+    MoveWindow(proactiveQuietStartEdit_, quietFieldsLeft + Dip(55, dpi), quietTop + Dip(2, dpi),
+        proactiveEditWidth, row - Dip(3, dpi), TRUE);
+    MoveWindow(proactiveQuietEndLabel_, quietFieldsLeft + Dip(150, dpi), quietTop + Dip(5, dpi), Dip(55, dpi), row, TRUE);
+    MoveWindow(proactiveQuietEndEdit_, quietFieldsLeft + Dip(205, dpi), quietTop + Dip(2, dpi),
+        proactiveEditWidth, row - Dip(3, dpi), TRUE);
+
     const int setupHeight = Dip(330, dpi);
     MoveWindow(voiceSetupGroup_, left, top, pageWidth, setupHeight, TRUE);
     const int setupInnerLeft = left + Dip(14, dpi);
@@ -1362,6 +1492,7 @@ void CharacterTuningWindow::UpdateControlsFromConfig() noexcept
     SetWindowTextW(dialogueEndpointValue_, config_.dialogue.endpoint.c_str());
     PopulateDialogueModels(dialogueModels_);
     SetWindowTextW(dialogueEffectiveValue_, config_.dialogue.model.c_str());
+    UpdateProactiveControls();
     SendMessageW(ttsEnabledCheck_, BM_SETCHECK,
         config_.voice.enabled ? BST_CHECKED : BST_UNCHECKED, 0);
     SetWindowTextW(ttsEngineValue_, config_.voice.engine.c_str());
@@ -1373,6 +1504,7 @@ void CharacterTuningWindow::UpdateControlsFromConfig() noexcept
     SendMessageW(voiceProfileCombo_, CB_SETCURSEL, 0, 0);
     UpdateVoiceTuningControls();
     updatingControls_ = false;
+    UpdateProactiveAvailability();
     UpdateVoiceAvailability();
     UpdatePageVisibility();
 }
@@ -1401,7 +1533,13 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
     ShowControls({dialogueProviderLabel_, dialogueProviderValue_, dialogueEndpointLabel_,
         dialogueEndpointValue_, dialogueModelLabel_, dialogueModelCombo_, refreshOllamaButton_,
         dialogueStatusLabel_, dialogueStatusValue_, dialogueEffectiveLabel_,
-        dialogueEffectiveValue_}, selected == 1);
+        dialogueEffectiveValue_, proactiveGroup_, proactiveEnabledCheck_,
+        proactiveVoiceEnabledCheck_,
+        proactiveIdleLabel_, proactiveIdleEdit_, proactiveIdleUnit_,
+        proactiveCooldownLabel_, proactiveCooldownEdit_, proactiveCooldownUnit_,
+        proactiveMaxPerDayLabel_, proactiveMaxPerDayEdit_, proactiveMaxPerDayUnit_,
+        proactiveQuietHoursCheck_, proactiveQuietStartLabel_, proactiveQuietStartEdit_,
+        proactiveQuietEndLabel_, proactiveQuietEndEdit_}, selected == 1);
     ShowControls({voiceSetupGroup_, ttsEnabledCheck_, ttsEngineLabel_, ttsEngineValue_, ttsModelLabel_,
         ttsModelCombo_, ttsSelectedLabel_, ttsSelectedValue_, voiceProfileLabel_,
         voiceProfileCombo_, customVoiceSpeakerLabel_, customVoiceSpeakerCombo_,
@@ -1602,6 +1740,56 @@ void CharacterTuningWindow::UpdateMotionTuningControls() noexcept
     SetFloatText(motionEdits_[10], motion.reacting.durationSeconds, 2);
 }
 
+void CharacterTuningWindow::UpdateProactiveControls() noexcept
+{
+    const ProactiveRuntimeConfig& proactive = config_.proactive;
+    SendMessageW(
+        proactiveEnabledCheck_,
+        BM_SETCHECK,
+        proactive.enabled ? BST_CHECKED : BST_UNCHECKED,
+        0);
+    SendMessageW(
+        proactiveVoiceEnabledCheck_,
+        BM_SETCHECK,
+        proactive.voiceEnabled ? BST_CHECKED : BST_UNCHECKED,
+        0);
+    SetIntegerText(
+        proactiveIdleEdit_, static_cast<std::uint64_t>(proactive.idleMinutes));
+    SetIntegerText(
+        proactiveCooldownEdit_,
+        static_cast<std::uint64_t>(proactive.cooldownMinutes));
+    SetIntegerText(
+        proactiveMaxPerDayEdit_,
+        static_cast<std::uint64_t>(proactive.maxPerDay));
+    SendMessageW(
+        proactiveQuietHoursCheck_,
+        BM_SETCHECK,
+        proactive.quietHoursEnabled ? BST_CHECKED : BST_UNCHECKED,
+        0);
+    SetIntegerText(
+        proactiveQuietStartEdit_,
+        static_cast<std::uint64_t>(proactive.quietStartHour));
+    SetIntegerText(
+        proactiveQuietEndEdit_,
+        static_cast<std::uint64_t>(proactive.quietEndHour));
+}
+
+void CharacterTuningWindow::UpdateProactiveAvailability() noexcept
+{
+    const BOOL proactiveEnabled = config_.proactive.enabled ? TRUE : FALSE;
+    EnableWindow(proactiveVoiceEnabledCheck_, proactiveEnabled);
+    EnableWindow(proactiveIdleEdit_, proactiveEnabled);
+    EnableWindow(proactiveCooldownEdit_, proactiveEnabled);
+    EnableWindow(proactiveMaxPerDayEdit_, proactiveEnabled);
+    EnableWindow(proactiveQuietHoursCheck_, proactiveEnabled);
+    const BOOL quietEnabled = proactiveEnabled
+        && config_.proactive.quietHoursEnabled
+        ? TRUE
+        : FALSE;
+    EnableWindow(proactiveQuietStartEdit_, quietEnabled);
+    EnableWindow(proactiveQuietEndEdit_, quietEnabled);
+}
+
 void CharacterTuningWindow::UpdateVoiceTuningControls() noexcept
 {
     const VoiceRuntimeConfig& voice = config_.voice;
@@ -1775,6 +1963,13 @@ void CharacterTuningWindow::HandleEditChanged(int id) noexcept
     if (id >= MotionEditFirstId && id <= MotionEditLastId)
     {
         HandleMotionEditChanged(id);
+        return;
+    }
+    if (id == ProactiveIdleEditId || id == ProactiveCooldownEditId
+        || id == ProactiveMaxPerDayEditId || id == ProactiveQuietStartEditId
+        || id == ProactiveQuietEndEditId)
+    {
+        HandleProactiveEditChanged(id);
         return;
     }
     if (id == CustomVoiceInstructEditId)
@@ -2046,6 +2241,60 @@ void CharacterTuningWindow::HandleEditChanged(int id) noexcept
     NotifyPlacementChanged();
 }
 
+void CharacterTuningWindow::HandleProactiveEditChanged(int id) noexcept
+{
+    HWND edit = nullptr;
+    int minimum = 0;
+    int maximum = 0;
+    int* target = nullptr;
+    switch (id)
+    {
+    case ProactiveIdleEditId:
+        edit = proactiveIdleEdit_;
+        minimum = ProactiveRuntimeConfig::MinimumIdleMinutes;
+        maximum = ProactiveRuntimeConfig::MaximumIdleMinutes;
+        target = &config_.proactive.idleMinutes;
+        break;
+    case ProactiveCooldownEditId:
+        edit = proactiveCooldownEdit_;
+        minimum = ProactiveRuntimeConfig::MinimumCooldownMinutes;
+        maximum = ProactiveRuntimeConfig::MaximumCooldownMinutes;
+        target = &config_.proactive.cooldownMinutes;
+        break;
+    case ProactiveMaxPerDayEditId:
+        edit = proactiveMaxPerDayEdit_;
+        minimum = ProactiveRuntimeConfig::MinimumMaxPerDay;
+        maximum = ProactiveRuntimeConfig::MaximumMaxPerDay;
+        target = &config_.proactive.maxPerDay;
+        break;
+    case ProactiveQuietStartEditId:
+        edit = proactiveQuietStartEdit_;
+        minimum = ProactiveRuntimeConfig::MinimumQuietHour;
+        maximum = ProactiveRuntimeConfig::MaximumQuietHour;
+        target = &config_.proactive.quietStartHour;
+        break;
+    case ProactiveQuietEndEditId:
+        edit = proactiveQuietEndEdit_;
+        minimum = ProactiveRuntimeConfig::MinimumQuietHour;
+        maximum = ProactiveRuntimeConfig::MaximumQuietHour;
+        target = &config_.proactive.quietEndHour;
+        break;
+    default:
+        return;
+    }
+
+    std::uint32_t value = 0;
+    if (!TryReadUint32(edit, value)
+        || value < static_cast<std::uint32_t>(minimum)
+        || value > static_cast<std::uint32_t>(maximum)
+        || target == nullptr)
+    {
+        return;
+    }
+    *target = static_cast<int>(value);
+    NotifyProactiveChanged();
+}
+
 void CharacterTuningWindow::HandleMotionEditChanged(int id) noexcept
 {
     const int index = id - MotionEditFirstId;
@@ -2141,6 +2390,12 @@ void CharacterTuningWindow::RestoreEditValue(int id) noexcept
     {
         UpdateMotionTuningControls();
     }
+    else if (id == ProactiveIdleEditId || id == ProactiveCooldownEditId
+        || id == ProactiveMaxPerDayEditId || id == ProactiveQuietStartEditId
+        || id == ProactiveQuietEndEditId)
+    {
+        UpdateProactiveControls();
+    }
     else if (id == VolumeEditId || id == PlaybackRateEditId || id == PitchEditId
         || id == ExpressivenessEditId || id == TemperatureEditId
         || id == TopKEditId || id == TopPEditId
@@ -2162,6 +2417,15 @@ void CharacterTuningWindow::NotifyPlacementChanged() noexcept
     if (placementChangedCallback_)
     {
         placementChangedCallback_(config_.character.placement);
+    }
+}
+
+void CharacterTuningWindow::NotifyProactiveChanged() noexcept
+{
+    config_.proactive.Validate();
+    if (proactiveChangedCallback_)
+    {
+        proactiveChangedCallback_(config_.proactive);
     }
 }
 

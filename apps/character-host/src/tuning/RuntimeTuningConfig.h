@@ -22,6 +22,29 @@ struct DesktopRuntimeConfig final
     std::wstring targetMonitorDevice;
 };
 
+struct ProactiveRuntimeConfig final
+{
+    static constexpr int MinimumIdleMinutes = 1;
+    static constexpr int MaximumIdleMinutes = 240;
+    static constexpr int MinimumCooldownMinutes = 1;
+    static constexpr int MaximumCooldownMinutes = 720;
+    static constexpr int MinimumMaxPerDay = 1;
+    static constexpr int MaximumMaxPerDay = 12;
+    static constexpr int MinimumQuietHour = 0;
+    static constexpr int MaximumQuietHour = 23;
+
+    bool enabled = true;
+    bool voiceEnabled = false;
+    int idleMinutes = 20;
+    int cooldownMinutes = 90;
+    int maxPerDay = 4;
+    bool quietHoursEnabled = true;
+    int quietStartHour = 23;
+    int quietEndHour = 8;
+
+    void Validate() noexcept;
+};
+
 struct LoopMotionRuntimeConfig final
 {
     static constexpr float MinimumHorizontalAmplitudeRatio = 0.0f;
@@ -191,6 +214,7 @@ struct AIFriendsRuntimeConfig final
     DesktopRuntimeConfig desktop;
     MotionRuntimeConfig motion;
     DialogueRuntimeConfig dialogue;
+    ProactiveRuntimeConfig proactive;
     VoiceRuntimeConfig voice;
 
     [[nodiscard]] static AIFriendsRuntimeConfig BuiltInDefaults() noexcept;

@@ -26,6 +26,7 @@ constexpr int ConnectTimeoutMilliseconds = 5000;
 constexpr int SendTimeoutMilliseconds = 10000;
 constexpr int ReceiveTimeoutMilliseconds = 35000;
 constexpr std::size_t MaximumMessageCharacters = 4000;
+constexpr std::size_t MaximumAuxiliaryCharacters = 24000;
 constexpr std::size_t MaximumResponseBytes = 4 * 1024 * 1024;
 
 class WinHttpHandle final
@@ -245,12 +246,19 @@ void AppendEscapedJsonString(std::string& json, std::wstring_view value)
 std::string CreateRequestBody(
     const std::wstring& message,
     const std::vector<ChatMessage>& history,
-    const std::wstring& model)
+    const std::wstring& model,
+    std::wstring_view longTermMemoryContext)
 {
     std::string json = "{\"model\":";
     AppendEscapedJsonString(json, model);
     json += ",\"messages\":[{\"role\":\"system\",\"content\":";
-    AppendEscapedJsonString(json, GetXiaomianSystemPrompt());
+    std::wstring systemPrompt(GetXiaomianSystemPrompt());
+    if (!longTermMemoryContext.empty())
+    {
+        systemPrompt += L"\n\n";
+        systemPrompt += longTermMemoryContext;
+    }
+    AppendEscapedJsonString(json, systemPrompt);
     json.push_back('}');
 
     for (const ChatMessage& historyMessage : history)
@@ -271,6 +279,37 @@ std::string CreateRequestBody(
         json,
         std::wstring_view(message).substr(0, MaximumMessageCharacters));
     json += "}],\"stream\":false}";
+    return json;
+}
+
+std::string CreateAuxiliaryRequestBody(
+    std::wstring_view systemInstruction,
+    std::wstring_view input,
+    const std::wstring& model,
+    AuxiliaryCompletionOptions options)
+{
+    std::string json = "{\"model\":";
+    AppendEscapedJsonString(json, model);
+    json += ",\"messages\":[{\"role\":\"system\",\"content\":";
+    AppendEscapedJsonString(
+        json,
+        systemInstruction.substr(0, MaximumAuxiliaryCharacters));
+    json += "},{\"role\":\"user\",\"content\":";
+    AppendEscapedJsonString(
+        json,
+        input.substr(0, MaximumAuxiliaryCharacters));
+    json += "}]";
+    if (options.requireJson)
+    {
+        json += ",\"format\":\"json\"";
+    }
+    if (options.maximumOutputTokens > 0)
+    {
+        json += ",\"options\":{\"num_predict\":";
+        json += std::to_string(options.maximumOutputTokens);
+        json.push_back('}');
+    }
+    json += ",\"stream\":false}";
     return json;
 }
 
@@ -652,13 +691,41 @@ ChatClient::ChatClient(ChatRequestOptions options)
 
 ChatResponse ChatClient::SendChatMessage(
     const std::wstring& message,
-    const std::vector<ChatMessage>& history) const
+    const std::vector<ChatMessage>& history,
+    std::wstring_view longTermMemoryContext) const
 {
     if (message.empty())
     {
         throw std::invalid_argument("ChatClient requires a non-empty message.");
     }
 
+    return SendRequestBody(CreateRequestBody(
+        message,
+        history,
+        model_,
+        longTermMemoryContext));
+}
+
+ChatResponse ChatClient::CompleteAuxiliary(
+    std::wstring_view systemInstruction,
+    std::wstring_view input,
+    AuxiliaryCompletionOptions options) const
+{
+    if (systemInstruction.empty() || input.empty())
+    {
+        throw std::invalid_argument(
+            "ChatClient auxiliary completion requires system instruction and input.");
+    }
+
+    return SendRequestBody(CreateAuxiliaryRequestBody(
+        systemInstruction,
+        input,
+        model_,
+        options));
+}
+
+ChatResponse ChatClient::SendRequestBody(const std::string& requestBody) const
+{
     URL_COMPONENTSW urlComponents{};
     urlComponents.dwStructSize = sizeof(urlComponents);
     urlComponents.dwSchemeLength = static_cast<DWORD>(-1);
@@ -743,7 +810,6 @@ ChatResponse ChatClient::SendChatMessage(
         ThrowLastError("WinHttpOpenRequest failed");
     }
 
-    const std::string requestBody = CreateRequestBody(message, history, model_);
     const std::wstring headers = std::wstring(ContentTypeHeader) + AcceptHeader;
     if (requestBody.size() > static_cast<std::size_t>(std::numeric_limits<DWORD>::max()))
     {

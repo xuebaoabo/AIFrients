@@ -21,6 +21,10 @@ public:
     void Toggle() noexcept;
     void Show() noexcept;
     void Hide() noexcept;
+    void PositionNearRectangle(
+        const RECT& anchorRectangle,
+        const RECT& workRectangle,
+        unsigned int targetDpi) noexcept;
     void SetSending(bool isSending) noexcept;
     void AppendUserMessage(const std::wstring& message);
     void AppendAssistantMessage(const std::wstring& message);
@@ -42,16 +46,31 @@ private:
     void LayoutControls(int widthPx, int heightPx) noexcept;
     void PositionInitialWindow();
     void SubmitInput() noexcept;
-    void AppendHistoryLine(const std::wstring& speaker, const std::wstring& message);
+    void PaintWindow() noexcept;
+    void DrawSendButton(const DRAWITEMSTRUCT& drawItem) noexcept;
+    void RecreateUiResources() noexcept;
+    void SetStatusMessage(std::wstring message, bool isError) noexcept;
     [[nodiscard]] bool IsInputMethodComposing() const noexcept;
+    static LRESULT CALLBACK InputSubclassProcedure(
+        HWND windowHandle,
+        UINT message,
+        WPARAM wParam,
+        LPARAM lParam,
+        UINT_PTR subclassId,
+        DWORD_PTR referenceData);
 
     HINSTANCE instance_ = nullptr;
     HWND windowHandle_ = nullptr;
-    HWND historyEdit_ = nullptr;
     HWND inputEdit_ = nullptr;
     HWND sendButton_ = nullptr;
     HFONT controlFont_ = nullptr;
+    HFONT titleFont_ = nullptr;
+    HBRUSH backgroundBrush_ = nullptr;
+    HBRUSH inputBrush_ = nullptr;
     SubmitCallback submitCallback_;
+    std::wstring statusMessage_;
     bool windowClassRegistered_ = false;
     bool isSending_ = false;
+    bool statusIsError_ = false;
+    bool imeComposing_ = false;
 };

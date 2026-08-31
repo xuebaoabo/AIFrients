@@ -8,6 +8,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/app/CharacterApplication.h
     src/chat/ChatClient.cpp
     src/chat/ChatClient.h
+    src/chat/ConversationHistoryStore.cpp
+    src/chat/ConversationHistoryStore.h
     src/chat/ConversationCoordinator.cpp
     src/chat/ConversationCoordinator.h
     src/character/AssistantExpressionInference.cpp
@@ -22,16 +24,27 @@ add_executable(AIFriendsCharacterHost WIN32
     src/character/CharacterRuntime.h
     src/character/XiaomianPrompt.cpp
     src/character/XiaomianPrompt.h
+    src/memory/LongTermMemoryItem.cpp
+    src/memory/LongTermMemoryItem.h
+    src/memory/LongTermMemoryService.cpp
+    src/memory/LongTermMemoryService.h
+    src/memory/LongTermMemoryStore.cpp
+    src/memory/LongTermMemoryStore.h
+    src/memory/MemoryJson.cpp
+    src/memory/MemoryJson.h
     src/platform/windows/CharacterWindow.cpp
     src/platform/windows/CharacterWindow.h
     src/platform/windows/ChatWindow.cpp
     src/platform/windows/ChatWindow.h
+    src/platform/windows/CompanionUiPalette.h
     src/platform/windows/CharacterTuningWindow.cpp
     src/platform/windows/CharacterTuningWindow.h
     src/platform/windows/DesktopPresentationDebugLog.cpp
     src/platform/windows/DesktopPresentationDebugLog.h
     src/platform/windows/DisplayMonitorInfo.cpp
     src/platform/windows/DisplayMonitorInfo.h
+    src/platform/windows/ReplyBubbleWindow.cpp
+    src/platform/windows/ReplyBubbleWindow.h
     src/platform/windows/DesktopShellAdapter.cpp
     src/platform/windows/DesktopShellAdapter.h
     src/platform/windows/TrayIcon.cpp
@@ -43,6 +56,10 @@ add_executable(AIFriendsCharacterHost WIN32
     src/presentation/FloatingPresentation.h
     src/presentation/PresentationController.cpp
     src/presentation/PresentationController.h
+    src/proactive/ProactiveCompanionService.cpp
+    src/proactive/ProactiveCompanionService.h
+    src/proactive/ProactiveCompanionStateStore.cpp
+    src/proactive/ProactiveCompanionStateStore.h
     src/renderer/CharacterRenderer.cpp
     src/renderer/CharacterRenderer.h
     src/renderer/SceneRenderer.cpp
@@ -93,6 +110,7 @@ target_link_libraries(AIFriendsCharacterHost PRIVATE
     d3d11
     dxgi
     d2d1
+    dwrite
     dcomp
     windowscodecs
     ole32

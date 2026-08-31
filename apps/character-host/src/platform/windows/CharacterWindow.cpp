@@ -79,7 +79,7 @@ void CharacterWindow::Create(
 
     WNDCLASSEXW windowClass{};
     windowClass.cbSize = sizeof(windowClass);
-    windowClass.style = CS_HREDRAW | CS_VREDRAW;
+    windowClass.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
     windowClass.lpfnWndProc = &CharacterWindow::WindowProcedure;
     windowClass.hInstance = instance_;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
@@ -335,6 +335,12 @@ void CharacterWindow::SetDisplayChangedCallback(
     displayChangedCallback_ = std::move(callback);
 }
 
+void CharacterWindow::SetPositionChangedCallback(
+    PositionChangedCallback callback) noexcept
+{
+    positionChangedCallback_ = std::move(callback);
+}
+
 void CharacterWindow::SetClientHitTestCallback(
     ClientHitTestCallback callback) noexcept
 {
@@ -349,6 +355,12 @@ void CharacterWindow::SetKeyDownCallback(KeyDownCallback callback) noexcept
 void CharacterWindow::SetHotKeyCallback(HotKeyCallback callback) noexcept
 {
     hotKeyCallback_ = std::move(callback);
+}
+
+void CharacterWindow::SetDoubleClickCallback(
+    DoubleClickCallback callback) noexcept
+{
+    doubleClickCallback_ = std::move(callback);
 }
 
 void CharacterWindow::SetPointerPressedCallback(PointerPressedCallback callback) noexcept
@@ -545,6 +557,31 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
         }
         break;
 
+    case WM_NCLBUTTONDBLCLK:
+        if (wParam == HTCAPTION && doubleClickCallback_ && clientHitTestCallback_)
+        {
+            POINT clientPosition{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+            if (ScreenToClient(windowHandle_, &clientPosition)
+                && clientHitTestCallback_(clientPosition))
+            {
+                doubleClickCallback_(clientPosition);
+                return 0;
+            }
+        }
+        break;
+
+    case WM_LBUTTONDBLCLK:
+        if (doubleClickCallback_ && clientHitTestCallback_)
+        {
+            const POINT clientPosition{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+            if (clientHitTestCallback_(clientPosition))
+            {
+                doubleClickCallback_(clientPosition);
+                return 0;
+            }
+        }
+        break;
+
     case WM_LBUTTONDOWN:
         if (pointerPressedCallback_)
         {
@@ -561,6 +598,13 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
             resizeCallback_(
                 static_cast<unsigned int>(LOWORD(lParam)),
                 static_cast<unsigned int>(HIWORD(lParam)));
+        }
+        return 0;
+
+    case WM_MOVE:
+        if (positionChangedCallback_)
+        {
+            positionChangedCallback_();
         }
         return 0;
 

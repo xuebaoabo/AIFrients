@@ -15,7 +15,6 @@
 
 namespace
 {
-constexpr std::size_t MaximumHistoryMessages = 20;
 constexpr wchar_t BackendUnavailableMessage[] = L"无法连接到本地 Ollama 服务。";
 
 void LogWorkerFailure(const char* message) noexcept
@@ -29,6 +28,7 @@ void LogWorkerFailure(const char* message) noexcept
 struct ConversationCoordinator::Completion final
 {
     std::optional<ChatResponse> response;
+    std::wstring userMessage;
 };
 
 struct ConversationCoordinator::AsyncState final
@@ -63,6 +63,9 @@ void ConversationCoordinator::Start(DWORD uiThreadId)
         throw std::invalid_argument("ConversationCoordinator requires a UI thread id.");
     }
 
+    history_ = historyStore_.Load();
+    TrimHistory();
+    longTermMemoryService_.Start();
     uiThreadId_ = uiThreadId;
     asyncState_->acceptsCompletions.store(true, std::memory_order_release);
     started_ = true;
@@ -80,6 +83,7 @@ void ConversationCoordinator::Shutdown() noexcept
         const std::scoped_lock lock(asyncState_->completionMutex);
         asyncState_->completion.reset();
     }
+    longTermMemoryService_.Shutdown();
 
     isSending_ = false;
     chatWindow_.SetSending(false);
@@ -93,9 +97,20 @@ void ConversationCoordinator::SetAssistantReplyCompletedCallback(
     assistantReplyCompletedCallback_ = std::move(callback);
 }
 
+void ConversationCoordinator::SetHistoryPath(std::filesystem::path path)
+{
+    historyStore_.SetPath(std::move(path));
+}
+
+void ConversationCoordinator::SetLongTermMemoryPath(std::filesystem::path path)
+{
+    longTermMemoryService_.SetMemoryPath(std::move(path));
+}
+
 void ConversationCoordinator::SetRequestOptions(ChatRequestOptions options)
 {
     requestOptions_ = ChatClient(std::move(options)).GetRequestOptions();
+    longTermMemoryService_.SetRequestOptions(requestOptions_);
 }
 
 ChatRequestOptions ConversationCoordinator::GetRequestOptions() const
@@ -110,7 +125,7 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
         return false;
     }
 
-    const std::vector<ChatMessage> priorHistory = history_;
+    std::vector<ChatMessage> priorHistory = history_;
     chatWindow_.AppendUserMessage(message);
     chatWindow_.SetSending(true);
     isSending_ = true;
@@ -123,15 +138,26 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
 
         const std::shared_ptr<AsyncState> asyncState = asyncState_;
         const ChatRequestOptions requestOptions = requestOptions_;
+        const std::wstring longTermMemoryContext =
+            longTermMemoryService_.CreateChatContext();
         const DWORD uiThreadId = uiThreadId_;
         std::thread(
-            [asyncState, requestOptions, uiThreadId, message = std::move(message), priorHistory]()
+            [asyncState,
+             requestOptions,
+             longTermMemoryContext,
+             uiThreadId,
+             message = std::move(message),
+             priorHistory]()
             {
                 Completion completion;
                 try
                 {
                     const ChatClient chatClient(requestOptions);
-                    completion.response = chatClient.SendChatMessage(message, priorHistory);
+                    completion.response = chatClient.SendChatMessage(
+                        message,
+                        priorHistory,
+                        longTermMemoryContext);
+                    completion.userMessage = message;
                 }
                 catch (const std::exception& exception)
                 {
@@ -163,7 +189,9 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
     }
     catch (...)
     {
+        history_ = std::move(priorHistory);
         RecoverFromRequestFailure();
+        return false;
     }
 
     return true;
@@ -205,6 +233,48 @@ bool ConversationCoordinator::IsSending() const noexcept
     return isSending_;
 }
 
+std::vector<ChatMessage> ConversationCoordinator::GetRecentHistory(
+    std::size_t maximumMessages) const
+{
+    if (maximumMessages == 0 || history_.empty())
+    {
+        return {};
+    }
+    const std::size_t first = history_.size() > maximumMessages
+        ? history_.size() - maximumMessages
+        : 0;
+    return std::vector<ChatMessage>(
+        history_.begin() + static_cast<std::ptrdiff_t>(first),
+        history_.end());
+}
+
+std::vector<LongTermMemoryItem>
+ConversationCoordinator::GetLongTermMemorySnapshot() const noexcept
+{
+    return longTermMemoryService_.Snapshot();
+}
+
+bool ConversationCoordinator::RecordProactiveAssistantMessage(
+    std::wstring text) noexcept
+{
+    if (!started_ || text.empty())
+    {
+        return false;
+    }
+    try
+    {
+        history_.push_back(ChatMessage{ChatMessageRole::Assistant, std::move(text)});
+        TrimHistory();
+        return historyStore_.Save(history_);
+    }
+    catch (...)
+    {
+        OutputDebugStringW(
+            L"Proactive assistant message could not be recorded in conversation history.\n");
+        return false;
+    }
+}
+
 void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
 {
     if (!started_ || !isSending_)
@@ -238,6 +308,8 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
         return;
     }
 
+    static_cast<void>(historyStore_.Save(history_));
+
     if (assistantReplyCompletedCallback_)
     {
         try
@@ -250,6 +322,10 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
                 L"Assistant reply observer failed; chat completion remains valid.\n");
         }
     }
+
+    longTermMemoryService_.EnqueueExtraction(
+        std::move(completion.userMessage),
+        completion.response->content);
 }
 
 void ConversationCoordinator::RecoverFromRequestFailure() noexcept
@@ -277,12 +353,13 @@ void ConversationCoordinator::RecoverFromRequestFailure() noexcept
 
 void ConversationCoordinator::TrimHistory() noexcept
 {
-    if (history_.size() <= MaximumHistoryMessages)
+    if (history_.size() <= ConversationHistoryStore::MaximumMessages)
     {
         return;
     }
 
-    const std::size_t removeCount = history_.size() - MaximumHistoryMessages;
+    const std::size_t removeCount =
+        history_.size() - ConversationHistoryStore::MaximumMessages;
     history_.erase(
         history_.begin(),
         history_.begin() + static_cast<std::ptrdiff_t>(removeCount));

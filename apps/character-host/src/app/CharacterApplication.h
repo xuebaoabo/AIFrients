@@ -7,8 +7,11 @@
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/CharacterTuningWindow.h"
+#include "platform/windows/ReplyBubbleWindow.h"
 #include "platform/windows/TrayIcon.h"
 #include "presentation/PresentationController.h"
+#include "proactive/ProactiveCompanionService.h"
+#include "proactive/ProactiveCompanionStateStore.h"
 #include "renderer/CharacterRenderer.h"
 #include "renderer/SceneRenderer.h"
 #include "tts/TtsCoordinator.h"
@@ -18,6 +21,8 @@
 #include <Windows.h>
 
 #include <exception>
+#include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <optional>
 
@@ -34,6 +39,11 @@ private:
     void UnregisterGlobalHotKeys() noexcept;
     void HandleGlobalHotKey(int hotKeyId) noexcept;
     void HandleTrayIconCommand(TrayIconCommand command) noexcept;
+    void ShowChatComposerForInteraction() noexcept;
+    [[nodiscard]] bool TryGetCharacterScreenPlacement(
+        RECT& characterRectangle,
+        RECT& workRectangle,
+        unsigned int& dpi) const noexcept;
     void ShowFloatingPresentation() noexcept;
     void ShowDesktopPresentation() noexcept;
     void TogglePresentation() noexcept;
@@ -50,7 +60,14 @@ private:
     void HandleMotionChanged(const MotionRuntimeConfig& motion) noexcept;
     void HandlePreviewExpression(CharacterExpression expression) noexcept;
     void HandleDialogueChanged(const DialogueRuntimeConfig& dialogue) noexcept;
+    void HandleProactiveChanged(const ProactiveRuntimeConfig& proactive) noexcept;
     void HandleVoiceChanged(const VoiceRuntimeConfig& voice) noexcept;
+    void NotifyMeaningfulInteraction() noexcept;
+    void HandleProactiveTick() noexcept;
+    void HandleProactiveGenerationCompleted(
+        ProactiveGenerationResult result) noexcept;
+    [[nodiscard]] bool IsProactiveEligible(bool includeAttemptBackoff) noexcept;
+    void ResetProactiveDailyStateIfNeeded() noexcept;
     void RefreshOllamaModels() noexcept;
     void RefreshTtsModels() noexcept;
     void ApplyVoiceModel() noexcept;
@@ -79,14 +96,21 @@ private:
     CharacterWindow characterWindow_;
     TrayIcon trayIcon_;
     ChatWindow chatWindow_;
+    ReplyBubbleWindow replyBubbleWindow_;
     CharacterTuningWindow tuningWindow_;
     CharacterRenderer renderer_;
     SceneRenderer sceneRenderer_;
     ConversationCoordinator conversationCoordinator_;
+    ProactiveCompanionService proactiveCompanionService_;
+    ProactiveCompanionState proactiveState_;
+    std::filesystem::path proactiveStatePath_;
     TtsCoordinator ttsCoordinator_;
     RuntimeModelDiscovery modelDiscovery_;
     std::exception_ptr pendingException_;
     std::optional<CharacterExpression> previewExpressionOverride_;
+    std::chrono::steady_clock::time_point lastMeaningfulInteraction_{};
+    std::chrono::steady_clock::time_point nextProactiveAttemptNotBefore_{};
+    std::uint64_t interactionEpoch_ = 1;
     bool rendererInitialized_ = false;
     bool presentationToggleHotKeyRegistered_ = false;
     bool forceRestoreHotKeyRegistered_ = false;

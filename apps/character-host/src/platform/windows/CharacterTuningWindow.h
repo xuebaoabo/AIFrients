@@ -21,6 +21,7 @@ public:
     using MotionChangedCallback = std::function<void(const MotionRuntimeConfig&)>;
     using PreviewCallback = std::function<void(CharacterExpression)>;
     using DialogueChangedCallback = std::function<void(const DialogueRuntimeConfig&)>;
+    using ProactiveChangedCallback = std::function<void(const ProactiveRuntimeConfig&)>;
     using VoiceChangedCallback = std::function<void(const VoiceRuntimeConfig&)>;
     using ActionCallback = std::function<void()>;
 
@@ -53,6 +54,7 @@ public:
     void SetMotionChangedCallback(MotionChangedCallback callback) noexcept;
     void SetPreviewCallback(PreviewCallback callback) noexcept;
     void SetDialogueChangedCallback(DialogueChangedCallback callback) noexcept;
+    void SetProactiveChangedCallback(ProactiveChangedCallback callback) noexcept;
     void SetVoiceChangedCallback(VoiceChangedCallback callback) noexcept;
     void SetRefreshOllamaCallback(ActionCallback callback) noexcept;
     void SetRefreshTtsCallback(ActionCallback callback) noexcept;
@@ -81,13 +83,17 @@ private:
     void PopulateCustomVoiceSpeakers() noexcept;
     void UpdateVoiceSelectionText() noexcept;
     void UpdateMotionTuningControls() noexcept;
+    void UpdateProactiveControls() noexcept;
+    void UpdateProactiveAvailability() noexcept;
     void UpdateVoiceTuningControls() noexcept;
     void UpdateVoiceAvailability() noexcept;
     void HandleSliderChanged(HWND slider) noexcept;
     void HandleEditChanged(int controlId) noexcept;
+    void HandleProactiveEditChanged(int controlId) noexcept;
     void HandleMotionEditChanged(int controlId) noexcept;
     void RestoreEditValue(int controlId) noexcept;
     void NotifyPlacementChanged() noexcept;
+    void NotifyProactiveChanged() noexcept;
     void NotifyVoiceChanged() noexcept;
     void RestoreVerifiedVoiceBaseline() noexcept;
 
@@ -130,6 +136,23 @@ private:
     HWND dialogueStatusValue_ = nullptr;
     HWND dialogueEffectiveLabel_ = nullptr;
     HWND dialogueEffectiveValue_ = nullptr;
+    HWND proactiveGroup_ = nullptr;
+    HWND proactiveEnabledCheck_ = nullptr;
+    HWND proactiveVoiceEnabledCheck_ = nullptr;
+    HWND proactiveIdleLabel_ = nullptr;
+    HWND proactiveIdleEdit_ = nullptr;
+    HWND proactiveIdleUnit_ = nullptr;
+    HWND proactiveCooldownLabel_ = nullptr;
+    HWND proactiveCooldownEdit_ = nullptr;
+    HWND proactiveCooldownUnit_ = nullptr;
+    HWND proactiveMaxPerDayLabel_ = nullptr;
+    HWND proactiveMaxPerDayEdit_ = nullptr;
+    HWND proactiveMaxPerDayUnit_ = nullptr;
+    HWND proactiveQuietHoursCheck_ = nullptr;
+    HWND proactiveQuietStartLabel_ = nullptr;
+    HWND proactiveQuietStartEdit_ = nullptr;
+    HWND proactiveQuietEndLabel_ = nullptr;
+    HWND proactiveQuietEndEdit_ = nullptr;
     HWND ttsEnabledCheck_ = nullptr;
     HWND voiceSetupGroup_ = nullptr;
     HWND ttsEngineLabel_ = nullptr;
@@ -228,6 +251,7 @@ private:
     MotionChangedCallback motionChangedCallback_;
     PreviewCallback previewCallback_;
     DialogueChangedCallback dialogueChangedCallback_;
+    ProactiveChangedCallback proactiveChangedCallback_;
     VoiceChangedCallback voiceChangedCallback_;
     ActionCallback refreshOllamaCallback_;
     ActionCallback refreshTtsCallback_;

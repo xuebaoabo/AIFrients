@@ -17,6 +17,7 @@ constexpr UINT TrayIconId = 1;
 constexpr UINT FloatingCommandId = 1;
 constexpr UINT DesktopCommandId = 2;
 constexpr UINT ExitCommandId = 3;
+constexpr UINT ChatCommandId = 4;
 
 NOTIFYICONDATAW CreateIconData(HWND windowHandle)
 {
@@ -204,6 +205,8 @@ void TrayIcon::ShowContextMenu() noexcept
         return;
     }
 
+    AppendMenuW(menu, MF_STRING, ChatCommandId, L"Chat");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, FloatingCommandId, L"Floating");
     AppendMenuW(menu, MF_STRING, DesktopCommandId, L"Desktop");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -228,6 +231,9 @@ void TrayIcon::ShowContextMenu() noexcept
     }
     switch (selectedCommand)
     {
+    case ChatCommandId:
+        commandCallback_(TrayIconCommand::Chat);
+        break;
     case FloatingCommandId:
         commandCallback_(TrayIconCommand::Floating);
         break;

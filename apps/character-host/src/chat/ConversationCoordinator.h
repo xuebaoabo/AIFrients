@@ -1,9 +1,12 @@
 #pragma once
 
 #include "chat/ChatClient.h"
+#include "chat/ConversationHistoryStore.h"
+#include "memory/LongTermMemoryService.h"
 
 #include <Windows.h>
 
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <string_view>
@@ -31,12 +34,18 @@ public:
     void Shutdown() noexcept;
     void SetAssistantReplyCompletedCallback(
         AssistantReplyCompletedCallback callback) noexcept;
+    void SetHistoryPath(std::filesystem::path path);
+    void SetLongTermMemoryPath(std::filesystem::path path);
     void SetRequestOptions(ChatRequestOptions options);
     [[nodiscard]] ChatRequestOptions GetRequestOptions() const;
     [[nodiscard]] bool SubmitUserMessage(std::wstring message);
     [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
     void ProcessPendingCompletion() noexcept;
     [[nodiscard]] bool IsSending() const noexcept;
+    [[nodiscard]] std::vector<ChatMessage> GetRecentHistory(
+        std::size_t maximumMessages) const;
+    [[nodiscard]] std::vector<LongTermMemoryItem> GetLongTermMemorySnapshot() const noexcept;
+    [[nodiscard]] bool RecordProactiveAssistantMessage(std::wstring text) noexcept;
 
 private:
     struct AsyncState;
@@ -49,6 +58,8 @@ private:
     CharacterRuntime& characterRuntime_;
     ChatWindow& chatWindow_;
     ChatRequestOptions requestOptions_;
+    ConversationHistoryStore historyStore_;
+    LongTermMemoryService longTermMemoryService_;
     std::shared_ptr<AsyncState> asyncState_;
     std::vector<ChatMessage> history_;
     DWORD uiThreadId_ = 0;

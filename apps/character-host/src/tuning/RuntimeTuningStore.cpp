@@ -523,6 +523,38 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
         AssignString(Find(*dialogue, "endpoint"), config.dialogue.endpoint);
         AssignString(Find(*dialogue, "model"), config.dialogue.model);
     }
+    if (const JsonValue* proactive = Find(root, "proactive"))
+    {
+        if (const JsonValue* enabled = Find(*proactive, "enabled");
+            enabled != nullptr && enabled->type == JsonValue::Type::Boolean)
+        {
+            config.proactive.enabled = enabled->boolean;
+        }
+        if (const JsonValue* voiceEnabled = Find(*proactive, "voiceEnabled");
+            voiceEnabled != nullptr
+            && voiceEnabled->type == JsonValue::Type::Boolean)
+        {
+            config.proactive.voiceEnabled = voiceEnabled->boolean;
+        }
+        AssignInt(Find(*proactive, "idleMinutes"), config.proactive.idleMinutes);
+        AssignInt(
+            Find(*proactive, "cooldownMinutes"),
+            config.proactive.cooldownMinutes);
+        AssignInt(Find(*proactive, "maxPerDay"), config.proactive.maxPerDay);
+        if (const JsonValue* quietHoursEnabled =
+                Find(*proactive, "quietHoursEnabled");
+            quietHoursEnabled != nullptr
+            && quietHoursEnabled->type == JsonValue::Type::Boolean)
+        {
+            config.proactive.quietHoursEnabled = quietHoursEnabled->boolean;
+        }
+        AssignInt(
+            Find(*proactive, "quietStartHour"),
+            config.proactive.quietStartHour);
+        AssignInt(
+            Find(*proactive, "quietEndHour"),
+            config.proactive.quietEndHour);
+    }
     if (const JsonValue* voice = Find(root, "voice"))
     {
         if (const JsonValue* enabled = Find(*voice, "enabled");
@@ -782,7 +814,22 @@ bool RuntimeTuningStore::Save(
         WriteJsonString(output, config.dialogue.endpoint);
         output << ",\n    \"model\": ";
         WriteJsonString(output, config.dialogue.model);
-        output << "\n  },\n  \"voice\": {\n    \"enabled\": "
+        output << "\n  },\n  \"proactive\": {\n"
+               << "    \"enabled\": "
+               << (config.proactive.enabled ? "true" : "false")
+               << ",\n    \"voiceEnabled\": "
+               << (config.proactive.voiceEnabled ? "true" : "false")
+               << ",\n    \"idleMinutes\": " << config.proactive.idleMinutes
+               << ",\n    \"cooldownMinutes\": "
+               << config.proactive.cooldownMinutes
+               << ",\n    \"maxPerDay\": " << config.proactive.maxPerDay
+               << ",\n    \"quietHoursEnabled\": "
+               << (config.proactive.quietHoursEnabled ? "true" : "false")
+               << ",\n    \"quietStartHour\": "
+               << config.proactive.quietStartHour
+               << ",\n    \"quietEndHour\": "
+               << config.proactive.quietEndHour
+               << "\n  },\n  \"voice\": {\n    \"enabled\": "
                << (config.voice.enabled ? "true" : "false")
                << ",\n    \"engine\": ";
         WriteJsonString(output, config.voice.engine);

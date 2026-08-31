@@ -73,6 +73,7 @@ public:
     void Resize(unsigned int widthPx, unsigned int heightPx);
     void Shutdown() noexcept;
     [[nodiscard]] bool IsPointInCharacterBounds(POINT clientPoint) const noexcept;
+    [[nodiscard]] RECT GetCharacterClientRectangle() const noexcept;
 
 private:
     using DrawContentCallback = std::function<void(ID2D1DeviceContext& deviceContext)>;

@@ -441,6 +441,21 @@ bool CharacterRenderer::IsPointInCharacterBounds(POINT clientPoint) const noexce
         && y < lastCharacterBounds_.bottom;
 }
 
+RECT CharacterRenderer::GetCharacterClientRectangle() const noexcept
+{
+    if (lastCharacterBounds_.right <= lastCharacterBounds_.left
+        || lastCharacterBounds_.bottom <= lastCharacterBounds_.top)
+    {
+        return RECT{};
+    }
+
+    return RECT{
+        static_cast<LONG>(std::floor(lastCharacterBounds_.left)),
+        static_cast<LONG>(std::floor(lastCharacterBounds_.top)),
+        static_cast<LONG>(std::ceil(lastCharacterBounds_.right)),
+        static_cast<LONG>(std::ceil(lastCharacterBounds_.bottom))};
+}
+
 void CharacterRenderer::Shutdown() noexcept
 {
     if (d2dDeviceContext_ != nullptr)

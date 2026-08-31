@@ -6,6 +6,7 @@
 
 enum class TrayIconCommand
 {
+    Chat,
     Floating,
     Desktop,
     Exit

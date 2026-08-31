@@ -93,6 +93,30 @@ void MotionRuntimeConfig::Validate() noexcept
         ReactingMotionRuntimeConfig::MaximumDurationSeconds);
 }
 
+void ProactiveRuntimeConfig::Validate() noexcept
+{
+    idleMinutes = std::clamp(
+        idleMinutes,
+        MinimumIdleMinutes,
+        MaximumIdleMinutes);
+    cooldownMinutes = std::clamp(
+        cooldownMinutes,
+        MinimumCooldownMinutes,
+        MaximumCooldownMinutes);
+    maxPerDay = std::clamp(
+        maxPerDay,
+        MinimumMaxPerDay,
+        MaximumMaxPerDay);
+    quietStartHour = std::clamp(
+        quietStartHour,
+        MinimumQuietHour,
+        MaximumQuietHour);
+    quietEndHour = std::clamp(
+        quietEndHour,
+        MinimumQuietHour,
+        MaximumQuietHour);
+}
+
 AIFriendsRuntimeConfig AIFriendsRuntimeConfig::StartupDefaults()
 {
     AIFriendsRuntimeConfig config;
@@ -138,6 +162,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
 {
     character.Validate();
     motion.Validate();
+    proactive.Validate();
     if (dialogue.provider.empty())
     {
         dialogue.provider = DialogueRuntimeConfig::DefaultProvider;

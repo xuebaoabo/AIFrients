@@ -1,14 +1,20 @@
 #include "app/CharacterApplication.h"
 
+#include "character/AssistantExpressionInference.h"
 #include "character/CharacterMotion.h"
+#include "memory/LongTermMemoryStore.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
+#include "platform/windows/DisplayMonitorInfo.h"
 #include "tts/TtsModelRegistry.h"
 #include "tuning/CharacterTuningStore.h"
 #include "tuning/RuntimeTuningStore.h"
 
 #include <Windows.h>
+#include <shellapi.h>
 
+#include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cwctype>
 #include <filesystem>
@@ -25,6 +31,10 @@ namespace
 {
 constexpr UINT RuntimeTickIntervalMilliseconds = 100;
 constexpr UINT AnimationTickIntervalMilliseconds = 33;
+constexpr UINT ProactiveTickIntervalMilliseconds = 30000;
+constexpr DWORD UserPresenceWindowMilliseconds = 5 * 60 * 1000;
+constexpr auto ProactiveFailureBackoff = std::chrono::minutes(10);
+constexpr std::uint64_t FileTimeTicksPerMinute = 60ULL * 10000000ULL;
 constexpr int PresentationToggleHotKeyId = 1;
 constexpr int ForceRestoreFloatingHotKeyId = 2;
 constexpr int ChatToggleHotKeyId = 3;
@@ -387,6 +397,113 @@ const wchar_t* GetPresentationModeName(CharacterPresentationMode mode) noexcept
     return mode == CharacterPresentationMode::Desktop ? L"Desktop" : L"Floating";
 }
 
+std::string GetCurrentLocalDate()
+{
+    SYSTEMTIME localTime{};
+    GetLocalTime(&localTime);
+    char date[11]{};
+    const int length = sprintf_s(
+        date,
+        "%04u-%02u-%02u",
+        static_cast<unsigned int>(localTime.wYear),
+        static_cast<unsigned int>(localTime.wMonth),
+        static_cast<unsigned int>(localTime.wDay));
+    return length == 10 ? std::string(date, 10) : std::string{};
+}
+
+std::uint64_t GetCurrentUtcFileTime() noexcept
+{
+    FILETIME fileTime{};
+    GetSystemTimeAsFileTime(&fileTime);
+    ULARGE_INTEGER value{};
+    value.LowPart = fileTime.dwLowDateTime;
+    value.HighPart = fileTime.dwHighDateTime;
+    return value.QuadPart;
+}
+
+int GetCurrentLocalHour() noexcept
+{
+    SYSTEMTIME localTime{};
+    GetLocalTime(&localTime);
+    return static_cast<int>(localTime.wHour);
+}
+
+std::wstring GetCurrentLocalTimePeriod()
+{
+    const int hour = GetCurrentLocalHour();
+    if (hour < 6)
+    {
+        return L"late night";
+    }
+    if (hour < 12)
+    {
+        return L"morning";
+    }
+    if (hour < 18)
+    {
+        return L"afternoon";
+    }
+    if (hour < 23)
+    {
+        return L"evening";
+    }
+    return L"late night";
+}
+
+std::wstring GetCurrentLocalTimeDetails()
+{
+    constexpr const wchar_t* Weekdays[]{
+        L"Sunday", L"Monday", L"Tuesday", L"Wednesday",
+        L"Thursday", L"Friday", L"Saturday"};
+    SYSTEMTIME localTime{};
+    GetLocalTime(&localTime);
+    const wchar_t* weekday = localTime.wDayOfWeek < _countof(Weekdays)
+        ? Weekdays[localTime.wDayOfWeek]
+        : L"unknown weekday";
+    wchar_t details[32]{};
+    swprintf_s(
+        details,
+        L"%02u:%02u, %ls",
+        static_cast<unsigned int>(localTime.wHour),
+        static_cast<unsigned int>(localTime.wMinute),
+        weekday);
+    return details;
+}
+
+bool IsQuietHour(const ProactiveRuntimeConfig& config) noexcept
+{
+    if (!config.quietHoursEnabled
+        || config.quietStartHour == config.quietEndHour)
+    {
+        return false;
+    }
+    const int hour = GetCurrentLocalHour();
+    if (config.quietStartHour < config.quietEndHour)
+    {
+        return hour >= config.quietStartHour && hour < config.quietEndHour;
+    }
+    return hour >= config.quietStartHour || hour < config.quietEndHour;
+}
+
+bool IsUserRecentlyPresent() noexcept
+{
+    LASTINPUTINFO lastInput{};
+    lastInput.cbSize = sizeof(lastInput);
+    if (!GetLastInputInfo(&lastInput))
+    {
+        return false;
+    }
+    const DWORD elapsedMilliseconds = GetTickCount() - lastInput.dwTime;
+    return elapsedMilliseconds <= UserPresenceWindowMilliseconds;
+}
+
+bool WindowsAcceptsCompanionNotifications() noexcept
+{
+    QUERY_USER_NOTIFICATION_STATE state = QUNS_NOT_PRESENT;
+    const HRESULT result = SHQueryUserNotificationState(&state);
+    return FAILED(result) || state == QUNS_ACCEPTS_NOTIFICATIONS;
+}
+
 void LogCurrentException(const wchar_t* stage) noexcept
 {
     try
@@ -438,16 +555,22 @@ CharacterApplication::~CharacterApplication()
 {
     trayIcon_.Destroy();
     modelDiscovery_.Shutdown();
+    ++interactionEpoch_;
+    proactiveCompanionService_.SetCompletionCallback({});
+    proactiveCompanionService_.Shutdown();
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
     chatWindow_.SetSubmitCallback({});
+    replyBubbleWindow_.SetClickCallback({});
+    replyBubbleWindow_.Destroy();
     tuningWindow_.SetPlacementChangedCallback({});
     tuningWindow_.SetDesktopChangedCallback({});
     tuningWindow_.SetMotionChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
+    tuningWindow_.SetProactiveChangedCallback({});
     tuningWindow_.SetVoiceChangedCallback({});
     tuningWindow_.SetRefreshOllamaCallback({});
     tuningWindow_.SetRefreshTtsCallback({});
@@ -467,7 +590,9 @@ CharacterApplication::~CharacterApplication()
     UnregisterGlobalHotKeys();
     characterWindow_.SetResizeCallback({});
     characterWindow_.SetDisplayChangedCallback({});
+    characterWindow_.SetPositionChangedCallback({});
     characterWindow_.SetClientHitTestCallback({});
+    characterWindow_.SetDoubleClickCallback({});
     characterWindow_.SetKeyDownCallback({});
     DesktopPresentationDebugLog::Shutdown();
 }
@@ -476,12 +601,20 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
 {
     DesktopPresentationDebugLog::Initialize();
     DesktopPresentationDebugLog::Write(L"STARTUP");
+    lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
 
     RunStartupStage(
         "RuntimeTuningStore::Load",
         [this]
         {
             const std::filesystem::path executableDirectory = GetExecutableDirectory();
+            conversationCoordinator_.SetHistoryPath(
+                ConversationHistoryStore::GetHistoryPath(executableDirectory));
+            conversationCoordinator_.SetLongTermMemoryPath(
+                LongTermMemoryStore::GetMemoryPath(executableDirectory));
+            proactiveStatePath_ =
+                ProactiveCompanionStateStore::GetStatePath(executableDirectory);
+            proactiveState_ = ProactiveCompanionStateStore::Load(proactiveStatePath_);
             runtimeConfigPath_ = RuntimeTuningStore::GetConfigPath(executableDirectory);
             legacyCharacterConfigPath_ =
                 CharacterTuningStore::GetConfigPath(executableDirectory);
@@ -524,6 +657,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this, instance]
         {
             chatWindow_.Create(instance);
+        });
+    RunStartupStage(
+        "ReplyBubbleWindow::Create",
+        [this, instance]
+        {
+            replyBubbleWindow_.Create(instance);
         });
     RunStartupStage(
         "CharacterTuningWindow::Create",
@@ -570,6 +709,17 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             HandleDisplayChanged();
         });
+    characterWindow_.SetPositionChangedCallback(
+        [this]
+        {
+            if (rendererInitialized_
+                && !presentationController_.IsDesktopActive())
+            {
+                replyBubbleWindow_.Reposition(
+                    characterWindow_.GetHwnd(),
+                    renderer_.GetCharacterClientRectangle());
+            }
+        });
     characterWindow_.SetClientHitTestCallback(
         [this](POINT clientPosition)
         {
@@ -577,6 +727,17 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 && !presentationTransitionInProgress_
                 && !presentationController_.IsDesktopActive()
                 && renderer_.IsPointInCharacterBounds(clientPosition);
+        });
+    characterWindow_.SetDoubleClickCallback(
+        [this](POINT clientPosition)
+        {
+            if (rendererInitialized_
+                && !presentationTransitionInProgress_
+                && !presentationController_.IsDesktopActive()
+                && renderer_.IsPointInCharacterBounds(clientPosition))
+            {
+                ShowChatComposerForInteraction();
+            }
         });
     characterWindow_.SetKeyDownCallback(
         [this](unsigned int virtualKey)
@@ -590,9 +751,16 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 conversationCoordinator_.SubmitUserMessage(std::move(message));
             if (submitted)
             {
+                NotifyMeaningfulInteraction();
+                replyBubbleWindow_.Hide();
                 ttsCoordinator_.Interrupt();
             }
             return submitted;
+        });
+    replyBubbleWindow_.SetClickCallback(
+        [this]
+        {
+            ShowChatComposerForInteraction();
         });
     tuningWindow_.SetPlacementChangedCallback(
         [this](const CharacterPlacementTuning& placement)
@@ -618,6 +786,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this](const DialogueRuntimeConfig& dialogue)
         {
             HandleDialogueChanged(dialogue);
+        });
+    tuningWindow_.SetProactiveChangedCallback(
+        [this](const ProactiveRuntimeConfig& proactive)
+        {
+            HandleProactiveChanged(proactive);
         });
     tuningWindow_.SetVoiceChangedCallback(
         [this](const VoiceRuntimeConfig& voice)
@@ -668,9 +841,25 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     conversationCoordinator_.SetAssistantReplyCompletedCallback(
         [this](std::wstring_view completeReply)
         {
+            NotifyMeaningfulInteraction();
+            if (!presentationController_.IsDesktopActive())
+            {
+                replyBubbleWindow_.Show(
+                    completeReply,
+                    characterWindow_.GetHwnd(),
+                    renderer_.GetCharacterClientRectangle());
+            }
             ttsCoordinator_.Speak(completeReply);
         });
     conversationCoordinator_.Start(GetCurrentThreadId());
+    proactiveCompanionService_.SetCompletionCallback(
+        [this](ProactiveGenerationResult result)
+        {
+            HandleProactiveGenerationCompleted(std::move(result));
+        });
+    static_cast<void>(
+        proactiveCompanionService_.Start(GetCurrentThreadId()));
+    ResetProactiveDailyStateIfNeeded();
     modelDiscovery_.Start(GetCurrentThreadId());
     ttsCoordinator_.SetStatusChangedCallback(
         [this](
@@ -695,6 +884,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
 
     MessageLoopTimer runtimeTickTimer(RuntimeTickIntervalMilliseconds);
     MessageLoopTimer animationTickTimer(AnimationTickIntervalMilliseconds);
+    MessageLoopTimer proactiveTickTimer(ProactiveTickIntervalMilliseconds);
     RunStartupStage(
         "CharacterWindow::Show",
         [this, showCommand]
@@ -757,6 +947,17 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             continue;
         }
 
+        if (proactiveTickTimer.Matches(message))
+        {
+            HandleProactiveTick();
+            continue;
+        }
+
+        if (proactiveCompanionService_.HandleThreadMessage(message))
+        {
+            continue;
+        }
+
         if (conversationCoordinator_.HandleThreadMessage(message))
         {
             continue;
@@ -793,18 +994,25 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
 
     runtimeTickTimer.Stop();
     animationTickTimer.Stop();
+    proactiveTickTimer.Stop();
     trayIcon_.Destroy();
     modelDiscovery_.Shutdown();
+    ++interactionEpoch_;
+    proactiveCompanionService_.SetCompletionCallback({});
+    proactiveCompanionService_.Shutdown();
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
     chatWindow_.SetSubmitCallback({});
+    replyBubbleWindow_.SetClickCallback({});
+    replyBubbleWindow_.Destroy();
     tuningWindow_.SetPlacementChangedCallback({});
     tuningWindow_.SetDesktopChangedCallback({});
     tuningWindow_.SetMotionChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
+    tuningWindow_.SetProactiveChangedCallback({});
     tuningWindow_.SetVoiceChangedCallback({});
     tuningWindow_.SetRefreshOllamaCallback({});
     tuningWindow_.SetRefreshTtsCallback({});
@@ -820,7 +1028,9 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     UnregisterGlobalHotKeys();
     characterWindow_.SetResizeCallback({});
     characterWindow_.SetDisplayChangedCallback({});
+    characterWindow_.SetPositionChangedCallback({});
     characterWindow_.SetClientHitTestCallback({});
+    characterWindow_.SetDoubleClickCallback({});
     characterWindow_.SetKeyDownCallback({});
     presentationController_.Exit(characterWindow_);
     rendererInitialized_ = false;
@@ -998,7 +1208,14 @@ void CharacterApplication::HandleGlobalHotKey(int hotKeyId) noexcept
 
     if (hotKeyId == ChatToggleHotKeyId && chatToggleHotKeyRegistered_)
     {
-        chatWindow_.Toggle();
+        if (chatWindow_.IsVisible())
+        {
+            chatWindow_.Hide();
+        }
+        else
+        {
+            ShowChatComposerForInteraction();
+        }
         return;
     }
 
@@ -1029,6 +1246,9 @@ void CharacterApplication::HandleTrayIconCommand(
 {
     switch (command)
     {
+    case TrayIconCommand::Chat:
+        ShowChatComposerForInteraction();
+        break;
     case TrayIconCommand::Floating:
         ShowFloatingPresentation();
         break;
@@ -1041,6 +1261,88 @@ void CharacterApplication::HandleTrayIconCommand(
     }
 }
 
+void CharacterApplication::ShowChatComposerForInteraction() noexcept
+{
+    NotifyMeaningfulInteraction();
+    replyBubbleWindow_.Hide();
+    if (!chatWindow_.IsVisible())
+    {
+        RECT characterRectangle{};
+        RECT workRectangle{};
+        unsigned int dpi = USER_DEFAULT_SCREEN_DPI;
+        if (TryGetCharacterScreenPlacement(
+                characterRectangle,
+                workRectangle,
+                dpi))
+        {
+            chatWindow_.PositionNearRectangle(
+                characterRectangle,
+                workRectangle,
+                dpi);
+        }
+    }
+    chatWindow_.Show();
+}
+
+bool CharacterApplication::TryGetCharacterScreenPlacement(
+    RECT& characterRectangle,
+    RECT& workRectangle,
+    unsigned int& dpi) const noexcept
+{
+    const HWND characterWindow = characterWindow_.GetHwnd();
+    if (!rendererInitialized_ || characterWindow == nullptr)
+    {
+        return false;
+    }
+
+    const RECT characterClientRectangle = renderer_.GetCharacterClientRectangle();
+    if (characterClientRectangle.right <= characterClientRectangle.left
+        || characterClientRectangle.bottom <= characterClientRectangle.top)
+    {
+        return false;
+    }
+
+    POINT topLeft{
+        characterClientRectangle.left,
+        characterClientRectangle.top};
+    POINT bottomRight{
+        characterClientRectangle.right,
+        characterClientRectangle.bottom};
+    if (!ClientToScreen(characterWindow, &topLeft)
+        || !ClientToScreen(characterWindow, &bottomRight))
+    {
+        return false;
+    }
+
+    characterRectangle = RECT{
+        topLeft.x,
+        topLeft.y,
+        bottomRight.x,
+        bottomRight.y};
+    const HMONITOR targetMonitor = MonitorFromRect(
+        &characterRectangle,
+        MONITOR_DEFAULTTONEAREST);
+    for (const DisplayMonitorInfo& monitor : EnumerateDisplayMonitorInfo())
+    {
+        if (monitor.handle == targetMonitor)
+        {
+            workRectangle = monitor.workRectangle;
+            dpi = GetDpiForWindow(characterWindow);
+            return dpi != 0;
+        }
+    }
+
+    MONITORINFO monitorInfo{};
+    monitorInfo.cbSize = sizeof(monitorInfo);
+    if (!GetMonitorInfoW(targetMonitor, &monitorInfo))
+    {
+        return false;
+    }
+    workRectangle = monitorInfo.rcWork;
+    dpi = GetDpiForWindow(characterWindow);
+    return dpi != 0;
+}
+
 void CharacterApplication::ShowFloatingPresentation() noexcept
 {
     if (!BeginPresentationTransition())
@@ -1048,6 +1350,7 @@ void CharacterApplication::ShowFloatingPresentation() noexcept
         return;
     }
 
+    NotifyMeaningfulInteraction();
     const bool restored =
         presentationController_.ForceRestoreFloating(characterWindow_);
     CompletePresentationTransition();
@@ -1068,6 +1371,8 @@ void CharacterApplication::ShowDesktopPresentation() noexcept
         return;
     }
 
+    NotifyMeaningfulInteraction();
+    replyBubbleWindow_.Hide();
     const bool entered =
         presentationController_.EnterDesktop(characterWindow_);
     CompletePresentationTransition();
@@ -1085,6 +1390,12 @@ void CharacterApplication::TogglePresentation() noexcept
     if (!BeginPresentationTransition())
     {
         return;
+    }
+
+    NotifyMeaningfulInteraction();
+    if (!presentationController_.IsDesktopActive())
+    {
+        replyBubbleWindow_.Hide();
     }
 
     DesktopPresentationDebugLog::Write(
@@ -1308,6 +1619,192 @@ void CharacterApplication::HandleDialogueChanged(
     }
 }
 
+void CharacterApplication::HandleProactiveChanged(
+    const ProactiveRuntimeConfig& proactive) noexcept
+{
+    const bool wasEnabled = runtimeConfig_.proactive.enabled;
+    runtimeConfig_.proactive = proactive;
+    runtimeConfig_.proactive.Validate();
+    if (wasEnabled && !runtimeConfig_.proactive.enabled)
+    {
+        ++interactionEpoch_;
+        DesktopPresentationDebugLog::Write(L"Proactive companion disabled.");
+    }
+    else if (!wasEnabled && runtimeConfig_.proactive.enabled)
+    {
+        NotifyMeaningfulInteraction();
+        DesktopPresentationDebugLog::Write(L"Proactive companion enabled.");
+    }
+}
+
+void CharacterApplication::NotifyMeaningfulInteraction() noexcept
+{
+    lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
+    ++interactionEpoch_;
+}
+
+void CharacterApplication::HandleProactiveTick() noexcept
+{
+    if (!IsProactiveEligible(true))
+    {
+        return;
+    }
+    try
+    {
+        ProactiveGenerationRequest request;
+        request.interactionEpoch = interactionEpoch_;
+        request.requestOptions = conversationCoordinator_.GetRequestOptions();
+        request.localTimePeriod = GetCurrentLocalTimePeriod();
+        request.localTimeDetails = GetCurrentLocalTimeDetails();
+        request.recentHistory = conversationCoordinator_.GetRecentHistory(4);
+        request.longTermMemory =
+            conversationCoordinator_.GetLongTermMemorySnapshot();
+        static_cast<void>(
+            proactiveCompanionService_.TryGenerate(std::move(request)));
+    }
+    catch (...)
+    {
+        nextProactiveAttemptNotBefore_ =
+            std::chrono::steady_clock::now() + ProactiveFailureBackoff;
+        DesktopPresentationDebugLog::Write(
+            L"Proactive generation preparation failed.");
+    }
+}
+
+void CharacterApplication::HandleProactiveGenerationCompleted(
+    ProactiveGenerationResult result) noexcept
+{
+    if (!result.text)
+    {
+        nextProactiveAttemptNotBefore_ =
+            std::chrono::steady_clock::now() + ProactiveFailureBackoff;
+        return;
+    }
+    if (result.interactionEpoch != interactionEpoch_
+        || !IsProactiveEligible(false))
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Proactive generation discarded: stale.");
+        return;
+    }
+
+    try
+    {
+        const CharacterExpression expression =
+            InferAssistantExpression(*result.text);
+        characterRuntime_.OnAssistantReplyCompleted(expression);
+        replyBubbleWindow_.Show(
+            *result.text,
+            characterWindow_.GetHwnd(),
+            renderer_.GetCharacterClientRectangle());
+        if (!replyBubbleWindow_.IsVisible())
+        {
+            nextProactiveAttemptNotBefore_ =
+                std::chrono::steady_clock::now() + ProactiveFailureBackoff;
+            DesktopPresentationDebugLog::Write(
+                L"Proactive generation discarded because the reply bubble did not show.");
+            return;
+        }
+
+        static_cast<void>(
+            conversationCoordinator_.RecordProactiveAssistantMessage(
+                *result.text));
+        proactiveCompanionService_.RecordShownMessage(*result.text);
+        if (runtimeConfig_.proactive.voiceEnabled)
+        {
+            ttsCoordinator_.Speak(*result.text);
+        }
+        ResetProactiveDailyStateIfNeeded();
+        ++proactiveState_.dailyCount;
+        proactiveState_.lastShownFileTime = GetCurrentUtcFileTime();
+        static_cast<void>(ProactiveCompanionStateStore::Save(
+            proactiveStatePath_, proactiveState_));
+        NotifyMeaningfulInteraction();
+
+        std::wostringstream message;
+        message << L"Proactive message shown; dailyCount="
+                << proactiveState_.dailyCount << L".";
+        DesktopPresentationDebugLog::Write(message.str());
+    }
+    catch (...)
+    {
+        nextProactiveAttemptNotBefore_ =
+            std::chrono::steady_clock::now() + ProactiveFailureBackoff;
+        DesktopPresentationDebugLog::Write(
+            L"Proactive message could not be shown.");
+    }
+}
+
+bool CharacterApplication::IsProactiveEligible(
+    bool includeAttemptBackoff) noexcept
+{
+    ResetProactiveDailyStateIfNeeded();
+    const ProactiveRuntimeConfig& proactive = runtimeConfig_.proactive;
+    if (!proactive.enabled
+        || !rendererInitialized_
+        || presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive()
+        || chatWindow_.IsVisible()
+        || conversationCoordinator_.IsSending()
+        || (includeAttemptBackoff
+            && proactiveCompanionService_.IsGenerationInFlight()))
+    {
+        return false;
+    }
+
+    const auto now = std::chrono::steady_clock::now();
+    if ((includeAttemptBackoff && now < nextProactiveAttemptNotBefore_)
+        || now - lastMeaningfulInteraction_
+            < std::chrono::minutes(proactive.idleMinutes))
+    {
+        return false;
+    }
+    if (IsQuietHour(proactive))
+    {
+        return false;
+    }
+    if (proactiveState_.dailyCount >= proactive.maxPerDay
+        || !IsUserRecentlyPresent()
+        || !WindowsAcceptsCompanionNotifications())
+    {
+        return false;
+    }
+
+    if (proactiveState_.lastShownFileTime != 0)
+    {
+        const std::uint64_t nowFileTime = GetCurrentUtcFileTime();
+        const std::uint64_t requiredTicks =
+            static_cast<std::uint64_t>(proactive.cooldownMinutes)
+            * FileTimeTicksPerMinute;
+        if (nowFileTime <= proactiveState_.lastShownFileTime
+            || nowFileTime - proactiveState_.lastShownFileTime < requiredTicks)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+void CharacterApplication::ResetProactiveDailyStateIfNeeded() noexcept
+{
+    try
+    {
+        const std::string today = GetCurrentLocalDate();
+        if (!today.empty() && proactiveState_.localDate != today)
+        {
+            proactiveState_.localDate = today;
+            proactiveState_.dailyCount = 0;
+            static_cast<void>(ProactiveCompanionStateStore::Save(
+                proactiveStatePath_, proactiveState_));
+        }
+    }
+    catch (...)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Proactive daily state reset failed; normal chat remains available.");
+    }
+}
+
 void CharacterApplication::HandleVoiceChanged(
     const VoiceRuntimeConfig& voice) noexcept
 {
@@ -1428,10 +1925,14 @@ void CharacterApplication::SaveCharacterTuning() noexcept
 
 void CharacterApplication::ReloadCharacterTuning() noexcept
 {
+    const ProactiveRuntimeConfig previousProactive = runtimeConfig_.proactive;
     runtimeConfig_ = RuntimeTuningStore::Load(
         runtimeConfigPath_,
         legacyCharacterConfigPath_,
         AIFriendsRuntimeConfig::StartupDefaults());
+    const ProactiveRuntimeConfig loadedProactive = runtimeConfig_.proactive;
+    runtimeConfig_.proactive = previousProactive;
+    HandleProactiveChanged(loadedProactive);
     presentationController_.SetDesktopTargetMonitorDevice(
         runtimeConfig_.desktop.targetMonitorDevice);
     tuningWindow_.SetConfig(runtimeConfig_);
@@ -1459,7 +1960,11 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
 
 void CharacterApplication::ResetCharacterTuning() noexcept
 {
+    const ProactiveRuntimeConfig previousProactive = runtimeConfig_.proactive;
     runtimeConfig_ = AIFriendsRuntimeConfig::BuiltInDefaults();
+    const ProactiveRuntimeConfig defaultProactive = runtimeConfig_.proactive;
+    runtimeConfig_.proactive = previousProactive;
+    HandleProactiveChanged(defaultProactive);
     presentationController_.SetDesktopTargetMonitorDevice(
         runtimeConfig_.desktop.targetMonitorDevice);
     tuningWindow_.SetConfig(runtimeConfig_);
@@ -1637,6 +2142,16 @@ void CharacterApplication::CompletePresentationTransition() noexcept
 
     characterWindow_.SetVisible(true);
     presentationTransitionInProgress_ = false;
+    if (presentationController_.IsDesktopActive())
+    {
+        replyBubbleWindow_.Hide();
+    }
+    else
+    {
+        replyBubbleWindow_.Reposition(
+            characterWindow_.GetHwnd(),
+            renderer_.GetCharacterClientRectangle());
+    }
     DesktopPresentationDebugLog::Write(
         presentationController_.IsDesktopActive()
             ? L"Presentation invariant committed: Desktop host and SceneRenderer active."
