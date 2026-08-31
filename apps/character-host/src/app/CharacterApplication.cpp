@@ -36,6 +36,8 @@ constexpr UINT ProactiveTickIntervalMilliseconds = 30000;
 constexpr UINT ReminderTickIntervalMilliseconds = 15000;
 constexpr DWORD UserPresenceWindowMilliseconds = 5 * 60 * 1000;
 constexpr auto ProactiveFailureBackoff = std::chrono::minutes(10);
+constexpr auto ReturnGracePeriod = std::chrono::seconds(15);
+constexpr auto ReturnOpportunityCheckInterval = std::chrono::seconds(1);
 constexpr std::uint64_t FileTimeTicksPerMinute = 60ULL * 10000000ULL;
 constexpr int PresentationToggleHotKeyId = 1;
 constexpr int ForceRestoreFloatingHotKeyId = 2;
@@ -52,6 +54,20 @@ constexpr UINT ForceRestoreFloatingVirtualKey = 'F';
 constexpr UINT DefaultChatToggleVirtualKey = 'X';
 constexpr UINT TuningToggleVirtualKey = 'P';
 constexpr wchar_t ChatHotKeyEnvironmentVariable[] = L"AI_FRIENDS_CHAT_HOTKEY";
+
+void LogReturnProactiveDrop(std::wstring_view reason) noexcept
+{
+    try
+    {
+        std::wstring message = L"Return proactive opportunity dropped: reason=";
+        message += reason;
+        message += L".";
+        DesktopPresentationDebugLog::Write(message);
+    }
+    catch (...)
+    {
+    }
+}
 
 struct HotKeyBinding final
 {
@@ -1516,8 +1532,15 @@ void CharacterApplication::HandleRuntimeTick() noexcept
 
     try
     {
+        const auto now = CharacterRuntime::Clock::now();
         conversationCoordinator_.ProcessPendingCompletion();
-        characterRuntime_.Tick(CharacterRuntime::Clock::now());
+        characterRuntime_.Tick(now);
+        if (now >= nextReturnOpportunityCheck_)
+        {
+            nextReturnOpportunityCheck_ =
+                now + ReturnOpportunityCheckInterval;
+            HandleReturnProactiveTick();
+        }
     }
     catch (...)
     {
@@ -1664,28 +1687,156 @@ void CharacterApplication::HandleReminderChanged(
 
 void CharacterApplication::NotifyMeaningfulInteraction() noexcept
 {
+    static_cast<void>(conversationCoordinator_.RefreshPresenceNow());
     lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
     ++interactionEpoch_;
 }
 
-void CharacterApplication::HandleProactiveTick() noexcept
+void CharacterApplication::HandleReturnProactiveTick() noexcept
 {
-    if (!IsProactiveEligible(true))
+    const auto now = std::chrono::steady_clock::now();
+    const std::optional<RecentReturnSnapshot> recentReturn =
+        conversationCoordinator_.PeekRecentReturn();
+    if (!recentReturn)
+    {
+        if (returnProactiveOpportunity_)
+        {
+            const bool expired =
+                now - returnProactiveOpportunity_->returnEvent.detectedAt
+                > PresenceTracker::RecentReturnWindow;
+            LogReturnProactiveDrop(expired ? L"expired" : L"consumed");
+            lastHandledReturnEventId_ =
+                returnProactiveOpportunity_->returnEvent.eventId;
+            returnProactiveOpportunity_.reset();
+        }
+        return;
+    }
+
+    if (recentReturn->eventId == lastHandledReturnEventId_)
     {
         return;
     }
+
+    const ProactiveRuntimeConfig& proactive = runtimeConfig_.proactive;
+    if (!proactive.enabled || !proactive.returnGreetingEnabled)
+    {
+        lastHandledReturnEventId_ = recentReturn->eventId;
+        returnProactiveOpportunity_.reset();
+        LogReturnProactiveDrop(L"disabled");
+        return;
+    }
+
+    if (lastMeaningfulInteraction_ >= recentReturn->detectedAt)
+    {
+        lastHandledReturnEventId_ = recentReturn->eventId;
+        returnProactiveOpportunity_.reset();
+        LogReturnProactiveDrop(L"interaction");
+        return;
+    }
+
+    if (!returnProactiveOpportunity_
+        || returnProactiveOpportunity_->returnEvent.eventId
+            != recentReturn->eventId)
+    {
+        returnProactiveOpportunity_ = ReturnProactiveOpportunity{
+            *recentReturn,
+            interactionEpoch_};
+        DesktopPresentationDebugLog::Write(
+            L"Return proactive opportunity created.");
+    }
+
+    const ReturnProactiveOpportunity opportunity =
+        *returnProactiveOpportunity_;
+    if (opportunity.interactionEpoch != interactionEpoch_)
+    {
+        lastHandledReturnEventId_ = opportunity.returnEvent.eventId;
+        returnProactiveOpportunity_.reset();
+        LogReturnProactiveDrop(L"interaction");
+        return;
+    }
+    if (now - opportunity.returnEvent.detectedAt
+        > PresenceTracker::RecentReturnWindow)
+    {
+        lastHandledReturnEventId_ = opportunity.returnEvent.eventId;
+        returnProactiveOpportunity_.reset();
+        LogReturnProactiveDrop(L"expired");
+        return;
+    }
+    if (now < opportunity.returnEvent.detectedAt + ReturnGracePeriod)
+    {
+        return;
+    }
+
+    if (conversationCoordinator_.RefreshPresenceNow()
+        != InputPresence::Present)
+    {
+        lastHandledReturnEventId_ = opportunity.returnEvent.eventId;
+        returnProactiveOpportunity_.reset();
+        LogReturnProactiveDrop(L"presence");
+        return;
+    }
+    if (!IsProactiveEligible(
+            ProactiveTriggerType::ReturnedRecently,
+            true))
+    {
+        lastHandledReturnEventId_ = opportunity.returnEvent.eventId;
+        returnProactiveOpportunity_.reset();
+        LogReturnProactiveDrop(
+            proactiveCompanionService_.IsGenerationInFlight()
+                ? L"inflight"
+                : L"eligibility");
+        return;
+    }
+
+    lastHandledReturnEventId_ = opportunity.returnEvent.eventId;
+    returnProactiveOpportunity_.reset();
+    if (!conversationCoordinator_.TryConsumeRecentReturn(
+            opportunity.returnEvent.eventId))
+    {
+        LogReturnProactiveDrop(L"consumed");
+        return;
+    }
+    DesktopPresentationDebugLog::Write(
+        L"Return proactive event consumed.");
+    if (TryQueueProactiveGeneration(
+            ProactiveTriggerType::ReturnedRecently,
+            opportunity.returnEvent.approximateAwayDurationMinutes))
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Return proactive request queued.");
+    }
+}
+
+void CharacterApplication::HandleProactiveTick() noexcept
+{
+    HandleReturnProactiveTick();
+    if (returnProactiveOpportunity_
+        || !IsProactiveEligible(ProactiveTriggerType::Idle, true))
+    {
+        return;
+    }
+    static_cast<void>(
+        TryQueueProactiveGeneration(ProactiveTriggerType::Idle));
+}
+
+bool CharacterApplication::TryQueueProactiveGeneration(
+    ProactiveTriggerType triggerType,
+    std::optional<std::uint64_t> approximateAwayDurationMinutes) noexcept
+{
     try
     {
         ProactiveGenerationRequest request;
         request.interactionEpoch = interactionEpoch_;
+        request.triggerType = triggerType;
+        request.approximateAwayDurationMinutes =
+            approximateAwayDurationMinutes;
         request.requestOptions = conversationCoordinator_.GetRequestOptions();
         request.localTimePeriod = GetCurrentLocalTimePeriod();
         request.localTimeDetails = GetCurrentLocalTimeDetails();
         request.recentHistory = conversationCoordinator_.GetRecentHistory(4);
         request.longTermMemory =
             conversationCoordinator_.GetLongTermMemorySnapshot();
-        static_cast<void>(
-            proactiveCompanionService_.TryGenerate(std::move(request)));
+        return proactiveCompanionService_.TryGenerate(std::move(request));
     }
     catch (...)
     {
@@ -1693,6 +1844,7 @@ void CharacterApplication::HandleProactiveTick() noexcept
             std::chrono::steady_clock::now() + ProactiveFailureBackoff;
         DesktopPresentationDebugLog::Write(
             L"Proactive generation preparation failed.");
+        return false;
     }
 }
 
@@ -1705,8 +1857,16 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
             std::chrono::steady_clock::now() + ProactiveFailureBackoff;
         return;
     }
+    if (result.triggerType == ProactiveTriggerType::ReturnedRecently
+        && conversationCoordinator_.RefreshPresenceNow()
+            != InputPresence::Present)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Proactive generation discarded: stale return presence.");
+        return;
+    }
     if (result.interactionEpoch != interactionEpoch_
-        || !IsProactiveEligible(false))
+        || !IsProactiveEligible(result.triggerType, false))
     {
         DesktopPresentationDebugLog::Write(
             L"Proactive generation discarded: stale.");
@@ -1750,6 +1910,11 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
         message << L"Proactive message shown; dailyCount="
                 << proactiveState_.dailyCount << L".";
         DesktopPresentationDebugLog::Write(message.str());
+        if (result.triggerType == ProactiveTriggerType::ReturnedRecently)
+        {
+            DesktopPresentationDebugLog::Write(
+                L"Return proactive displayed.");
+        }
     }
     catch (...)
     {
@@ -1786,12 +1951,12 @@ void CharacterApplication::HandleReminderTick() noexcept
 
     try
     {
-        const std::wstring bubbleText = L"提醒你：" + reminder->text;
+        const std::wstring& deliveryText = reminder->text;
         const CharacterExpression expression =
-            InferAssistantExpression(bubbleText);
+            InferAssistantExpression(deliveryText);
         characterRuntime_.OnAssistantReplyCompleted(expression);
         replyBubbleWindow_.Show(
-            bubbleText,
+            deliveryText,
             characterWindow_.GetHwnd(),
             characterRectangle);
         if (!replyBubbleWindow_.IsVisible())
@@ -1805,10 +1970,10 @@ void CharacterApplication::HandleReminderTick() noexcept
             return;
         }
         static_cast<void>(
-            conversationCoordinator_.RecordLocalAssistantMessage(bubbleText));
+            conversationCoordinator_.RecordLocalAssistantMessage(deliveryText));
         if (runtimeConfig_.reminder.voiceEnabled)
         {
-            ttsCoordinator_.Speak(bubbleText);
+            ttsCoordinator_.Speak(deliveryText);
         }
     }
     catch (...)
@@ -1819,16 +1984,23 @@ void CharacterApplication::HandleReminderTick() noexcept
 }
 
 bool CharacterApplication::IsProactiveEligible(
+    ProactiveTriggerType triggerType,
     bool includeAttemptBackoff) noexcept
 {
     ResetProactiveDailyStateIfNeeded();
     const ProactiveRuntimeConfig& proactive = runtimeConfig_.proactive;
+    const bool isReturnTrigger =
+        triggerType == ProactiveTriggerType::ReturnedRecently;
     if (!proactive.enabled
+        || (isReturnTrigger && !proactive.returnGreetingEnabled)
         || !rendererInitialized_
         || presentationTransitionInProgress_
         || presentationController_.IsDesktopActive()
         || chatWindow_.IsVisible()
         || conversationCoordinator_.IsSending()
+        || (isReturnTrigger
+            && (replyBubbleWindow_.IsVisible()
+                || tuningWindow_.IsVisible()))
         || (includeAttemptBackoff
             && proactiveCompanionService_.IsGenerationInFlight()))
     {
@@ -1837,8 +2009,9 @@ bool CharacterApplication::IsProactiveEligible(
 
     const auto now = std::chrono::steady_clock::now();
     if ((includeAttemptBackoff && now < nextProactiveAttemptNotBefore_)
-        || now - lastMeaningfulInteraction_
-            < std::chrono::minutes(proactive.idleMinutes))
+        || (!isReturnTrigger
+            && now - lastMeaningfulInteraction_
+                < std::chrono::minutes(proactive.idleMinutes)))
     {
         return false;
     }

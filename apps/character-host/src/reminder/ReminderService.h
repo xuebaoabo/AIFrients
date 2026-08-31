@@ -3,12 +3,56 @@
 #include "chat/ChatClient.h"
 #include "reminder/ReminderItem.h"
 
+#include <cstddef>
 #include <filesystem>
 #include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
+
+enum class ReminderOperation
+{
+    Unknown,
+    Create,
+    List,
+    CancelLatest,
+    CancelAll,
+    CancelSpecific,
+    Reschedule,
+    Ambiguous,
+    None
+};
+
+enum class ReminderOperationFailure
+{
+    None,
+    ExtractionFailed,
+    ValidationFailed,
+    Unsupported,
+    AmbiguousTarget,
+    TargetUnavailable,
+    InvalidTime,
+    PastTime,
+    CapacityReached,
+    IdExhausted,
+    StoreSaveFailed,
+    InternalFailure
+};
+
+struct ReminderOperationResult final
+{
+    ReminderOperation operation = ReminderOperation::Unknown;
+    bool executed = false;
+    bool success = false;
+    ReminderOperationFailure failure = ReminderOperationFailure::None;
+    std::optional<std::uint64_t> reminderId;
+    std::optional<std::uint64_t> dueAtFileTime;
+    std::size_t affectedCount = 0;
+    std::vector<ReminderItem> pendingSnapshot;
+    std::wstring transientContext;
+    std::wstring deterministicReply;
+};
 
 class ReminderService final
 {
@@ -17,15 +61,23 @@ public:
     void Load() noexcept;
 
     [[nodiscard]] static bool IsCandidate(std::wstring_view userMessage) noexcept;
-    [[nodiscard]] std::wstring ProcessCandidate(
+    [[nodiscard]] static bool IsExtractorProtocolResponse(
+        std::wstring_view response) noexcept;
+    [[nodiscard]] ReminderOperationResult ProcessCandidate(
         const std::wstring& userMessage,
         const ChatRequestOptions& requestOptions) noexcept;
+    [[nodiscard]] std::vector<ReminderItem> GetPendingSnapshot() const;
 
     [[nodiscard]] std::optional<ReminderItem> GetDueCandidate(
         std::uint64_t nowFileTime) noexcept;
     [[nodiscard]] bool MarkDelivered(std::uint64_t id) noexcept;
 
 private:
+    [[nodiscard]] bool SaveAndCommitPendingCandidate(
+        std::vector<ReminderItem>& candidate,
+        std::wstring_view operation,
+        std::optional<std::uint64_t> committedNextId = std::nullopt);
+
     std::filesystem::path storePath_;
     std::vector<ReminderItem> reminders_;
     std::uint64_t nextId_ = 1;

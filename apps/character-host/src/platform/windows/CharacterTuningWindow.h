@@ -141,6 +141,7 @@ private:
     HWND dialogueEffectiveValue_ = nullptr;
     HWND proactiveGroup_ = nullptr;
     HWND proactiveEnabledCheck_ = nullptr;
+    HWND proactiveReturnGreetingEnabledCheck_ = nullptr;
     HWND proactiveVoiceEnabledCheck_ = nullptr;
     HWND proactiveIdleLabel_ = nullptr;
     HWND proactiveIdleEdit_ = nullptr;

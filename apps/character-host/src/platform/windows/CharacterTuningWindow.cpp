@@ -51,6 +51,7 @@ constexpr int ProactiveQuietStartEditId = 415;
 constexpr int ProactiveQuietEndEditId = 416;
 constexpr int ProactiveVoiceEnabledCheckId = 417;
 constexpr int ReminderVoiceEnabledCheckId = 418;
+constexpr int ProactiveReturnGreetingEnabledCheckId = 419;
 constexpr int TtsEnabledCheckId = 501;
 constexpr int TtsModelComboId = 502;
 constexpr int VoiceProfileComboId = 503;
@@ -359,7 +360,8 @@ void CharacterTuningWindow::Destroy() noexcept
     dialogueModelLabel_ = dialogueModelCombo_ = refreshOllamaButton_ = nullptr;
     dialogueStatusLabel_ = dialogueStatusValue_ = nullptr;
     dialogueEffectiveLabel_ = dialogueEffectiveValue_ = nullptr;
-    proactiveGroup_ = proactiveEnabledCheck_ = proactiveVoiceEnabledCheck_ = nullptr;
+    proactiveGroup_ = proactiveEnabledCheck_ = nullptr;
+    proactiveReturnGreetingEnabledCheck_ = proactiveVoiceEnabledCheck_ = nullptr;
     proactiveIdleLabel_ = proactiveIdleEdit_ = proactiveIdleUnit_ = nullptr;
     proactiveCooldownLabel_ = proactiveCooldownEdit_ = proactiveCooldownUnit_ = nullptr;
     proactiveMaxPerDayLabel_ = proactiveMaxPerDayEdit_ = nullptr;
@@ -751,6 +753,13 @@ LRESULT CharacterTuningWindow::HandleMessage(
                 proactiveVoiceEnabledCheck_, BM_GETCHECK, 0, 0) == BST_CHECKED;
             NotifyProactiveChanged();
         }
+        else if (id == ProactiveReturnGreetingEnabledCheckId)
+        {
+            config_.proactive.returnGreetingEnabled = SendMessageW(
+                proactiveReturnGreetingEnabledCheck_, BM_GETCHECK, 0, 0)
+                == BST_CHECKED;
+            NotifyProactiveChanged();
+        }
         else if (id == ProactiveQuietHoursCheckId)
         {
             config_.proactive.quietHoursEnabled = SendMessageW(
@@ -868,6 +877,10 @@ void CharacterTuningWindow::CreateControls()
     proactiveEnabledCheck_ = CreateControl(
         instance_, windowHandle_, 0, L"BUTTON", L"启用主动陪伴",
         BS_AUTOCHECKBOX | WS_TABSTOP, ProactiveEnabledCheckId);
+    proactiveReturnGreetingEnabledCheck_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"回来后主动打招呼",
+        BS_AUTOCHECKBOX | WS_TABSTOP,
+        ProactiveReturnGreetingEnabledCheckId);
     proactiveVoiceEnabledCheck_ = CreateControl(
         instance_, windowHandle_, 0, L"BUTTON", L"主动消息语音",
         BS_AUTOCHECKBOX | WS_TABSTOP, ProactiveVoiceEnabledCheckId);
@@ -1213,7 +1226,7 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
     placePair(dialogueEffectiveLabel_, dialogueEffectiveValue_, top + (row + gap) * 5);
 
     const int proactiveTop = top + (row + gap) * 7;
-    const int proactiveHeight = Dip(250, dpi);
+    const int proactiveHeight = Dip(286, dpi);
     MoveWindow(
         proactiveGroup_, left, proactiveTop, pageWidth, proactiveHeight, TRUE);
     const int proactiveLeft = left + Dip(14, dpi);
@@ -1225,8 +1238,11 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
         proactiveEnabledCheck_, proactiveLeft, proactiveInnerTop,
         Dip(180, dpi), row, TRUE);
     MoveWindow(
-        proactiveVoiceEnabledCheck_, proactiveLeft,
+        proactiveReturnGreetingEnabledCheck_, proactiveLeft,
         proactiveInnerTop + (row + gap), Dip(180, dpi), row, TRUE);
+    MoveWindow(
+        proactiveVoiceEnabledCheck_, proactiveLeft,
+        proactiveInnerTop + (row + gap) * 2, Dip(180, dpi), row, TRUE);
     auto placeProactiveValue = [&](HWND label, HWND edit, HWND unit, int y)
     {
         MoveWindow(label, proactiveLeft, y + Dip(5, dpi), proactiveLabelWidth, row, TRUE);
@@ -1240,14 +1256,14 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
     };
     placeProactiveValue(
         proactiveIdleLabel_, proactiveIdleEdit_, proactiveIdleUnit_,
-        proactiveInnerTop + (row + gap) * 2);
-    placeProactiveValue(
-        proactiveCooldownLabel_, proactiveCooldownEdit_, proactiveCooldownUnit_,
         proactiveInnerTop + (row + gap) * 3);
     placeProactiveValue(
-        proactiveMaxPerDayLabel_, proactiveMaxPerDayEdit_, proactiveMaxPerDayUnit_,
+        proactiveCooldownLabel_, proactiveCooldownEdit_, proactiveCooldownUnit_,
         proactiveInnerTop + (row + gap) * 4);
-    const int quietTop = proactiveInnerTop + (row + gap) * 5;
+    placeProactiveValue(
+        proactiveMaxPerDayLabel_, proactiveMaxPerDayEdit_, proactiveMaxPerDayUnit_,
+        proactiveInnerTop + (row + gap) * 5);
+    const int quietTop = proactiveInnerTop + (row + gap) * 6;
     MoveWindow(proactiveQuietHoursCheck_, proactiveLeft, quietTop, Dip(140, dpi), row, TRUE);
     const int quietFieldsLeft = proactiveLeft + Dip(150, dpi);
     MoveWindow(proactiveQuietStartLabel_, quietFieldsLeft, quietTop + Dip(5, dpi), Dip(55, dpi), row, TRUE);
@@ -1559,7 +1575,7 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
         dialogueEndpointValue_, dialogueModelLabel_, dialogueModelCombo_, refreshOllamaButton_,
         dialogueStatusLabel_, dialogueStatusValue_, dialogueEffectiveLabel_,
         dialogueEffectiveValue_, proactiveGroup_, proactiveEnabledCheck_,
-        proactiveVoiceEnabledCheck_,
+        proactiveReturnGreetingEnabledCheck_, proactiveVoiceEnabledCheck_,
         proactiveIdleLabel_, proactiveIdleEdit_, proactiveIdleUnit_,
         proactiveCooldownLabel_, proactiveCooldownEdit_, proactiveCooldownUnit_,
         proactiveMaxPerDayLabel_, proactiveMaxPerDayEdit_, proactiveMaxPerDayUnit_,
@@ -1775,6 +1791,11 @@ void CharacterTuningWindow::UpdateProactiveControls() noexcept
         proactive.enabled ? BST_CHECKED : BST_UNCHECKED,
         0);
     SendMessageW(
+        proactiveReturnGreetingEnabledCheck_,
+        BM_SETCHECK,
+        proactive.returnGreetingEnabled ? BST_CHECKED : BST_UNCHECKED,
+        0);
+    SendMessageW(
         proactiveVoiceEnabledCheck_,
         BM_SETCHECK,
         proactive.voiceEnabled ? BST_CHECKED : BST_UNCHECKED,
@@ -1803,6 +1824,7 @@ void CharacterTuningWindow::UpdateProactiveControls() noexcept
 void CharacterTuningWindow::UpdateProactiveAvailability() noexcept
 {
     const BOOL proactiveEnabled = config_.proactive.enabled ? TRUE : FALSE;
+    EnableWindow(proactiveReturnGreetingEnabledCheck_, proactiveEnabled);
     EnableWindow(proactiveVoiceEnabledCheck_, proactiveEnabled);
     EnableWindow(proactiveIdleEdit_, proactiveEnabled);
     EnableWindow(proactiveCooldownEdit_, proactiveEnabled);

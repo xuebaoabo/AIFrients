@@ -2,6 +2,7 @@
 
 #include "chat/ChatClient.h"
 #include "chat/ConversationHistoryStore.h"
+#include "context/PresenceTracker.h"
 #include "memory/LongTermMemoryService.h"
 #include "reminder/ReminderItem.h"
 #include "reminder/ReminderService.h"
@@ -51,6 +52,11 @@ public:
     [[nodiscard]] std::vector<ChatMessage> GetRecentHistory(
         std::size_t maximumMessages) const;
     [[nodiscard]] std::vector<LongTermMemoryItem> GetLongTermMemorySnapshot() const noexcept;
+    [[nodiscard]] std::optional<RecentReturnSnapshot>
+        PeekRecentReturn() noexcept;
+    [[nodiscard]] bool TryConsumeRecentReturn(
+        std::uint64_t expectedEventId) noexcept;
+    [[nodiscard]] InputPresence RefreshPresenceNow() noexcept;
     [[nodiscard]] std::optional<ReminderItem> GetDueReminder(
         std::uint64_t nowFileTime) noexcept;
     [[nodiscard]] bool MarkReminderDelivered(std::uint64_t id) noexcept;
@@ -70,6 +76,7 @@ private:
     ChatRequestOptions requestOptions_;
     ConversationHistoryStore historyStore_;
     LongTermMemoryService longTermMemoryService_;
+    std::shared_ptr<PresenceTracker> presenceTracker_;
     std::shared_ptr<ReminderService> reminderService_;
     std::shared_ptr<AsyncState> asyncState_;
     std::vector<ChatMessage> history_;

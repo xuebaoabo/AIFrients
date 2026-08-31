@@ -178,6 +178,7 @@ void ProactiveCompanionService::WorkerMain() noexcept
 
         ProactiveGenerationResult result;
         result.interactionEpoch = request.interactionEpoch;
+        result.triggerType = request.triggerType;
         try
         {
             const ChatClient chatClient(request.requestOptions);
@@ -258,6 +259,7 @@ std::wstring ProactiveCompanionService::BuildSystemInstruction()
 可以准确使用上午、下午、晚上、深夜或周末，但不能仅凭时间声称用户工作了一整天、刚吃完饭或该下班了。
 不要把计划类事实当成定时提醒，不要声称现在到了做某事的时间。
 禁止使用“你怎么一直不理我”“你是不是不喜欢我了”“我等你好久了”“你都不陪我”“为什么不回复我”“你必须跟我说句话”“我一直在监视你”等责备、打扰或施压表达。
+当触发类型是 returned_recently 时，这只表示 Windows 最近输入空闲状态在本次应用运行期间真实经历了 Away 到 Present。可以自然、简短地表达“回来啦”式陪伴，但不要机械重复“欢迎回来”，不要追问去了哪里，也不要声称看见、观察、等待、追踪或监控了用户及其输入。离开时长仅用于判断是短暂还是较久，不要机械引用精确分钟数，除非语境中确实自然且必要。
 避免重复最近已经显示过的主动话语：不要重复相同措辞、相同主题、同一个问题，尤其不要连续重复休息或喝水提醒。不要评论这些历史话语，也不要说“我刚才已经说过”。)";
     return instruction;
 }
@@ -266,6 +268,17 @@ std::wstring ProactiveCompanionService::BuildInput(
     const ProactiveGenerationRequest& request)
 {
     std::wostringstream input;
+    input << L"触发类型："
+          << (request.triggerType == ProactiveTriggerType::ReturnedRecently
+              ? L"returned_recently"
+              : L"idle")
+          << L"\n";
+    if (request.triggerType == ProactiveTriggerType::ReturnedRecently
+        && request.approximateAwayDurationMinutes)
+    {
+        input << L"大致离开时长（仅供把握语气，不要机械引用）："
+              << *request.approximateAwayDurationMinutes << L" 分钟\n";
+    }
     input << L"当前本地时段：" << request.localTimePeriod << L"\n";
     input << L"当前本地时间信息：" << request.localTimeDetails << L"\n";
     input << L"最近少量对话（可能为空）：\n";

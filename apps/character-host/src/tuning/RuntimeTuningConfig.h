@@ -34,6 +34,7 @@ struct ProactiveRuntimeConfig final
     static constexpr int MaximumQuietHour = 23;
 
     bool enabled = true;
+    bool returnGreetingEnabled = true;
     bool voiceEnabled = false;
     int idleMinutes = 20;
     int cooldownMinutes = 90;

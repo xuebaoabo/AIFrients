@@ -35,6 +35,12 @@ public:
     int Run(HINSTANCE instance, int showCommand);
 
 private:
+    struct ReturnProactiveOpportunity final
+    {
+        RecentReturnSnapshot returnEvent;
+        std::uint64_t interactionEpoch = 0;
+    };
+
     void RegisterGlobalHotKeys() noexcept;
     void UnregisterGlobalHotKeys() noexcept;
     void HandleGlobalHotKey(int hotKeyId) noexcept;
@@ -64,11 +70,18 @@ private:
     void HandleReminderChanged(const ReminderRuntimeConfig& reminder) noexcept;
     void HandleVoiceChanged(const VoiceRuntimeConfig& voice) noexcept;
     void NotifyMeaningfulInteraction() noexcept;
+    void HandleReturnProactiveTick() noexcept;
     void HandleProactiveTick() noexcept;
+    [[nodiscard]] bool TryQueueProactiveGeneration(
+        ProactiveTriggerType triggerType,
+        std::optional<std::uint64_t> approximateAwayDurationMinutes =
+            std::nullopt) noexcept;
     void HandleProactiveGenerationCompleted(
         ProactiveGenerationResult result) noexcept;
     void HandleReminderTick() noexcept;
-    [[nodiscard]] bool IsProactiveEligible(bool includeAttemptBackoff) noexcept;
+    [[nodiscard]] bool IsProactiveEligible(
+        ProactiveTriggerType triggerType,
+        bool includeAttemptBackoff) noexcept;
     void ResetProactiveDailyStateIfNeeded() noexcept;
     void RefreshOllamaModels() noexcept;
     void RefreshTtsModels() noexcept;
@@ -112,6 +125,9 @@ private:
     std::optional<CharacterExpression> previewExpressionOverride_;
     std::chrono::steady_clock::time_point lastMeaningfulInteraction_{};
     std::chrono::steady_clock::time_point nextProactiveAttemptNotBefore_{};
+    std::chrono::steady_clock::time_point nextReturnOpportunityCheck_{};
+    std::optional<ReturnProactiveOpportunity> returnProactiveOpportunity_;
+    std::uint64_t lastHandledReturnEventId_ = 0;
     std::uint64_t interactionEpoch_ = 1;
     bool rendererInitialized_ = false;
     bool presentationToggleHotKeyRegistered_ = false;

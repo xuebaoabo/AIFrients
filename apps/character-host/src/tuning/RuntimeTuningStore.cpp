@@ -530,6 +530,14 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
         {
             config.proactive.enabled = enabled->boolean;
         }
+        if (const JsonValue* returnGreetingEnabled =
+                Find(*proactive, "returnGreetingEnabled");
+            returnGreetingEnabled != nullptr
+            && returnGreetingEnabled->type == JsonValue::Type::Boolean)
+        {
+            config.proactive.returnGreetingEnabled =
+                returnGreetingEnabled->boolean;
+        }
         if (const JsonValue* voiceEnabled = Find(*proactive, "voiceEnabled");
             voiceEnabled != nullptr
             && voiceEnabled->type == JsonValue::Type::Boolean)
@@ -826,6 +834,8 @@ bool RuntimeTuningStore::Save(
         output << "\n  },\n  \"proactive\": {\n"
                << "    \"enabled\": "
                << (config.proactive.enabled ? "true" : "false")
+               << ",\n    \"returnGreetingEnabled\": "
+               << (config.proactive.returnGreetingEnabled ? "true" : "false")
                << ",\n    \"voiceEnabled\": "
                << (config.proactive.voiceEnabled ? "true" : "false")
                << ",\n    \"idleMinutes\": " << config.proactive.idleMinutes

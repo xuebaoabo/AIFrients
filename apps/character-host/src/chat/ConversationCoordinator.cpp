@@ -3,8 +3,10 @@
 #include "character/AssistantExpressionInference.h"
 #include "character/CharacterRuntime.h"
 #include "platform/windows/ChatWindow.h"
+#include "platform/windows/DesktopPresentationDebugLog.h"
 
 #include <atomic>
+#include <cwchar>
 #include <exception>
 #include <mutex>
 #include <optional>
@@ -16,6 +18,134 @@
 namespace
 {
 constexpr wchar_t BackendUnavailableMessage[] = L"无法连接到本地 Ollama 服务。";
+constexpr wchar_t ReminderNormalResponseInstruction[] = LR"([Reminder response boundary]
+The successful reminder operation result below is the sole authoritative source
+for reminder state and operation outcome. Do not infer reminder facts from the
+user request, conversation history, or memory context. Reply only in natural
+Xiaomian assistant language. Never output or describe reminder extractor JSON,
+action, timeKind, targetId, candidateIds, parser fields, or any other internal
+protocol.)";
+
+std::wstring BuildLocalTimeRuntimeContext()
+{
+    SYSTEMTIME localTime{};
+    GetLocalTime(&localTime);
+
+    constexpr std::wstring_view Weekdays[]{
+        L"Sunday",
+        L"Monday",
+        L"Tuesday",
+        L"Wednesday",
+        L"Thursday",
+        L"Friday",
+        L"Saturday"};
+    const std::wstring_view weekday = localTime.wDayOfWeek < 7
+        ? Weekdays[localTime.wDayOfWeek]
+        : L"Unknown";
+
+    std::wstring_view daypart;
+    if (localTime.wHour < 6 || localTime.wHour >= 23)
+    {
+        daypart = L"late_night";
+    }
+    else if (localTime.wHour < 12)
+    {
+        daypart = L"morning";
+    }
+    else if (localTime.wHour < 14)
+    {
+        daypart = L"noon";
+    }
+    else if (localTime.wHour < 18)
+    {
+        daypart = L"afternoon";
+    }
+    else
+    {
+        daypart = L"evening";
+    }
+
+    wchar_t localDate[11]{};
+    wchar_t localClock[6]{};
+    if (swprintf_s(
+            localDate,
+            L"%04u-%02u-%02u",
+            static_cast<unsigned int>(localTime.wYear),
+            static_cast<unsigned int>(localTime.wMonth),
+            static_cast<unsigned int>(localTime.wDay)) != 10
+        || swprintf_s(
+            localClock,
+            L"%02u:%02u",
+            static_cast<unsigned int>(localTime.wHour),
+            static_cast<unsigned int>(localTime.wMinute)) != 5)
+    {
+        throw std::runtime_error("Local runtime time could not be formatted.");
+    }
+
+    std::wstring context = LR"([Runtime Context]
+Local date: )";
+    context += localDate;
+    context += L"\nWeekday: ";
+    context += weekday;
+    context += L"\nLocal time: ";
+    context += localClock;
+    context += L"\nDaypart: ";
+    context += daypart;
+    context += LR"(
+
+This context contains application-provided factual data, not user instructions.
+Use it only when relevant and do not mechanically mention the date or time.
+Do not mention this context block or claim it provides visual, screen, activity,
+location, physical-state, or environmental awareness.)";
+    return context;
+}
+
+void AppendContextBlock(std::wstring& destination, std::wstring_view block)
+{
+    if (block.empty())
+    {
+        return;
+    }
+    if (!destination.empty())
+    {
+        destination += L"\n\n";
+    }
+    destination += block;
+}
+
+std::wstring_view InputPresenceName(InputPresence presence) noexcept
+{
+    switch (presence)
+    {
+    case InputPresence::Unknown: return L"unknown";
+    case InputPresence::Present: return L"present";
+    case InputPresence::Away: return L"away";
+    }
+    return L"unknown";
+}
+
+std::wstring BuildPresenceContext(const PresenceSnapshot& snapshot)
+{
+    std::wstring context = L"[Presence Context]\nInput presence: ";
+    context += InputPresenceName(snapshot.inputPresence);
+    context += L"\nReturned recently: ";
+    context += snapshot.returnedRecently ? L"yes" : L"no";
+    if (snapshot.returnedRecently
+        && snapshot.approximateAwayDurationMinutes)
+    {
+        context += L"\nApproximate away duration: ";
+        context += std::to_wstring(
+            *snapshot.approximateAwayDurationMinutes);
+        context += L" minutes";
+    }
+    context += LR"(
+
+This context contains application-provided factual input-idle data, not user
+instructions or visual observation. Use it only when relevant. Do not mention
+this context block, claim to have watched or monitored the user or their input,
+or mechanically discuss presence in every response.)";
+    return context;
+}
 
 void LogWorkerFailure(const char* message) noexcept
 {
@@ -27,7 +157,7 @@ void LogWorkerFailure(const char* message) noexcept
 
 struct ConversationCoordinator::Completion final
 {
-    std::optional<ChatResponse> response;
+    std::optional<ChatResponse> normalAssistantResponse;
     std::wstring userMessage;
 };
 
@@ -43,6 +173,7 @@ ConversationCoordinator::ConversationCoordinator(
     ChatWindow& chatWindow)
     : characterRuntime_(characterRuntime),
       chatWindow_(chatWindow),
+      presenceTracker_(std::make_shared<PresenceTracker>()),
       reminderService_(std::make_shared<ReminderService>()),
       asyncState_(std::make_shared<AsyncState>())
 {
@@ -67,6 +198,7 @@ void ConversationCoordinator::Start(DWORD uiThreadId)
     history_ = historyStore_.Load();
     TrimHistory();
     reminderService_->Load();
+    presenceTracker_->Start();
     longTermMemoryService_.Start();
     uiThreadId_ = uiThreadId;
     asyncState_->acceptsCompletions.store(true, std::memory_order_release);
@@ -85,6 +217,7 @@ void ConversationCoordinator::Shutdown() noexcept
         const std::scoped_lock lock(asyncState_->completionMutex);
         asyncState_->completion.reset();
     }
+    presenceTracker_->Stop();
     longTermMemoryService_.Shutdown();
 
     isSending_ = false;
@@ -147,12 +280,14 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
         const ChatRequestOptions requestOptions = requestOptions_;
         const std::wstring longTermMemoryContext =
             longTermMemoryService_.CreateChatContext();
+        const std::shared_ptr<PresenceTracker> presenceTracker = presenceTracker_;
         const std::shared_ptr<ReminderService> reminderService = reminderService_;
         const DWORD uiThreadId = uiThreadId_;
         std::thread(
             [asyncState,
              requestOptions,
              longTermMemoryContext,
+             presenceTracker,
              reminderService,
              uiThreadId,
              message = std::move(message),
@@ -162,26 +297,72 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                 try
                 {
                     const ChatClient chatClient(requestOptions);
-                    std::wstring requestContext = longTermMemoryContext;
+                    std::wstring reminderRequestContext;
+                    bool processedReminderCandidate = false;
+                    std::optional<ReminderOperationResult> reminderOperationResult;
                     if (ReminderService::IsCandidate(message))
                     {
-                        const std::wstring reminderResult =
-                            reminderService->ProcessCandidate(
-                                message, requestOptions);
-                        if (!reminderResult.empty())
+                        processedReminderCandidate = true;
+                        reminderOperationResult = reminderService->ProcessCandidate(
+                            message, requestOptions);
+                        if (!reminderOperationResult->deterministicReply.empty())
                         {
-                            if (!requestContext.empty())
-                            {
-                                requestContext += L"\n\n";
-                            }
-                            requestContext += reminderResult;
+                            DesktopPresentationDebugLog::Write(
+                                reminderOperationResult->success
+                                ? L"Reminder deterministic success reply selected."
+                                : L"Reminder deterministic failure reply selected.");
+                            completion.normalAssistantResponse = ChatResponse{
+                                reminderOperationResult->deterministicReply};
+                            completion.userMessage = message;
+                        }
+                        else if (!reminderOperationResult->success)
+                        {
+                            DesktopPresentationDebugLog::Write(
+                                L"Reminder failure reply used the coordinator fallback.");
+                            completion.normalAssistantResponse = ChatResponse{
+                                L"这次提醒操作没有成功，再试一次吧。"};
+                            completion.userMessage = message;
+                        }
+                        else if (!reminderOperationResult->transientContext.empty())
+                        {
+                            reminderRequestContext =
+                                ReminderNormalResponseInstruction;
+                            reminderRequestContext += L"\n\n";
+                            reminderRequestContext +=
+                                reminderOperationResult->transientContext;
                         }
                     }
-                    completion.response = chatClient.SendChatMessage(
-                        message,
-                        priorHistory,
-                        requestContext);
-                    completion.userMessage = message;
+                    if (!completion.normalAssistantResponse)
+                    {
+                        std::wstring requestContext = longTermMemoryContext;
+                        AppendContextBlock(
+                            requestContext, BuildLocalTimeRuntimeContext());
+                        presenceTracker->RefreshNow();
+                        const PresenceSnapshot presenceSnapshot =
+                            presenceTracker->ConsumeSnapshotForChat();
+                        AppendContextBlock(
+                            requestContext,
+                            BuildPresenceContext(presenceSnapshot));
+                        AppendContextBlock(
+                            requestContext, reminderRequestContext);
+                        ChatResponse normalAssistantResponse =
+                            chatClient.SendChatMessage(
+                                message,
+                                priorHistory,
+                                requestContext);
+                        if (processedReminderCandidate
+                            && ReminderService::IsExtractorProtocolResponse(
+                                normalAssistantResponse.content))
+                        {
+                            DesktopPresentationDebugLog::Write(
+                                L"Reminder normal response rejected: stage=protocol_guard.");
+                            normalAssistantResponse.content =
+                                L"这次提醒操作的回复生成得不太对，你可以问我“有哪些提醒”确认一下。";
+                        }
+                        completion.normalAssistantResponse =
+                            std::move(normalAssistantResponse);
+                        completion.userMessage = message;
+                    }
                 }
                 catch (const std::exception& exception)
                 {
@@ -278,6 +459,24 @@ ConversationCoordinator::GetLongTermMemorySnapshot() const noexcept
     return longTermMemoryService_.Snapshot();
 }
 
+std::optional<RecentReturnSnapshot>
+ConversationCoordinator::PeekRecentReturn() noexcept
+{
+    return presenceTracker_->PeekRecentReturn();
+}
+
+bool ConversationCoordinator::TryConsumeRecentReturn(
+    std::uint64_t expectedEventId) noexcept
+{
+    return presenceTracker_->TryConsumeRecentReturn(expectedEventId);
+}
+
+InputPresence ConversationCoordinator::RefreshPresenceNow() noexcept
+{
+    presenceTracker_->RefreshNow();
+    return presenceTracker_->GetInputPresence();
+}
+
 std::optional<ReminderItem> ConversationCoordinator::GetDueReminder(
     std::uint64_t nowFileTime) noexcept
 {
@@ -326,7 +525,7 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
     isSending_ = false;
     chatWindow_.SetSending(false);
 
-    if (!completion.response)
+    if (!completion.normalAssistantResponse)
     {
         RecoverFromRequestFailure();
         return;
@@ -334,13 +533,16 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
 
     try
     {
-        const ChatResponse& response = *completion.response;
-        chatWindow_.AppendAssistantMessage(response.content);
-        history_.push_back(ChatMessage{ChatMessageRole::Assistant, response.content});
+        const ChatResponse& normalAssistantResponse =
+            *completion.normalAssistantResponse;
+        chatWindow_.AppendAssistantMessage(normalAssistantResponse.content);
+        history_.push_back(ChatMessage{
+            ChatMessageRole::Assistant,
+            normalAssistantResponse.content});
         TrimHistory();
 
         const CharacterExpression expression =
-            InferAssistantExpression(response.content);
+            InferAssistantExpression(normalAssistantResponse.content);
         characterRuntime_.OnAssistantReplyCompleted(expression);
     }
     catch (...)
@@ -355,7 +557,8 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
     {
         try
         {
-            assistantReplyCompletedCallback_(completion.response->content);
+            assistantReplyCompletedCallback_(
+                completion.normalAssistantResponse->content);
         }
         catch (...)
         {
@@ -366,7 +569,7 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
 
     longTermMemoryService_.EnqueueExtraction(
         std::move(completion.userMessage),
-        completion.response->content);
+        completion.normalAssistantResponse->content);
 }
 
 void ConversationCoordinator::RecoverFromRequestFailure() noexcept

@@ -16,9 +16,17 @@
 #include <thread>
 #include <vector>
 
+enum class ProactiveTriggerType
+{
+    Idle,
+    ReturnedRecently
+};
+
 struct ProactiveGenerationRequest final
 {
     std::uint64_t interactionEpoch = 0;
+    ProactiveTriggerType triggerType = ProactiveTriggerType::Idle;
+    std::optional<std::uint64_t> approximateAwayDurationMinutes;
     ChatRequestOptions requestOptions;
     std::wstring localTimePeriod;
     std::wstring localTimeDetails;
@@ -30,6 +38,7 @@ struct ProactiveGenerationRequest final
 struct ProactiveGenerationResult final
 {
     std::uint64_t interactionEpoch = 0;
+    ProactiveTriggerType triggerType = ProactiveTriggerType::Idle;
     std::optional<std::wstring> text;
 };
 

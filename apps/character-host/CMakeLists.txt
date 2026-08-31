@@ -12,6 +12,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/chat/ConversationHistoryStore.h
     src/chat/ConversationCoordinator.cpp
     src/chat/ConversationCoordinator.h
+    src/context/PresenceTracker.cpp
+    src/context/PresenceTracker.h
     src/character/AssistantExpressionInference.cpp
     src/character/AssistantExpressionInference.h
     src/character/CharacterActivityState.h
