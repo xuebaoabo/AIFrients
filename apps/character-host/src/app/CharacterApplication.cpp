@@ -1,5 +1,6 @@
 #include "app/CharacterApplication.h"
 
+#include "character/CharacterMotion.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
 #include "tts/TtsModelRegistry.h"
 #include "tuning/CharacterTuningStore.h"
@@ -23,6 +24,7 @@
 namespace
 {
 constexpr UINT RuntimeTickIntervalMilliseconds = 100;
+constexpr UINT AnimationTickIntervalMilliseconds = 33;
 constexpr int PresentationToggleHotKeyId = 1;
 constexpr int ForceRestoreFloatingHotKeyId = 2;
 constexpr int ChatToggleHotKeyId = 3;
@@ -434,6 +436,7 @@ CharacterApplication::CharacterApplication()
 
 CharacterApplication::~CharacterApplication()
 {
+    trayIcon_.Destroy();
     modelDiscovery_.Shutdown();
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
@@ -441,6 +444,8 @@ CharacterApplication::~CharacterApplication()
     conversationCoordinator_.Shutdown();
     chatWindow_.SetSubmitCallback({});
     tuningWindow_.SetPlacementChangedCallback({});
+    tuningWindow_.SetDesktopChangedCallback({});
+    tuningWindow_.SetMotionChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetVoiceChangedCallback({});
@@ -461,6 +466,8 @@ CharacterApplication::~CharacterApplication()
     }
     UnregisterGlobalHotKeys();
     characterWindow_.SetResizeCallback({});
+    characterWindow_.SetDisplayChangedCallback({});
+    characterWindow_.SetClientHitTestCallback({});
     characterWindow_.SetKeyDownCallback({});
     DesktopPresentationDebugLog::Shutdown();
 }
@@ -482,6 +489,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 runtimeConfigPath_,
                 legacyCharacterConfigPath_,
                 AIFriendsRuntimeConfig::StartupDefaults());
+            presentationController_.SetDesktopTargetMonitorDevice(
+                runtimeConfig_.desktop.targetMonitorDevice);
             if (!TtsModelRegistry::IsSupported(runtimeConfig_.voice.modelDir))
             {
                 const VoiceRuntimeConfig builtInVoice =
@@ -556,6 +565,19 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             HandleWindowResize(widthPx, heightPx);
         });
+    characterWindow_.SetDisplayChangedCallback(
+        [this]
+        {
+            HandleDisplayChanged();
+        });
+    characterWindow_.SetClientHitTestCallback(
+        [this](POINT clientPosition)
+        {
+            return rendererInitialized_
+                && !presentationTransitionInProgress_
+                && !presentationController_.IsDesktopActive()
+                && renderer_.IsPointInCharacterBounds(clientPosition);
+        });
     characterWindow_.SetKeyDownCallback(
         [this](unsigned int virtualKey)
         {
@@ -576,6 +598,16 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this](const CharacterPlacementTuning& placement)
         {
             HandleTuningPlacementChanged(placement);
+        });
+    tuningWindow_.SetDesktopChangedCallback(
+        [this](const DesktopRuntimeConfig& desktop)
+        {
+            HandleDesktopChanged(desktop);
+        });
+    tuningWindow_.SetMotionChangedCallback(
+        [this](const MotionRuntimeConfig& motion)
+        {
+            HandleMotionChanged(motion);
         });
     tuningWindow_.SetPreviewCallback(
         [this](CharacterExpression expression)
@@ -662,6 +694,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     RegisterGlobalHotKeys();
 
     MessageLoopTimer runtimeTickTimer(RuntimeTickIntervalMilliseconds);
+    MessageLoopTimer animationTickTimer(AnimationTickIntervalMilliseconds);
     RunStartupStage(
         "CharacterWindow::Show",
         [this, showCommand]
@@ -672,10 +705,22 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "Desktop presentation initialization",
         [this]
         {
-            presentationTransitionInProgress_ = true;
-            static_cast<void>(presentationController_.EnterDesktop(characterWindow_));
-            presentationTransitionInProgress_ = false;
-            RenderCurrentPresentation();
+            if (BeginPresentationTransition())
+            {
+                static_cast<void>(presentationController_.EnterDesktop(characterWindow_));
+                CompletePresentationTransition();
+            }
+        });
+    RunStartupStage(
+        "TrayIcon::Create",
+        [this, instance]
+        {
+            trayIcon_.Create(
+                instance,
+                [this](TrayIconCommand command)
+                {
+                    HandleTrayIconCommand(command);
+                });
         });
 
     MSG message{};
@@ -703,6 +748,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         if (runtimeTickTimer.Matches(message))
         {
             HandleRuntimeTick();
+            continue;
+        }
+
+        if (animationTickTimer.Matches(message))
+        {
+            HandleAnimationTick();
             continue;
         }
 
@@ -741,6 +792,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     }
 
     runtimeTickTimer.Stop();
+    animationTickTimer.Stop();
+    trayIcon_.Destroy();
     modelDiscovery_.Shutdown();
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
@@ -748,6 +801,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     conversationCoordinator_.Shutdown();
     chatWindow_.SetSubmitCallback({});
     tuningWindow_.SetPlacementChangedCallback({});
+    tuningWindow_.SetDesktopChangedCallback({});
+    tuningWindow_.SetMotionChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetVoiceChangedCallback({});
@@ -764,6 +819,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     characterRuntime_.Shutdown();
     UnregisterGlobalHotKeys();
     characterWindow_.SetResizeCallback({});
+    characterWindow_.SetDisplayChangedCallback({});
+    characterWindow_.SetClientHitTestCallback({});
     characterWindow_.SetKeyDownCallback({});
     presentationController_.Exit(characterWindow_);
     rendererInitialized_ = false;
@@ -954,22 +1011,7 @@ void CharacterApplication::HandleGlobalHotKey(int hotKeyId) noexcept
     if (hotKeyId == ForceRestoreFloatingHotKeyId
         && forceRestoreHotKeyRegistered_)
     {
-        presentationTransitionInProgress_ = true;
-        static_cast<void>(presentationController_.ForceRestoreFloating(characterWindow_));
-        presentationTransitionInProgress_ = false;
-        if (rendererInitialized_)
-        {
-            try
-            {
-                RenderCurrentPresentation();
-                DesktopPresentationDebugLog::Write(
-                    L"ForceRestoreFloating renderer Render/Commit succeeded.");
-            }
-            catch (...)
-            {
-                LogCurrentException(L"ForceRestoreFloating renderer Render/Commit");
-            }
-        }
+        ShowFloatingPresentation();
         return;
     }
 
@@ -979,49 +1021,83 @@ void CharacterApplication::HandleGlobalHotKey(int hotKeyId) noexcept
         return;
     }
 
+    TogglePresentation();
+}
+
+void CharacterApplication::HandleTrayIconCommand(
+    TrayIconCommand command) noexcept
+{
+    switch (command)
+    {
+    case TrayIconCommand::Floating:
+        ShowFloatingPresentation();
+        break;
+    case TrayIconCommand::Desktop:
+        ShowDesktopPresentation();
+        break;
+    case TrayIconCommand::Exit:
+        characterWindow_.Close();
+        break;
+    }
+}
+
+void CharacterApplication::ShowFloatingPresentation() noexcept
+{
+    if (!BeginPresentationTransition())
+    {
+        return;
+    }
+
+    const bool restored =
+        presentationController_.ForceRestoreFloating(characterWindow_);
+    CompletePresentationTransition();
+    DesktopPresentationDebugLog::Write(
+        restored
+            ? L"Floating presentation request completed."
+            : L"Floating presentation request could not complete.");
+}
+
+void CharacterApplication::ShowDesktopPresentation() noexcept
+{
+    if (presentationController_.IsDesktopActive())
+    {
+        return;
+    }
+    if (!BeginPresentationTransition())
+    {
+        return;
+    }
+
+    const bool entered =
+        presentationController_.EnterDesktop(characterWindow_);
+    CompletePresentationTransition();
+    DesktopPresentationDebugLog::Write(
+        entered
+            ? L"Desktop presentation request completed."
+            : L"Desktop presentation request could not complete.");
+}
+
+void CharacterApplication::TogglePresentation() noexcept
+{
     DesktopPresentationDebugLog::LogWindowState(
-        L"Ctrl+Alt+D toggle BEFORE",
+        L"Presentation toggle BEFORE",
         characterWindow_.GetHwnd());
-    presentationTransitionInProgress_ = true;
+    if (!BeginPresentationTransition())
+    {
+        return;
+    }
+
     DesktopPresentationDebugLog::Write(
         presentationController_.IsDesktopActive()
-            ? L"Ctrl+Alt+D toggle target: Floating."
-            : L"Ctrl+Alt+D toggle target: Desktop.");
+            ? L"Presentation toggle target: Floating."
+            : L"Presentation toggle target: Desktop.");
     const bool switched = presentationController_.Toggle(characterWindow_);
-    presentationTransitionInProgress_ = false;
+    CompletePresentationTransition();
     DesktopPresentationDebugLog::LogWindowState(
-        switched ? L"Ctrl+Alt+D toggle AFTER success" : L"Ctrl+Alt+D toggle AFTER failure",
+        switched
+            ? L"Presentation toggle AFTER success"
+            : L"Presentation toggle AFTER failure",
         characterWindow_.GetHwnd());
-    if (rendererInitialized_)
-    {
-        try
-        {
-            RenderCurrentPresentation();
-            DesktopPresentationDebugLog::Write(
-                switched
-                    ? L"Presentation switch renderer Render/Commit succeeded."
-                    : L"Presentation transition did not switch modes; current renderer Render/Commit succeeded.");
-        }
-        catch (...)
-        {
-            LogCurrentException(L"Presentation switch renderer Render/Commit");
-            if (presentationController_.GetMode() == CharacterPresentationMode::Desktop)
-            {
-                presentationTransitionInProgress_ = true;
-                static_cast<void>(presentationController_.ForceRestoreFloating(characterWindow_));
-                presentationTransitionInProgress_ = false;
-                try
-                {
-                    renderer_.Render();
-                }
-                catch (...)
-                {
-                    LogCurrentException(
-                        L"Presentation switch failure Floating renderer Render/Commit");
-                }
-            }
-        }
-    }
 }
 
 void CharacterApplication::HandleWindowKeyDown(unsigned int virtualKey) noexcept
@@ -1119,6 +1195,23 @@ void CharacterApplication::HandleRuntimeTick() noexcept
     }
 }
 
+void CharacterApplication::HandleAnimationTick() noexcept
+{
+    if (!rendererInitialized_ || presentationTransitionInProgress_)
+    {
+        return;
+    }
+
+    try
+    {
+        RenderCurrentPresentation(CharacterRuntime::Clock::now());
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
 void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression expression)
 {
     std::wostringstream message;
@@ -1156,6 +1249,37 @@ void CharacterApplication::HandleTuningPlacementChanged(
         return;
     }
 
+    try
+    {
+        RenderCurrentPresentation();
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleDesktopChanged(
+    const DesktopRuntimeConfig& desktop) noexcept
+{
+    runtimeConfig_.desktop = desktop;
+    presentationController_.SetDesktopTargetMonitorDevice(
+        runtimeConfig_.desktop.targetMonitorDevice);
+    if (presentationController_.IsDesktopActive())
+    {
+        HandleDisplayChanged();
+    }
+}
+
+void CharacterApplication::HandleMotionChanged(
+    const MotionRuntimeConfig& motion) noexcept
+{
+    runtimeConfig_.motion = motion;
+    runtimeConfig_.motion.Validate();
+    if (!rendererInitialized_)
+    {
+        return;
+    }
     try
     {
         RenderCurrentPresentation();
@@ -1308,11 +1432,14 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
         runtimeConfigPath_,
         legacyCharacterConfigPath_,
         AIFriendsRuntimeConfig::StartupDefaults());
+    presentationController_.SetDesktopTargetMonitorDevice(
+        runtimeConfig_.desktop.targetMonitorDevice);
     tuningWindow_.SetConfig(runtimeConfig_);
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
     RefreshOllamaModels();
     RefreshTtsModels();
+    HandleDisplayChanged();
     if (!rendererInitialized_)
     {
         return;
@@ -1333,11 +1460,14 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
 void CharacterApplication::ResetCharacterTuning() noexcept
 {
     runtimeConfig_ = AIFriendsRuntimeConfig::BuiltInDefaults();
+    presentationController_.SetDesktopTargetMonitorDevice(
+        runtimeConfig_.desktop.targetMonitorDevice);
     tuningWindow_.SetConfig(runtimeConfig_);
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
     RefreshOllamaModels();
     RefreshTtsModels();
+    HandleDisplayChanged();
     if (!rendererInitialized_)
     {
         return;
@@ -1378,7 +1508,10 @@ void CharacterApplication::HandleWindowResize(
     unsigned int widthPx,
     unsigned int heightPx) noexcept
 {
-    if (!rendererInitialized_ || widthPx == 0 || heightPx == 0)
+    if (!rendererInitialized_
+        || presentationTransitionInProgress_
+        || widthPx == 0
+        || heightPx == 0)
     {
         return;
     }
@@ -1386,10 +1519,7 @@ void CharacterApplication::HandleWindowResize(
     try
     {
         renderer_.Resize(widthPx, heightPx);
-        if (!presentationTransitionInProgress_)
-        {
-            RenderCurrentPresentation();
-        }
+        RenderCurrentPresentation();
     }
     catch (...)
     {
@@ -1397,8 +1527,152 @@ void CharacterApplication::HandleWindowResize(
     }
 }
 
+void CharacterApplication::HandleDisplayChanged() noexcept
+{
+    if (presentationTransitionInProgress_)
+    {
+        return;
+    }
+
+    DesktopPresentationDebugLog::Write(
+        L"WM_DISPLAYCHANGE received; refreshing the active presentation placement.");
+    if (!BeginPresentationTransition())
+    {
+        return;
+    }
+
+    const bool refreshed = presentationController_.IsDesktopActive()
+        ? presentationController_.RefreshDesktopTargetMonitor(characterWindow_)
+        : presentationController_.RefreshFloatingPlacement(characterWindow_);
+    CompletePresentationTransition();
+    DesktopPresentationDebugLog::Write(
+        refreshed
+            ? L"Active presentation placement refresh completed."
+            : L"Active presentation placement refresh could not complete; a valid fallback presentation remains active.");
+}
+
+bool CharacterApplication::BeginPresentationTransition() noexcept
+{
+    if (presentationTransitionInProgress_)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Presentation transition request ignored because another transition is in progress.");
+        return false;
+    }
+
+    presentationTransitionInProgress_ = true;
+    if (!rendererInitialized_)
+    {
+        return true;
+    }
+
+    try
+    {
+        renderer_.DetachCompositionRoot();
+        return true;
+    }
+    catch (...)
+    {
+        LogCurrentException(L"Presentation transition composition root detach");
+    }
+
+    try
+    {
+        RecreateRendererResources(CharacterRuntime::Clock::now());
+        renderer_.DetachCompositionRoot();
+        return true;
+    }
+    catch (...)
+    {
+        LogCurrentException(
+            L"Presentation transition renderer recovery before HWND transition");
+        presentationTransitionInProgress_ = false;
+        HandleCallbackFailure();
+        return false;
+    }
+}
+
+void CharacterApplication::CompletePresentationTransition() noexcept
+{
+    if (!presentationTransitionInProgress_)
+    {
+        return;
+    }
+
+    if (rendererInitialized_)
+    {
+        try
+        {
+            const SIZE clientSize = characterWindow_.GetClientSize();
+            if (clientSize.cx <= 0 || clientSize.cy <= 0)
+            {
+                throw std::runtime_error(
+                    "Presentation transition requires a non-empty final client area.");
+            }
+
+            renderer_.ResetCompositionSurface(
+                static_cast<unsigned int>(clientSize.cx),
+                static_cast<unsigned int>(clientSize.cy));
+            RenderCurrentPresentation();
+            renderer_.AttachCompositionRoot();
+        }
+        catch (...)
+        {
+            LogCurrentException(
+                L"Presentation transition final surface render and root attachment");
+            try
+            {
+                RecreateRendererResources(CharacterRuntime::Clock::now());
+            }
+            catch (...)
+            {
+                LogCurrentException(
+                    L"Presentation transition final renderer recovery");
+                presentationTransitionInProgress_ = false;
+                HandleCallbackFailure();
+                return;
+            }
+        }
+    }
+
+    characterWindow_.SetVisible(true);
+    presentationTransitionInProgress_ = false;
+    DesktopPresentationDebugLog::Write(
+        presentationController_.IsDesktopActive()
+            ? L"Presentation invariant committed: Desktop host and SceneRenderer active."
+            : L"Presentation invariant committed: Floating HWND and CharacterRenderer active.");
+}
+
 void CharacterApplication::RenderCurrentPresentation()
 {
+    RenderCurrentPresentation(CharacterRuntime::Clock::now());
+}
+
+void CharacterApplication::RenderCurrentPresentation(
+    CharacterRuntime::Clock::time_point now)
+{
+    try
+    {
+        RenderCurrentPresentationCore(now);
+    }
+    catch (const GraphicsDeviceLostError& error)
+    {
+        std::wostringstream message;
+        message << L"Graphics device loss detected; rebuilding renderer resources once. HRESULT=0x"
+                << std::hex << std::uppercase
+                << static_cast<unsigned long>(error.GetResult()) << L".";
+        DesktopPresentationDebugLog::Write(message.str());
+        RecreateRendererResources(now);
+    }
+}
+
+void CharacterApplication::RenderCurrentPresentationCore(
+    CharacterRuntime::Clock::time_point now)
+{
+    const CharacterMotionTransform motionTransform = CharacterMotion::Sample(
+        characterRuntime_.GetActivityState(),
+        characterRuntime_.GetActivityElapsed(now),
+        runtimeConfig_.motion);
     const bool isDesktopActive = presentationController_.IsDesktopActive();
     const bool controllerModeIsDesktop =
         presentationController_.GetMode() == CharacterPresentationMode::Desktop;
@@ -1410,11 +1684,61 @@ void CharacterApplication::RenderCurrentPresentation()
 
     if (isDesktopActive)
     {
-        sceneRenderer_.Render();
+        sceneRenderer_.Render(motionTransform);
         return;
     }
 
-    renderer_.Render();
+    renderer_.Render(motionTransform);
+}
+
+void CharacterApplication::RecreateRendererResources(
+    CharacterRuntime::Clock::time_point now)
+{
+    if (rendererRecoveryInProgress_)
+    {
+        throw std::logic_error("Renderer resource recovery is already in progress.");
+    }
+
+    rendererRecoveryInProgress_ = true;
+    rendererInitialized_ = false;
+    try
+    {
+        sceneRenderer_.Shutdown();
+        renderer_.Shutdown();
+
+        const SIZE clientSize = characterWindow_.GetClientSize();
+        if (clientSize.cx <= 0 || clientSize.cy <= 0)
+        {
+            throw std::runtime_error(
+                "Renderer resource recovery requires a non-empty client area.");
+        }
+
+        renderer_.Initialize(
+            characterWindow_.GetHwnd(),
+            static_cast<unsigned int>(clientSize.cx),
+            static_cast<unsigned int>(clientSize.cy));
+        const std::filesystem::path executableDirectory = GetExecutableDirectory();
+        renderer_.LoadCharacterAssets(characterDefinition_, executableDirectory);
+        renderer_.SetExpression(
+            previewExpressionOverride_.value_or(characterRuntime_.GetExpression()));
+        sceneRenderer_.LoadAssets(executableDirectory);
+
+        RenderCurrentPresentationCore(now);
+        rendererInitialized_ = true;
+        rendererRecoveryInProgress_ = false;
+        DesktopPresentationDebugLog::Write(
+            L"Graphics renderer resources rebuilt and committed successfully.");
+    }
+    catch (...)
+    {
+        sceneRenderer_.Shutdown();
+        renderer_.Shutdown();
+        rendererRecoveryInProgress_ = false;
+        rendererInitialized_ = false;
+        DesktopPresentationDebugLog::Write(
+            L"Graphics renderer resource rebuild failed.");
+        throw;
+    }
 }
 
 void CharacterApplication::HandleCallbackFailure() noexcept

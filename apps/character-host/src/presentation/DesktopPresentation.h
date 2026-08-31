@@ -6,6 +6,7 @@
 #include <Windows.h>
 
 #include <optional>
+#include <string>
 
 struct NativeWindowState final
 {
@@ -28,9 +29,11 @@ enum class NativeWindowRestoreResult
 class DesktopPresentation final : public CharacterPresentation
 {
 public:
+    void SetTargetMonitorDevice(std::wstring targetMonitorDevice);
     void Enter(CharacterWindow& window) override;
     void Exit(CharacterWindow& window) noexcept override;
     [[nodiscard]] bool ExitToFloating(CharacterWindow& window) noexcept;
+    [[nodiscard]] bool RefreshTargetMonitor(CharacterWindow& window) noexcept;
     [[nodiscard]] NativeWindowRestoreResult ForceRestoreFloating(
         CharacterWindow& window) noexcept;
 
@@ -45,6 +48,7 @@ private:
         bool forceVisible) noexcept;
 
     DesktopShellAdapter shellAdapter_;
+    std::wstring targetMonitorDevice_;
     std::optional<DesktopShellContext> shellContext_;
     std::optional<NativeWindowState> savedWindowState_;
     bool active_ = false;

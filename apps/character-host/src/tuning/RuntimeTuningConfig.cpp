@@ -42,6 +42,57 @@ void ApplyEnvironmentPath(
 }
 }
 
+void MotionRuntimeConfig::Validate() noexcept
+{
+    const auto clampFinite = [](float value, float fallback, float minimum, float maximum)
+    {
+        return std::clamp(std::isfinite(value) ? value : fallback, minimum, maximum);
+    };
+    const MotionRuntimeConfig defaults;
+    const auto validateLoop = [&clampFinite](
+        LoopMotionRuntimeConfig& value,
+        const LoopMotionRuntimeConfig& fallback)
+    {
+        value.horizontalAmplitudeRatio = clampFinite(
+            value.horizontalAmplitudeRatio,
+            fallback.horizontalAmplitudeRatio,
+            LoopMotionRuntimeConfig::MinimumHorizontalAmplitudeRatio,
+            LoopMotionRuntimeConfig::MaximumHorizontalAmplitudeRatio);
+        value.verticalAmplitudeRatio = clampFinite(
+            value.verticalAmplitudeRatio,
+            fallback.verticalAmplitudeRatio,
+            LoopMotionRuntimeConfig::MinimumVerticalAmplitudeRatio,
+            LoopMotionRuntimeConfig::MaximumVerticalAmplitudeRatio);
+        value.scaleAmplitude = clampFinite(
+            value.scaleAmplitude,
+            fallback.scaleAmplitude,
+            LoopMotionRuntimeConfig::MinimumScaleAmplitude,
+            LoopMotionRuntimeConfig::MaximumScaleAmplitude);
+        value.periodSeconds = clampFinite(
+            value.periodSeconds,
+            fallback.periodSeconds,
+            LoopMotionRuntimeConfig::MinimumPeriodSeconds,
+            LoopMotionRuntimeConfig::MaximumPeriodSeconds);
+    };
+    validateLoop(idle, defaults.idle);
+    validateLoop(thinking, defaults.thinking);
+    reacting.liftRatio = clampFinite(
+        reacting.liftRatio,
+        defaults.reacting.liftRatio,
+        ReactingMotionRuntimeConfig::MinimumLiftRatio,
+        ReactingMotionRuntimeConfig::MaximumLiftRatio);
+    reacting.scaleAmplitude = clampFinite(
+        reacting.scaleAmplitude,
+        defaults.reacting.scaleAmplitude,
+        ReactingMotionRuntimeConfig::MinimumScaleAmplitude,
+        ReactingMotionRuntimeConfig::MaximumScaleAmplitude);
+    reacting.durationSeconds = clampFinite(
+        reacting.durationSeconds,
+        defaults.reacting.durationSeconds,
+        ReactingMotionRuntimeConfig::MinimumDurationSeconds,
+        ReactingMotionRuntimeConfig::MaximumDurationSeconds);
+}
+
 AIFriendsRuntimeConfig AIFriendsRuntimeConfig::StartupDefaults()
 {
     AIFriendsRuntimeConfig config;
@@ -86,6 +137,7 @@ AIFriendsRuntimeConfig AIFriendsRuntimeConfig::BuiltInDefaults() noexcept
 void AIFriendsRuntimeConfig::Validate() noexcept
 {
     character.Validate();
+    motion.Validate();
     if (dialogue.provider.empty())
     {
         dialogue.provider = DialogueRuntimeConfig::DefaultProvider;

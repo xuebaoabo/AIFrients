@@ -3,16 +3,31 @@
 #include <d2d1helper.h>
 
 #include <algorithm>
+#include <cmath>
+#include <exception>
 #include <iomanip>
+#include <new>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 #include <utility>
 
 using Microsoft::WRL::ComPtr;
 
 namespace
 {
+constexpr float FloatingMotionScaleHeadroom = 0.96f;
+
+bool IsGraphicsDeviceLost(HRESULT result) noexcept
+{
+    return result == D2DERR_RECREATE_TARGET
+        || result == DXGI_ERROR_DEVICE_REMOVED
+        || result == DXGI_ERROR_DEVICE_RESET
+        || result == DXGI_ERROR_DEVICE_HUNG
+        || result == DXGI_ERROR_DRIVER_INTERNAL_ERROR;
+}
+
 [[noreturn]] void ThrowHResult(const char* stage, HRESULT result)
 {
     std::ostringstream message;
@@ -21,6 +36,10 @@ namespace
     const std::string errorMessage = message.str();
     OutputDebugStringA(errorMessage.c_str());
     OutputDebugStringA("\n");
+    if (IsGraphicsDeviceLost(result))
+    {
+        throw GraphicsDeviceLostError(errorMessage, result);
+    }
     throw std::runtime_error(errorMessage);
 }
 
@@ -39,6 +58,41 @@ void LogHardwareFallback(HRESULT hardwareResult)
             << std::hex << std::uppercase << static_cast<unsigned long>(hardwareResult)
             << "); retrying with the WARP device.\n";
     OutputDebugStringA(message.str().c_str());
+}
+
+void ValidateBitmapGeometry(
+    ID2D1Bitmap1& bitmap,
+    const CharacterImageGeometry& expectedGeometry,
+    const std::filesystem::path& imagePath)
+{
+    const D2D1_SIZE_U size = bitmap.GetPixelSize();
+    if (size.width == expectedGeometry.canvasWidthPx
+        && size.height == expectedGeometry.canvasHeightPx)
+    {
+        return;
+    }
+
+    std::ostringstream message;
+    message << "Character bitmap must match the configured canvas "
+            << expectedGeometry.canvasWidthPx << " x "
+            << expectedGeometry.canvasHeightPx << ", but "
+            << imagePath.string() << " is " << size.width << " x "
+            << size.height << ".";
+    throw std::invalid_argument(message.str());
+}
+
+void LogExpressionAssetFallback(
+    const std::filesystem::path& imagePath,
+    const char* diagnostic) noexcept
+{
+    OutputDebugStringW(L"Character expression asset unavailable; using chibi_v1/idle.png: ");
+    OutputDebugStringW(imagePath.c_str());
+    OutputDebugStringW(L"\n");
+    if (diagnostic != nullptr)
+    {
+        OutputDebugStringA(diagnostic);
+        OutputDebugStringA("\n");
+    }
 }
 }
 
@@ -76,27 +130,92 @@ void CharacterRenderer::LoadCharacterAssets(
         throw std::logic_error("CharacterRenderer must be initialized before loading character assets.");
     }
 
-    std::unordered_map<CharacterExpression, ComPtr<ID2D1Bitmap1>> loadedBitmaps;
-    loadedBitmaps.reserve(characterDefinition.GetExpressionAssets().size());
-
-    for (const CharacterExpressionAsset& asset : characterDefinition.GetExpressionAssets())
-    {
-        ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(assetRoot / asset.relativePath);
-        const bool inserted = loadedBitmaps.emplace(asset.expression, std::move(bitmap)).second;
-        if (!inserted)
-        {
-            throw std::invalid_argument(
-                "The character definition contains a duplicate expression asset.");
-        }
-    }
-
-    if (loadedBitmaps.empty())
+    const std::vector<CharacterExpressionAsset>& assets =
+        characterDefinition.GetExpressionAssets();
+    if (assets.empty())
     {
         throw std::invalid_argument("The character definition contains no expression assets.");
     }
 
+    std::unordered_set<CharacterExpression> expressions;
+    expressions.reserve(assets.size());
+    const CharacterExpressionAsset* defaultAsset = nullptr;
+    for (const CharacterExpressionAsset& asset : assets)
+    {
+        if (!expressions.emplace(asset.expression).second)
+        {
+            throw std::invalid_argument(
+                "The character definition contains a duplicate expression asset.");
+        }
+        if (asset.expression == characterDefinition.GetDefaultExpression())
+        {
+            defaultAsset = &asset;
+        }
+    }
+
+    if (defaultAsset == nullptr)
+    {
+        throw std::invalid_argument(
+            "The character definition does not contain its default expression asset.");
+    }
+
+    const CharacterImageGeometry imageGeometry = characterDefinition.GetImageGeometry();
+    if (imageGeometry.canvasWidthPx == 0 || imageGeometry.canvasHeightPx == 0
+        || !std::isfinite(imageGeometry.anchorX)
+        || !std::isfinite(imageGeometry.anchorY)
+        || imageGeometry.anchorX < 0.0f
+        || imageGeometry.anchorX > static_cast<float>(imageGeometry.canvasWidthPx)
+        || imageGeometry.anchorY < 0.0f
+        || imageGeometry.anchorY > static_cast<float>(imageGeometry.canvasHeightPx))
+    {
+        throw std::invalid_argument("The character definition has invalid image geometry.");
+    }
+
+    const std::filesystem::path defaultPath = assetRoot / defaultAsset->relativePath;
+    ComPtr<ID2D1Bitmap1> defaultBitmap = LoadBitmap(defaultPath);
+    ValidateBitmapGeometry(*defaultBitmap.Get(), imageGeometry, defaultPath);
+
+    std::unordered_map<CharacterExpression, ComPtr<ID2D1Bitmap1>> loadedBitmaps;
+    loadedBitmaps.reserve(assets.size());
+    loadedBitmaps.emplace(defaultAsset->expression, defaultBitmap);
+
+    for (const CharacterExpressionAsset& asset : assets)
+    {
+        if (asset.expression == defaultAsset->expression)
+        {
+            continue;
+        }
+
+        const std::filesystem::path imagePath = assetRoot / asset.relativePath;
+        try
+        {
+            ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(imagePath);
+            ValidateBitmapGeometry(*bitmap.Get(), imageGeometry, imagePath);
+            loadedBitmaps.emplace(asset.expression, std::move(bitmap));
+        }
+        catch (const GraphicsDeviceLostError&)
+        {
+            throw;
+        }
+        catch (const std::bad_alloc&)
+        {
+            throw;
+        }
+        catch (const std::exception& exception)
+        {
+            LogExpressionAssetFallback(imagePath, exception.what());
+            loadedBitmaps.emplace(asset.expression, defaultBitmap);
+        }
+        catch (...)
+        {
+            LogExpressionAssetFallback(imagePath, "Unknown character asset load failure.");
+            loadedBitmaps.emplace(asset.expression, defaultBitmap);
+        }
+    }
+
     currentCharacterBitmap_.Reset();
     characterBitmaps_ = std::move(loadedBitmaps);
+    characterImageGeometry_ = imageGeometry;
 }
 
 void CharacterRenderer::SetExpression(CharacterExpression expression)
@@ -112,6 +231,11 @@ void CharacterRenderer::SetExpression(CharacterExpression expression)
 
 void CharacterRenderer::Render()
 {
+    Render(CharacterMotionTransform{});
+}
+
+void CharacterRenderer::Render(const CharacterMotionTransform& motionTransform)
+{
     const D2D1_SIZE_U imageSize = currentCharacterBitmap_ != nullptr
         ? currentCharacterBitmap_->GetPixelSize()
         : D2D1_SIZE_U{};
@@ -124,24 +248,41 @@ void CharacterRenderer::Render()
     const float viewportHeight = static_cast<float>(viewportHeightPx_);
     const float scale = std::min(
         viewportWidth / static_cast<float>(imageSize.width),
-        viewportHeight / static_cast<float>(imageSize.height));
-    Render(CharacterRenderPlacement{
-        viewportWidth * 0.5f,
-        viewportHeight,
-        scale});
+        viewportHeight / static_cast<float>(imageSize.height))
+        * FloatingMotionScaleHeadroom;
+    Render(
+        CharacterRenderPlacement{
+            viewportWidth * 0.5f,
+            viewportHeight,
+            scale},
+        motionTransform);
 }
 
 void CharacterRenderer::Render(const CharacterRenderPlacement& placement)
 {
-    if (placement.scale <= 0.0f)
+    Render(placement, CharacterMotionTransform{});
+}
+
+void CharacterRenderer::Render(
+    const CharacterRenderPlacement& placement,
+    const CharacterMotionTransform& motionTransform)
+{
+    if (!std::isfinite(placement.anchorX)
+        || !std::isfinite(placement.anchorY)
+        || !std::isfinite(placement.scale)
+        || placement.scale <= 0.0f)
     {
-        throw std::invalid_argument("Character render placement scale must be positive.");
+        throw std::invalid_argument(
+            "Character render placement must contain finite coordinates and a positive scale.");
     }
 
+    const CharacterMotionTransform sanitizedMotion =
+        CharacterMotion::Sanitize(motionTransform);
+
     RenderContent(
-        [this, &placement](ID2D1DeviceContext& deviceContext)
+        [this, &placement, &sanitizedMotion](ID2D1DeviceContext& deviceContext)
         {
-            DrawCharacter(deviceContext, placement);
+            DrawCharacter(deviceContext, placement, sanitizedMotion);
         });
 }
 
@@ -175,6 +316,7 @@ void CharacterRenderer::RenderContent(const DrawContentCallback& drawContent)
         renderTarget.GetAddressOf());
 
     HRESULT d2dEndResult = S_OK;
+    std::exception_ptr drawException;
     if (SUCCEEDED(targetResult))
     {
         d2dDeviceContext_->SetTarget(renderTarget.Get());
@@ -184,7 +326,22 @@ void CharacterRenderer::RenderContent(const DrawContentCallback& drawContent)
                 static_cast<float>(updateOffset.y)));
         d2dDeviceContext_->BeginDraw();
         d2dDeviceContext_->Clear(D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.0f));
-        drawContent(*d2dDeviceContext_.Get());
+        d2dDeviceContext_->PushAxisAlignedClip(
+            D2D1::RectF(
+                0.0f,
+                0.0f,
+                static_cast<float>(viewportWidthPx_),
+                static_cast<float>(viewportHeightPx_)),
+            D2D1_ANTIALIAS_MODE_ALIASED);
+        try
+        {
+            drawContent(*d2dDeviceContext_.Get());
+        }
+        catch (...)
+        {
+            drawException = std::current_exception();
+        }
+        d2dDeviceContext_->PopAxisAlignedClip();
         d2dEndResult = d2dDeviceContext_->EndDraw();
         d2dDeviceContext_->SetTarget(nullptr);
     }
@@ -194,7 +351,67 @@ void CharacterRenderer::RenderContent(const DrawContentCallback& drawContent)
     CheckHResult(targetResult, "Direct2D composition render target creation");
     CheckHResult(d2dEndResult, "Direct2D content drawing");
     CheckHResult(surfaceEndResult, "DirectComposition surface EndDraw");
+    if (drawException)
+    {
+        std::rethrow_exception(drawException);
+    }
     CheckHResult(compositionDevice_->Commit(), "DirectComposition commit");
+}
+
+void CharacterRenderer::DetachCompositionRoot()
+{
+    if (compositionTarget_ == nullptr || compositionDevice_ == nullptr)
+    {
+        throw std::logic_error(
+            "CharacterRenderer must be initialized before detaching its composition root.");
+    }
+    if (!compositionRootAttached_)
+    {
+        return;
+    }
+
+    CheckHResult(
+        compositionTarget_->SetRoot(nullptr),
+        "DirectComposition root detachment");
+    CheckHResult(
+        compositionDevice_->Commit(),
+        "DirectComposition root detachment commit");
+    compositionRootAttached_ = false;
+}
+
+void CharacterRenderer::AttachCompositionRoot()
+{
+    if (compositionTarget_ == nullptr
+        || compositionDevice_ == nullptr
+        || rootVisual_ == nullptr)
+    {
+        throw std::logic_error(
+            "CharacterRenderer must be initialized before attaching its composition root.");
+    }
+    if (compositionRootAttached_)
+    {
+        return;
+    }
+
+    CheckHResult(
+        compositionTarget_->SetRoot(rootVisual_.Get()),
+        "DirectComposition root attachment");
+    CheckHResult(
+        compositionDevice_->Commit(),
+        "DirectComposition root attachment commit");
+    compositionRootAttached_ = true;
+}
+
+void CharacterRenderer::ResetCompositionSurface(
+    unsigned int widthPx,
+    unsigned int heightPx)
+{
+    if (widthPx == 0 || heightPx == 0)
+    {
+        throw std::invalid_argument(
+            "CharacterRenderer requires a non-empty presentation surface.");
+    }
+    CreateCharacterSurface(widthPx, heightPx);
 }
 
 void CharacterRenderer::Resize(unsigned int widthPx, unsigned int heightPx)
@@ -210,6 +427,18 @@ void CharacterRenderer::Resize(unsigned int widthPx, unsigned int heightPx)
     }
 
     CreateCharacterSurface(widthPx, heightPx);
+}
+
+bool CharacterRenderer::IsPointInCharacterBounds(POINT clientPoint) const noexcept
+{
+    const float x = static_cast<float>(clientPoint.x);
+    const float y = static_cast<float>(clientPoint.y);
+    return lastCharacterBounds_.right > lastCharacterBounds_.left
+        && lastCharacterBounds_.bottom > lastCharacterBounds_.top
+        && x >= lastCharacterBounds_.left
+        && x < lastCharacterBounds_.right
+        && y >= lastCharacterBounds_.top
+        && y < lastCharacterBounds_.bottom;
 }
 
 void CharacterRenderer::Shutdown() noexcept
@@ -231,10 +460,13 @@ void CharacterRenderer::Shutdown() noexcept
 
     currentCharacterBitmap_.Reset();
     characterBitmaps_.clear();
+    characterImageGeometry_ = {};
+    lastCharacterBounds_ = {};
     characterSurface_.Reset();
     characterVisual_.Reset();
     rootVisual_.Reset();
     compositionTarget_.Reset();
+    compositionRootAttached_ = false;
     compositionDevice_.Reset();
     wicFactory_.Reset();
     d2dDeviceContext_.Reset();
@@ -334,6 +566,7 @@ void CharacterRenderer::CreateCompositionObjects()
     CheckHResult(
         compositionTarget_->SetRoot(rootVisual_.Get()),
         "DirectComposition root assignment");
+    compositionRootAttached_ = true;
 }
 
 void CharacterRenderer::CreateCharacterSurface(
@@ -400,18 +633,29 @@ ComPtr<ID2D1Bitmap1> CharacterRenderer::LoadBitmap(
 
 void CharacterRenderer::DrawCharacter(
     ID2D1DeviceContext& deviceContext,
-    const CharacterRenderPlacement& placement) const
+    const CharacterRenderPlacement& placement,
+    const CharacterMotionTransform& motionTransform)
 {
+    const CharacterMotionTransform sanitizedMotion =
+        CharacterMotion::Sanitize(motionTransform);
     const D2D1_SIZE_U imageSize = currentCharacterBitmap_->GetPixelSize();
-    const float renderedWidth = static_cast<float>(imageSize.width) * placement.scale;
-    const float renderedHeight = static_cast<float>(imageSize.height) * placement.scale;
-    const float left = placement.anchorX - (renderedWidth * 0.5f);
-    const float top = placement.anchorY - renderedHeight;
+    const float baseWidth = static_cast<float>(imageSize.width) * placement.scale;
+    const float baseHeight = static_cast<float>(imageSize.height) * placement.scale;
+    const float renderedScale = placement.scale * sanitizedMotion.scaleMultiplier;
+    const float renderedWidth = static_cast<float>(imageSize.width) * renderedScale;
+    const float renderedHeight = static_cast<float>(imageSize.height) * renderedScale;
+    const float motionAnchorX = placement.anchorX
+        + (baseWidth * sanitizedMotion.horizontalOffsetRatio);
+    const float motionAnchorY = placement.anchorY
+        + (baseHeight * sanitizedMotion.verticalOffsetRatio);
+    const float left = motionAnchorX - (characterImageGeometry_.anchorX * renderedScale);
+    const float top = motionAnchorY - (characterImageGeometry_.anchorY * renderedScale);
     const D2D1_RECT_F destination = D2D1::RectF(
         left,
         top,
         left + renderedWidth,
         top + renderedHeight);
+    lastCharacterBounds_ = destination;
 
     deviceContext.DrawBitmap(
         currentCharacterBitmap_.Get(),

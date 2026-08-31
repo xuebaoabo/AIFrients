@@ -7,6 +7,7 @@
 
 #include <Windows.h>
 
+#include <array>
 #include <filesystem>
 #include <functional>
 #include <string>
@@ -16,6 +17,8 @@ class CharacterTuningWindow final
 {
 public:
     using PlacementChangedCallback = std::function<void(const CharacterPlacementTuning&)>;
+    using DesktopChangedCallback = std::function<void(const DesktopRuntimeConfig&)>;
+    using MotionChangedCallback = std::function<void(const MotionRuntimeConfig&)>;
     using PreviewCallback = std::function<void(CharacterExpression)>;
     using DialogueChangedCallback = std::function<void(const DialogueRuntimeConfig&)>;
     using VoiceChangedCallback = std::function<void(const VoiceRuntimeConfig&)>;
@@ -46,6 +49,8 @@ public:
     void SetPlaybackCapabilities(PcmPlayer::Capabilities capabilities) noexcept;
 
     void SetPlacementChangedCallback(PlacementChangedCallback callback) noexcept;
+    void SetDesktopChangedCallback(DesktopChangedCallback callback) noexcept;
+    void SetMotionChangedCallback(MotionChangedCallback callback) noexcept;
     void SetPreviewCallback(PreviewCallback callback) noexcept;
     void SetDialogueChangedCallback(DialogueChangedCallback callback) noexcept;
     void SetVoiceChangedCallback(VoiceChangedCallback callback) noexcept;
@@ -70,14 +75,17 @@ private:
     void PositionInitialWindow();
     void UpdateControlsFromConfig() noexcept;
     void UpdatePageVisibility() noexcept;
+    void PopulateDesktopMonitors() noexcept;
     void PopulateDialogueModels(const std::vector<std::wstring>& models) noexcept;
     void PopulateTtsModels(const std::vector<SupportedTtsModel>& models) noexcept;
     void PopulateCustomVoiceSpeakers() noexcept;
     void UpdateVoiceSelectionText() noexcept;
+    void UpdateMotionTuningControls() noexcept;
     void UpdateVoiceTuningControls() noexcept;
     void UpdateVoiceAvailability() noexcept;
     void HandleSliderChanged(HWND slider) noexcept;
     void HandleEditChanged(int controlId) noexcept;
+    void HandleMotionEditChanged(int controlId) noexcept;
     void RestoreEditValue(int controlId) noexcept;
     void NotifyPlacementChanged() noexcept;
     void NotifyVoiceChanged() noexcept;
@@ -104,6 +112,13 @@ private:
     HWND shyButton_ = nullptr;
     HWND surprisedButton_ = nullptr;
     HWND resumeRuntimeButton_ = nullptr;
+    HWND desktopGroup_ = nullptr;
+    HWND targetMonitorLabel_ = nullptr;
+    HWND targetMonitorCombo_ = nullptr;
+    HWND motionGroup_ = nullptr;
+    std::array<HWND, 3> motionActivityGroups_{};
+    std::array<HWND, 11> motionLabels_{};
+    std::array<HWND, 11> motionEdits_{};
     HWND dialogueProviderLabel_ = nullptr;
     HWND dialogueProviderValue_ = nullptr;
     HWND dialogueEndpointLabel_ = nullptr;
@@ -206,8 +221,11 @@ private:
     HFONT controlFont_ = nullptr;
     AIFriendsRuntimeConfig config_;
     std::vector<std::wstring> dialogueModels_;
+    std::vector<std::wstring> desktopMonitorDevices_;
     std::vector<SupportedTtsModel> ttsModels_;
     PlacementChangedCallback placementChangedCallback_;
+    DesktopChangedCallback desktopChangedCallback_;
+    MotionChangedCallback motionChangedCallback_;
     PreviewCallback previewCallback_;
     DialogueChangedCallback dialogueChangedCallback_;
     VoiceChangedCallback voiceChangedCallback_;

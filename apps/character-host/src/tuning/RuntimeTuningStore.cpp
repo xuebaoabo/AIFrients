@@ -479,6 +479,44 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             AssignFloat(Find(*placement, "scale"), config.character.placement.scale);
         }
     }
+    if (const JsonValue* desktop = Find(root, "desktop"))
+    {
+        AssignString(
+            Find(*desktop, "targetMonitorDevice"),
+            config.desktop.targetMonitorDevice);
+    }
+    if (const JsonValue* motion = Find(root, "motion"))
+    {
+        const auto assignLoop = [](const JsonValue* value, LoopMotionRuntimeConfig& target)
+        {
+            if (value == nullptr)
+            {
+                return;
+            }
+            AssignFloat(
+                Find(*value, "horizontalAmplitudeRatio"),
+                target.horizontalAmplitudeRatio);
+            AssignFloat(
+                Find(*value, "verticalAmplitudeRatio"),
+                target.verticalAmplitudeRatio);
+            AssignFloat(Find(*value, "scaleAmplitude"), target.scaleAmplitude);
+            AssignFloat(Find(*value, "periodSeconds"), target.periodSeconds);
+        };
+        assignLoop(Find(*motion, "idle"), config.motion.idle);
+        assignLoop(Find(*motion, "thinking"), config.motion.thinking);
+        if (const JsonValue* reacting = Find(*motion, "reacting"))
+        {
+            AssignFloat(
+                Find(*reacting, "liftRatio"),
+                config.motion.reacting.liftRatio);
+            AssignFloat(
+                Find(*reacting, "scaleAmplitude"),
+                config.motion.reacting.scaleAmplitude);
+            AssignFloat(
+                Find(*reacting, "durationSeconds"),
+                config.motion.reacting.durationSeconds);
+        }
+    }
     if (const JsonValue* dialogue = Find(root, "dialogue"))
     {
         AssignString(Find(*dialogue, "provider"), config.dialogue.provider);
@@ -708,7 +746,37 @@ bool RuntimeTuningStore::Save(
                << "      \"x\": " << config.character.placement.x << ",\n"
                << "      \"y\": " << config.character.placement.y << ",\n"
                << "      \"scale\": " << config.character.placement.scale << "\n"
-               << "    }\n  },\n  \"dialogue\": {\n    \"provider\": ";
+               << "    }\n  },\n  \"desktop\": {\n    \"targetMonitorDevice\": ";
+        WriteJsonString(output, config.desktop.targetMonitorDevice);
+        output << "\n  },\n  \"motion\": {\n"
+               << std::setprecision(4)
+               << "    \"idle\": {\n"
+               << "      \"horizontalAmplitudeRatio\": "
+               << config.motion.idle.horizontalAmplitudeRatio << ",\n"
+               << "      \"verticalAmplitudeRatio\": "
+               << config.motion.idle.verticalAmplitudeRatio << ",\n"
+               << "      \"scaleAmplitude\": "
+               << config.motion.idle.scaleAmplitude << ",\n"
+               << "      \"periodSeconds\": "
+               << config.motion.idle.periodSeconds << "\n"
+               << "    },\n    \"thinking\": {\n"
+               << "      \"horizontalAmplitudeRatio\": "
+               << config.motion.thinking.horizontalAmplitudeRatio << ",\n"
+               << "      \"verticalAmplitudeRatio\": "
+               << config.motion.thinking.verticalAmplitudeRatio << ",\n"
+               << "      \"scaleAmplitude\": "
+               << config.motion.thinking.scaleAmplitude << ",\n"
+               << "      \"periodSeconds\": "
+               << config.motion.thinking.periodSeconds << "\n"
+               << "    },\n    \"reacting\": {\n"
+               << "      \"liftRatio\": "
+               << config.motion.reacting.liftRatio << ",\n"
+               << "      \"scaleAmplitude\": "
+               << config.motion.reacting.scaleAmplitude << ",\n"
+               << "      \"durationSeconds\": "
+               << config.motion.reacting.durationSeconds << "\n"
+               << "    }\n  },\n  \"dialogue\": {\n    \"provider\": "
+               << std::setprecision(2);
         WriteJsonString(output, config.dialogue.provider);
         output << ",\n    \"endpoint\": ";
         WriteJsonString(output, config.dialogue.endpoint);

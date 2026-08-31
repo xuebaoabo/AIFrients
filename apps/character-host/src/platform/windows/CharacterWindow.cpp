@@ -42,9 +42,10 @@ void SetWindowLongChecked(HWND windowHandle, int index, LONG_PTR value, const ch
 {
     SetLastError(ERROR_SUCCESS);
     const LONG_PTR previousValue = SetWindowLongPtrW(windowHandle, index, value);
-    if (previousValue == 0 && GetLastError() != ERROR_SUCCESS)
+    const DWORD error = previousValue == 0 ? GetLastError() : ERROR_SUCCESS;
+    if (error != ERROR_SUCCESS)
     {
-        ThrowLastError(stage);
+        ThrowWin32Error(stage, error);
     }
 }
 
@@ -82,6 +83,8 @@ void CharacterWindow::Create(
     windowClass.lpfnWndProc = &CharacterWindow::WindowProcedure;
     windowClass.hInstance = instance_;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    windowClass.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    windowClass.hIconSm = LoadIconW(nullptr, IDI_APPLICATION);
     windowClass.hbrBackground = nullptr;
     windowClass.lpszClassName = WindowClassName;
 
@@ -94,7 +97,7 @@ void CharacterWindow::Create(
     windowHandle_ = CreateWindowExW(
         options.extendedStyle,
         WindowClassName,
-        L"AI Friends Character Host",
+        L"AI Friends Next",
         options.style,
         0,
         0,
@@ -137,6 +140,8 @@ void CharacterWindow::Destroy() noexcept
 {
     UnregisterGlobalHotKey();
     resizeCallback_ = {};
+    displayChangedCallback_ = {};
+    clientHitTestCallback_ = {};
     keyDownCallback_ = {};
     hotKeyCallback_ = {};
     pointerPressedCallback_ = {};
@@ -234,9 +239,14 @@ void CharacterWindow::SetParentWindow(HWND parentWindow)
 
 void CharacterWindow::SetOwnerWindow(HWND ownerWindow)
 {
-    if (windowHandle_ == nullptr)
+    if (windowHandle_ == nullptr || !IsWindow(windowHandle_))
     {
-        throw std::logic_error("CharacterWindow has no HWND to assign an owner.");
+        throw std::logic_error("CharacterWindow has no valid HWND to assign an owner.");
+    }
+
+    if (GetWindow(windowHandle_, GW_OWNER) == ownerWindow)
+    {
+        return;
     }
 
     SetWindowLongChecked(
@@ -262,6 +272,7 @@ void CharacterWindow::BeginMoveDrag() noexcept
     }
 
     ReleaseCapture();
+    SetForegroundWindow(windowHandle_);
     SendMessageW(windowHandle_, WM_NCLBUTTONDOWN, HTCAPTION, 0);
 }
 
@@ -316,6 +327,18 @@ void CharacterWindow::UnregisterGlobalHotKey() noexcept
 void CharacterWindow::SetResizeCallback(ResizeCallback callback) noexcept
 {
     resizeCallback_ = std::move(callback);
+}
+
+void CharacterWindow::SetDisplayChangedCallback(
+    DisplayChangedCallback callback) noexcept
+{
+    displayChangedCallback_ = std::move(callback);
+}
+
+void CharacterWindow::SetClientHitTestCallback(
+    ClientHitTestCallback callback) noexcept
+{
+    clientHitTestCallback_ = std::move(callback);
 }
 
 void CharacterWindow::SetKeyDownCallback(KeyDownCallback callback) noexcept
@@ -507,6 +530,21 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
         }
         break;
 
+    case WM_NCHITTEST:
+        if (clientHitTestCallback_)
+        {
+            POINT clientPosition{
+                GET_X_LPARAM(lParam),
+                GET_Y_LPARAM(lParam)};
+            if (ScreenToClient(windowHandle_, &clientPosition))
+            {
+                return clientHitTestCallback_(clientPosition)
+                    ? HTCLIENT
+                    : HTTRANSPARENT;
+            }
+        }
+        break;
+
     case WM_LBUTTONDOWN:
         if (pointerPressedCallback_)
         {
@@ -526,8 +564,22 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
         }
         return 0;
 
+    case WM_DISPLAYCHANGE:
+        if (displayChangedCallback_)
+        {
+            displayChangedCallback_();
+        }
+        return 0;
+
     case WM_DPICHANGED:
     {
+        const DWORD style = static_cast<DWORD>(GetWindowLongPtrW(windowHandle_, GWL_STYLE));
+        if ((style & WS_CHILD) != 0)
+        {
+            // DesktopPresentation owns child coordinates and size.
+            return 0;
+        }
+
         const auto* suggestedRectangle = reinterpret_cast<RECT*>(lParam);
         SetWindowPos(
             windowHandle_,

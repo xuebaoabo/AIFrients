@@ -2,6 +2,7 @@
 
 #include "character/CharacterDefinition.h"
 #include "character/CharacterExpression.h"
+#include "character/CharacterMotion.h"
 
 #include <Windows.h>
 
@@ -14,9 +15,30 @@
 
 #include <filesystem>
 #include <functional>
+#include <stdexcept>
+#include <string>
 #include <unordered_map>
+#include <utility>
 
 class SceneRenderer;
+
+class GraphicsDeviceLostError final : public std::runtime_error
+{
+public:
+    GraphicsDeviceLostError(std::string message, HRESULT result)
+        : std::runtime_error(std::move(message)),
+          result_(result)
+    {
+    }
+
+    [[nodiscard]] HRESULT GetResult() const noexcept
+    {
+        return result_;
+    }
+
+private:
+    HRESULT result_ = E_FAIL;
+};
 
 struct CharacterRenderPlacement final
 {
@@ -40,9 +62,17 @@ public:
         const std::filesystem::path& assetRoot);
     void SetExpression(CharacterExpression expression);
     void Render();
+    void Render(const CharacterMotionTransform& motionTransform);
     void Render(const CharacterRenderPlacement& placement);
+    void Render(
+        const CharacterRenderPlacement& placement,
+        const CharacterMotionTransform& motionTransform);
+    void DetachCompositionRoot();
+    void AttachCompositionRoot();
+    void ResetCompositionSurface(unsigned int widthPx, unsigned int heightPx);
     void Resize(unsigned int widthPx, unsigned int heightPx);
     void Shutdown() noexcept;
+    [[nodiscard]] bool IsPointInCharacterBounds(POINT clientPoint) const noexcept;
 
 private:
     using DrawContentCallback = std::function<void(ID2D1DeviceContext& deviceContext)>;
@@ -57,7 +87,8 @@ private:
     void RenderContent(const DrawContentCallback& drawContent);
     void DrawCharacter(
         ID2D1DeviceContext& deviceContext,
-        const CharacterRenderPlacement& placement) const;
+        const CharacterRenderPlacement& placement,
+        const CharacterMotionTransform& motionTransform);
 
     HWND windowHandle_ = nullptr;
     unsigned int viewportWidthPx_ = 0;
@@ -78,4 +109,7 @@ private:
     std::unordered_map<CharacterExpression, Microsoft::WRL::ComPtr<ID2D1Bitmap1>>
         characterBitmaps_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentCharacterBitmap_;
+    CharacterImageGeometry characterImageGeometry_;
+    D2D1_RECT_F lastCharacterBounds_{};
+    bool compositionRootAttached_ = false;
 };

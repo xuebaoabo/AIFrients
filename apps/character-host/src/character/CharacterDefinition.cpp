@@ -8,15 +8,16 @@ CharacterDefinition CharacterDefinition::CreateXiaomian()
     return CharacterDefinition(
         "xiaomian",
         CharacterExpression::Idle,
-        215,
-        260,
+        344,
+        416,
+        CharacterImageGeometry{1024, 1536, 522.0f, 1510.0f},
         {
-            {CharacterExpression::Idle, L"assets/characters/xiaomian/idle.png"},
-            {CharacterExpression::Smile, L"assets/characters/xiaomian/smile.png"},
-            {CharacterExpression::Happy, L"assets/characters/xiaomian/happy.png"},
-            {CharacterExpression::Shy, L"assets/characters/xiaomian/shy.png"},
-            {CharacterExpression::Thinking, L"assets/characters/xiaomian/thinking.png"},
-            {CharacterExpression::Surprised, L"assets/characters/xiaomian/surprised.png"}
+            {CharacterExpression::Idle, L"assets/characters/xiaomian/chibi_v1/idle.png"},
+            {CharacterExpression::Smile, L"assets/characters/xiaomian/chibi_v1/smile.png"},
+            {CharacterExpression::Happy, L"assets/characters/xiaomian/chibi_v1/happy.png"},
+            {CharacterExpression::Shy, L"assets/characters/xiaomian/chibi_v1/shy.png"},
+            {CharacterExpression::Thinking, L"assets/characters/xiaomian/chibi_v1/thinking.png"},
+            {CharacterExpression::Surprised, L"assets/characters/xiaomian/chibi_v1/surprised.png"}
         });
 }
 
@@ -38,6 +39,11 @@ unsigned int CharacterDefinition::GetViewportWidthDip() const noexcept
 unsigned int CharacterDefinition::GetViewportHeightDip() const noexcept
 {
     return viewportHeightDip_;
+}
+
+const CharacterImageGeometry& CharacterDefinition::GetImageGeometry() const noexcept
+{
+    return imageGeometry_;
 }
 
 const std::vector<CharacterExpressionAsset>& CharacterDefinition::GetExpressionAssets() const noexcept
@@ -64,11 +70,13 @@ CharacterDefinition::CharacterDefinition(
     CharacterExpression defaultExpression,
     unsigned int viewportWidthDip,
     unsigned int viewportHeightDip,
+    CharacterImageGeometry imageGeometry,
     std::vector<CharacterExpressionAsset> expressionAssets)
     : characterId_(std::move(characterId)),
       defaultExpression_(defaultExpression),
       viewportWidthDip_(viewportWidthDip),
       viewportHeightDip_(viewportHeightDip),
+      imageGeometry_(imageGeometry),
       expressionAssets_(std::move(expressionAssets))
 {
 }

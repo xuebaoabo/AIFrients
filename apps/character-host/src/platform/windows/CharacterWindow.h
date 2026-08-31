@@ -16,6 +16,8 @@ class CharacterWindow final
 {
 public:
     using ResizeCallback = std::function<void(unsigned int widthPx, unsigned int heightPx)>;
+    using DisplayChangedCallback = std::function<void()>;
+    using ClientHitTestCallback = std::function<bool(POINT clientPosition)>;
     using KeyDownCallback = std::function<void(unsigned int virtualKey)>;
     using HotKeyCallback = std::function<void(int hotKeyId)>;
     using PointerPressedCallback =
@@ -48,6 +50,8 @@ public:
     void UnregisterGlobalHotKey() noexcept;
 
     void SetResizeCallback(ResizeCallback callback) noexcept;
+    void SetDisplayChangedCallback(DisplayChangedCallback callback) noexcept;
+    void SetClientHitTestCallback(ClientHitTestCallback callback) noexcept;
     void SetKeyDownCallback(KeyDownCallback callback) noexcept;
     void SetHotKeyCallback(HotKeyCallback callback) noexcept;
     void SetPointerPressedCallback(PointerPressedCallback callback) noexcept;
@@ -75,6 +79,8 @@ private:
     HINSTANCE instance_ = nullptr;
     HWND windowHandle_ = nullptr;
     ResizeCallback resizeCallback_;
+    DisplayChangedCallback displayChangedCallback_;
+    ClientHitTestCallback clientHitTestCallback_;
     KeyDownCallback keyDownCallback_;
     HotKeyCallback hotKeyCallback_;
     PointerPressedCallback pointerPressedCallback_;

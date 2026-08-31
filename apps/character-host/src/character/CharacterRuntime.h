@@ -29,6 +29,7 @@ public:
 
     [[nodiscard]] CharacterActivityState GetActivityState() const noexcept;
     [[nodiscard]] CharacterExpression GetExpression() const noexcept;
+    [[nodiscard]] Clock::duration GetActivityElapsed(Clock::time_point now) const noexcept;
 
 private:
     static constexpr std::chrono::seconds ReactionDuration{6};
@@ -40,10 +41,12 @@ private:
     void CancelPendingTransition() noexcept;
     void TransitionTo(
         CharacterActivityState activityState,
-        CharacterExpression expression);
+        CharacterExpression expression,
+        Clock::time_point now);
 
     CharacterActivityState activityState_ = CharacterActivityState::Idle;
     CharacterExpression expression_ = CharacterExpression::Idle;
+    Clock::time_point activityStartedAt_;
     std::optional<Clock::time_point> pendingIdleDeadline_;
     ExpressionChangedCallback expressionChangedCallback_;
     bool shutdown_ = false;

@@ -26,8 +26,9 @@ public:
     SceneRenderer(const SceneRenderer&) = delete;
     SceneRenderer& operator=(const SceneRenderer&) = delete;
 
-    void LoadAssets(const std::filesystem::path& assetRoot) noexcept;
+    void LoadAssets(const std::filesystem::path& assetRoot);
     void Render();
+    void Render(const CharacterMotionTransform& motionTransform);
     void Shutdown() noexcept;
 
 private:
@@ -41,7 +42,7 @@ private:
     [[nodiscard]] static CharacterRenderPlacement TransformCharacterPlacement(
         const SceneTransform& transform,
         const CharacterPlacementTuning& placement) noexcept;
-    static void ValidateBitmapSize(
+    static void ValidateBitmapGeometry(
         ID2D1Bitmap1& bitmap,
         const char* assetName);
 

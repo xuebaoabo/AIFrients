@@ -17,6 +17,51 @@ struct DialogueRuntimeConfig final
     std::wstring model = DefaultModel;
 };
 
+struct DesktopRuntimeConfig final
+{
+    std::wstring targetMonitorDevice;
+};
+
+struct LoopMotionRuntimeConfig final
+{
+    static constexpr float MinimumHorizontalAmplitudeRatio = 0.0f;
+    static constexpr float MaximumHorizontalAmplitudeRatio = 0.05f;
+    static constexpr float MinimumVerticalAmplitudeRatio = 0.0f;
+    static constexpr float MaximumVerticalAmplitudeRatio = 0.025f;
+    static constexpr float MinimumScaleAmplitude = 0.0f;
+    static constexpr float MaximumScaleAmplitude = 0.05f;
+    static constexpr float MinimumPeriodSeconds = 0.25f;
+    static constexpr float MaximumPeriodSeconds = 20.0f;
+
+    float horizontalAmplitudeRatio = 0.0f;
+    float verticalAmplitudeRatio = 0.0f;
+    float scaleAmplitude = 0.0f;
+    float periodSeconds = 1.0f;
+};
+
+struct ReactingMotionRuntimeConfig final
+{
+    static constexpr float MinimumLiftRatio = 0.0f;
+    static constexpr float MaximumLiftRatio = 0.05f;
+    static constexpr float MinimumScaleAmplitude = 0.0f;
+    static constexpr float MaximumScaleAmplitude = 0.15f;
+    static constexpr float MinimumDurationSeconds = 0.1f;
+    static constexpr float MaximumDurationSeconds = 5.0f;
+
+    float liftRatio = 0.008f;
+    float scaleAmplitude = 0.035f;
+    float durationSeconds = 0.9f;
+};
+
+struct MotionRuntimeConfig final
+{
+    LoopMotionRuntimeConfig idle{0.002f, 0.0015f, 0.0025f, 3.2f};
+    LoopMotionRuntimeConfig thinking{0.004f, 0.001f, 0.0015f, 4.0f};
+    ReactingMotionRuntimeConfig reacting;
+
+    void Validate() noexcept;
+};
+
 struct VoiceProfile final
 {
     static constexpr wchar_t DefaultId[] = L"xiaomian";
@@ -143,6 +188,8 @@ struct VoiceRuntimeConfig final
 struct AIFriendsRuntimeConfig final
 {
     CharacterTuningConfig character;
+    DesktopRuntimeConfig desktop;
+    MotionRuntimeConfig motion;
     DialogueRuntimeConfig dialogue;
     VoiceRuntimeConfig voice;
 

@@ -2,10 +2,14 @@
 
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
+#include "platform/windows/DisplayMonitorInfo.h"
 
 #include <Windows.h>
 
+#include <cwchar>
+#include <string>
 #include <system_error>
+#include <utility>
 
 namespace
 {
@@ -16,18 +20,60 @@ int ScaleDip(unsigned int valueDip, unsigned int dpi)
     return MulDiv(static_cast<int>(valueDip), static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI);
 }
 
-RECT GetFloatingBounds(
+HMONITOR ResolveDefaultMonitor(const std::wstring& targetMonitorDevice)
+{
+    const std::vector<DisplayMonitorInfo> monitors = EnumerateDisplayMonitorInfo();
+    HMONITOR primaryMonitor = nullptr;
+    for (const DisplayMonitorInfo& monitor : monitors)
+    {
+        if (monitor.isPrimary)
+        {
+            primaryMonitor = monitor.handle;
+        }
+        if (!IsPrimaryMonitorDevice(targetMonitorDevice)
+            && _wcsicmp(
+                targetMonitorDevice.c_str(),
+                monitor.deviceName.c_str()) == 0)
+        {
+            return monitor.handle;
+        }
+    }
+
+    if (!IsPrimaryMonitorDevice(targetMonitorDevice))
+    {
+        DesktopPresentationDebugLog::Write(
+            std::wstring(L"Configured Floating default monitor is unavailable: ")
+            + targetMonitorDevice + L"; using Primary Monitor.");
+    }
+    if (primaryMonitor != nullptr)
+    {
+        return primaryMonitor;
+    }
+    return MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY);
+}
+
+bool IsVisibleOnCurrentMonitor(const RECT& rectangle) noexcept
+{
+    return rectangle.right > rectangle.left
+        && rectangle.bottom > rectangle.top
+        && MonitorFromRect(&rectangle, MONITOR_DEFAULTTONULL) != nullptr;
+}
+
+RECT GetDefaultFloatingBounds(
     CharacterWindow& window,
     unsigned int widthDip,
-    unsigned int heightDip)
+    unsigned int heightDip,
+    const std::wstring& targetMonitorDevice)
 {
     MONITORINFO monitorInfo{};
     monitorInfo.cbSize = sizeof(monitorInfo);
-    const HMONITOR primaryMonitor = MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY);
-    if (!GetMonitorInfoW(primaryMonitor, &monitorInfo))
+    const HMONITOR targetMonitor = ResolveDefaultMonitor(targetMonitorDevice);
+    if (!GetMonitorInfoW(targetMonitor, &monitorInfo))
     {
         const DWORD error = GetLastError();
-        DesktopPresentationDebugLog::WriteWin32Failure(L"GetMonitorInfoW", error);
+        DesktopPresentationDebugLog::WriteWin32Failure(
+            L"GetMonitorInfoW for FloatingPresentation",
+            error);
         throw std::system_error(
             static_cast<int>(error),
             std::system_category(),
@@ -61,44 +107,93 @@ CharacterWindowCreateOptions FloatingPresentation::GetInitialWindowOptions() con
         WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP};
 }
 
+void FloatingPresentation::SetDefaultMonitorDevice(
+    std::wstring targetMonitorDevice)
+{
+    defaultMonitorDevice_ = std::move(targetMonitorDevice);
+}
+
 void FloatingPresentation::Enter(CharacterWindow& window)
 {
-    window.SetWindowStyles(
-        WS_POPUP,
-        WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP);
-
-    window.SetWindowBounds(GetFloatingBounds(window, widthDip_, heightDip_));
-    RestorePointerDrag(window);
+    const RECT bounds = ResolveFloatingBounds(window);
+    ApplyFloatingWindowState(window, bounds);
 }
 
 void FloatingPresentation::Exit(CharacterWindow& window) noexcept
 {
+    SaveCurrentBounds(window);
     window.SetPointerPressedCallback({});
+}
+
+void FloatingPresentation::Restore(CharacterWindow& window)
+{
+    const RECT bounds = ResolveFloatingBounds(window);
+    ApplyFloatingWindowState(window, bounds);
 }
 
 void FloatingPresentation::ForceRestore(CharacterWindow& window)
 {
+    const RECT bounds = ResolveFloatingBounds(window);
+    ApplyFloatingWindowState(window, bounds);
+}
+
+void FloatingPresentation::RestorePointerDrag(CharacterWindow& window) noexcept
+{
+    window.SetPointerPressedCallback(
+        [this](CharacterWindow& characterWindow, POINT)
+        {
+            characterWindow.BeginMoveDrag();
+            SaveCurrentBounds(characterWindow);
+        });
+}
+
+RECT FloatingPresentation::ResolveFloatingBounds(CharacterWindow& window) const
+{
+    if (savedFloatingRectangle_
+        && IsVisibleOnCurrentMonitor(*savedFloatingRectangle_))
+    {
+        return *savedFloatingRectangle_;
+    }
+
+    return GetDefaultFloatingBounds(
+        window,
+        widthDip_,
+        heightDip_,
+        defaultMonitorDevice_);
+}
+
+void FloatingPresentation::ApplyFloatingWindowState(
+    CharacterWindow& window,
+    const RECT& bounds)
+{
     window.SetPointerPressedCallback({});
+    window.SetVisible(false);
     window.SetParentWindow(nullptr);
     window.SetWindowStyles(
         WS_POPUP,
         WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP);
     window.SetOwnerWindow(nullptr);
-
-    const RECT bounds = GetFloatingBounds(window, widthDip_, heightDip_);
     window.SetWindowPosition(
         HWND_TOP,
         bounds,
         SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-    window.SetVisible(true);
+    savedFloatingRectangle_ = bounds;
     RestorePointerDrag(window);
 }
 
-void FloatingPresentation::RestorePointerDrag(CharacterWindow& window) const noexcept
+void FloatingPresentation::SaveCurrentBounds(CharacterWindow& window) noexcept
 {
-    window.SetPointerPressedCallback(
-        [](CharacterWindow& characterWindow, POINT)
+    try
+    {
+        const RECT bounds = window.GetWindowRectangle();
+        if (IsVisibleOnCurrentMonitor(bounds))
         {
-            characterWindow.BeginMoveDrag();
-        });
+            savedFloatingRectangle_ = bounds;
+        }
+    }
+    catch (...)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Floating rectangle could not be saved; the previous valid rectangle remains active.");
+    }
 }

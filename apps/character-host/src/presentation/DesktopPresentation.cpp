@@ -2,15 +2,18 @@
 
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
+#include "platform/windows/DisplayMonitorInfo.h"
 
 #include <Windows.h>
 
 #include <exception>
 #include <cstdint>
+#include <cwchar>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <utility>
 
 namespace
 {
@@ -106,27 +109,87 @@ RECT ConvertScreenRectangleToParentClient(
         topLeft.y + height};
 }
 
-RECT GetMonitorRectangle(const RECT& referenceRectangle)
+RECT GetPrimaryMonitorRectangle()
 {
-    const HMONITOR monitor = MonitorFromRect(
-        &referenceRectangle,
+    const HMONITOR primaryMonitor = MonitorFromPoint(
+        POINT{0, 0},
         MONITOR_DEFAULTTOPRIMARY);
     MONITORINFO monitorInfo{};
     monitorInfo.cbSize = sizeof(monitorInfo);
-    if (!GetMonitorInfoW(monitor, &monitorInfo))
+    if (!GetMonitorInfoW(primaryMonitor, &monitorInfo))
     {
         const DWORD error = GetLastError();
         DesktopPresentationDebugLog::WriteWin32Failure(
-            L"GetMonitorInfoW for DesktopPresentation",
+            L"GetMonitorInfoW for primary Desktop monitor",
             error);
         throw std::system_error(
             static_cast<int>(error),
             std::system_category(),
-            "GetMonitorInfoW for DesktopPresentation failed");
+            "GetMonitorInfoW for primary Desktop monitor failed");
     }
-
     return monitorInfo.rcMonitor;
 }
+
+RECT ResolveMonitorRectangle(const std::wstring& targetMonitorDevice)
+{
+    const std::vector<DisplayMonitorInfo> monitors = EnumerateDisplayMonitorInfo();
+    const DisplayMonitorInfo* targetMonitor = nullptr;
+    const DisplayMonitorInfo* primaryMonitor = nullptr;
+    for (const DisplayMonitorInfo& monitor : monitors)
+    {
+        std::wostringstream message;
+        message << L"Desktop monitor available: device=" << monitor.deviceName
+                << L" primary=" << monitor.isPrimary << L" rect=["
+                << monitor.monitorRectangle.left << L", "
+                << monitor.monitorRectangle.top << L", "
+                << monitor.monitorRectangle.right << L", "
+                << monitor.monitorRectangle.bottom << L"]";
+        DesktopPresentationDebugLog::Write(message.str());
+
+        if (monitor.isPrimary)
+        {
+            primaryMonitor = &monitor;
+        }
+        if (!IsPrimaryMonitorDevice(targetMonitorDevice)
+            && _wcsicmp(
+                targetMonitorDevice.c_str(),
+                monitor.deviceName.c_str()) == 0)
+        {
+            targetMonitor = &monitor;
+        }
+    }
+
+    if (targetMonitor != nullptr)
+    {
+        DesktopPresentationDebugLog::Write(
+            std::wstring(L"Desktop target monitor selected: ")
+            + targetMonitorDevice + L".");
+        return targetMonitor->monitorRectangle;
+    }
+
+    if (!IsPrimaryMonitorDevice(targetMonitorDevice))
+    {
+        DesktopPresentationDebugLog::Write(
+            std::wstring(L"Configured Desktop target monitor is unavailable: ")
+            + targetMonitorDevice + L"; using Primary Monitor.");
+    }
+    else
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Desktop target monitor is Primary Monitor.");
+    }
+    if (primaryMonitor != nullptr)
+    {
+        return primaryMonitor->monitorRectangle;
+    }
+    return GetPrimaryMonitorRectangle();
+}
+}
+
+void DesktopPresentation::SetTargetMonitorDevice(
+    std::wstring targetMonitorDevice)
+{
+    targetMonitorDevice_ = std::move(targetMonitorDevice);
 }
 
 void DesktopPresentation::Enter(CharacterWindow& window)
@@ -166,7 +229,8 @@ void DesktopPresentation::Enter(CharacterWindow& window)
         const DWORD desktopStyle =
             (savedState.style & ~static_cast<DWORD>(WS_POPUP)) | WS_CHILD;
         const DWORD desktopExtendedStyle =
-            (savedState.extendedStyle & ~static_cast<DWORD>(WS_EX_LAYERED))
+            (savedState.extendedStyle
+                & ~static_cast<DWORD>(WS_EX_LAYERED | WS_EX_APPWINDOW))
             | WS_EX_NOACTIVATE
             | WS_EX_TOOLWINDOW;
         window.SetWindowStyles(desktopStyle, desktopExtendedStyle);
@@ -181,8 +245,8 @@ void DesktopPresentation::Enter(CharacterWindow& window)
                 "Desktop Shell context became invalid during Desktop Enter.");
         }
 
-        const RECT desktopScreenBounds = GetMonitorRectangle(
-            savedState.screenRectangle);
+        const RECT desktopScreenBounds = ResolveMonitorRectangle(
+            targetMonitorDevice_);
         DebugRectangle(L"Desktop monitor screen rect", desktopScreenBounds);
         const RECT desktopBounds = ConvertScreenRectangleToParentClient(
             context.desktopParent,
@@ -295,6 +359,55 @@ bool DesktopPresentation::ExitToFloating(CharacterWindow& window) noexcept
         L"Desktop Exit FINAL",
         window.GetHwnd());
     return true;
+}
+
+bool DesktopPresentation::RefreshTargetMonitor(CharacterWindow& window) noexcept
+{
+    if (!active_)
+    {
+        return true;
+    }
+
+    try
+    {
+        DesktopShellContext context = shellContext_ && shellContext_->IsValid()
+            ? *shellContext_
+            : shellAdapter_.Resolve();
+        if (!context.IsValid())
+        {
+            throw std::runtime_error(
+                "Resolved Desktop Shell context is invalid during monitor refresh.");
+        }
+
+        if (window.GetParentWindow() != context.desktopParent)
+        {
+            window.SetParentWindow(context.desktopParent);
+        }
+
+        const RECT desktopScreenBounds = ResolveMonitorRectangle(
+            targetMonitorDevice_);
+        const RECT desktopBounds = ConvertScreenRectangleToParentClient(
+            context.desktopParent,
+            desktopScreenBounds);
+        const HWND insertAfter = context.mode == DesktopShellMode::RaisedDesktop
+            ? context.defView
+            : HWND_TOP;
+        window.SetWindowPosition(
+            insertAfter,
+            desktopBounds,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        shellContext_ = context;
+        DebugRectangle(L"Desktop refreshed monitor screen rect", desktopScreenBounds);
+        DesktopPresentationDebugLog::LogWindowState(
+            L"Desktop monitor refresh FINAL",
+            window.GetHwnd());
+        return true;
+    }
+    catch (...)
+    {
+        DebugCurrentException(L"Desktop monitor refresh");
+        return false;
+    }
 }
 
 NativeWindowRestoreResult DesktopPresentation::ForceRestoreFloating(

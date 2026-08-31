@@ -4,7 +4,8 @@
 #include <utility>
 
 CharacterRuntime::CharacterRuntime(CharacterExpression defaultExpression)
-    : expression_(defaultExpression)
+    : expression_(defaultExpression),
+      activityStartedAt_(Clock::now())
 {
     if (!IsKnownExpression(defaultExpression))
     {
@@ -26,8 +27,12 @@ void CharacterRuntime::SetExpressionChangedCallback(ExpressionChangedCallback ca
 void CharacterRuntime::OnUserMessageStarted()
 {
     EnsureRunning();
+    const Clock::time_point now = Clock::now();
     CancelPendingTransition();
-    TransitionTo(CharacterActivityState::Thinking, CharacterExpression::Thinking);
+    TransitionTo(
+        CharacterActivityState::Thinking,
+        CharacterExpression::Thinking,
+        now);
 }
 
 void CharacterRuntime::OnAssistantReplyCompleted(CharacterExpression expression)
@@ -40,23 +45,18 @@ void CharacterRuntime::OnAssistantReplyCompleted(CharacterExpression expression)
             "Assistant reactions support Idle, Smile, Happy, Shy, or Surprised.");
     }
 
+    const Clock::time_point now = Clock::now();
     CancelPendingTransition();
-
-    if (expression == CharacterExpression::Idle)
-    {
-        TransitionTo(CharacterActivityState::Idle, CharacterExpression::Idle);
-        return;
-    }
-
-    TransitionTo(CharacterActivityState::Reacting, expression);
-    pendingIdleDeadline_ = Clock::now() + ReactionDuration;
+    TransitionTo(CharacterActivityState::Reacting, expression, now);
+    pendingIdleDeadline_ = now + ReactionDuration;
 }
 
 void CharacterRuntime::OnAssistantReplyFailed()
 {
     EnsureRunning();
+    const Clock::time_point now = Clock::now();
     CancelPendingTransition();
-    TransitionTo(CharacterActivityState::Idle, CharacterExpression::Idle);
+    TransitionTo(CharacterActivityState::Idle, CharacterExpression::Idle, now);
 }
 
 void CharacterRuntime::SetExpressionForDebug(CharacterExpression expression)
@@ -68,8 +68,9 @@ void CharacterRuntime::SetExpressionForDebug(CharacterExpression expression)
         throw std::invalid_argument("Debug expression must be a known CharacterExpression value.");
     }
 
+    const Clock::time_point now = Clock::now();
     CancelPendingTransition();
-    TransitionTo(CharacterActivityState::Idle, expression);
+    TransitionTo(CharacterActivityState::Idle, expression, now);
 }
 
 void CharacterRuntime::Tick(Clock::time_point now)
@@ -82,7 +83,7 @@ void CharacterRuntime::Tick(Clock::time_point now)
     }
 
     CancelPendingTransition();
-    TransitionTo(CharacterActivityState::Idle, CharacterExpression::Idle);
+    TransitionTo(CharacterActivityState::Idle, CharacterExpression::Idle, now);
 }
 
 void CharacterRuntime::Shutdown() noexcept
@@ -105,6 +106,14 @@ CharacterActivityState CharacterRuntime::GetActivityState() const noexcept
 CharacterExpression CharacterRuntime::GetExpression() const noexcept
 {
     return expression_;
+}
+
+CharacterRuntime::Clock::duration CharacterRuntime::GetActivityElapsed(
+    Clock::time_point now) const noexcept
+{
+    return now >= activityStartedAt_
+        ? now - activityStartedAt_
+        : Clock::duration::zero();
 }
 
 bool CharacterRuntime::IsKnownExpression(CharacterExpression expression) noexcept
@@ -155,11 +164,13 @@ void CharacterRuntime::CancelPendingTransition() noexcept
 
 void CharacterRuntime::TransitionTo(
     CharacterActivityState activityState,
-    CharacterExpression expression)
+    CharacterExpression expression,
+    Clock::time_point now)
 {
     const bool expressionChanged = expression_ != expression;
     activityState_ = activityState;
     expression_ = expression;
+    activityStartedAt_ = now;
 
     if (expressionChanged && expressionChangedCallback_)
     {

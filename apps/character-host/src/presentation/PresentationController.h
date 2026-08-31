@@ -4,6 +4,8 @@
 #include "presentation/DesktopPresentation.h"
 #include "presentation/FloatingPresentation.h"
 
+#include <string>
+
 enum class CharacterPresentationMode
 {
     Floating,
@@ -15,12 +17,15 @@ class PresentationController final
 public:
     PresentationController(unsigned int widthDip, unsigned int heightDip);
 
+    void SetDesktopTargetMonitorDevice(std::wstring targetMonitorDevice);
     [[nodiscard]] CharacterWindowCreateOptions GetInitialWindowOptions() const noexcept;
     void EnterInitial(CharacterWindow& window);
     [[nodiscard]] bool EnterDesktop(CharacterWindow& window) noexcept;
     void Exit(CharacterWindow& window) noexcept;
     [[nodiscard]] bool Toggle(CharacterWindow& window) noexcept;
     [[nodiscard]] bool ForceRestoreFloating(CharacterWindow& window) noexcept;
+    [[nodiscard]] bool RefreshDesktopTargetMonitor(CharacterWindow& window) noexcept;
+    [[nodiscard]] bool RefreshFloatingPlacement(CharacterWindow& window) noexcept;
 
     [[nodiscard]] CharacterPresentationMode GetMode() const noexcept;
     [[nodiscard]] bool IsDesktopActive() const noexcept;

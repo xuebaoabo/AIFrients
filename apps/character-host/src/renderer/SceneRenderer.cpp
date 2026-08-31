@@ -3,7 +3,9 @@
 #include <d2d1helper.h>
 
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
+#include <new>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
@@ -17,9 +19,9 @@ constexpr float SceneHeight = 1600.0f;
 constexpr unsigned int SceneWidthPixels = 2560;
 constexpr unsigned int SceneHeightPixels = 1600;
 constexpr wchar_t BackgroundRelativePath[] =
-    L"assets/scenes/bedroom_night/background.png";
+    L"assets/scenes/companion_space_v1/background.png";
 constexpr wchar_t ForegroundRelativePath[] =
-    L"assets/scenes/bedroom_night/foreground.png";
+    L"assets/scenes/companion_space_v1/foreground.png";
 
 void LogSceneAssetIssue(const char* message) noexcept
 {
@@ -41,49 +43,90 @@ SceneRenderer::~SceneRenderer()
     Shutdown();
 }
 
-void SceneRenderer::LoadAssets(const std::filesystem::path& assetRoot) noexcept
+void SceneRenderer::LoadAssets(const std::filesystem::path& assetRoot)
 {
     Shutdown();
 
+    const std::filesystem::path backgroundPath = assetRoot / BackgroundRelativePath;
     try
     {
-        const std::filesystem::path backgroundPath = assetRoot / BackgroundRelativePath;
-        const std::filesystem::path foregroundPath = assetRoot / ForegroundRelativePath;
-        if (!std::filesystem::exists(backgroundPath)
-            || !std::filesystem::exists(foregroundPath))
+        if (!std::filesystem::exists(backgroundPath))
         {
             LogSceneAssetIssue(
-                "Bedroom scene assets are unavailable; Desktop will render the character without scene images.");
-            return;
+                "Companion scene background is unavailable; Desktop will render the character on a transparent surface.");
         }
-
-        ComPtr<ID2D1Bitmap1> backgroundBitmap =
-            characterRenderer_.LoadBitmap(backgroundPath);
-        ComPtr<ID2D1Bitmap1> foregroundBitmap =
-            characterRenderer_.LoadBitmap(foregroundPath);
-        ValidateBitmapSize(*backgroundBitmap.Get(), "background.png");
-        ValidateBitmapSize(*foregroundBitmap.Get(), "foreground.png");
-
-        backgroundBitmap_ = std::move(backgroundBitmap);
-        foregroundBitmap_ = std::move(foregroundBitmap);
+        else
+        {
+            ComPtr<ID2D1Bitmap1> backgroundBitmap =
+                characterRenderer_.LoadBitmap(backgroundPath);
+            ValidateBitmapGeometry(*backgroundBitmap.Get(), "background.png");
+            backgroundBitmap_ = std::move(backgroundBitmap);
+        }
+    }
+    catch (const GraphicsDeviceLostError&)
+    {
+        throw;
+    }
+    catch (const std::bad_alloc&)
+    {
+        throw;
     }
     catch (const std::exception& exception)
     {
         OutputDebugStringA(
-            "Bedroom scene assets could not be loaded; Desktop will render the character without scene images: ");
+            "Companion scene background could not be loaded; Desktop will render the character on a transparent surface: ");
         OutputDebugStringA(exception.what());
         OutputDebugStringA("\n");
-        Shutdown();
+        backgroundBitmap_.Reset();
     }
     catch (...)
     {
         LogSceneAssetIssue(
-            "Bedroom scene assets could not be loaded; Desktop will render the character without scene images due to an unknown error.");
-        Shutdown();
+            "Companion scene background could not be loaded due to an unknown error; Desktop will render the character on a transparent surface.");
+        backgroundBitmap_.Reset();
+    }
+
+    const std::filesystem::path foregroundPath = assetRoot / ForegroundRelativePath;
+    try
+    {
+        if (std::filesystem::exists(foregroundPath))
+        {
+            ComPtr<ID2D1Bitmap1> foregroundBitmap =
+                characterRenderer_.LoadBitmap(foregroundPath);
+            ValidateBitmapGeometry(*foregroundBitmap.Get(), "foreground.png");
+            foregroundBitmap_ = std::move(foregroundBitmap);
+        }
+    }
+    catch (const GraphicsDeviceLostError&)
+    {
+        throw;
+    }
+    catch (const std::bad_alloc&)
+    {
+        throw;
+    }
+    catch (const std::exception& exception)
+    {
+        OutputDebugStringA(
+            "Optional companion scene foreground could not be loaded and will be omitted: ");
+        OutputDebugStringA(exception.what());
+        OutputDebugStringA("\n");
+        foregroundBitmap_.Reset();
+    }
+    catch (...)
+    {
+        LogSceneAssetIssue(
+            "Optional companion scene foreground could not be loaded and will be omitted due to an unknown error.");
+        foregroundBitmap_.Reset();
     }
 }
 
 void SceneRenderer::Render()
+{
+    Render(CharacterMotionTransform{});
+}
+
+void SceneRenderer::Render(const CharacterMotionTransform& motionTransform)
 {
     const SceneTransform transform = CalculateSceneTransform();
     const D2D1_RECT_F sceneDestination = TransformSceneRectangle(
@@ -96,7 +139,8 @@ void SceneRenderer::Render()
         TransformCharacterPlacement(transform, tuningConfig_.character.placement);
 
     characterRenderer_.RenderContent(
-        [this, &sceneDestination, &characterPlacement](ID2D1DeviceContext& deviceContext)
+        [this, &sceneDestination, &characterPlacement, &motionTransform](
+            ID2D1DeviceContext& deviceContext)
         {
             if (backgroundBitmap_ != nullptr)
             {
@@ -107,7 +151,10 @@ void SceneRenderer::Render()
                     D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
             }
 
-            characterRenderer_.DrawCharacter(deviceContext, characterPlacement);
+            characterRenderer_.DrawCharacter(
+                deviceContext,
+                characterPlacement,
+                motionTransform);
 
             if (foregroundBitmap_ != nullptr)
             {
@@ -170,20 +217,31 @@ CharacterRenderPlacement SceneRenderer::TransformCharacterPlacement(
         placement.scale * transform.scale};
 }
 
-void SceneRenderer::ValidateBitmapSize(
+void SceneRenderer::ValidateBitmapGeometry(
     ID2D1Bitmap1& bitmap,
     const char* assetName)
 {
     const D2D1_SIZE_U bitmapSize = bitmap.GetPixelSize();
-    if (bitmapSize.width == SceneWidthPixels
-        && bitmapSize.height == SceneHeightPixels)
+    if (bitmapSize.width == 0 || bitmapSize.height == 0)
+    {
+        throw std::invalid_argument("Scene bitmaps must have non-zero dimensions.");
+    }
+
+    constexpr double MaximumAspectRatioError = 0.01;
+    const double actualAspectRatio =
+        static_cast<double>(bitmapSize.width) / static_cast<double>(bitmapSize.height);
+    const double expectedAspectRatio =
+        static_cast<double>(SceneWidthPixels) / static_cast<double>(SceneHeightPixels);
+    const double relativeError =
+        std::abs(actualAspectRatio - expectedAspectRatio) / expectedAspectRatio;
+    if (relativeError <= MaximumAspectRatioError)
     {
         return;
     }
 
     std::ostringstream message;
-    message << assetName << " must be " << SceneWidthPixels << " x "
-            << SceneHeightPixels << " pixels, but is " << bitmapSize.width
-            << " x " << bitmapSize.height << ".";
+    message << assetName << " must use the logical " << SceneWidthPixels << " x "
+            << SceneHeightPixels << " scene aspect ratio within one percent, but is "
+            << bitmapSize.width << " x " << bitmapSize.height << ".";
     throw std::invalid_argument(message.str());
 }

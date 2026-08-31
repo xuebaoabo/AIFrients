@@ -16,6 +16,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/character/CharacterDefinition.cpp
     src/character/CharacterDefinition.h
     src/character/CharacterExpression.h
+    src/character/CharacterMotion.cpp
+    src/character/CharacterMotion.h
     src/character/CharacterRuntime.cpp
     src/character/CharacterRuntime.h
     src/character/XiaomianPrompt.cpp
@@ -28,8 +30,12 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/CharacterTuningWindow.h
     src/platform/windows/DesktopPresentationDebugLog.cpp
     src/platform/windows/DesktopPresentationDebugLog.h
+    src/platform/windows/DisplayMonitorInfo.cpp
+    src/platform/windows/DisplayMonitorInfo.h
     src/platform/windows/DesktopShellAdapter.cpp
     src/platform/windows/DesktopShellAdapter.h
+    src/platform/windows/TrayIcon.cpp
+    src/platform/windows/TrayIcon.h
     src/presentation/CharacterPresentation.h
     src/presentation/DesktopPresentation.cpp
     src/presentation/DesktopPresentation.h

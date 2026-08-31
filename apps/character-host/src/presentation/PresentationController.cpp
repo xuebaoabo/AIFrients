@@ -6,6 +6,7 @@
 
 #include <exception>
 #include <string>
+#include <utility>
 
 namespace
 {
@@ -51,6 +52,13 @@ PresentationController::PresentationController(
     unsigned int heightDip)
     : floatingPresentation_(widthDip, heightDip)
 {
+}
+
+void PresentationController::SetDesktopTargetMonitorDevice(
+    std::wstring targetMonitorDevice)
+{
+    floatingPresentation_.SetDefaultMonitorDevice(targetMonitorDevice);
+    desktopPresentation_.SetTargetMonitorDevice(std::move(targetMonitorDevice));
 }
 
 CharacterWindowCreateOptions PresentationController::GetInitialWindowOptions() const noexcept
@@ -165,23 +173,18 @@ bool PresentationController::ForceRestoreFloating(CharacterWindow& window) noexc
     const NativeWindowRestoreResult savedStateResult =
         desktopPresentation_.ForceRestoreFloating(window);
 
-    bool restored = savedStateResult == NativeWindowRestoreResult::Restored;
+    bool restored = false;
     try
     {
-        if (restored)
-        {
-            window.SetVisible(true);
-            floatingPresentation_.RestorePointerDrag(window);
-        }
-        else
+        if (savedStateResult != NativeWindowRestoreResult::Restored)
         {
             DesktopPresentationDebugLog::Write(
                 savedStateResult == NativeWindowRestoreResult::NoSavedState
                     ? L"ForceRestoreFloating: no saved state; applying standard Floating fallback."
                     : L"ForceRestoreFloating: saved-state restore was incomplete; applying standard Floating fallback.");
-            floatingPresentation_.ForceRestore(window);
-            restored = true;
         }
+        floatingPresentation_.ForceRestore(window);
+        restored = true;
     }
     catch (...)
     {
@@ -195,6 +198,50 @@ bool PresentationController::ForceRestoreFloating(CharacterWindow& window) noexc
         L"ForceRestoreFloating FINAL",
         window.GetHwnd());
     return restored;
+}
+
+bool PresentationController::RefreshDesktopTargetMonitor(
+    CharacterWindow& window) noexcept
+{
+    if (!desktopPresentation_.IsActive())
+    {
+        return true;
+    }
+
+    if (desktopPresentation_.RefreshTargetMonitor(window))
+    {
+        mode_ = CharacterPresentationMode::Desktop;
+        return true;
+    }
+
+    DesktopPresentationDebugLog::Write(
+        L"Desktop target monitor refresh failed; rebuilding Desktop presentation from a valid Floating state.");
+    if (!ForceRestoreFloating(window))
+    {
+        return false;
+    }
+    return SwitchToDesktop(window);
+}
+
+bool PresentationController::RefreshFloatingPlacement(
+    CharacterWindow& window) noexcept
+{
+    if (desktopPresentation_.IsActive())
+    {
+        return true;
+    }
+
+    try
+    {
+        floatingPresentation_.Restore(window);
+        mode_ = CharacterPresentationMode::Floating;
+        return true;
+    }
+    catch (...)
+    {
+        DebugTransitionFailure(L"RefreshFloatingPlacement");
+        return false;
+    }
 }
 
 CharacterPresentationMode PresentationController::GetMode() const noexcept
@@ -230,11 +277,19 @@ bool PresentationController::SwitchToFloating(CharacterWindow& window) noexcept
     if (!desktopPresentation_.ExitToFloating(window))
     {
         DesktopPresentationDebugLog::Write(
-            L"SwitchToFloating did not commit: Desktop restore was incomplete.");
-        return false;
+            L"SwitchToFloating restore was incomplete; applying forced Floating fallback.");
+        return ForceRestoreFloating(window);
     }
 
-    floatingPresentation_.RestorePointerDrag(window);
-    mode_ = CharacterPresentationMode::Floating;
-    return true;
+    try
+    {
+        floatingPresentation_.Restore(window);
+        mode_ = CharacterPresentationMode::Floating;
+        return true;
+    }
+    catch (...)
+    {
+        DebugTransitionFailure(L"SwitchToFloating Floating invariant");
+        return ForceRestoreFloating(window);
+    }
 }

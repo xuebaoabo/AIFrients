@@ -7,6 +7,7 @@
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/CharacterTuningWindow.h"
+#include "platform/windows/TrayIcon.h"
 #include "presentation/PresentationController.h"
 #include "renderer/CharacterRenderer.h"
 #include "renderer/SceneRenderer.h"
@@ -32,14 +33,21 @@ private:
     void RegisterGlobalHotKeys() noexcept;
     void UnregisterGlobalHotKeys() noexcept;
     void HandleGlobalHotKey(int hotKeyId) noexcept;
+    void HandleTrayIconCommand(TrayIconCommand command) noexcept;
+    void ShowFloatingPresentation() noexcept;
+    void ShowDesktopPresentation() noexcept;
+    void TogglePresentation() noexcept;
     void HandleWindowKeyDown(unsigned int virtualKey) noexcept;
     void HandleDebugExpressionRequest(CharacterExpression expression) noexcept;
     void HandleUserMessageStarted() noexcept;
     void HandleAssistantReplyCompleted(CharacterExpression expression) noexcept;
     void HandleRuntimeTick() noexcept;
+    void HandleAnimationTick() noexcept;
     void HandleRuntimeExpressionChanged(CharacterExpression expression);
     void HandleTuningPlacementChanged(
         const CharacterPlacementTuning& placement) noexcept;
+    void HandleDesktopChanged(const DesktopRuntimeConfig& desktop) noexcept;
+    void HandleMotionChanged(const MotionRuntimeConfig& motion) noexcept;
     void HandlePreviewExpression(CharacterExpression expression) noexcept;
     void HandleDialogueChanged(const DialogueRuntimeConfig& dialogue) noexcept;
     void HandleVoiceChanged(const VoiceRuntimeConfig& voice) noexcept;
@@ -51,7 +59,13 @@ private:
     void ReloadCharacterTuning() noexcept;
     void ResetCharacterTuning() noexcept;
     void HandleWindowResize(unsigned int widthPx, unsigned int heightPx) noexcept;
+    void HandleDisplayChanged() noexcept;
+    [[nodiscard]] bool BeginPresentationTransition() noexcept;
+    void CompletePresentationTransition() noexcept;
     void RenderCurrentPresentation();
+    void RenderCurrentPresentation(CharacterRuntime::Clock::time_point now);
+    void RenderCurrentPresentationCore(CharacterRuntime::Clock::time_point now);
+    void RecreateRendererResources(CharacterRuntime::Clock::time_point now);
     void HandleCallbackFailure() noexcept;
     [[nodiscard]] TtsWorkerStartOptions CreateTtsStartOptions(
         const VoiceRuntimeConfig& voice) const;
@@ -63,6 +77,7 @@ private:
     std::filesystem::path legacyCharacterConfigPath_;
     PresentationController presentationController_;
     CharacterWindow characterWindow_;
+    TrayIcon trayIcon_;
     ChatWindow chatWindow_;
     CharacterTuningWindow tuningWindow_;
     CharacterRenderer renderer_;
@@ -78,4 +93,5 @@ private:
     bool chatToggleHotKeyRegistered_ = false;
     bool tuningToggleHotKeyRegistered_ = false;
     bool presentationTransitionInProgress_ = false;
+    bool rendererRecoveryInProgress_ = false;
 };

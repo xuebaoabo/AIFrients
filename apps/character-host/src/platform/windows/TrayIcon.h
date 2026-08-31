@@ -1,0 +1,44 @@
+#pragma once
+
+#include <Windows.h>
+
+#include <functional>
+
+enum class TrayIconCommand
+{
+    Floating,
+    Desktop,
+    Exit
+};
+
+class TrayIcon final
+{
+public:
+    using CommandCallback = std::function<void(TrayIconCommand command)>;
+
+    TrayIcon() = default;
+    ~TrayIcon();
+
+    TrayIcon(const TrayIcon&) = delete;
+    TrayIcon& operator=(const TrayIcon&) = delete;
+
+    void Create(HINSTANCE instance, CommandCallback commandCallback);
+    void Destroy() noexcept;
+
+private:
+    static LRESULT CALLBACK WindowProcedure(
+        HWND windowHandle,
+        UINT message,
+        WPARAM wParam,
+        LPARAM lParam);
+    LRESULT HandleMessage(UINT message, WPARAM wParam, LPARAM lParam);
+    void AddIcon(bool throwOnFailure);
+    void ShowContextMenu() noexcept;
+
+    HINSTANCE instance_ = nullptr;
+    HWND windowHandle_ = nullptr;
+    CommandCallback commandCallback_;
+    UINT taskbarCreatedMessage_ = 0;
+    bool windowClassRegistered_ = false;
+    bool iconAdded_ = false;
+};

@@ -1,5 +1,7 @@
 #include "platform/windows/CharacterTuningWindow.h"
 
+#include "platform/windows/DisplayMonitorInfo.h"
+
 #include <CommCtrl.h>
 
 #include <algorithm>
@@ -11,6 +13,7 @@
 #include <initializer_list>
 #include <limits>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <system_error>
 #include <utility>
@@ -33,6 +36,10 @@ constexpr int HappyButtonId = 204;
 constexpr int ShyButtonId = 205;
 constexpr int SurprisedButtonId = 206;
 constexpr int ResumeRuntimeButtonId = 207;
+constexpr int TargetMonitorComboId = 301;
+constexpr int MotionEditFirstId = 310;
+constexpr int MotionEditCount = 11;
+constexpr int MotionEditLastId = MotionEditFirstId + MotionEditCount - 1;
 constexpr int DialogueModelComboId = 401;
 constexpr int RefreshOllamaButtonId = 402;
 constexpr int TtsEnabledCheckId = 501;
@@ -121,7 +128,10 @@ HWND CreateControl(
 void SetFloatText(HWND edit, float value, int decimals) noexcept
 {
     wchar_t text[64]{};
-    std::swprintf(text, std::size(text), decimals == 2 ? L"%.2f" : L"%.0f", value);
+    const wchar_t* format = decimals == 3
+        ? L"%.3f"
+        : (decimals == 2 ? L"%.2f" : L"%.0f");
+    std::swprintf(text, std::size(text), format, value);
     SetWindowTextW(edit, text);
 }
 
@@ -286,7 +296,7 @@ void CharacterTuningWindow::Create(
     windowClassRegistered_ = true;
 
     windowHandle_ = CreateWindowExW(
-        WS_EX_TOOLWINDOW, WindowClassName, WindowTitle,
+        WS_EX_APPWINDOW, WindowClassName, WindowTitle,
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME,
         CW_USEDEFAULT, CW_USEDEFAULT, 1, 1,
         nullptr, nullptr, instance_, this);
@@ -304,6 +314,8 @@ void CharacterTuningWindow::Create(
 void CharacterTuningWindow::Destroy() noexcept
 {
     placementChangedCallback_ = {};
+    desktopChangedCallback_ = {};
+    motionChangedCallback_ = {};
     previewCallback_ = {};
     dialogueChangedCallback_ = {};
     voiceChangedCallback_ = {};
@@ -326,6 +338,11 @@ void CharacterTuningWindow::Destroy() noexcept
     scaleLabel_ = scaleSlider_ = scaleEdit_ = previewGroup_ = nullptr;
     idleButton_ = thinkingButton_ = smileButton_ = happyButton_ = nullptr;
     shyButton_ = surprisedButton_ = resumeRuntimeButton_ = nullptr;
+    desktopGroup_ = targetMonitorLabel_ = targetMonitorCombo_ = nullptr;
+    motionGroup_ = nullptr;
+    motionActivityGroups_.fill(nullptr);
+    motionLabels_.fill(nullptr);
+    motionEdits_.fill(nullptr);
     dialogueProviderLabel_ = dialogueProviderValue_ = nullptr;
     dialogueEndpointLabel_ = dialogueEndpointValue_ = nullptr;
     dialogueModelLabel_ = dialogueModelCombo_ = refreshOllamaButton_ = nullptr;
@@ -365,6 +382,7 @@ void CharacterTuningWindow::Destroy() noexcept
     saveButton_ = reloadButton_ = resetButton_ = nullptr;
     controlFont_ = nullptr;
     dialogueModels_.clear();
+    desktopMonitorDevices_.clear();
     ttsModels_.clear();
     if (windowClassRegistered_ && instance_ != nullptr)
     {
@@ -383,6 +401,7 @@ void CharacterTuningWindow::Show() noexcept
 {
     if (windowHandle_ != nullptr)
     {
+        PopulateDesktopMonitors();
         ShowWindow(windowHandle_, SW_SHOWNORMAL);
         SetForegroundWindow(windowHandle_);
     }
@@ -469,6 +488,8 @@ void CharacterTuningWindow::SetPlaybackCapabilities(
 #define SET_CALLBACK(name, member, type) \
     void CharacterTuningWindow::name(type callback) noexcept { member = std::move(callback); }
 SET_CALLBACK(SetPlacementChangedCallback, placementChangedCallback_, PlacementChangedCallback)
+SET_CALLBACK(SetDesktopChangedCallback, desktopChangedCallback_, DesktopChangedCallback)
+SET_CALLBACK(SetMotionChangedCallback, motionChangedCallback_, MotionChangedCallback)
 SET_CALLBACK(SetPreviewCallback, previewCallback_, PreviewCallback)
 SET_CALLBACK(SetDialogueChangedCallback, dialogueChangedCallback_, DialogueChangedCallback)
 SET_CALLBACK(SetVoiceChangedCallback, voiceChangedCallback_, VoiceChangedCallback)
@@ -575,6 +596,9 @@ LRESULT CharacterTuningWindow::HandleMessage(
     case WM_HSCROLL:
         HandleSliderChanged(reinterpret_cast<HWND>(lParam));
         return 0;
+    case WM_DISPLAYCHANGE:
+        PopulateDesktopMonitors();
+        return 0;
     case WM_COMMAND:
     {
         const int id = LOWORD(wParam);
@@ -603,6 +627,22 @@ LRESULT CharacterTuningWindow::HandleMessage(
                 if (dialogueChangedCallback_)
                 {
                     dialogueChangedCallback_(config_.dialogue);
+                }
+            }
+            return 0;
+        }
+        if (id == TargetMonitorComboId && notification == CBN_SELCHANGE)
+        {
+            const int index = static_cast<int>(SendMessageW(
+                targetMonitorCombo_, CB_GETCURSEL, 0, 0));
+            if (!updatingControls_ && index >= 0
+                && static_cast<std::size_t>(index) < desktopMonitorDevices_.size())
+            {
+                config_.desktop.targetMonitorDevice =
+                    desktopMonitorDevices_[static_cast<std::size_t>(index)];
+                if (desktopChangedCallback_)
+                {
+                    desktopChangedCallback_(config_.desktop);
                 }
             }
             return 0;
@@ -730,6 +770,39 @@ void CharacterTuningWindow::CreateControls()
     shyButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"害羞", BS_PUSHBUTTON | WS_TABSTOP, ShyButtonId);
     surprisedButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"惊讶", BS_PUSHBUTTON | WS_TABSTOP, SurprisedButtonId);
     resumeRuntimeButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"恢复自动状态", BS_PUSHBUTTON | WS_TABSTOP, ResumeRuntimeButtonId);
+
+    desktopGroup_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"Desktop", BS_GROUPBOX, 0);
+    targetMonitorLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"Target Monitor", SS_LEFT, 0);
+    targetMonitorCombo_ = CreateControl(
+        instance_, windowHandle_, 0, L"COMBOBOX", L"",
+        CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP,
+        TargetMonitorComboId);
+
+    motionGroup_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"Motion", BS_GROUPBOX, 0);
+    const std::array<const wchar_t*, 3> motionActivityNames{
+        L"Idle", L"Thinking", L"Reacting"};
+    for (std::size_t index = 0; index < motionActivityGroups_.size(); ++index)
+    {
+        motionActivityGroups_[index] = CreateControl(
+            instance_, windowHandle_, 0, L"BUTTON",
+            motionActivityNames[index], BS_GROUPBOX, 0);
+    }
+    const std::array<const wchar_t*, MotionEditCount> motionLabels{
+        L"Horizontal (%)", L"Vertical (%)", L"Scale (%)", L"Period (s)",
+        L"Horizontal (%)", L"Vertical (%)", L"Scale (%)", L"Period (s)",
+        L"Lift (%)", L"Scale (%)", L"Duration (s)"};
+    for (std::size_t index = 0; index < motionLabels_.size(); ++index)
+    {
+        motionLabels_[index] = CreateControl(
+            instance_, windowHandle_, 0, L"STATIC", motionLabels[index], SS_LEFT, 0);
+        motionEdits_[index] = CreateControl(
+            instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+            ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP,
+            MotionEditFirstId + static_cast<int>(index));
+    }
 
     dialogueProviderLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"对话引擎：", SS_LEFT, 0);
     dialogueProviderValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Ollama", SS_LEFT, 0);
@@ -972,6 +1045,57 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
     MoveWindow(resumeRuntimeButton_, innerLeft,
         previewTop + Dip(25, dpi) + (buttonHeight + gap) * 2,
         innerWidth, buttonHeight, TRUE);
+    const int desktopTop = previewTop + Dip(155, dpi) + gap;
+    MoveWindow(desktopGroup_, left, desktopTop, pageWidth, Dip(75, dpi), TRUE);
+    const int desktopInnerTop = desktopTop + Dip(25, dpi);
+    const int desktopLabelWidth = Dip(110, dpi);
+    MoveWindow(targetMonitorLabel_, innerLeft, desktopInnerTop + Dip(5, dpi),
+        desktopLabelWidth, row, TRUE);
+    MoveWindow(targetMonitorCombo_, innerLeft + desktopLabelWidth,
+        desktopInnerTop, innerWidth - desktopLabelWidth, Dip(220, dpi), TRUE);
+    const int motionTop = desktopTop + Dip(75, dpi) + gap;
+    const int motionHeight = Dip(205, dpi);
+    MoveWindow(motionGroup_, left, motionTop, pageWidth, motionHeight, TRUE);
+    const int motionInnerLeft = left + Dip(14, dpi);
+    const int motionInnerTop = motionTop + Dip(23, dpi);
+    const int motionInnerWidth = pageWidth - Dip(28, dpi);
+    const int motionColumnWidth = (motionInnerWidth - gap * 2) / 3;
+    const int motionLabelWidth = Dip(105, dpi);
+    const int motionEditWidth = Dip(70, dpi);
+    const std::array<int, 3> motionStarts{0, 4, 8};
+    const std::array<int, 3> motionCounts{4, 4, 3};
+    for (std::size_t column = 0; column < motionActivityGroups_.size(); ++column)
+    {
+        const int columnLeft =
+            motionInnerLeft + static_cast<int>(column) * (motionColumnWidth + gap);
+        MoveWindow(
+            motionActivityGroups_[column],
+            columnLeft,
+            motionInnerTop,
+            motionColumnWidth,
+            motionHeight - Dip(36, dpi),
+            TRUE);
+        for (int rowIndex = 0; rowIndex < motionCounts[column]; ++rowIndex)
+        {
+            const int itemIndex = motionStarts[column] + rowIndex;
+            const int itemTop = motionInnerTop + Dip(25, dpi)
+                + rowIndex * (row + gap);
+            MoveWindow(
+                motionLabels_[static_cast<std::size_t>(itemIndex)],
+                columnLeft + Dip(12, dpi),
+                itemTop + Dip(5, dpi),
+                motionLabelWidth,
+                row,
+                TRUE);
+            MoveWindow(
+                motionEdits_[static_cast<std::size_t>(itemIndex)],
+                columnLeft + motionColumnWidth - Dip(12, dpi) - motionEditWidth,
+                itemTop + Dip(2, dpi),
+                motionEditWidth,
+                row - Dip(3, dpi),
+                TRUE);
+        }
+    }
 
     const int fieldLabel = Dip(145, dpi);
     const int fieldLeft = left + fieldLabel;
@@ -1232,6 +1356,8 @@ void CharacterTuningWindow::UpdateControlsFromConfig() noexcept
     SetFloatText(positionXEdit_, placement.x, 2);
     SetFloatText(positionYEdit_, placement.y, 2);
     SetFloatText(scaleEdit_, placement.scale, 2);
+    PopulateDesktopMonitors();
+    UpdateMotionTuningControls();
     SetWindowTextW(dialogueProviderValue_, config_.dialogue.provider.c_str());
     SetWindowTextW(dialogueEndpointValue_, config_.dialogue.endpoint.c_str());
     PopulateDialogueModels(dialogueModels_);
@@ -1257,7 +1383,21 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
     ShowControls({placementGroup_, positionXLabel_, positionXSlider_, positionXEdit_,
         positionYLabel_, positionYSlider_, positionYEdit_, scaleLabel_, scaleSlider_,
         scaleEdit_, previewGroup_, idleButton_, thinkingButton_, smileButton_, happyButton_,
-        shyButton_, surprisedButton_, resumeRuntimeButton_}, selected == 0);
+        shyButton_, surprisedButton_, resumeRuntimeButton_, desktopGroup_,
+        targetMonitorLabel_, targetMonitorCombo_}, selected == 0);
+    ShowWindow(motionGroup_, selected == 0 ? SW_SHOWNA : SW_HIDE);
+    for (HWND control : motionActivityGroups_)
+    {
+        ShowWindow(control, selected == 0 ? SW_SHOWNA : SW_HIDE);
+    }
+    for (HWND control : motionLabels_)
+    {
+        ShowWindow(control, selected == 0 ? SW_SHOWNA : SW_HIDE);
+    }
+    for (HWND control : motionEdits_)
+    {
+        ShowWindow(control, selected == 0 ? SW_SHOWNA : SW_HIDE);
+    }
     ShowControls({dialogueProviderLabel_, dialogueProviderValue_, dialogueEndpointLabel_,
         dialogueEndpointValue_, dialogueModelLabel_, dialogueModelCombo_, refreshOllamaButton_,
         dialogueStatusLabel_, dialogueStatusValue_, dialogueEffectiveLabel_,
@@ -1289,6 +1429,73 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
         subtalkerTemperatureLabel_, subtalkerTemperatureEdit_, subtalkerTemperatureHelp_,
         subtalkerTopKLabel_, subtalkerTopKEdit_, subtalkerTopKHelp_,
         subtalkerTopPLabel_, subtalkerTopPEdit_, subtalkerTopPHelp_}, selected == 2);
+}
+
+void CharacterTuningWindow::PopulateDesktopMonitors() noexcept
+{
+    if (targetMonitorCombo_ == nullptr)
+    {
+        return;
+    }
+
+    SendMessageW(targetMonitorCombo_, CB_RESETCONTENT, 0, 0);
+    desktopMonitorDevices_.clear();
+    desktopMonitorDevices_.push_back(L"primary");
+    SendMessageW(
+        targetMonitorCombo_,
+        CB_ADDSTRING,
+        0,
+        reinterpret_cast<LPARAM>(L"Primary Monitor"));
+
+    int selectedIndex = 0;
+    const bool selectPrimary =
+        IsPrimaryMonitorDevice(config_.desktop.targetMonitorDevice);
+    bool configuredMonitorFound = selectPrimary;
+    const std::vector<DisplayMonitorInfo> monitors = EnumerateDisplayMonitorInfo();
+    for (const DisplayMonitorInfo& monitor : monitors)
+    {
+        const int width =
+            monitor.monitorRectangle.right - monitor.monitorRectangle.left;
+        const int height =
+            monitor.monitorRectangle.bottom - monitor.monitorRectangle.top;
+        std::wostringstream displayName;
+        displayName << monitor.deviceName << L" — "
+                    << width << L" × " << height;
+        if (monitor.isPrimary)
+        {
+            displayName << L" — Primary";
+        }
+
+        desktopMonitorDevices_.push_back(monitor.deviceName);
+        SendMessageW(
+            targetMonitorCombo_,
+            CB_ADDSTRING,
+            0,
+            reinterpret_cast<LPARAM>(displayName.str().c_str()));
+        if (!selectPrimary
+            && _wcsicmp(
+                config_.desktop.targetMonitorDevice.c_str(),
+                monitor.deviceName.c_str()) == 0)
+        {
+            selectedIndex = static_cast<int>(desktopMonitorDevices_.size() - 1U);
+            configuredMonitorFound = true;
+        }
+    }
+
+    if (!configuredMonitorFound)
+    {
+        const std::wstring unavailableDisplayName =
+            config_.desktop.targetMonitorDevice + L" — Unavailable";
+        desktopMonitorDevices_.push_back(config_.desktop.targetMonitorDevice);
+        SendMessageW(
+            targetMonitorCombo_,
+            CB_ADDSTRING,
+            0,
+            reinterpret_cast<LPARAM>(unavailableDisplayName.c_str()));
+        selectedIndex = static_cast<int>(desktopMonitorDevices_.size() - 1U);
+    }
+
+    SendMessageW(targetMonitorCombo_, CB_SETCURSEL, selectedIndex, 0);
 }
 
 void CharacterTuningWindow::PopulateDialogueModels(
@@ -1377,6 +1584,22 @@ void CharacterTuningWindow::UpdateVoiceSelectionText() noexcept
         selected = config_.voice.modelDir.filename().wstring();
     }
     SetWindowTextW(ttsSelectedValue_, selected.c_str());
+}
+
+void CharacterTuningWindow::UpdateMotionTuningControls() noexcept
+{
+    const MotionRuntimeConfig& motion = config_.motion;
+    SetFloatText(motionEdits_[0], motion.idle.horizontalAmplitudeRatio * 100.0f, 3);
+    SetFloatText(motionEdits_[1], motion.idle.verticalAmplitudeRatio * 100.0f, 3);
+    SetFloatText(motionEdits_[2], motion.idle.scaleAmplitude * 100.0f, 3);
+    SetFloatText(motionEdits_[3], motion.idle.periodSeconds, 2);
+    SetFloatText(motionEdits_[4], motion.thinking.horizontalAmplitudeRatio * 100.0f, 3);
+    SetFloatText(motionEdits_[5], motion.thinking.verticalAmplitudeRatio * 100.0f, 3);
+    SetFloatText(motionEdits_[6], motion.thinking.scaleAmplitude * 100.0f, 3);
+    SetFloatText(motionEdits_[7], motion.thinking.periodSeconds, 2);
+    SetFloatText(motionEdits_[8], motion.reacting.liftRatio * 100.0f, 3);
+    SetFloatText(motionEdits_[9], motion.reacting.scaleAmplitude * 100.0f, 3);
+    SetFloatText(motionEdits_[10], motion.reacting.durationSeconds, 2);
 }
 
 void CharacterTuningWindow::UpdateVoiceTuningControls() noexcept
@@ -1547,6 +1770,11 @@ void CharacterTuningWindow::HandleEditChanged(int id) noexcept
 {
     if (updatingControls_)
     {
+        return;
+    }
+    if (id >= MotionEditFirstId && id <= MotionEditLastId)
+    {
+        HandleMotionEditChanged(id);
         return;
     }
     if (id == CustomVoiceInstructEditId)
@@ -1818,12 +2046,101 @@ void CharacterTuningWindow::HandleEditChanged(int id) noexcept
     NotifyPlacementChanged();
 }
 
+void CharacterTuningWindow::HandleMotionEditChanged(int id) noexcept
+{
+    const int index = id - MotionEditFirstId;
+    if (index < 0 || index >= MotionEditCount)
+    {
+        return;
+    }
+    float value = 0.0f;
+    if (!TryReadFloat(motionEdits_[static_cast<std::size_t>(index)], value))
+    {
+        return;
+    }
+
+    float minimum = 0.0f;
+    float maximum = 0.0f;
+    bool percentage = true;
+    float* target = nullptr;
+    switch (index)
+    {
+    case 0:
+        maximum = LoopMotionRuntimeConfig::MaximumHorizontalAmplitudeRatio * 100.0f;
+        target = &config_.motion.idle.horizontalAmplitudeRatio;
+        break;
+    case 1:
+        maximum = LoopMotionRuntimeConfig::MaximumVerticalAmplitudeRatio * 100.0f;
+        target = &config_.motion.idle.verticalAmplitudeRatio;
+        break;
+    case 2:
+        maximum = LoopMotionRuntimeConfig::MaximumScaleAmplitude * 100.0f;
+        target = &config_.motion.idle.scaleAmplitude;
+        break;
+    case 3:
+        minimum = LoopMotionRuntimeConfig::MinimumPeriodSeconds;
+        maximum = LoopMotionRuntimeConfig::MaximumPeriodSeconds;
+        percentage = false;
+        target = &config_.motion.idle.periodSeconds;
+        break;
+    case 4:
+        maximum = LoopMotionRuntimeConfig::MaximumHorizontalAmplitudeRatio * 100.0f;
+        target = &config_.motion.thinking.horizontalAmplitudeRatio;
+        break;
+    case 5:
+        maximum = LoopMotionRuntimeConfig::MaximumVerticalAmplitudeRatio * 100.0f;
+        target = &config_.motion.thinking.verticalAmplitudeRatio;
+        break;
+    case 6:
+        maximum = LoopMotionRuntimeConfig::MaximumScaleAmplitude * 100.0f;
+        target = &config_.motion.thinking.scaleAmplitude;
+        break;
+    case 7:
+        minimum = LoopMotionRuntimeConfig::MinimumPeriodSeconds;
+        maximum = LoopMotionRuntimeConfig::MaximumPeriodSeconds;
+        percentage = false;
+        target = &config_.motion.thinking.periodSeconds;
+        break;
+    case 8:
+        maximum = ReactingMotionRuntimeConfig::MaximumLiftRatio * 100.0f;
+        target = &config_.motion.reacting.liftRatio;
+        break;
+    case 9:
+        maximum = ReactingMotionRuntimeConfig::MaximumScaleAmplitude * 100.0f;
+        target = &config_.motion.reacting.scaleAmplitude;
+        break;
+    case 10:
+        minimum = ReactingMotionRuntimeConfig::MinimumDurationSeconds;
+        maximum = ReactingMotionRuntimeConfig::MaximumDurationSeconds;
+        percentage = false;
+        target = &config_.motion.reacting.durationSeconds;
+        break;
+    default:
+        return;
+    }
+    if (value < minimum || value > maximum || target == nullptr)
+    {
+        return;
+    }
+
+    *target = percentage ? value / 100.0f : value;
+    config_.motion.Validate();
+    if (motionChangedCallback_)
+    {
+        motionChangedCallback_(config_.motion);
+    }
+}
+
 void CharacterTuningWindow::RestoreEditValue(int id) noexcept
 {
     updatingControls_ = true;
     if (id == PositionXEditId) SetFloatText(positionXEdit_, config_.character.placement.x, 2);
     else if (id == PositionYEditId) SetFloatText(positionYEdit_, config_.character.placement.y, 2);
     else if (id == ScaleEditId) SetFloatText(scaleEdit_, config_.character.placement.scale, 2);
+    else if (id >= MotionEditFirstId && id <= MotionEditLastId)
+    {
+        UpdateMotionTuningControls();
+    }
     else if (id == VolumeEditId || id == PlaybackRateEditId || id == PitchEditId
         || id == ExpressivenessEditId || id == TemperatureEditId
         || id == TopKEditId || id == TopPEditId
