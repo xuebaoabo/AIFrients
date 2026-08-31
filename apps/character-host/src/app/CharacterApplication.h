@@ -61,11 +61,13 @@ private:
     void HandlePreviewExpression(CharacterExpression expression) noexcept;
     void HandleDialogueChanged(const DialogueRuntimeConfig& dialogue) noexcept;
     void HandleProactiveChanged(const ProactiveRuntimeConfig& proactive) noexcept;
+    void HandleReminderChanged(const ReminderRuntimeConfig& reminder) noexcept;
     void HandleVoiceChanged(const VoiceRuntimeConfig& voice) noexcept;
     void NotifyMeaningfulInteraction() noexcept;
     void HandleProactiveTick() noexcept;
     void HandleProactiveGenerationCompleted(
         ProactiveGenerationResult result) noexcept;
+    void HandleReminderTick() noexcept;
     [[nodiscard]] bool IsProactiveEligible(bool includeAttemptBackoff) noexcept;
     void ResetProactiveDailyStateIfNeeded() noexcept;
     void RefreshOllamaModels() noexcept;

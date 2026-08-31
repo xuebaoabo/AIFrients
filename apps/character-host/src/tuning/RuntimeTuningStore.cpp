@@ -555,6 +555,15 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             Find(*proactive, "quietEndHour"),
             config.proactive.quietEndHour);
     }
+    if (const JsonValue* reminder = Find(root, "reminder"))
+    {
+        if (const JsonValue* voiceEnabled = Find(*reminder, "voiceEnabled");
+            voiceEnabled != nullptr
+            && voiceEnabled->type == JsonValue::Type::Boolean)
+        {
+            config.reminder.voiceEnabled = voiceEnabled->boolean;
+        }
+    }
     if (const JsonValue* voice = Find(root, "voice"))
     {
         if (const JsonValue* enabled = Find(*voice, "enabled");
@@ -829,6 +838,9 @@ bool RuntimeTuningStore::Save(
                << config.proactive.quietStartHour
                << ",\n    \"quietEndHour\": "
                << config.proactive.quietEndHour
+               << "\n  },\n  \"reminder\": {\n"
+               << "    \"voiceEnabled\": "
+               << (config.reminder.voiceEnabled ? "true" : "false")
                << "\n  },\n  \"voice\": {\n    \"enabled\": "
                << (config.voice.enabled ? "true" : "false")
                << ",\n    \"engine\": ";

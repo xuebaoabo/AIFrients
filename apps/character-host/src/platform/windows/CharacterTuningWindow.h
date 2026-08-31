@@ -22,6 +22,7 @@ public:
     using PreviewCallback = std::function<void(CharacterExpression)>;
     using DialogueChangedCallback = std::function<void(const DialogueRuntimeConfig&)>;
     using ProactiveChangedCallback = std::function<void(const ProactiveRuntimeConfig&)>;
+    using ReminderChangedCallback = std::function<void(const ReminderRuntimeConfig&)>;
     using VoiceChangedCallback = std::function<void(const VoiceRuntimeConfig&)>;
     using ActionCallback = std::function<void()>;
 
@@ -55,6 +56,7 @@ public:
     void SetPreviewCallback(PreviewCallback callback) noexcept;
     void SetDialogueChangedCallback(DialogueChangedCallback callback) noexcept;
     void SetProactiveChangedCallback(ProactiveChangedCallback callback) noexcept;
+    void SetReminderChangedCallback(ReminderChangedCallback callback) noexcept;
     void SetVoiceChangedCallback(VoiceChangedCallback callback) noexcept;
     void SetRefreshOllamaCallback(ActionCallback callback) noexcept;
     void SetRefreshTtsCallback(ActionCallback callback) noexcept;
@@ -94,6 +96,7 @@ private:
     void RestoreEditValue(int controlId) noexcept;
     void NotifyPlacementChanged() noexcept;
     void NotifyProactiveChanged() noexcept;
+    void NotifyReminderChanged() noexcept;
     void NotifyVoiceChanged() noexcept;
     void RestoreVerifiedVoiceBaseline() noexcept;
 
@@ -153,6 +156,8 @@ private:
     HWND proactiveQuietStartEdit_ = nullptr;
     HWND proactiveQuietEndLabel_ = nullptr;
     HWND proactiveQuietEndEdit_ = nullptr;
+    HWND reminderGroup_ = nullptr;
+    HWND reminderVoiceEnabledCheck_ = nullptr;
     HWND ttsEnabledCheck_ = nullptr;
     HWND voiceSetupGroup_ = nullptr;
     HWND ttsEngineLabel_ = nullptr;
@@ -252,6 +257,7 @@ private:
     PreviewCallback previewCallback_;
     DialogueChangedCallback dialogueChangedCallback_;
     ProactiveChangedCallback proactiveChangedCallback_;
+    ReminderChangedCallback reminderChangedCallback_;
     VoiceChangedCallback voiceChangedCallback_;
     ActionCallback refreshOllamaCallback_;
     ActionCallback refreshTtsCallback_;

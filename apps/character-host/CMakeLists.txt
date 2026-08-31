@@ -60,6 +60,12 @@ add_executable(AIFriendsCharacterHost WIN32
     src/proactive/ProactiveCompanionService.h
     src/proactive/ProactiveCompanionStateStore.cpp
     src/proactive/ProactiveCompanionStateStore.h
+    src/reminder/ReminderItem.cpp
+    src/reminder/ReminderItem.h
+    src/reminder/ReminderService.cpp
+    src/reminder/ReminderService.h
+    src/reminder/ReminderStore.cpp
+    src/reminder/ReminderStore.h
     src/renderer/CharacterRenderer.cpp
     src/renderer/CharacterRenderer.h
     src/renderer/SceneRenderer.cpp

@@ -3,12 +3,17 @@
 #include "chat/ChatClient.h"
 #include "chat/ConversationHistoryStore.h"
 #include "memory/LongTermMemoryService.h"
+#include "reminder/ReminderItem.h"
+#include "reminder/ReminderService.h"
 
 #include <Windows.h>
 
 #include <cstddef>
+#include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -36,6 +41,7 @@ public:
         AssistantReplyCompletedCallback callback) noexcept;
     void SetHistoryPath(std::filesystem::path path);
     void SetLongTermMemoryPath(std::filesystem::path path);
+    void SetReminderPath(std::filesystem::path path);
     void SetRequestOptions(ChatRequestOptions options);
     [[nodiscard]] ChatRequestOptions GetRequestOptions() const;
     [[nodiscard]] bool SubmitUserMessage(std::wstring message);
@@ -45,6 +51,10 @@ public:
     [[nodiscard]] std::vector<ChatMessage> GetRecentHistory(
         std::size_t maximumMessages) const;
     [[nodiscard]] std::vector<LongTermMemoryItem> GetLongTermMemorySnapshot() const noexcept;
+    [[nodiscard]] std::optional<ReminderItem> GetDueReminder(
+        std::uint64_t nowFileTime) noexcept;
+    [[nodiscard]] bool MarkReminderDelivered(std::uint64_t id) noexcept;
+    [[nodiscard]] bool RecordLocalAssistantMessage(std::wstring text) noexcept;
     [[nodiscard]] bool RecordProactiveAssistantMessage(std::wstring text) noexcept;
 
 private:
@@ -60,6 +70,7 @@ private:
     ChatRequestOptions requestOptions_;
     ConversationHistoryStore historyStore_;
     LongTermMemoryService longTermMemoryService_;
+    std::shared_ptr<ReminderService> reminderService_;
     std::shared_ptr<AsyncState> asyncState_;
     std::vector<ChatMessage> history_;
     DWORD uiThreadId_ = 0;

@@ -43,6 +43,7 @@ ConversationCoordinator::ConversationCoordinator(
     ChatWindow& chatWindow)
     : characterRuntime_(characterRuntime),
       chatWindow_(chatWindow),
+      reminderService_(std::make_shared<ReminderService>()),
       asyncState_(std::make_shared<AsyncState>())
 {
 }
@@ -65,6 +66,7 @@ void ConversationCoordinator::Start(DWORD uiThreadId)
 
     history_ = historyStore_.Load();
     TrimHistory();
+    reminderService_->Load();
     longTermMemoryService_.Start();
     uiThreadId_ = uiThreadId;
     asyncState_->acceptsCompletions.store(true, std::memory_order_release);
@@ -107,6 +109,11 @@ void ConversationCoordinator::SetLongTermMemoryPath(std::filesystem::path path)
     longTermMemoryService_.SetMemoryPath(std::move(path));
 }
 
+void ConversationCoordinator::SetReminderPath(std::filesystem::path path)
+{
+    reminderService_->SetStorePath(std::move(path));
+}
+
 void ConversationCoordinator::SetRequestOptions(ChatRequestOptions options)
 {
     requestOptions_ = ChatClient(std::move(options)).GetRequestOptions();
@@ -140,11 +147,13 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
         const ChatRequestOptions requestOptions = requestOptions_;
         const std::wstring longTermMemoryContext =
             longTermMemoryService_.CreateChatContext();
+        const std::shared_ptr<ReminderService> reminderService = reminderService_;
         const DWORD uiThreadId = uiThreadId_;
         std::thread(
             [asyncState,
              requestOptions,
              longTermMemoryContext,
+             reminderService,
              uiThreadId,
              message = std::move(message),
              priorHistory]()
@@ -153,10 +162,25 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                 try
                 {
                     const ChatClient chatClient(requestOptions);
+                    std::wstring requestContext = longTermMemoryContext;
+                    if (ReminderService::IsCandidate(message))
+                    {
+                        const std::wstring reminderResult =
+                            reminderService->ProcessCandidate(
+                                message, requestOptions);
+                        if (!reminderResult.empty())
+                        {
+                            if (!requestContext.empty())
+                            {
+                                requestContext += L"\n\n";
+                            }
+                            requestContext += reminderResult;
+                        }
+                    }
                     completion.response = chatClient.SendChatMessage(
                         message,
                         priorHistory,
-                        longTermMemoryContext);
+                        requestContext);
                     completion.userMessage = message;
                 }
                 catch (const std::exception& exception)
@@ -254,7 +278,18 @@ ConversationCoordinator::GetLongTermMemorySnapshot() const noexcept
     return longTermMemoryService_.Snapshot();
 }
 
-bool ConversationCoordinator::RecordProactiveAssistantMessage(
+std::optional<ReminderItem> ConversationCoordinator::GetDueReminder(
+    std::uint64_t nowFileTime) noexcept
+{
+    return reminderService_->GetDueCandidate(nowFileTime);
+}
+
+bool ConversationCoordinator::MarkReminderDelivered(std::uint64_t id) noexcept
+{
+    return reminderService_->MarkDelivered(id);
+}
+
+bool ConversationCoordinator::RecordLocalAssistantMessage(
     std::wstring text) noexcept
 {
     if (!started_ || text.empty())
@@ -270,9 +305,15 @@ bool ConversationCoordinator::RecordProactiveAssistantMessage(
     catch (...)
     {
         OutputDebugStringW(
-            L"Proactive assistant message could not be recorded in conversation history.\n");
+            L"Local assistant message could not be recorded in conversation history.\n");
         return false;
     }
+}
+
+bool ConversationCoordinator::RecordProactiveAssistantMessage(
+    std::wstring text) noexcept
+{
+    return RecordLocalAssistantMessage(std::move(text));
 }
 
 void ConversationCoordinator::CompleteRequest(Completion completion) noexcept

@@ -50,6 +50,7 @@ constexpr int ProactiveQuietHoursCheckId = 414;
 constexpr int ProactiveQuietStartEditId = 415;
 constexpr int ProactiveQuietEndEditId = 416;
 constexpr int ProactiveVoiceEnabledCheckId = 417;
+constexpr int ReminderVoiceEnabledCheckId = 418;
 constexpr int TtsEnabledCheckId = 501;
 constexpr int TtsModelComboId = 502;
 constexpr int VoiceProfileComboId = 503;
@@ -327,6 +328,7 @@ void CharacterTuningWindow::Destroy() noexcept
     previewCallback_ = {};
     dialogueChangedCallback_ = {};
     proactiveChangedCallback_ = {};
+    reminderChangedCallback_ = {};
     voiceChangedCallback_ = {};
     refreshOllamaCallback_ = {};
     refreshTtsCallback_ = {};
@@ -364,6 +366,7 @@ void CharacterTuningWindow::Destroy() noexcept
     proactiveMaxPerDayUnit_ = proactiveQuietHoursCheck_ = nullptr;
     proactiveQuietStartLabel_ = proactiveQuietStartEdit_ = nullptr;
     proactiveQuietEndLabel_ = proactiveQuietEndEdit_ = nullptr;
+    reminderGroup_ = reminderVoiceEnabledCheck_ = nullptr;
     voiceSetupGroup_ = ttsEnabledCheck_ = ttsEngineLabel_ = ttsEngineValue_ = nullptr;
     ttsModelLabel_ = ttsModelCombo_ = ttsSelectedLabel_ = ttsSelectedValue_ = nullptr;
     voiceProfileLabel_ = voiceProfileCombo_ = nullptr;
@@ -509,6 +512,7 @@ SET_CALLBACK(SetMotionChangedCallback, motionChangedCallback_, MotionChangedCall
 SET_CALLBACK(SetPreviewCallback, previewCallback_, PreviewCallback)
 SET_CALLBACK(SetDialogueChangedCallback, dialogueChangedCallback_, DialogueChangedCallback)
 SET_CALLBACK(SetProactiveChangedCallback, proactiveChangedCallback_, ProactiveChangedCallback)
+SET_CALLBACK(SetReminderChangedCallback, reminderChangedCallback_, ReminderChangedCallback)
 SET_CALLBACK(SetVoiceChangedCallback, voiceChangedCallback_, VoiceChangedCallback)
 SET_CALLBACK(SetRefreshOllamaCallback, refreshOllamaCallback_, ActionCallback)
 SET_CALLBACK(SetRefreshTtsCallback, refreshTtsCallback_, ActionCallback)
@@ -754,6 +758,12 @@ LRESULT CharacterTuningWindow::HandleMessage(
             UpdateProactiveAvailability();
             NotifyProactiveChanged();
         }
+        else if (id == ReminderVoiceEnabledCheckId)
+        {
+            config_.reminder.voiceEnabled = SendMessageW(
+                reminderVoiceEnabledCheck_, BM_GETCHECK, 0, 0) == BST_CHECKED;
+            NotifyReminderChanged();
+        }
         else if (id == RefreshOllamaButtonId && refreshOllamaCallback_) refreshOllamaCallback_();
         else if (id == RefreshTtsButtonId && refreshTtsCallback_) refreshTtsCallback_();
         else if (id == ApplyVoiceButtonId && applyVoiceModelCallback_) applyVoiceModelCallback_();
@@ -900,6 +910,11 @@ void CharacterTuningWindow::CreateControls()
         instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
         ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP,
         ProactiveQuietEndEditId);
+    reminderGroup_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"提醒", BS_GROUPBOX, 0);
+    reminderVoiceEnabledCheck_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"提醒语音",
+        BS_AUTOCHECKBOX | WS_TABSTOP, ReminderVoiceEnabledCheckId);
 
     voiceSetupGroup_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"语音模型", BS_GROUPBOX, 0);
     ttsEnabledCheck_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"启用语音", BS_AUTOCHECKBOX | WS_TABSTOP, TtsEnabledCheckId);
@@ -1241,6 +1256,11 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
     MoveWindow(proactiveQuietEndLabel_, quietFieldsLeft + Dip(150, dpi), quietTop + Dip(5, dpi), Dip(55, dpi), row, TRUE);
     MoveWindow(proactiveQuietEndEdit_, quietFieldsLeft + Dip(205, dpi), quietTop + Dip(2, dpi),
         proactiveEditWidth, row - Dip(3, dpi), TRUE);
+    const int reminderTop = proactiveTop + proactiveHeight + gap;
+    MoveWindow(reminderGroup_, left, reminderTop, pageWidth, Dip(62, dpi), TRUE);
+    MoveWindow(
+        reminderVoiceEnabledCheck_, left + Dip(14, dpi), reminderTop + Dip(24, dpi),
+        Dip(180, dpi), row, TRUE);
 
     const int setupHeight = Dip(330, dpi);
     MoveWindow(voiceSetupGroup_, left, top, pageWidth, setupHeight, TRUE);
@@ -1493,6 +1513,11 @@ void CharacterTuningWindow::UpdateControlsFromConfig() noexcept
     PopulateDialogueModels(dialogueModels_);
     SetWindowTextW(dialogueEffectiveValue_, config_.dialogue.model.c_str());
     UpdateProactiveControls();
+    SendMessageW(
+        reminderVoiceEnabledCheck_,
+        BM_SETCHECK,
+        config_.reminder.voiceEnabled ? BST_CHECKED : BST_UNCHECKED,
+        0);
     SendMessageW(ttsEnabledCheck_, BM_SETCHECK,
         config_.voice.enabled ? BST_CHECKED : BST_UNCHECKED, 0);
     SetWindowTextW(ttsEngineValue_, config_.voice.engine.c_str());
@@ -1539,7 +1564,8 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
         proactiveCooldownLabel_, proactiveCooldownEdit_, proactiveCooldownUnit_,
         proactiveMaxPerDayLabel_, proactiveMaxPerDayEdit_, proactiveMaxPerDayUnit_,
         proactiveQuietHoursCheck_, proactiveQuietStartLabel_, proactiveQuietStartEdit_,
-        proactiveQuietEndLabel_, proactiveQuietEndEdit_}, selected == 1);
+        proactiveQuietEndLabel_, proactiveQuietEndEdit_, reminderGroup_,
+        reminderVoiceEnabledCheck_}, selected == 1);
     ShowControls({voiceSetupGroup_, ttsEnabledCheck_, ttsEngineLabel_, ttsEngineValue_, ttsModelLabel_,
         ttsModelCombo_, ttsSelectedLabel_, ttsSelectedValue_, voiceProfileLabel_,
         voiceProfileCombo_, customVoiceSpeakerLabel_, customVoiceSpeakerCombo_,
@@ -2426,6 +2452,14 @@ void CharacterTuningWindow::NotifyProactiveChanged() noexcept
     if (proactiveChangedCallback_)
     {
         proactiveChangedCallback_(config_.proactive);
+    }
+}
+
+void CharacterTuningWindow::NotifyReminderChanged() noexcept
+{
+    if (reminderChangedCallback_)
+    {
+        reminderChangedCallback_(config_.reminder);
     }
 }
 

@@ -5,6 +5,7 @@
 #include "memory/LongTermMemoryStore.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
 #include "platform/windows/DisplayMonitorInfo.h"
+#include "reminder/ReminderStore.h"
 #include "tts/TtsModelRegistry.h"
 #include "tuning/CharacterTuningStore.h"
 #include "tuning/RuntimeTuningStore.h"
@@ -32,6 +33,7 @@ namespace
 constexpr UINT RuntimeTickIntervalMilliseconds = 100;
 constexpr UINT AnimationTickIntervalMilliseconds = 33;
 constexpr UINT ProactiveTickIntervalMilliseconds = 30000;
+constexpr UINT ReminderTickIntervalMilliseconds = 15000;
 constexpr DWORD UserPresenceWindowMilliseconds = 5 * 60 * 1000;
 constexpr auto ProactiveFailureBackoff = std::chrono::minutes(10);
 constexpr std::uint64_t FileTimeTicksPerMinute = 60ULL * 10000000ULL;
@@ -571,6 +573,7 @@ CharacterApplication::~CharacterApplication()
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetProactiveChangedCallback({});
+    tuningWindow_.SetReminderChangedCallback({});
     tuningWindow_.SetVoiceChangedCallback({});
     tuningWindow_.SetRefreshOllamaCallback({});
     tuningWindow_.SetRefreshTtsCallback({});
@@ -612,6 +615,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 ConversationHistoryStore::GetHistoryPath(executableDirectory));
             conversationCoordinator_.SetLongTermMemoryPath(
                 LongTermMemoryStore::GetMemoryPath(executableDirectory));
+            conversationCoordinator_.SetReminderPath(
+                ReminderStore::GetStorePath(executableDirectory));
             proactiveStatePath_ =
                 ProactiveCompanionStateStore::GetStatePath(executableDirectory);
             proactiveState_ = ProactiveCompanionStateStore::Load(proactiveStatePath_);
@@ -792,6 +797,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             HandleProactiveChanged(proactive);
         });
+    tuningWindow_.SetReminderChangedCallback(
+        [this](const ReminderRuntimeConfig& reminder)
+        {
+            HandleReminderChanged(reminder);
+        });
     tuningWindow_.SetVoiceChangedCallback(
         [this](const VoiceRuntimeConfig& voice)
         {
@@ -885,6 +895,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     MessageLoopTimer runtimeTickTimer(RuntimeTickIntervalMilliseconds);
     MessageLoopTimer animationTickTimer(AnimationTickIntervalMilliseconds);
     MessageLoopTimer proactiveTickTimer(ProactiveTickIntervalMilliseconds);
+    MessageLoopTimer reminderTickTimer(ReminderTickIntervalMilliseconds);
     RunStartupStage(
         "CharacterWindow::Show",
         [this, showCommand]
@@ -953,6 +964,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             continue;
         }
 
+        if (reminderTickTimer.Matches(message))
+        {
+            HandleReminderTick();
+            continue;
+        }
+
         if (proactiveCompanionService_.HandleThreadMessage(message))
         {
             continue;
@@ -995,6 +1012,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     runtimeTickTimer.Stop();
     animationTickTimer.Stop();
     proactiveTickTimer.Stop();
+    reminderTickTimer.Stop();
     trayIcon_.Destroy();
     modelDiscovery_.Shutdown();
     ++interactionEpoch_;
@@ -1013,6 +1031,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetProactiveChangedCallback({});
+    tuningWindow_.SetReminderChangedCallback({});
     tuningWindow_.SetVoiceChangedCallback({});
     tuningWindow_.SetRefreshOllamaCallback({});
     tuningWindow_.SetRefreshTtsCallback({});
@@ -1637,6 +1656,12 @@ void CharacterApplication::HandleProactiveChanged(
     }
 }
 
+void CharacterApplication::HandleReminderChanged(
+    const ReminderRuntimeConfig& reminder) noexcept
+{
+    runtimeConfig_.reminder = reminder;
+}
+
 void CharacterApplication::NotifyMeaningfulInteraction() noexcept
 {
     lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
@@ -1732,6 +1757,64 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
             std::chrono::steady_clock::now() + ProactiveFailureBackoff;
         DesktopPresentationDebugLog::Write(
             L"Proactive message could not be shown.");
+    }
+}
+
+void CharacterApplication::HandleReminderTick() noexcept
+{
+    const std::optional<ReminderItem> reminder =
+        conversationCoordinator_.GetDueReminder(
+            GetCurrentReminderUtcFileTime());
+    if (!reminder
+        || !rendererInitialized_
+        || presentationTransitionInProgress_
+        || replyBubbleWindow_.IsVisible()
+        || chatWindow_.IsVisible()
+        || conversationCoordinator_.IsSending()
+        || !IsUserRecentlyPresent()
+        || !WindowsAcceptsCompanionNotifications())
+    {
+        return;
+    }
+
+    const RECT characterRectangle = renderer_.GetCharacterClientRectangle();
+    if (characterRectangle.right <= characterRectangle.left
+        || characterRectangle.bottom <= characterRectangle.top)
+    {
+        return;
+    }
+
+    try
+    {
+        const std::wstring bubbleText = L"提醒你：" + reminder->text;
+        const CharacterExpression expression =
+            InferAssistantExpression(bubbleText);
+        characterRuntime_.OnAssistantReplyCompleted(expression);
+        replyBubbleWindow_.Show(
+            bubbleText,
+            characterWindow_.GetHwnd(),
+            characterRectangle);
+        if (!replyBubbleWindow_.IsVisible())
+        {
+            return;
+        }
+
+        NotifyMeaningfulInteraction();
+        if (!conversationCoordinator_.MarkReminderDelivered(reminder->id))
+        {
+            return;
+        }
+        static_cast<void>(
+            conversationCoordinator_.RecordLocalAssistantMessage(bubbleText));
+        if (runtimeConfig_.reminder.voiceEnabled)
+        {
+            ttsCoordinator_.Speak(bubbleText);
+        }
+    }
+    catch (...)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Reminder could not be displayed; it remains pending.");
     }
 }
 

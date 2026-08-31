@@ -45,6 +45,11 @@ struct ProactiveRuntimeConfig final
     void Validate() noexcept;
 };
 
+struct ReminderRuntimeConfig final
+{
+    bool voiceEnabled = false;
+};
+
 struct LoopMotionRuntimeConfig final
 {
     static constexpr float MinimumHorizontalAmplitudeRatio = 0.0f;
@@ -215,6 +220,7 @@ struct AIFriendsRuntimeConfig final
     MotionRuntimeConfig motion;
     DialogueRuntimeConfig dialogue;
     ProactiveRuntimeConfig proactive;
+    ReminderRuntimeConfig reminder;
     VoiceRuntimeConfig voice;
 
     [[nodiscard]] static AIFriendsRuntimeConfig BuiltInDefaults() noexcept;
