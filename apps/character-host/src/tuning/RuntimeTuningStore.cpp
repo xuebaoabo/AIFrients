@@ -413,6 +413,27 @@ void AssignString(const JsonValue* value, std::wstring& target)
     }
 }
 
+void AssignDialogueProvider(
+    const JsonValue* value,
+    ChatProvider& target) noexcept
+{
+    if (value == nullptr || value->type != JsonValue::Type::String)
+    {
+        return;
+    }
+    if (value->string == "DeepSeek"
+        || value->string == "DeepSeek API"
+        || value->string == "deepseek")
+    {
+        target = ChatProvider::DeepSeek;
+    }
+    else if (value->string == "Ollama"
+             || value->string == "ollama")
+    {
+        target = ChatProvider::Ollama;
+    }
+}
+
 void AssignPath(const JsonValue* value, std::filesystem::path& target)
 {
     std::wstring path;
@@ -519,9 +540,33 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
     }
     if (const JsonValue* dialogue = Find(root, "dialogue"))
     {
-        AssignString(Find(*dialogue, "provider"), config.dialogue.provider);
-        AssignString(Find(*dialogue, "endpoint"), config.dialogue.endpoint);
-        AssignString(Find(*dialogue, "model"), config.dialogue.model);
+        AssignDialogueProvider(
+            Find(*dialogue, "provider"),
+            config.dialogue.provider);
+
+        // D1-A compatibility: legacy flat dialogue fields are Ollama fields.
+        AssignString(
+            Find(*dialogue, "endpoint"),
+            config.dialogue.ollama.endpoint);
+        AssignString(
+            Find(*dialogue, "model"),
+            config.dialogue.ollama.model);
+
+        if (const JsonValue* ollama = Find(*dialogue, "ollama"))
+        {
+            AssignString(
+                Find(*ollama, "endpoint"),
+                config.dialogue.ollama.endpoint);
+            AssignString(
+                Find(*ollama, "model"),
+                config.dialogue.ollama.model);
+        }
+        if (const JsonValue* deepSeek = Find(*dialogue, "deepseek"))
+        {
+            AssignString(
+                Find(*deepSeek, "model"),
+                config.dialogue.deepSeek.model);
+        }
     }
     if (const JsonValue* proactive = Find(root, "proactive"))
     {
@@ -826,12 +871,18 @@ bool RuntimeTuningStore::Save(
                << config.motion.reacting.durationSeconds << "\n"
                << "    }\n  },\n  \"dialogue\": {\n    \"provider\": "
                << std::setprecision(2);
-        WriteJsonString(output, config.dialogue.provider);
-        output << ",\n    \"endpoint\": ";
-        WriteJsonString(output, config.dialogue.endpoint);
-        output << ",\n    \"model\": ";
-        WriteJsonString(output, config.dialogue.model);
-        output << "\n  },\n  \"proactive\": {\n"
+        WriteJsonString(
+            output,
+            config.dialogue.provider == ChatProvider::DeepSeek
+                ? L"DeepSeek"
+                : L"Ollama");
+        output << ",\n    \"ollama\": {\n      \"endpoint\": ";
+        WriteJsonString(output, config.dialogue.ollama.endpoint);
+        output << ",\n      \"model\": ";
+        WriteJsonString(output, config.dialogue.ollama.model);
+        output << "\n    },\n    \"deepseek\": {\n      \"model\": ";
+        WriteJsonString(output, config.dialogue.deepSeek.model);
+        output << "\n    }\n  },\n  \"proactive\": {\n"
                << "    \"enabled\": "
                << (config.proactive.enabled ? "true" : "false")
                << ",\n    \"returnGreetingEnabled\": "

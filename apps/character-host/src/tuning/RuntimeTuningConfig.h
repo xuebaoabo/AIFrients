@@ -1,5 +1,6 @@
 #pragma once
 
+#include "chat/ChatProvider.h"
 #include "tuning/CharacterTuningConfig.h"
 
 #include <cstdint>
@@ -8,13 +9,25 @@
 
 struct DialogueRuntimeConfig final
 {
-    static constexpr wchar_t DefaultProvider[] = L"Ollama";
-    static constexpr wchar_t DefaultEndpoint[] = L"http://127.0.0.1:11434";
-    static constexpr wchar_t DefaultModel[] = L"qwen3:30b-instruct";
+    struct OllamaConfig final
+    {
+        static constexpr wchar_t DefaultEndpoint[] = L"http://127.0.0.1:11434";
+        static constexpr wchar_t DefaultModel[] = L"qwen3:30b-instruct";
 
-    std::wstring provider = DefaultProvider;
-    std::wstring endpoint = DefaultEndpoint;
-    std::wstring model = DefaultModel;
+        std::wstring endpoint = DefaultEndpoint;
+        std::wstring model = DefaultModel;
+    };
+
+    struct DeepSeekConfig final
+    {
+        static constexpr wchar_t DefaultModel[] = L"deepseek-v4-flash";
+
+        std::wstring model = DefaultModel;
+    };
+
+    ChatProvider provider = ChatProvider::Ollama;
+    OllamaConfig ollama;
+    DeepSeekConfig deepSeek;
 };
 
 struct DesktopRuntimeConfig final

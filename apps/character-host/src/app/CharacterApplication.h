@@ -9,6 +9,7 @@
 #include "platform/windows/CharacterTuningWindow.h"
 #include "platform/windows/ReplyBubbleWindow.h"
 #include "platform/windows/TrayIcon.h"
+#include "platform/windows/OnlineApiUsageWindow.h"
 #include "presentation/PresentationController.h"
 #include "proactive/ProactiveCompanionService.h"
 #include "proactive/ProactiveCompanionStateStore.h"
@@ -113,6 +114,7 @@ private:
     ChatWindow chatWindow_;
     ReplyBubbleWindow replyBubbleWindow_;
     CharacterTuningWindow tuningWindow_;
+    OnlineApiUsageWindow onlineApiUsageWindow_;
     CharacterRenderer renderer_;
     SceneRenderer sceneRenderer_;
     ConversationCoordinator conversationCoordinator_;

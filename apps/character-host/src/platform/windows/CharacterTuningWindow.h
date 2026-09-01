@@ -79,6 +79,9 @@ private:
     void PositionInitialWindow();
     void UpdateControlsFromConfig() noexcept;
     void UpdatePageVisibility() noexcept;
+    void UpdateDialogueControls() noexcept;
+    void UpdateDeepSeekCredentialStatus() noexcept;
+    [[nodiscard]] bool SavePendingDeepSeekCredential() noexcept;
     void PopulateDesktopMonitors() noexcept;
     void PopulateDialogueModels(const std::vector<std::wstring>& models) noexcept;
     void PopulateTtsModels(const std::vector<SupportedTtsModel>& models) noexcept;
@@ -132,6 +135,9 @@ private:
     HWND dialogueProviderValue_ = nullptr;
     HWND dialogueEndpointLabel_ = nullptr;
     HWND dialogueEndpointValue_ = nullptr;
+    HWND deepSeekApiKeyLabel_ = nullptr;
+    HWND deepSeekApiKeyEdit_ = nullptr;
+    HWND clearDeepSeekApiKeyButton_ = nullptr;
     HWND dialogueModelLabel_ = nullptr;
     HWND dialogueModelCombo_ = nullptr;
     HWND refreshOllamaButton_ = nullptr;

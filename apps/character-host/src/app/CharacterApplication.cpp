@@ -9,6 +9,8 @@
 #include "tts/TtsModelRegistry.h"
 #include "tuning/CharacterTuningStore.h"
 #include "tuning/RuntimeTuningStore.h"
+#include "usage/OnlineApiUsageService.h"
+#include "usage/OnlineApiUsageStore.h"
 
 #include <Windows.h>
 #include <shellapi.h>
@@ -580,6 +582,7 @@ CharacterApplication::~CharacterApplication()
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
+    onlineApiUsageWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
     replyBubbleWindow_.SetClickCallback({});
     replyBubbleWindow_.Destroy();
@@ -627,6 +630,16 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this]
         {
             const std::filesystem::path executableDirectory = GetExecutableDirectory();
+            try
+            {
+                OnlineApiUsageService::Instance().Configure(
+                    OnlineApiUsageStore::GetStorePath());
+            }
+            catch (...)
+            {
+                OutputDebugStringW(
+                    L"Online API usage storage is unavailable; chat remains enabled.\n");
+            }
             conversationCoordinator_.SetHistoryPath(
                 ConversationHistoryStore::GetHistoryPath(executableDirectory));
             conversationCoordinator_.SetLongTermMemoryPath(
@@ -654,9 +667,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 DesktopPresentationDebugLog::Write(
                     L"Configured TTS model is not supported; using the verified built-in model.");
             }
-            conversationCoordinator_.SetRequestOptions(ChatRequestOptions{
-                runtimeConfig_.dialogue.endpoint,
-                runtimeConfig_.dialogue.model});
+            conversationCoordinator_.SetRequestOptions(
+                CreateChatRequestOptions(runtimeConfig_.dialogue));
         });
 
     RunStartupStage(
@@ -690,6 +702,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this, instance]
         {
             tuningWindow_.Create(instance, runtimeConfig_);
+        });
+    RunStartupStage(
+        "OnlineApiUsageWindow::Create",
+        [this, instance]
+        {
+            onlineApiUsageWindow_.Create(instance, runtimeConfig_.dialogue);
         });
 
     RunStartupStage(
@@ -1038,6 +1056,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
+    onlineApiUsageWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
     replyBubbleWindow_.SetClickCallback({});
     replyBubbleWindow_.Destroy();
@@ -1283,6 +1302,9 @@ void CharacterApplication::HandleTrayIconCommand(
     {
     case TrayIconCommand::Chat:
         ShowChatComposerForInteraction();
+        break;
+    case TrayIconCommand::OnlineApiUsage:
+        onlineApiUsageWindow_.Show();
         break;
     case TrayIconCommand::Floating:
         ShowFloatingPresentation();
@@ -1650,9 +1672,13 @@ void CharacterApplication::HandleDialogueChanged(
     {
         runtimeConfig_.dialogue = dialogue;
         runtimeConfig_.Validate();
-        conversationCoordinator_.SetRequestOptions(ChatRequestOptions{
-            runtimeConfig_.dialogue.endpoint,
-            runtimeConfig_.dialogue.model});
+        conversationCoordinator_.SetRequestOptions(
+            CreateChatRequestOptions(runtimeConfig_.dialogue));
+        onlineApiUsageWindow_.SetDialogue(runtimeConfig_.dialogue);
+        if (runtimeConfig_.dialogue.provider == ChatProvider::Ollama)
+        {
+            RefreshOllamaModels();
+        }
     }
     catch (...)
     {
@@ -2072,8 +2098,12 @@ void CharacterApplication::HandleVoiceChanged(
 
 void CharacterApplication::RefreshOllamaModels() noexcept
 {
+    if (runtimeConfig_.dialogue.provider != ChatProvider::Ollama)
+    {
+        return;
+    }
     modelDiscovery_.RefreshOllama(
-        runtimeConfig_.dialogue.endpoint,
+        runtimeConfig_.dialogue.ollama.endpoint,
         [this](std::vector<std::wstring> models, std::wstring error)
         {
             tuningWindow_.SetOllamaModels(models, error);
@@ -2194,7 +2224,6 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
     tuningWindow_.SetConfig(runtimeConfig_);
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
-    RefreshOllamaModels();
     RefreshTtsModels();
     HandleDisplayChanged();
     if (!rendererInitialized_)
@@ -2226,7 +2255,6 @@ void CharacterApplication::ResetCharacterTuning() noexcept
     tuningWindow_.SetConfig(runtimeConfig_);
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
-    RefreshOllamaModels();
     RefreshTtsModels();
     HandleDisplayChanged();
     if (!rendererInitialized_)

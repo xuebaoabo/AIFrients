@@ -185,6 +185,7 @@ void ProactiveCompanionService::WorkerMain() noexcept
             ChatResponse response = chatClient.CompleteAuxiliary(
                 BuildSystemInstruction(),
                 BuildInput(request),
+                OnlineApiUsageSource::Proactive,
                 AuxiliaryCompletionOptions{false, MaximumGenerationTokens});
             result.text = ValidateOutput(
                 std::move(response.content),

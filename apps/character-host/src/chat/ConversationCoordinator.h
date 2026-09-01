@@ -68,7 +68,7 @@ private:
     struct Completion;
 
     void CompleteRequest(Completion completion) noexcept;
-    void RecoverFromRequestFailure() noexcept;
+    void RecoverFromRequestFailure(std::wstring_view message = {}) noexcept;
     void TrimHistory() noexcept;
 
     CharacterRuntime& characterRuntime_;

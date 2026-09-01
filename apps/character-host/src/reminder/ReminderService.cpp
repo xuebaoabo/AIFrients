@@ -1035,6 +1035,7 @@ ReminderOperationResult ReminderService::ProcessCandidate(
                 reminderExtractionResponse = chatClient.CompleteAuxiliary(
                     ExtractorInstruction,
                     BuildExtractorInput(userMessage, extractorInventory),
+                    OnlineApiUsageSource::Reminder,
                     AuxiliaryCompletionOptions{true, MaximumExtractorTokens});
             }
             catch (...)

@@ -17,7 +17,6 @@
 
 namespace
 {
-constexpr wchar_t BackendUnavailableMessage[] = L"无法连接到本地 Ollama 服务。";
 constexpr wchar_t ReminderNormalResponseInstruction[] = LR"([Reminder response boundary]
 The successful reminder operation result below is the sole authoritative source
 for reminder state and operation outcome. Do not infer reminder facts from the
@@ -159,6 +158,7 @@ struct ConversationCoordinator::Completion final
 {
     std::optional<ChatResponse> normalAssistantResponse;
     std::wstring userMessage;
+    std::wstring failureMessage;
 };
 
 struct ConversationCoordinator::AsyncState final
@@ -297,6 +297,7 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                 try
                 {
                     const ChatClient chatClient(requestOptions);
+                    chatClient.ValidateConfiguration();
                     std::wstring reminderRequestContext;
                     bool processedReminderCandidate = false;
                     std::optional<ReminderOperationResult> reminderOperationResult;
@@ -349,7 +350,8 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                             chatClient.SendChatMessage(
                                 message,
                                 priorHistory,
-                                requestContext);
+                                requestContext,
+                                OnlineApiUsageSource::Conversation);
                         if (processedReminderCandidate
                             && ReminderService::IsExtractorProtocolResponse(
                                 normalAssistantResponse.content))
@@ -364,12 +366,23 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                         completion.userMessage = message;
                     }
                 }
+                catch (const ChatServiceException& exception)
+                {
+                    completion.failureMessage = exception.GetUserMessage();
+                    LogWorkerFailure(exception.what());
+                }
                 catch (const std::exception& exception)
                 {
+                    completion.failureMessage =
+                        GetChatProviderUnavailableMessage(
+                            requestOptions.provider);
                     LogWorkerFailure(exception.what());
                 }
                 catch (...)
                 {
+                    completion.failureMessage =
+                        GetChatProviderUnavailableMessage(
+                            requestOptions.provider);
                     LogWorkerFailure("unknown error");
                 }
 
@@ -527,7 +540,7 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
 
     if (!completion.normalAssistantResponse)
     {
-        RecoverFromRequestFailure();
+        RecoverFromRequestFailure(completion.failureMessage);
         return;
     }
 
@@ -572,13 +585,20 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
         completion.normalAssistantResponse->content);
 }
 
-void ConversationCoordinator::RecoverFromRequestFailure() noexcept
+void ConversationCoordinator::RecoverFromRequestFailure(
+    std::wstring_view message) noexcept
 {
     isSending_ = false;
     chatWindow_.SetSending(false);
     try
     {
-        chatWindow_.AppendSystemMessage(BackendUnavailableMessage);
+        if (message.empty())
+        {
+            message = GetChatProviderUnavailableMessage(
+                requestOptions_.provider);
+        }
+        const std::wstring systemMessage(message);
+        chatWindow_.AppendSystemMessage(systemMessage);
     }
     catch (...)
     {

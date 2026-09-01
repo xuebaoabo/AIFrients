@@ -1,11 +1,17 @@
 #include "chat/ChatClient.h"
 
 #include "character/XiaomianPrompt.h"
+#include "chat/DialogueCredentialStore.h"
+#include "memory/MemoryJson.h"
+#include "tuning/RuntimeTuningConfig.h"
+#include "usage/DeepSeekPricing.h"
+#include "usage/OnlineApiUsageService.h"
 
 #include <Windows.h>
 #include <winhttp.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -25,9 +31,60 @@ constexpr int ResolveTimeoutMilliseconds = 5000;
 constexpr int ConnectTimeoutMilliseconds = 5000;
 constexpr int SendTimeoutMilliseconds = 10000;
 constexpr int ReceiveTimeoutMilliseconds = 35000;
+constexpr int DeepSeekReceiveTimeoutMilliseconds = 60000;
 constexpr std::size_t MaximumMessageCharacters = 4000;
 constexpr std::size_t MaximumAuxiliaryCharacters = 24000;
 constexpr std::size_t MaximumResponseBytes = 4 * 1024 * 1024;
+constexpr wchar_t DeepSeekChatEndpoint[] =
+    L"https://api.deepseek.com/chat/completions";
+
+class SecureWideString final
+{
+public:
+    explicit SecureWideString(std::wstring value) noexcept
+        : value_(std::move(value))
+    {
+    }
+
+    ~SecureWideString()
+    {
+        if (!value_.empty())
+        {
+            SecureZeroMemory(value_.data(), value_.size() * sizeof(wchar_t));
+        }
+    }
+
+    SecureWideString(const SecureWideString&) = delete;
+    SecureWideString& operator=(const SecureWideString&) = delete;
+
+    [[nodiscard]] std::wstring_view View() const noexcept
+    {
+        return value_;
+    }
+
+    [[nodiscard]] const wchar_t* Data() const noexcept
+    {
+        return value_.c_str();
+    }
+
+    [[nodiscard]] DWORD Size() const noexcept
+    {
+        return static_cast<DWORD>(value_.size());
+    }
+
+    void Append(std::wstring_view value)
+    {
+        value_.append(value);
+    }
+
+    void Reserve(std::size_t capacity)
+    {
+        value_.reserve(capacity);
+    }
+
+private:
+    std::wstring value_;
+};
 
 class WinHttpHandle final
 {
@@ -84,6 +141,168 @@ private:
     HINTERNET handle_ = nullptr;
 };
 
+std::uint64_t GetCurrentFileTimeUtc() noexcept
+{
+    FILETIME time{};
+    GetSystemTimeAsFileTime(&time);
+    ULARGE_INTEGER value{};
+    value.LowPart = time.dwLowDateTime;
+    value.HighPart = time.dwHighDateTime;
+    return value.QuadPart;
+}
+
+std::optional<std::uint64_t> ReadUsageInteger(
+    const MemoryJson::Value& object,
+    std::string_view name) noexcept
+{
+    const MemoryJson::Value* value = object.FindMember(name);
+    if (value == nullptr || value->type != MemoryJson::ValueType::Integer
+        || value->integerValue < 0)
+    {
+        return std::nullopt;
+    }
+    return static_cast<std::uint64_t>(value->integerValue);
+}
+
+class OnlineUsageRequestRecorder final
+{
+public:
+    OnlineUsageRequestRecorder(
+        ChatProvider provider,
+        std::wstring_view model,
+        OnlineApiUsageSource source) noexcept
+        : enabled_(provider == ChatProvider::DeepSeek),
+          started_(std::chrono::steady_clock::now())
+    {
+        if (!enabled_)
+        {
+            return;
+        }
+        try
+        {
+            record_.timestampFileTimeUtc = GetCurrentFileTimeUtc();
+            record_.provider = provider;
+            record_.model = model;
+            record_.source = source;
+            record_.pricingProfileId = std::string(
+                DeepSeekPricing::CurrentProfileId);
+            record_.errorCategory = "transport_error";
+        }
+        catch (...)
+        {
+            enabled_ = false;
+        }
+    }
+
+    ~OnlineUsageRequestRecorder()
+    {
+        if (!enabled_)
+        {
+            return;
+        }
+        const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - started_).count();
+        record_.latencyMilliseconds = elapsed > 0
+            ? static_cast<std::uint64_t>(elapsed)
+            : 0;
+        OnlineApiUsageService::Instance().Submit(std::move(record_));
+    }
+
+    void SetHttpStatus(DWORD status) noexcept
+    {
+        if (enabled_)
+        {
+            record_.httpStatus = status <= static_cast<DWORD>(
+                std::numeric_limits<int>::max())
+                ? static_cast<int>(status)
+                : 0;
+        }
+    }
+
+    void SetErrorCategory(const char* category) noexcept
+    {
+        if (!enabled_)
+        {
+            return;
+        }
+        try
+        {
+            record_.errorCategory = category;
+        }
+        catch (...)
+        {
+        }
+    }
+
+    void ReadDeepSeekUsage(std::string_view responseBody) noexcept
+    {
+        if (!enabled_)
+        {
+            return;
+        }
+        try
+        {
+            const MemoryJson::Value root = MemoryJson::Parse(responseBody);
+            if (root.type != MemoryJson::ValueType::Object)
+            {
+                return;
+            }
+            const MemoryJson::Value* usage = root.FindMember("usage");
+            if (usage == nullptr || usage->type != MemoryJson::ValueType::Object)
+            {
+                return;
+            }
+            record_.promptTokens = ReadUsageInteger(
+                *usage, "prompt_tokens").value_or(0);
+            record_.completionTokens = ReadUsageInteger(
+                *usage, "completion_tokens").value_or(0);
+            record_.totalTokens = ReadUsageInteger(
+                *usage, "total_tokens").value_or(0);
+            const std::optional<std::uint64_t> cacheHit = ReadUsageInteger(
+                *usage, "prompt_cache_hit_tokens");
+            const std::optional<std::uint64_t> cacheMiss = ReadUsageInteger(
+                *usage, "prompt_cache_miss_tokens");
+            record_.promptCacheHitTokens = cacheHit.value_or(0);
+            record_.promptCacheMissTokens = cacheMiss.value_or(0);
+            record_.promptCacheDetailsAvailable = cacheHit.has_value()
+                && cacheMiss.has_value();
+            if (record_.promptCacheDetailsAvailable)
+            {
+                const DeepSeekCostEstimate estimate = DeepSeekPricing::Estimate(
+                    record_.model,
+                    record_.timestampFileTimeUtc,
+                    *cacheHit,
+                    *cacheMiss,
+                    record_.completionTokens);
+                record_.hasEstimate = estimate.available;
+                record_.estimatedCostUsd = estimate.costUsd;
+                if (!estimate.pricingProfileId.empty())
+                {
+                    record_.pricingProfileId = estimate.pricingProfileId;
+                }
+            }
+        }
+        catch (...)
+        {
+            // Missing or malformed usage metadata cannot invalidate chat content.
+        }
+    }
+
+    void MarkSuccess() noexcept
+    {
+        if (enabled_)
+        {
+            record_.success = true;
+            record_.errorCategory.clear();
+        }
+    }
+
+private:
+    bool enabled_ = false;
+    std::chrono::steady_clock::time_point started_;
+    OnlineApiUsageRecord record_;
+};
+
 [[noreturn]] void ThrowLastError(const char* stage)
 {
     throw std::system_error(
@@ -110,6 +329,17 @@ std::wstring ResolveChatEndpoint(std::wstring endpoint)
     }
     endpoint += ChatPath;
     return endpoint;
+}
+
+std::wstring ResolveChatEndpoint(
+    ChatProvider provider,
+    std::wstring endpoint)
+{
+    if (provider == ChatProvider::DeepSeek)
+    {
+        return DeepSeekChatEndpoint;
+    }
+    return ResolveChatEndpoint(std::move(endpoint));
 }
 
 std::string ConvertWideToUtf8(std::wstring_view text)
@@ -247,7 +477,8 @@ std::string CreateRequestBody(
     const std::wstring& message,
     const std::vector<ChatMessage>& history,
     const std::wstring& model,
-    std::wstring_view longTermMemoryContext)
+    std::wstring_view longTermMemoryContext,
+    ChatProvider provider)
 {
     std::string json = "{\"model\":";
     AppendEscapedJsonString(json, model);
@@ -278,7 +509,12 @@ std::string CreateRequestBody(
     AppendEscapedJsonString(
         json,
         std::wstring_view(message).substr(0, MaximumMessageCharacters));
-    json += "}],\"stream\":false}";
+    json += "}]";
+    if (provider == ChatProvider::DeepSeek)
+    {
+        json += ",\"thinking\":{\"type\":\"disabled\"}";
+    }
+    json += ",\"stream\":false}";
     return json;
 }
 
@@ -286,7 +522,8 @@ std::string CreateAuxiliaryRequestBody(
     std::wstring_view systemInstruction,
     std::wstring_view input,
     const std::wstring& model,
-    AuxiliaryCompletionOptions options)
+    AuxiliaryCompletionOptions options,
+    ChatProvider provider)
 {
     std::string json = "{\"model\":";
     AppendEscapedJsonString(json, model);
@@ -301,13 +538,24 @@ std::string CreateAuxiliaryRequestBody(
     json += "}]";
     if (options.requireJson)
     {
-        json += ",\"format\":\"json\"";
+        json += provider == ChatProvider::DeepSeek
+            ? ",\"response_format\":{\"type\":\"json_object\"}"
+            : ",\"format\":\"json\"";
     }
     if (options.maximumOutputTokens > 0)
     {
-        json += ",\"options\":{\"num_predict\":";
+        json += provider == ChatProvider::DeepSeek
+            ? ",\"max_tokens\":"
+            : ",\"options\":{\"num_predict\":";
         json += std::to_string(options.maximumOutputTokens);
-        json.push_back('}');
+        if (provider == ChatProvider::Ollama)
+        {
+            json.push_back('}');
+        }
+    }
+    if (provider == ChatProvider::DeepSeek)
+    {
+        json += ",\"thinking\":{\"type\":\"disabled\"}";
     }
     json += ",\"stream\":false}";
     return json;
@@ -551,89 +799,6 @@ std::vector<std::wstring> ExtractOllamaModelNames(std::string_view json)
     return names;
 }
 
-std::optional<std::string_view> ExtractJsonObjectField(
-    std::string_view json,
-    std::string_view fieldName)
-{
-    const std::string fieldToken = "\"" + std::string(fieldName) + "\"";
-    const std::size_t fieldPosition = json.find(fieldToken);
-    if (fieldPosition == std::string_view::npos)
-    {
-        return std::nullopt;
-    }
-
-    std::size_t valuePosition = fieldPosition + fieldToken.size();
-    while (valuePosition < json.size()
-           && (json[valuePosition] == ' '
-               || json[valuePosition] == '\t'
-               || json[valuePosition] == '\r'
-               || json[valuePosition] == '\n'))
-    {
-        ++valuePosition;
-    }
-    if (valuePosition >= json.size() || json[valuePosition] != ':')
-    {
-        return std::nullopt;
-    }
-
-    ++valuePosition;
-    while (valuePosition < json.size()
-           && (json[valuePosition] == ' '
-               || json[valuePosition] == '\t'
-               || json[valuePosition] == '\r'
-               || json[valuePosition] == '\n'))
-    {
-        ++valuePosition;
-    }
-    if (valuePosition >= json.size() || json[valuePosition] != '{')
-    {
-        return std::nullopt;
-    }
-
-    const std::size_t objectStart = valuePosition;
-    std::size_t depth = 0;
-    bool insideString = false;
-    bool escaped = false;
-    for (; valuePosition < json.size(); ++valuePosition)
-    {
-        const char character = json[valuePosition];
-        if (insideString)
-        {
-            if (escaped)
-            {
-                escaped = false;
-            }
-            else if (character == '\\')
-            {
-                escaped = true;
-            }
-            else if (character == '"')
-            {
-                insideString = false;
-            }
-            continue;
-        }
-
-        if (character == '"')
-        {
-            insideString = true;
-        }
-        else if (character == '{')
-        {
-            ++depth;
-        }
-        else if (character == '}')
-        {
-            if (--depth == 0)
-            {
-                return json.substr(objectStart, valuePosition - objectStart + 1);
-            }
-        }
-    }
-
-    throw std::runtime_error("Ollama response contains an unterminated message object.");
-}
-
 std::string ReadResponseBody(HINTERNET requestHandle)
 {
     std::string responseBody;
@@ -672,27 +837,131 @@ std::string ReadResponseBody(HINTERNET requestHandle)
     }
     return responseBody;
 }
+
+std::string ExtractResponseContent(
+    std::string_view responseBody,
+    ChatProvider provider)
+{
+    const MemoryJson::Value root = MemoryJson::Parse(responseBody);
+    if (root.type != MemoryJson::ValueType::Object)
+    {
+        throw std::runtime_error("Chat response root is not a JSON object.");
+    }
+
+    const MemoryJson::Value* message = nullptr;
+    if (provider == ChatProvider::Ollama)
+    {
+        message = root.FindMember("message");
+    }
+    else
+    {
+        const MemoryJson::Value* choices = root.FindMember("choices");
+        if (choices == nullptr
+            || choices->type != MemoryJson::ValueType::Array
+            || choices->values.empty()
+            || choices->values.front().type != MemoryJson::ValueType::Object)
+        {
+            throw std::runtime_error(
+                "DeepSeek response does not contain choices[0].");
+        }
+        message = choices->values.front().FindMember("message");
+    }
+
+    if (message == nullptr || message->type != MemoryJson::ValueType::Object)
+    {
+        throw std::runtime_error(
+            provider == ChatProvider::DeepSeek
+                ? "DeepSeek response does not contain choices[0].message."
+                : "Ollama response does not contain a message object.");
+    }
+    const MemoryJson::Value* content = message->FindMember("content");
+    if (content == nullptr
+        || content->type != MemoryJson::ValueType::String
+        || content->stringValue.empty())
+    {
+        throw std::runtime_error(
+            provider == ChatProvider::DeepSeek
+                ? "DeepSeek response message does not contain content."
+                : "Ollama response message does not contain content.");
+    }
+    return content->stringValue;
+}
+}
+
+ChatServiceException::ChatServiceException(
+    const char* diagnostic,
+    std::wstring userMessage)
+    : std::runtime_error(diagnostic),
+      userMessage_(std::move(userMessage))
+{
+}
+
+const std::wstring& ChatServiceException::GetUserMessage() const noexcept
+{
+    return userMessage_;
+}
+
+std::wstring_view GetChatProviderUnavailableMessage(
+    ChatProvider provider) noexcept
+{
+    return provider == ChatProvider::Ollama
+        ? L"无法连接到本地 Ollama 服务。"
+        : L"当前对话服务暂时无法连接。";
+}
+
+ChatRequestOptions CreateChatRequestOptions(
+    const DialogueRuntimeConfig& config)
+{
+    if (config.provider == ChatProvider::DeepSeek)
+    {
+        return ChatRequestOptions{
+            ChatProvider::DeepSeek,
+            DeepSeekChatEndpoint,
+            config.deepSeek.model};
+    }
+    return ChatRequestOptions{
+        ChatProvider::Ollama,
+        config.ollama.endpoint,
+        config.ollama.model};
 }
 
 ChatClient::ChatClient(std::wstring endpointUrl, std::wstring model)
-    : endpointUrl_(ResolveChatEndpoint(std::move(endpointUrl))),
-      model_(std::move(model))
+    : ChatClient(ChatRequestOptions{
+        ChatProvider::Ollama,
+        std::move(endpointUrl),
+        std::move(model)})
 {
-    if (model_.empty())
-    {
-        throw std::invalid_argument("Ollama model must not be empty.");
-    }
 }
 
 ChatClient::ChatClient(ChatRequestOptions options)
-    : ChatClient(std::move(options.endpointUrl), std::move(options.model))
+    : provider_(options.provider),
+      endpointUrl_(ResolveChatEndpoint(
+          options.provider,
+          std::move(options.endpointUrl))),
+      model_(std::move(options.model))
 {
+    if (model_.empty())
+    {
+        throw std::invalid_argument("Chat model must not be empty.");
+    }
+}
+
+void ChatClient::ValidateConfiguration() const
+{
+    if (provider_ == ChatProvider::DeepSeek
+        && !DialogueCredentialStore::HasDeepSeekApiKey())
+    {
+        throw ChatServiceException(
+            "DeepSeek API credential is not configured.",
+            L"DeepSeek API 密钥尚未配置。");
+    }
 }
 
 ChatResponse ChatClient::SendChatMessage(
     const std::wstring& message,
     const std::vector<ChatMessage>& history,
-    std::wstring_view longTermMemoryContext) const
+    std::wstring_view longTermMemoryContext,
+    OnlineApiUsageSource source) const
 {
     if (message.empty())
     {
@@ -703,12 +972,14 @@ ChatResponse ChatClient::SendChatMessage(
         message,
         history,
         model_,
-        longTermMemoryContext));
+        longTermMemoryContext,
+        provider_), source);
 }
 
 ChatResponse ChatClient::CompleteAuxiliary(
     std::wstring_view systemInstruction,
     std::wstring_view input,
+    OnlineApiUsageSource source,
     AuxiliaryCompletionOptions options) const
 {
     if (systemInstruction.empty() || input.empty())
@@ -721,11 +992,15 @@ ChatResponse ChatClient::CompleteAuxiliary(
         systemInstruction,
         input,
         model_,
-        options));
+        options,
+        provider_), source);
 }
 
-ChatResponse ChatClient::SendRequestBody(const std::string& requestBody) const
+ChatResponse ChatClient::SendRequestBody(
+    const std::string& requestBody,
+    OnlineApiUsageSource source) const
 {
+    OnlineUsageRequestRecorder usageRecorder(provider_, model_, source);
     URL_COMPONENTSW urlComponents{};
     urlComponents.dwStructSize = sizeof(urlComponents);
     urlComponents.dwSchemeLength = static_cast<DWORD>(-1);
@@ -764,9 +1039,12 @@ ChatResponse ChatClient::SendRequestBody(const std::string& requestBody) const
         requestPath = L"/";
     }
 
+    const DWORD accessType = provider_ == ChatProvider::DeepSeek
+        ? WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY
+        : WINHTTP_ACCESS_TYPE_NO_PROXY;
     WinHttpHandle session(WinHttpOpen(
         L"AIFriendsNext/InteractionPhase1",
-        WINHTTP_ACCESS_TYPE_NO_PROXY,
+        accessType,
         WINHTTP_NO_PROXY_NAME,
         WINHTTP_NO_PROXY_BYPASS,
         0));
@@ -779,7 +1057,9 @@ ChatResponse ChatClient::SendRequestBody(const std::string& requestBody) const
             ResolveTimeoutMilliseconds,
             ConnectTimeoutMilliseconds,
             SendTimeoutMilliseconds,
-            ReceiveTimeoutMilliseconds))
+            provider_ == ChatProvider::DeepSeek
+                ? DeepSeekReceiveTimeoutMilliseconds
+                : ReceiveTimeoutMilliseconds))
     {
         ThrowLastError("WinHttpSetTimeouts failed");
     }
@@ -808,6 +1088,40 @@ ChatResponse ChatClient::SendRequestBody(const std::string& requestBody) const
     if (!request)
     {
         ThrowLastError("WinHttpOpenRequest failed");
+    }
+
+    if (provider_ == ChatProvider::DeepSeek)
+    {
+        std::optional<std::wstring> storedApiKey =
+            DialogueCredentialStore::ReadDeepSeekApiKey();
+        if (!storedApiKey || storedApiKey->empty())
+        {
+            usageRecorder.SetErrorCategory("credential_unavailable");
+            throw ChatServiceException(
+                "DeepSeek API credential is not configured.",
+                L"DeepSeek API 密钥尚未配置。");
+        }
+        SecureWideString apiKey(std::move(*storedApiKey));
+        if (!storedApiKey->empty())
+        {
+            SecureZeroMemory(
+                storedApiKey->data(),
+                storedApiKey->size() * sizeof(wchar_t));
+        }
+        storedApiKey.reset();
+        SecureWideString authorizationHeader(L"Authorization: Bearer ");
+        authorizationHeader.Reserve(
+            authorizationHeader.View().size() + apiKey.View().size() + 2);
+        authorizationHeader.Append(apiKey.View());
+        authorizationHeader.Append(L"\r\n");
+        if (!WinHttpAddRequestHeaders(
+                request.Get(),
+                authorizationHeader.Data(),
+                authorizationHeader.Size(),
+                WINHTTP_ADDREQ_FLAG_ADD))
+        {
+            ThrowLastError("WinHttpAddRequestHeaders failed");
+        }
     }
 
     const std::wstring headers = std::wstring(ContentTypeHeader) + AcceptHeader;
@@ -844,10 +1158,24 @@ ChatResponse ChatClient::SendRequestBody(const std::string& requestBody) const
     {
         ThrowLastError("WinHttpQueryHeaders for status code failed");
     }
+    usageRecorder.SetHttpStatus(statusCode);
 
     const std::string responseBody = ReadResponseBody(request.Get());
     if (statusCode < 200 || statusCode >= 300)
     {
+        usageRecorder.SetErrorCategory("http_error");
+        if (provider_ == ChatProvider::DeepSeek)
+        {
+            if (statusCode == 401 || statusCode == 403)
+            {
+                throw ChatServiceException(
+                    "DeepSeek rejected the configured credential.",
+                    L"DeepSeek API 密钥无效或无权访问。");
+            }
+            throw ChatServiceException(
+                "DeepSeek returned a non-success HTTP status.",
+                L"当前对话服务暂时无法连接。");
+        }
         std::ostringstream messageStream;
         const std::optional<std::string> ollamaError =
             ExtractJsonStringField(responseBody, "error");
@@ -860,21 +1188,15 @@ ChatResponse ChatClient::SendRequestBody(const std::string& requestBody) const
         throw std::runtime_error(messageStream.str());
     }
 
-    const std::optional<std::string_view> messageObject =
-        ExtractJsonObjectField(responseBody, "message");
-    if (!messageObject)
+    usageRecorder.SetErrorCategory("response_error");
+    ChatResponse response{
+        ConvertUtf8ToWide(ExtractResponseContent(responseBody, provider_))};
+    if (provider_ == ChatProvider::DeepSeek)
     {
-        throw std::runtime_error("Ollama response does not contain a message object.");
+        usageRecorder.ReadDeepSeekUsage(responseBody);
     }
-
-    const std::optional<std::string> responseContent =
-        ExtractJsonStringField(*messageObject, "content");
-    if (!responseContent || responseContent->empty())
-    {
-        throw std::runtime_error("Ollama response message does not contain content.");
-    }
-
-    return ChatResponse{ConvertUtf8ToWide(*responseContent)};
+    usageRecorder.MarkSuccess();
+    return response;
 }
 
 const std::wstring& ChatClient::GetEndpointUrl() const noexcept
@@ -889,7 +1211,7 @@ const std::wstring& ChatClient::GetModel() const noexcept
 
 ChatRequestOptions ChatClient::GetRequestOptions() const
 {
-    return ChatRequestOptions{endpointUrl_, model_};
+    return ChatRequestOptions{provider_, endpointUrl_, model_};
 }
 
 std::vector<std::wstring> ChatClient::DiscoverModels(

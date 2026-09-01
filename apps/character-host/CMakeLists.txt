@@ -8,6 +8,11 @@ add_executable(AIFriendsCharacterHost WIN32
     src/app/CharacterApplication.h
     src/chat/ChatClient.cpp
     src/chat/ChatClient.h
+    src/chat/ChatProvider.h
+    src/chat/DialogueCredentialStore.cpp
+    src/chat/DialogueCredentialStore.h
+    src/chat/DeepSeekBalanceClient.cpp
+    src/chat/DeepSeekBalanceClient.h
     src/chat/ConversationHistoryStore.cpp
     src/chat/ConversationHistoryStore.h
     src/chat/ConversationCoordinator.cpp
@@ -45,6 +50,10 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/DesktopPresentationDebugLog.h
     src/platform/windows/DisplayMonitorInfo.cpp
     src/platform/windows/DisplayMonitorInfo.h
+    src/platform/windows/LocalAppDataPaths.cpp
+    src/platform/windows/LocalAppDataPaths.h
+    src/platform/windows/OnlineApiUsageWindow.cpp
+    src/platform/windows/OnlineApiUsageWindow.h
     src/platform/windows/ReplyBubbleWindow.cpp
     src/platform/windows/ReplyBubbleWindow.h
     src/platform/windows/DesktopShellAdapter.cpp
@@ -88,6 +97,13 @@ add_executable(AIFriendsCharacterHost WIN32
     src/tuning/RuntimeTuningConfig.h
     src/tuning/RuntimeTuningStore.cpp
     src/tuning/RuntimeTuningStore.h
+    src/usage/DeepSeekPricing.cpp
+    src/usage/DeepSeekPricing.h
+    src/usage/OnlineApiUsage.h
+    src/usage/OnlineApiUsageService.cpp
+    src/usage/OnlineApiUsageService.h
+    src/usage/OnlineApiUsageStore.cpp
+    src/usage/OnlineApiUsageStore.h
 )
 
 target_compile_features(AIFriendsCharacterHost PRIVATE cxx_std_20)
@@ -128,6 +144,7 @@ target_link_libraries(AIFriendsCharacterHost PRIVATE
     imm32
     comctl32
     winmm
+    advapi32
 )
 
 add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD

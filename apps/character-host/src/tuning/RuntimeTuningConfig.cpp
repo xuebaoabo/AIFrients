@@ -127,11 +127,11 @@ AIFriendsRuntimeConfig AIFriendsRuntimeConfig::StartupDefaults()
         ReadEnvironmentValue(L"AI_FRIENDS_OLLAMA_MODEL");
     if (!endpoint.empty())
     {
-        config.dialogue.endpoint = endpoint;
+        config.dialogue.ollama.endpoint = endpoint;
     }
     if (!model.empty())
     {
-        config.dialogue.model = model;
+        config.dialogue.ollama.model = model;
     }
 
     ApplyEnvironmentPath(
@@ -163,17 +163,21 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     character.Validate();
     motion.Validate();
     proactive.Validate();
-    if (dialogue.provider.empty())
+    if (dialogue.ollama.endpoint.empty())
     {
-        dialogue.provider = DialogueRuntimeConfig::DefaultProvider;
+        dialogue.ollama.endpoint =
+            DialogueRuntimeConfig::OllamaConfig::DefaultEndpoint;
     }
-    if (dialogue.endpoint.empty())
+    if (dialogue.ollama.model.empty())
     {
-        dialogue.endpoint = DialogueRuntimeConfig::DefaultEndpoint;
+        dialogue.ollama.model =
+            DialogueRuntimeConfig::OllamaConfig::DefaultModel;
     }
-    if (dialogue.model.empty())
+    if (dialogue.deepSeek.model != L"deepseek-v4-flash"
+        && dialogue.deepSeek.model != L"deepseek-v4-pro")
     {
-        dialogue.model = DialogueRuntimeConfig::DefaultModel;
+        dialogue.deepSeek.model =
+            DialogueRuntimeConfig::DeepSeekConfig::DefaultModel;
     }
     if (voice.engine.empty())
     {

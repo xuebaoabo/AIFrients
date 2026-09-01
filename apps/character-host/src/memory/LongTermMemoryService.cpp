@@ -312,7 +312,8 @@ void LongTermMemoryService::ProcessTurn(
     const ChatClient chatClient(requestOptions);
     const ChatResponse response = chatClient.CompleteAuxiliary(
         ExtractorSystemPrompt,
-        BuildExtractorInput(inventory, turn.userMessage, turn.assistantReply));
+        BuildExtractorInput(inventory, turn.userMessage, turn.assistantReply),
+        OnlineApiUsageSource::LongTermMemory);
     std::vector<Operation> operations;
     try
     {

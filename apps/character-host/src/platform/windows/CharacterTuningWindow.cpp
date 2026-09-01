@@ -1,5 +1,6 @@
 #include "platform/windows/CharacterTuningWindow.h"
 
+#include "chat/DialogueCredentialStore.h"
 #include "platform/windows/DisplayMonitorInfo.h"
 
 #include <CommCtrl.h>
@@ -42,6 +43,9 @@ constexpr int MotionEditCount = 11;
 constexpr int MotionEditLastId = MotionEditFirstId + MotionEditCount - 1;
 constexpr int DialogueModelComboId = 401;
 constexpr int RefreshOllamaButtonId = 402;
+constexpr int DialogueProviderComboId = 403;
+constexpr int DeepSeekApiKeyEditId = 404;
+constexpr int ClearDeepSeekApiKeyButtonId = 405;
 constexpr int ProactiveEnabledCheckId = 410;
 constexpr int ProactiveIdleEditId = 411;
 constexpr int ProactiveCooldownEditId = 412;
@@ -357,6 +361,8 @@ void CharacterTuningWindow::Destroy() noexcept
     motionEdits_.fill(nullptr);
     dialogueProviderLabel_ = dialogueProviderValue_ = nullptr;
     dialogueEndpointLabel_ = dialogueEndpointValue_ = nullptr;
+    deepSeekApiKeyLabel_ = deepSeekApiKeyEdit_ = nullptr;
+    clearDeepSeekApiKeyButton_ = nullptr;
     dialogueModelLabel_ = dialogueModelCombo_ = refreshOllamaButton_ = nullptr;
     dialogueStatusLabel_ = dialogueStatusValue_ = nullptr;
     dialogueEffectiveLabel_ = dialogueEffectiveValue_ = nullptr;
@@ -423,6 +429,8 @@ void CharacterTuningWindow::Show() noexcept
     if (windowHandle_ != nullptr)
     {
         PopulateDesktopMonitors();
+        SetWindowTextW(deepSeekApiKeyEdit_, L"");
+        UpdateDeepSeekCredentialStatus();
         ShowWindow(windowHandle_, SW_SHOWNORMAL);
         SetForegroundWindow(windowHandle_);
     }
@@ -448,7 +456,12 @@ void CharacterTuningWindow::SetOllamaModels(
     const std::vector<std::wstring>& models,
     std::wstring_view error) noexcept
 {
-    PopulateDialogueModels(models);
+    dialogueModels_ = models;
+    if (config_.dialogue.provider != ChatProvider::Ollama)
+    {
+        return;
+    }
+    PopulateDialogueModels(dialogueModels_);
     std::wstring status = error.empty() ? L"已连接" : L"错误";
     if (!error.empty())
     {
@@ -456,7 +469,9 @@ void CharacterTuningWindow::SetOllamaModels(
         status += error;
     }
     SetWindowTextW(dialogueStatusValue_, status.c_str());
-    SetWindowTextW(dialogueEffectiveValue_, config_.dialogue.model.c_str());
+    SetWindowTextW(
+        dialogueEffectiveValue_,
+        config_.dialogue.ollama.model.c_str());
 }
 
 void CharacterTuningWindow::SetTtsModels(
@@ -636,17 +651,48 @@ LRESULT CharacterTuningWindow::HandleMessage(
             RestoreEditValue(id);
             return 0;
         }
+        if (id == DialogueProviderComboId && notification == CBN_SELCHANGE)
+        {
+            const int index = static_cast<int>(SendMessageW(
+                dialogueProviderValue_, CB_GETCURSEL, 0, 0));
+            if (!updatingControls_ && index >= 0)
+            {
+                config_.dialogue.provider = index == 1
+                    ? ChatProvider::DeepSeek
+                    : ChatProvider::Ollama;
+                config_.Validate();
+                PopulateDialogueModels(dialogueModels_);
+                UpdateDialogueControls();
+                if (dialogueChangedCallback_)
+                {
+                    dialogueChangedCallback_(config_.dialogue);
+                }
+            }
+            return 0;
+        }
         if (id == DialogueModelComboId && notification == CBN_SELCHANGE)
         {
             const int index = static_cast<int>(SendMessageW(
                 dialogueModelCombo_, CB_GETCURSEL, 0, 0));
             if (index >= 0)
             {
-                wchar_t model[512]{};
-                SendMessageW(dialogueModelCombo_, CB_GETLBTEXT, index,
-                    reinterpret_cast<LPARAM>(model));
-                config_.dialogue.model = model;
-                SetWindowTextW(dialogueEffectiveValue_, model);
+                if (config_.dialogue.provider == ChatProvider::DeepSeek)
+                {
+                    config_.dialogue.deepSeek.model = index == 1
+                        ? L"deepseek-v4-pro"
+                        : L"deepseek-v4-flash";
+                    SetWindowTextW(
+                        dialogueEffectiveValue_,
+                        config_.dialogue.deepSeek.model.c_str());
+                }
+                else
+                {
+                    wchar_t model[512]{};
+                    SendMessageW(dialogueModelCombo_, CB_GETLBTEXT, index,
+                        reinterpret_cast<LPARAM>(model));
+                    config_.dialogue.ollama.model = model;
+                    SetWindowTextW(dialogueEffectiveValue_, model);
+                }
                 if (dialogueChangedCallback_)
                 {
                     dialogueChangedCallback_(config_.dialogue);
@@ -774,12 +820,30 @@ LRESULT CharacterTuningWindow::HandleMessage(
             NotifyReminderChanged();
         }
         else if (id == RefreshOllamaButtonId && refreshOllamaCallback_) refreshOllamaCallback_();
+        else if (id == ClearDeepSeekApiKeyButtonId)
+        {
+            SetWindowTextW(deepSeekApiKeyEdit_, L"");
+            if (!DialogueCredentialStore::DeleteDeepSeekApiKey())
+            {
+                SetWindowTextW(dialogueStatusValue_, L"清除密钥失败");
+            }
+            else
+            {
+                UpdateDeepSeekCredentialStatus();
+            }
+        }
         else if (id == RefreshTtsButtonId && refreshTtsCallback_) refreshTtsCallback_();
         else if (id == ApplyVoiceButtonId && applyVoiceModelCallback_) applyVoiceModelCallback_();
         else if (id == PreviewVoiceButtonId && previewVoiceCallback_) previewVoiceCallback_();
         else if (id == RestoreVoiceBaselineButtonId) RestoreVerifiedVoiceBaseline();
         else if (id == ResumeRuntimeButtonId && resumeRuntimeCallback_) resumeRuntimeCallback_();
-        else if (id == SaveButtonId && saveCallback_) saveCallback_();
+        else if (id == SaveButtonId && saveCallback_)
+        {
+            if (SavePendingDeepSeekCredential())
+            {
+                saveCallback_();
+            }
+        }
         else if (id == ReloadButtonId && reloadCallback_) reloadCallback_();
         else if (id == ResetButtonId && resetCallback_) resetCallback_();
         else break;
@@ -861,12 +925,30 @@ void CharacterTuningWindow::CreateControls()
     }
 
     dialogueProviderLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"对话引擎：", SS_LEFT, 0);
-    dialogueProviderValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"Ollama", SS_LEFT, 0);
+    dialogueProviderValue_ = CreateControl(
+        instance_, windowHandle_, 0, L"COMBOBOX", L"",
+        CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP,
+        DialogueProviderComboId);
+    SendMessageW(
+        dialogueProviderValue_, CB_ADDSTRING, 0,
+        reinterpret_cast<LPARAM>(L"本地 Ollama"));
+    SendMessageW(
+        dialogueProviderValue_, CB_ADDSTRING, 0,
+        reinterpret_cast<LPARAM>(L"DeepSeek API"));
     dialogueEndpointLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"服务地址：", SS_LEFT, 0);
     dialogueEndpointValue_ = CreateControl(instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"", ES_LEFT | ES_AUTOHSCROLL | ES_READONLY, 0);
+    deepSeekApiKeyLabel_ = CreateControl(
+        instance_, windowHandle_, 0, L"STATIC", L"API 密钥：", SS_LEFT, 0);
+    deepSeekApiKeyEdit_ = CreateControl(
+        instance_, windowHandle_, WS_EX_CLIENTEDGE, L"EDIT", L"",
+        ES_LEFT | ES_AUTOHSCROLL | ES_PASSWORD | WS_TABSTOP,
+        DeepSeekApiKeyEditId);
+    clearDeepSeekApiKeyButton_ = CreateControl(
+        instance_, windowHandle_, 0, L"BUTTON", L"清除密钥",
+        BS_PUSHBUTTON | WS_TABSTOP, ClearDeepSeekApiKeyButtonId);
     dialogueModelLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"对话模型：", SS_LEFT, 0);
     dialogueModelCombo_ = CreateControl(instance_, windowHandle_, 0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, DialogueModelComboId);
-    refreshOllamaButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"刷新模型", BS_PUSHBUTTON | WS_TABSTOP, RefreshOllamaButtonId);
+    refreshOllamaButton_ = CreateControl(instance_, windowHandle_, 0, L"BUTTON", L"刷新本地模型", BS_PUSHBUTTON | WS_TABSTOP, RefreshOllamaButtonId);
     dialogueStatusLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"状态：", SS_LEFT, 0);
     dialogueStatusValue_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"未检查", SS_LEFT, 0);
     dialogueEffectiveLabel_ = CreateControl(instance_, windowHandle_, 0, L"STATIC", L"当前对话模型：", SS_LEFT, 0);
@@ -1218,8 +1300,20 @@ void CharacterTuningWindow::LayoutControls(int width, int height) noexcept
         MoveWindow(label, left, y + Dip(5, dpi), fieldLabel - gap, row, TRUE);
         MoveWindow(value, fieldLeft, y, fieldWidth, valueHeight == 0 ? row : valueHeight, TRUE);
     };
-    placePair(dialogueProviderLabel_, dialogueProviderValue_, top);
+    placePair(
+        dialogueProviderLabel_, dialogueProviderValue_, top, Dip(120, dpi));
     placePair(dialogueEndpointLabel_, dialogueEndpointValue_, top + (row + gap));
+    MoveWindow(
+        deepSeekApiKeyLabel_, left, top + (row + gap) + Dip(5, dpi),
+        fieldLabel - gap, row, TRUE);
+    const int clearKeyButtonWidth = Dip(110, dpi);
+    MoveWindow(
+        deepSeekApiKeyEdit_, fieldLeft, top + (row + gap),
+        fieldWidth - clearKeyButtonWidth - gap, row, TRUE);
+    MoveWindow(
+        clearDeepSeekApiKeyButton_,
+        fieldLeft + fieldWidth - clearKeyButtonWidth,
+        top + (row + gap), clearKeyButtonWidth, row, TRUE);
     placePair(dialogueModelLabel_, dialogueModelCombo_, top + (row + gap) * 2, Dip(180, dpi));
     MoveWindow(refreshOllamaButton_, fieldLeft, top + (row + gap) * 3, Dip(140, dpi), buttonHeight, TRUE);
     placePair(dialogueStatusLabel_, dialogueStatusValue_, top + (row + gap) * 4);
@@ -1524,10 +1618,22 @@ void CharacterTuningWindow::UpdateControlsFromConfig() noexcept
     SetFloatText(scaleEdit_, placement.scale, 2);
     PopulateDesktopMonitors();
     UpdateMotionTuningControls();
-    SetWindowTextW(dialogueProviderValue_, config_.dialogue.provider.c_str());
-    SetWindowTextW(dialogueEndpointValue_, config_.dialogue.endpoint.c_str());
+    SendMessageW(
+        dialogueProviderValue_,
+        CB_SETCURSEL,
+        config_.dialogue.provider == ChatProvider::DeepSeek ? 1 : 0,
+        0);
+    SetWindowTextW(
+        dialogueEndpointValue_,
+        config_.dialogue.ollama.endpoint.c_str());
+    SetWindowTextW(deepSeekApiKeyEdit_, L"");
     PopulateDialogueModels(dialogueModels_);
-    SetWindowTextW(dialogueEffectiveValue_, config_.dialogue.model.c_str());
+    SetWindowTextW(
+        dialogueEffectiveValue_,
+        config_.dialogue.provider == ChatProvider::DeepSeek
+            ? config_.dialogue.deepSeek.model.c_str()
+            : config_.dialogue.ollama.model.c_str());
+    UpdateDeepSeekCredentialStatus();
     UpdateProactiveControls();
     SendMessageW(
         reminderVoiceEnabledCheck_,
@@ -1548,6 +1654,78 @@ void CharacterTuningWindow::UpdateControlsFromConfig() noexcept
     UpdateProactiveAvailability();
     UpdateVoiceAvailability();
     UpdatePageVisibility();
+}
+
+void CharacterTuningWindow::UpdateDialogueControls() noexcept
+{
+    const bool dialoguePageVisible = tabControl_ != nullptr
+        && TabCtrl_GetCurSel(tabControl_) == 1;
+    const bool deepSeek =
+        config_.dialogue.provider == ChatProvider::DeepSeek;
+    ShowControls(
+        {dialogueEndpointLabel_, dialogueEndpointValue_, refreshOllamaButton_},
+        dialoguePageVisible && !deepSeek);
+    ShowControls(
+        {deepSeekApiKeyLabel_, deepSeekApiKeyEdit_,
+         clearDeepSeekApiKeyButton_},
+        dialoguePageVisible && deepSeek);
+    SetWindowTextW(
+        dialogueStatusLabel_,
+        deepSeek ? L"密钥状态：" : L"状态：");
+    if (deepSeek)
+    {
+        UpdateDeepSeekCredentialStatus();
+    }
+    else
+    {
+        SetWindowTextW(dialogueStatusValue_, L"未检查");
+    }
+    SetWindowTextW(
+        dialogueEffectiveValue_,
+        deepSeek
+            ? config_.dialogue.deepSeek.model.c_str()
+            : config_.dialogue.ollama.model.c_str());
+}
+
+void CharacterTuningWindow::UpdateDeepSeekCredentialStatus() noexcept
+{
+    if (config_.dialogue.provider == ChatProvider::DeepSeek)
+    {
+        SetWindowTextW(
+            dialogueStatusValue_,
+            DialogueCredentialStore::HasDeepSeekApiKey()
+                ? L"已配置"
+                : L"未配置 API Key");
+    }
+}
+
+bool CharacterTuningWindow::SavePendingDeepSeekCredential() noexcept
+{
+    try
+    {
+        std::wstring apiKey = GetControlText(deepSeekApiKeyEdit_);
+        if (apiKey.empty())
+        {
+            UpdateDeepSeekCredentialStatus();
+            return true;
+        }
+
+        const bool saved = DialogueCredentialStore::WriteDeepSeekApiKey(apiKey);
+        SecureZeroMemory(apiKey.data(), apiKey.size() * sizeof(wchar_t));
+        SetWindowTextW(deepSeekApiKeyEdit_, L"");
+        if (!saved)
+        {
+            SetWindowTextW(dialogueStatusValue_, L"密钥保存失败");
+            return false;
+        }
+        UpdateDeepSeekCredentialStatus();
+        return true;
+    }
+    catch (...)
+    {
+        SetWindowTextW(dialogueStatusValue_, L"密钥保存失败");
+        return false;
+    }
 }
 
 void CharacterTuningWindow::UpdatePageVisibility() noexcept
@@ -1572,7 +1750,8 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
         ShowWindow(control, selected == 0 ? SW_SHOWNA : SW_HIDE);
     }
     ShowControls({dialogueProviderLabel_, dialogueProviderValue_, dialogueEndpointLabel_,
-        dialogueEndpointValue_, dialogueModelLabel_, dialogueModelCombo_, refreshOllamaButton_,
+        dialogueEndpointValue_, deepSeekApiKeyLabel_, deepSeekApiKeyEdit_,
+        clearDeepSeekApiKeyButton_, dialogueModelLabel_, dialogueModelCombo_, refreshOllamaButton_,
         dialogueStatusLabel_, dialogueStatusValue_, dialogueEffectiveLabel_,
         dialogueEffectiveValue_, proactiveGroup_, proactiveEnabledCheck_,
         proactiveReturnGreetingEnabledCheck_, proactiveVoiceEnabledCheck_,
@@ -1582,6 +1761,7 @@ void CharacterTuningWindow::UpdatePageVisibility() noexcept
         proactiveQuietHoursCheck_, proactiveQuietStartLabel_, proactiveQuietStartEdit_,
         proactiveQuietEndLabel_, proactiveQuietEndEdit_, reminderGroup_,
         reminderVoiceEnabledCheck_}, selected == 1);
+    UpdateDialogueControls();
     ShowControls({voiceSetupGroup_, ttsEnabledCheck_, ttsEngineLabel_, ttsEngineValue_, ttsModelLabel_,
         ttsModelCombo_, ttsSelectedLabel_, ttsSelectedValue_, voiceProfileLabel_,
         voiceProfileCombo_, customVoiceSpeakerLabel_, customVoiceSpeakerCombo_,
@@ -1686,17 +1866,35 @@ void CharacterTuningWindow::PopulateDialogueModels(
         dialogueModels_ = models;
     }
     SendMessageW(dialogueModelCombo_, CB_RESETCONTENT, 0, 0);
-    std::vector<std::wstring> values = dialogueModels_;
-    if (std::find(values.begin(), values.end(), config_.dialogue.model) == values.end())
+    if (config_.dialogue.provider == ChatProvider::DeepSeek)
     {
-        values.insert(values.begin(), config_.dialogue.model);
+        SendMessageW(
+            dialogueModelCombo_, CB_ADDSTRING, 0,
+            reinterpret_cast<LPARAM>(L"DeepSeek V4 Flash"));
+        SendMessageW(
+            dialogueModelCombo_, CB_ADDSTRING, 0,
+            reinterpret_cast<LPARAM>(L"DeepSeek V4 Pro"));
+        SendMessageW(
+            dialogueModelCombo_,
+            CB_SETCURSEL,
+            config_.dialogue.deepSeek.model == L"deepseek-v4-pro" ? 1 : 0,
+            0);
+        return;
+    }
+    std::vector<std::wstring> values = dialogueModels_;
+    if (std::find(
+            values.begin(),
+            values.end(),
+            config_.dialogue.ollama.model) == values.end())
+    {
+        values.insert(values.begin(), config_.dialogue.ollama.model);
     }
     int selected = 0;
     for (std::size_t index = 0; index < values.size(); ++index)
     {
         SendMessageW(dialogueModelCombo_, CB_ADDSTRING, 0,
             reinterpret_cast<LPARAM>(values[index].c_str()));
-        if (values[index] == config_.dialogue.model)
+        if (values[index] == config_.dialogue.ollama.model)
         {
             selected = static_cast<int>(index);
         }
