@@ -5,8 +5,11 @@
 #include "usage/OnlineApiUsage.h"
 
 #include <Windows.h>
+#include <CommCtrl.h>
 
+#include <array>
 #include <memory>
+#include <string>
 
 class OnlineApiUsageWindow final
 {
@@ -34,6 +37,10 @@ private:
     LRESULT HandleMessage(UINT message, WPARAM wParam, LPARAM lParam);
     void CreateControls();
     void LayoutControls(int width, int height) noexcept;
+    void Paint(HDC deviceContext) noexcept;
+    void RecreateFonts(unsigned int dpi) noexcept;
+    void ConstrainSizingRect(WPARAM edge, RECT& rectangle) const noexcept;
+    void DrawOwnerDrawButton(const DRAWITEMSTRUCT& item) noexcept;
     void PositionInitialWindow();
     void UpdateCurrentService() noexcept;
     void RefreshSnapshot() noexcept;
@@ -44,23 +51,29 @@ private:
 
     HINSTANCE instance_ = nullptr;
     HWND windowHandle_ = nullptr;
-    HWND currentGroup_ = nullptr;
     HWND providerValue_ = nullptr;
     HWND modelValue_ = nullptr;
     HWND onlineStatusValue_ = nullptr;
-    HWND balanceGroup_ = nullptr;
     HWND balanceStatusValue_ = nullptr;
     HWND balanceValues_ = nullptr;
+    HWND balanceUsdValue_ = nullptr;
     HWND refreshBalanceButton_ = nullptr;
-    HWND todayGroup_ = nullptr;
-    HWND todayValues_ = nullptr;
-    HWND monthGroup_ = nullptr;
-    HWND monthValues_ = nullptr;
-    HWND sourcesGroup_ = nullptr;
-    HWND sourcesValues_ = nullptr;
-    HWND recentLabel_ = nullptr;
     HWND recentList_ = nullptr;
+    HBRUSH surfaceBrush_ = nullptr;
     HFONT controlFont_ = nullptr;
+    HFONT sectionTitleFont_ = nullptr;
+    HFONT smallFont_ = nullptr;
+    HFONT iconFont_ = nullptr;
+    std::array<RECT, 6> cardRectangles_{};
+    std::array<RECT, 4> sourceRectangles_{};
+    RECT recentHeaderRectangle_{};
+    RECT layoutRectangle_{};
+    HIMAGELIST rowHeightImageList_ = nullptr;
+    unsigned int layoutDpi_ = USER_DEFAULT_SCREEN_DPI;
+    OnlineApiUsageSummary todaySummary_{};
+    OnlineApiUsageSummary monthSummary_{};
+    std::array<std::uint64_t, 4> sourceCallCounts_{};
+    std::array<std::uint64_t, 4> sourcePercentages_{};
     DialogueRuntimeConfig dialogue_;
     std::shared_ptr<BalanceAsyncState> balanceState_;
     bool windowClassRegistered_ = false;

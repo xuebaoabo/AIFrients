@@ -46,6 +46,13 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/CompanionUiPalette.h
     src/platform/windows/CharacterTuningWindow.cpp
     src/platform/windows/CharacterTuningWindow.h
+    src/platform/windows/CharacterTuningPage.cpp
+    src/platform/windows/CharacterTuningPage.h
+    src/platform/windows/DialogueTuningPage.cpp
+    src/platform/windows/DialogueTuningPage.h
+    src/platform/windows/RuntimeUiTheme.h
+    src/platform/windows/TtsTuningPage.cpp
+    src/platform/windows/TtsTuningPage.h
     src/platform/windows/DesktopPresentationDebugLog.cpp
     src/platform/windows/DesktopPresentationDebugLog.h
     src/platform/windows/DisplayMonitorInfo.cpp
