@@ -25,6 +25,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/character/CharacterDefinition.cpp
     src/character/CharacterDefinition.h
     src/character/CharacterExpression.h
+    src/character/CharacterLifeAnimator.cpp
+    src/character/CharacterLifeAnimator.h
     src/character/CharacterMotion.cpp
     src/character/CharacterMotion.h
     src/character/CharacterRuntime.cpp

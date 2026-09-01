@@ -2468,10 +2468,25 @@ void CharacterApplication::RenderCurrentPresentation(
 void CharacterApplication::RenderCurrentPresentationCore(
     CharacterRuntime::Clock::time_point now)
 {
-    const CharacterMotionTransform motionTransform = CharacterMotion::Sample(
-        characterRuntime_.GetActivityState(),
-        characterRuntime_.GetActivityElapsed(now),
+    const CharacterActivityState activityState = characterRuntime_.GetActivityState();
+    const CharacterRuntime::Clock::duration activityElapsed =
+        characterRuntime_.GetActivityElapsed(now);
+    const CharacterMotionTransform baseMotionTransform = CharacterMotion::Sample(
+        activityState,
+        activityElapsed,
         runtimeConfig_.motion);
+    const CharacterMotionTransform lifeMotionTransform = characterLifeAnimator_.Sample(
+        now,
+        activityState,
+        activityElapsed,
+        runtimeConfig_.motion.reacting.durationSeconds);
+    const CharacterMotionTransform motionTransform = CharacterMotion::Sanitize({
+        baseMotionTransform.horizontalOffsetRatio
+            + lifeMotionTransform.horizontalOffsetRatio,
+        baseMotionTransform.verticalOffsetRatio
+            + lifeMotionTransform.verticalOffsetRatio,
+        baseMotionTransform.scaleMultiplier
+            * lifeMotionTransform.scaleMultiplier});
     const bool isDesktopActive = presentationController_.IsDesktopActive();
     const bool controllerModeIsDesktop =
         presentationController_.GetMode() == CharacterPresentationMode::Desktop;

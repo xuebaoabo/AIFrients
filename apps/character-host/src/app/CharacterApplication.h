@@ -2,6 +2,7 @@
 
 #include "character/CharacterDefinition.h"
 #include "character/CharacterExpression.h"
+#include "character/CharacterLifeAnimator.h"
 #include "character/CharacterRuntime.h"
 #include "chat/ConversationCoordinator.h"
 #include "platform/windows/ChatWindow.h"
@@ -105,6 +106,7 @@ private:
 
     CharacterDefinition characterDefinition_;
     CharacterRuntime characterRuntime_;
+    CharacterLifeAnimator characterLifeAnimator_;
     AIFriendsRuntimeConfig runtimeConfig_;
     std::filesystem::path runtimeConfigPath_;
     std::filesystem::path legacyCharacterConfigPath_;
