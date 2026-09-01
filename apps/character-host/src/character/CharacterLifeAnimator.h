@@ -6,6 +6,8 @@
 #include <chrono>
 #include <random>
 
+struct CharacterLifeRuntimeConfig;
+
 class CharacterLifeAnimator final
 {
 public:
@@ -18,7 +20,8 @@ public:
         Clock::time_point now,
         CharacterActivityState activityState,
         Duration activityElapsed,
-        float reactingPulseDurationSeconds) noexcept;
+        float reactingPulseDurationSeconds,
+        const CharacterLifeRuntimeConfig& tuning) noexcept;
 
 private:
     enum class IdleMicroEvent
@@ -28,19 +31,23 @@ private:
         SoftSettle
     };
 
-    void GenerateBreathingCycleParameters() noexcept;
+    void GenerateBreathingCycleParameters(
+        const CharacterLifeRuntimeConfig& tuning) noexcept;
     [[nodiscard]] static float GetBreathingContribution(
         CharacterActivityState activityState,
         Duration activityElapsed,
         float reactingPulseDurationSeconds) noexcept;
     [[nodiscard]] CharacterMotionTransform SampleIdleMicroMotion(
         Clock::time_point now,
-        CharacterActivityState activityState) noexcept;
+        CharacterActivityState activityState,
+        const CharacterLifeRuntimeConfig& tuning) noexcept;
     [[nodiscard]] CharacterMotionTransform SampleCurrentIdleMicroEvent(
-        double eventElapsedSeconds) const noexcept;
+        double eventElapsedSeconds,
+        float strength) const noexcept;
     void ScheduleNextIdleMicroEvent(
         Clock::time_point scheduledFrom,
-        bool useReactionRecoveryWindow) noexcept;
+        bool useReactionRecoveryWindow,
+        const CharacterLifeRuntimeConfig& tuning) noexcept;
     void StartIdleMicroEvent(Clock::time_point now) noexcept;
     void CancelIdleMicroEvent() noexcept;
 

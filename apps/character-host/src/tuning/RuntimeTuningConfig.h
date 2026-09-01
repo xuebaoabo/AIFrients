@@ -104,6 +104,32 @@ struct MotionRuntimeConfig final
     void Validate() noexcept;
 };
 
+struct CharacterLifeRuntimeConfig final
+{
+    static constexpr float DefaultBreathStrength = 1.0f;
+    static constexpr float DefaultBreathMinPeriodSeconds = 4.2f;
+    static constexpr float DefaultBreathMaxPeriodSeconds = 5.8f;
+    static constexpr float DefaultIdleMicroStrength = 1.0f;
+    static constexpr float DefaultIdleMinIntervalSeconds = 9.0f;
+    static constexpr float DefaultIdleMaxIntervalSeconds = 18.0f;
+    static constexpr float MinimumStrength = 0.0f;
+    static constexpr float MaximumStrength = 2.0f;
+    static constexpr float MinimumBreathPeriodSeconds = 2.0f;
+    static constexpr float MaximumBreathPeriodSeconds = 12.0f;
+    static constexpr float MinimumIdleIntervalSeconds = 3.0f;
+    static constexpr float MaximumIdleIntervalSeconds = 60.0f;
+
+    bool enabled = true;
+    float breathStrength = DefaultBreathStrength;
+    float breathMinPeriodSeconds = DefaultBreathMinPeriodSeconds;
+    float breathMaxPeriodSeconds = DefaultBreathMaxPeriodSeconds;
+    float idleMicroStrength = DefaultIdleMicroStrength;
+    float idleMinIntervalSeconds = DefaultIdleMinIntervalSeconds;
+    float idleMaxIntervalSeconds = DefaultIdleMaxIntervalSeconds;
+
+    void Validate() noexcept;
+};
+
 struct VoiceProfile final
 {
     static constexpr wchar_t DefaultId[] = L"xiaomian";
@@ -232,6 +258,7 @@ struct AIFriendsRuntimeConfig final
     CharacterTuningConfig character;
     DesktopRuntimeConfig desktop;
     MotionRuntimeConfig motion;
+    CharacterLifeRuntimeConfig life;
     DialogueRuntimeConfig dialogue;
     ProactiveRuntimeConfig proactive;
     ReminderRuntimeConfig reminder;

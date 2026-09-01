@@ -538,6 +538,32 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
                 config.motion.reacting.durationSeconds);
         }
     }
+    if (const JsonValue* life = Find(root, "life"))
+    {
+        if (const JsonValue* enabled = Find(*life, "enabled");
+            enabled != nullptr && enabled->type == JsonValue::Type::Boolean)
+        {
+            config.life.enabled = enabled->boolean;
+        }
+        AssignFloat(
+            Find(*life, "breathStrength"),
+            config.life.breathStrength);
+        AssignFloat(
+            Find(*life, "breathMinPeriodSeconds"),
+            config.life.breathMinPeriodSeconds);
+        AssignFloat(
+            Find(*life, "breathMaxPeriodSeconds"),
+            config.life.breathMaxPeriodSeconds);
+        AssignFloat(
+            Find(*life, "idleMicroStrength"),
+            config.life.idleMicroStrength);
+        AssignFloat(
+            Find(*life, "idleMinIntervalSeconds"),
+            config.life.idleMinIntervalSeconds);
+        AssignFloat(
+            Find(*life, "idleMaxIntervalSeconds"),
+            config.life.idleMaxIntervalSeconds);
+    }
     if (const JsonValue* dialogue = Find(root, "dialogue"))
     {
         AssignDialogueProvider(
@@ -869,7 +895,22 @@ bool RuntimeTuningStore::Save(
                << config.motion.reacting.scaleAmplitude << ",\n"
                << "      \"durationSeconds\": "
                << config.motion.reacting.durationSeconds << "\n"
-               << "    }\n  },\n  \"dialogue\": {\n    \"provider\": "
+               << "    }\n  },\n  \"life\": {\n"
+               << "    \"enabled\": "
+               << (config.life.enabled ? "true" : "false")
+               << ",\n    \"breathStrength\": "
+               << config.life.breathStrength
+               << ",\n    \"breathMinPeriodSeconds\": "
+               << config.life.breathMinPeriodSeconds
+               << ",\n    \"breathMaxPeriodSeconds\": "
+               << config.life.breathMaxPeriodSeconds
+               << ",\n    \"idleMicroStrength\": "
+               << config.life.idleMicroStrength
+               << ",\n    \"idleMinIntervalSeconds\": "
+               << config.life.idleMinIntervalSeconds
+               << ",\n    \"idleMaxIntervalSeconds\": "
+               << config.life.idleMaxIntervalSeconds
+               << "\n  },\n  \"dialogue\": {\n    \"provider\": "
                << std::setprecision(2);
         WriteJsonString(
             output,

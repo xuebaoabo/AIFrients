@@ -589,6 +589,7 @@ CharacterApplication::~CharacterApplication()
     tuningWindow_.SetPlacementChangedCallback({});
     tuningWindow_.SetDesktopChangedCallback({});
     tuningWindow_.SetMotionChangedCallback({});
+    tuningWindow_.SetLifeChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetProactiveChangedCallback({});
@@ -815,6 +816,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this](const MotionRuntimeConfig& motion)
         {
             HandleMotionChanged(motion);
+        });
+    tuningWindow_.SetLifeChangedCallback(
+        [this](const CharacterLifeRuntimeConfig& life)
+        {
+            HandleLifeChanged(life);
         });
     tuningWindow_.SetPreviewCallback(
         [this](CharacterExpression expression)
@@ -1063,6 +1069,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     tuningWindow_.SetPlacementChangedCallback({});
     tuningWindow_.SetDesktopChangedCallback({});
     tuningWindow_.SetMotionChangedCallback({});
+    tuningWindow_.SetLifeChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetProactiveChangedCallback({});
@@ -1651,6 +1658,25 @@ void CharacterApplication::HandleMotionChanged(
 {
     runtimeConfig_.motion = motion;
     runtimeConfig_.motion.Validate();
+    if (!rendererInitialized_)
+    {
+        return;
+    }
+    try
+    {
+        RenderCurrentPresentation();
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleLifeChanged(
+    const CharacterLifeRuntimeConfig& life) noexcept
+{
+    runtimeConfig_.life = life;
+    runtimeConfig_.life.Validate();
     if (!rendererInitialized_)
     {
         return;
@@ -2479,7 +2505,8 @@ void CharacterApplication::RenderCurrentPresentationCore(
         now,
         activityState,
         activityElapsed,
-        runtimeConfig_.motion.reacting.durationSeconds);
+        runtimeConfig_.motion.reacting.durationSeconds,
+        runtimeConfig_.life);
     const CharacterMotionTransform motionTransform = CharacterMotion::Sanitize({
         baseMotionTransform.horizontalOffsetRatio
             + lifeMotionTransform.horizontalOffsetRatio,

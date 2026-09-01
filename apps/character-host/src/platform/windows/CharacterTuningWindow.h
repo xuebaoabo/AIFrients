@@ -25,6 +25,7 @@ public:
     using PlacementChangedCallback = std::function<void(const CharacterPlacementTuning&)>;
     using DesktopChangedCallback = std::function<void(const DesktopRuntimeConfig&)>;
     using MotionChangedCallback = std::function<void(const MotionRuntimeConfig&)>;
+    using LifeChangedCallback = std::function<void(const CharacterLifeRuntimeConfig&)>;
     using PreviewCallback = std::function<void(CharacterExpression)>;
     using DialogueChangedCallback = std::function<void(const DialogueRuntimeConfig&)>;
     using ProactiveChangedCallback = std::function<void(const ProactiveRuntimeConfig&)>;
@@ -59,6 +60,7 @@ public:
     void SetPlacementChangedCallback(PlacementChangedCallback callback) noexcept;
     void SetDesktopChangedCallback(DesktopChangedCallback callback) noexcept;
     void SetMotionChangedCallback(MotionChangedCallback callback) noexcept;
+    void SetLifeChangedCallback(LifeChangedCallback callback) noexcept;
     void SetPreviewCallback(PreviewCallback callback) noexcept;
     void SetDialogueChangedCallback(DialogueChangedCallback callback) noexcept;
     void SetProactiveChangedCallback(ProactiveChangedCallback callback) noexcept;

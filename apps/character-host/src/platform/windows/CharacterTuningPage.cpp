@@ -37,6 +37,10 @@ constexpr int TargetMonitorComboId = 301;
 constexpr int MotionEditFirstId = 310;
 constexpr int MotionEditCount = 11;
 constexpr int MotionEditLastId = MotionEditFirstId + MotionEditCount - 1;
+constexpr int LifeEnabledToggleId = 401;
+constexpr int LifeEditFirstId = 410;
+constexpr int LifeEditCount = 6;
+constexpr int LifeEditLastId = LifeEditFirstId + LifeEditCount - 1;
 
 int Dip(int value, unsigned int dpi) noexcept
 {
@@ -72,7 +76,8 @@ void SetFloatText(HWND edit, float value, int decimals) noexcept
 {
     wchar_t text[64]{};
     const wchar_t* format = decimals == 3
-        ? L"%.3f" : (decimals == 2 ? L"%.2f" : L"%.0f");
+        ? L"%.3f"
+        : (decimals == 2 ? L"%.2f" : (decimals == 1 ? L"%.1f" : L"%.0f"));
     std::swprintf(text, std::size(text), format, value);
     SetWindowTextW(edit, text);
 }
@@ -141,6 +146,7 @@ void CharacterTuningPage::Destroy() noexcept
     placementChangedCallback_ = {};
     desktopChangedCallback_ = {};
     motionChangedCallback_ = {};
+    lifeChangedCallback_ = {};
     previewCallback_ = {};
     resumeRuntimeCallback_ = {};
     if (windowHandle_ != nullptr && IsWindow(windowHandle_))
@@ -203,10 +209,11 @@ void CharacterTuningPage::Layout(
 
     const int expressionTop = positionHeight + gap;
     const int expressionHeight = Dip(224, dpi);
+    const int expressionWidth = (width - gap) / 2;
     cardRectangles_[1] = RECT{
-        0, expressionTop, width, expressionTop + expressionHeight};
+        0, expressionTop, expressionWidth, expressionTop + expressionHeight};
     const int previewLeft = padding;
-    const int previewWidth = width - padding * 2;
+    const int previewWidth = expressionWidth - padding * 2;
     const int buttonWidth = (previewWidth - compactGap * 2) / 3;
     const std::array first{idleButton_, thinkingButton_, smileButton_};
     const std::array second{happyButton_, shyButton_, surprisedButton_};
@@ -224,9 +231,53 @@ void CharacterTuningPage::Layout(
         expressionTop + Dip(54, dpi) + (buttonHeight + compactGap) * 2,
         previewWidth, buttonHeight, TRUE);
 
+    const int lifeLeft = expressionWidth + gap;
+    cardRectangles_[2] = RECT{
+        lifeLeft, expressionTop, width, expressionTop + expressionHeight};
+    const int lifeInnerLeft = lifeLeft + padding;
+    const int lifeInnerRight = width - padding;
+    const int lifeLabelWidth = Dip(150, dpi);
+    const int lifeEditWidth = Dip(82, dpi);
+    const int lifeControlHeight = row - Dip(6, dpi);
+    const int lifeRowPitch = Dip(34, dpi);
+    const int lifeFirstRowTop = expressionTop + Dip(46, dpi);
+    MoveWindow(lifeEnabledToggle_, lifeInnerLeft, lifeFirstRowTop,
+        lifeInnerRight - lifeInnerLeft, row, TRUE);
+    for (std::size_t index = 0; index < lifeLabels_.size(); ++index)
+    {
+        const int top = lifeFirstRowTop
+            + static_cast<int>(index + 1) * lifeRowPitch;
+        MoveWindow(lifeLabels_[index], lifeInnerLeft, top + Dip(3, dpi),
+            lifeLabelWidth, lifeControlHeight, TRUE);
+    }
+    const int singleEditLeft = lifeInnerRight - lifeEditWidth;
+    MoveWindow(lifeEdits_[0], singleEditLeft,
+        lifeFirstRowTop + lifeRowPitch + Dip(3, dpi),
+        lifeEditWidth, lifeControlHeight, TRUE);
+    MoveWindow(lifeEdits_[3], singleEditLeft,
+        lifeFirstRowTop + lifeRowPitch * 3 + Dip(3, dpi),
+        lifeEditWidth, lifeControlHeight, TRUE);
+    const int rangeSeparatorWidth = Dip(22, dpi);
+    const int rangeWidth = lifeEditWidth * 2 + rangeSeparatorWidth;
+    const int rangeLeft = lifeInnerRight - rangeWidth;
+    for (std::size_t rangeIndex = 0; rangeIndex < lifeRangeSeparators_.size(); ++rangeIndex)
+    {
+        const int editIndex = rangeIndex == 0 ? 1 : 4;
+        const int top = lifeFirstRowTop
+            + static_cast<int>(rangeIndex * 2 + 2) * lifeRowPitch;
+        MoveWindow(lifeEdits_[editIndex], rangeLeft, top + Dip(3, dpi),
+            lifeEditWidth, lifeControlHeight, TRUE);
+        MoveWindow(lifeRangeSeparators_[rangeIndex],
+            rangeLeft + lifeEditWidth, top + Dip(3, dpi),
+            rangeSeparatorWidth, lifeControlHeight, TRUE);
+        MoveWindow(lifeEdits_[editIndex + 1],
+            rangeLeft + lifeEditWidth + rangeSeparatorWidth,
+            top + Dip(3, dpi), lifeEditWidth, lifeControlHeight, TRUE);
+    }
+
     const int desktopTop = expressionTop + expressionHeight + gap;
     const int desktopHeight = Dip(92, dpi);
-    cardRectangles_[2] = RECT{0, desktopTop, width, desktopTop + desktopHeight};
+    cardRectangles_[3] = RECT{0, desktopTop, width, desktopTop + desktopHeight};
     const int monitorLabelWidth = Dip(138, dpi);
     MoveWindow(targetMonitorLabel_, padding, desktopTop + Dip(53, dpi),
         monitorLabelWidth, row, TRUE);
@@ -236,7 +287,7 @@ void CharacterTuningPage::Layout(
 
     const int motionTop = desktopTop + desktopHeight + gap;
     const int motionHeight = Dip(250, dpi);
-    cardRectangles_[3] = RECT{0, motionTop, width, motionTop + motionHeight};
+    cardRectangles_[4] = RECT{0, motionTop, width, motionTop + motionHeight};
     const int motionInnerLeft = padding;
     const int motionInnerTop = motionTop + Dip(50, dpi);
     const int motionInnerWidth = width - padding * 2;
@@ -249,7 +300,7 @@ void CharacterTuningPage::Layout(
     {
         const int left = motionInnerLeft
             + static_cast<int>(column) * (columnWidth + gap);
-        cardRectangles_[column + 4] = RECT{
+        cardRectangles_[column + 5] = RECT{
             left, motionInnerTop, left + columnWidth,
             motionTop + motionHeight - Dip(14, dpi)};
         for (int rowIndex = 0; rowIndex < counts[column]; ++rowIndex)
@@ -280,6 +331,7 @@ void CharacterTuningPage::RefreshFromConfig() noexcept
     SetFloatText(positionYEdit_, placement.y, 2);
     SetFloatText(scaleEdit_, placement.scale, 2);
     PopulateDesktopMonitors();
+    UpdateLifeTuningControls();
     UpdateMotionTuningControls();
     updatingControls_ = false;
 }
@@ -290,18 +342,28 @@ void CharacterTuningPage::SyncToConfig() noexcept
         placementChangedCallback_, PlacementChangedCallback{});
     MotionChangedCallback motionCallback = std::exchange(
         motionChangedCallback_, MotionChangedCallback{});
+    LifeChangedCallback lifeCallback = std::exchange(
+        lifeChangedCallback_, LifeChangedCallback{});
+    config_->life.enabled = SendMessageW(
+        lifeEnabledToggle_, BM_GETCHECK, 0, 0) == BST_CHECKED;
     HandleEditChanged(PositionXEditId);
     HandleEditChanged(PositionYEditId);
     HandleEditChanged(ScaleEditId);
     for (int id = MotionEditFirstId; id <= MotionEditLastId; ++id)
         HandleMotionEditChanged(id);
+    for (int id = LifeEditFirstId; id <= LifeEditLastId; ++id)
+        HandleLifeEditChanged(id);
     placementChangedCallback_ = std::move(placementCallback);
     motionChangedCallback_ = std::move(motionCallback);
+    lifeChangedCallback_ = std::move(lifeCallback);
 }
 
 void CharacterTuningPage::PrepareForShow() noexcept
 {
+    updatingControls_ = true;
     PopulateDesktopMonitors();
+    UpdateLifeTuningControls();
+    updatingControls_ = false;
 }
 
 void CharacterTuningPage::SetFont(HFONT controlFont) noexcept
@@ -311,6 +373,12 @@ void CharacterTuningPage::SetFont(HFONT controlFont) noexcept
         windowHandle_, SetChildFont, reinterpret_cast<LPARAM>(controlFont));
     const unsigned int dpi = RuntimeUiTheme::GetLayoutDpi(windowHandle_);
     for (HWND editControl : motionEdits_)
+    {
+        SendMessageW(editControl, EM_SETMARGINS,
+            EC_LEFTMARGIN | EC_RIGHTMARGIN,
+            MAKELPARAM(Dip(8, dpi), Dip(7, dpi)));
+    }
+    for (HWND editControl : lifeEdits_)
     {
         SendMessageW(editControl, EM_SETMARGINS,
             EC_LEFTMARGIN | EC_RIGHTMARGIN,
@@ -357,6 +425,12 @@ void CharacterTuningPage::SetMotionChangedCallback(
     MotionChangedCallback callback) noexcept
 {
     motionChangedCallback_ = std::move(callback);
+}
+
+void CharacterTuningPage::SetLifeChangedCallback(
+    LifeChangedCallback callback) noexcept
+{
+    lifeChangedCallback_ = std::move(callback);
 }
 
 void CharacterTuningPage::SetPreviewCallback(PreviewCallback callback) noexcept
@@ -471,6 +545,15 @@ LRESULT CharacterTuningPage::HandleMessage(
             return 0;
         }
         if (notification != BN_CLICKED) break;
+        if (id == LifeEnabledToggleId)
+        {
+            config_->life.enabled = SendMessageW(
+                lifeEnabledToggle_, BM_GETCHECK, 0, 0) == BST_CHECKED;
+            config_->life.Validate();
+            if (lifeChangedCallback_) lifeChangedCallback_(config_->life);
+            InvalidateRect(lifeEnabledToggle_, nullptr, FALSE);
+            return 0;
+        }
         std::optional<CharacterExpression> expression;
         if (id == IdleButtonId) expression = CharacterExpression::Idle;
         else if (id == ThinkingButtonId) expression = CharacterExpression::Thinking;
@@ -529,6 +612,21 @@ void CharacterTuningPage::CreateControls()
     targetMonitorLabel_ = create(0, L"STATIC", L"Target Monitor", SS_LEFT, 0);
     targetMonitorCombo_ = create(0, L"COMBOBOX", L"",
         CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, TargetMonitorComboId);
+    lifeEnabledToggle_ = create(0, L"BUTTON", L"生命动画",
+        BS_AUTOCHECKBOX | WS_TABSTOP, LifeEnabledToggleId);
+    const std::array<const wchar_t*, 4> lifeLabels{
+        L"呼吸强度", L"呼吸周期（秒）",
+        L"Idle 微动作强度", L"Idle 间隔（秒）"};
+    for (std::size_t index = 0; index < lifeLabels_.size(); ++index)
+        lifeLabels_[index] = create(0, L"STATIC", lifeLabels[index], SS_LEFT, 0);
+    for (std::size_t index = 0; index < lifeEdits_.size(); ++index)
+    {
+        lifeEdits_[index] = create(0, L"EDIT", L"",
+            ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP,
+            LifeEditFirstId + static_cast<int>(index));
+    }
+    for (HWND& separator : lifeRangeSeparators_)
+        separator = create(0, L"STATIC", L"—", SS_CENTER, 0);
     const std::array<const wchar_t*, MotionEditCount> labels{
         L"Horizontal (%)", L"Vertical (%)", L"Scale (%)", L"Period (s)",
         L"Horizontal (%)", L"Vertical (%)", L"Scale (%)", L"Period (s)",
@@ -546,8 +644,10 @@ void CharacterTuningPage::CreateControls()
     SendMessageW(positionXSlider_, TBM_SETTICFREQ, 256, 0);
     SendMessageW(positionYSlider_, TBM_SETTICFREQ, 160, 0);
     SendMessageW(scaleSlider_, TBM_SETTICFREQ, 10, 0);
-    const std::array<HWND, 14> editControls{
+    const std::array<HWND, 20> editControls{
         positionXEdit_, positionYEdit_, scaleEdit_,
+        lifeEdits_[0], lifeEdits_[1], lifeEdits_[2],
+        lifeEdits_[3], lifeEdits_[4], lifeEdits_[5],
         motionEdits_[0], motionEdits_[1], motionEdits_[2], motionEdits_[3],
         motionEdits_[4], motionEdits_[5], motionEdits_[6], motionEdits_[7],
         motionEdits_[8], motionEdits_[9], motionEdits_[10]};
@@ -561,6 +661,7 @@ void CharacterTuningPage::CreateControls()
                 Dip(7, RuntimeUiTheme::GetLayoutDpi(windowHandle_))));
     }
     RuntimeUiTheme::StyleComboBox(targetMonitorCombo_);
+    RuntimeUiTheme::StyleCheckControl(lifeEnabledToggle_, true);
     SendMessageW(targetMonitorCombo_, CB_SETITEMHEIGHT, static_cast<WPARAM>(-1),
         Dip(25, RuntimeUiTheme::GetLayoutDpi(windowHandle_)));
     SendMessageW(targetMonitorCombo_, CB_SETITEMHEIGHT, 0,
@@ -575,6 +676,7 @@ void CharacterTuningPage::CreateControls()
     assert(GetParent(positionXSlider_) == windowHandle_);
     assert(GetParent(idleButton_) == windowHandle_);
     assert(GetParent(targetMonitorCombo_) == windowHandle_);
+    assert(GetParent(lifeEnabledToggle_) == windowHandle_);
 }
 
 void CharacterTuningPage::Paint(HDC deviceContext) noexcept
@@ -586,8 +688,8 @@ void CharacterTuningPage::Paint(HDC deviceContext) noexcept
     for (const RECT& card : cardRectangles_)
         RuntimeUiTheme::DrawCard(deviceContext, card, dpi);
 
-    const std::array<std::wstring_view, 7> titles{
-        L"角色位置", L"表情预览", L"Desktop", L"Motion",
+    const std::array<std::wstring_view, 8> titles{
+        L"角色位置", L"表情预览", L"角色生命", L"Desktop", L"Motion",
         L"Idle", L"Thinking", L"Reacting"};
     for (std::size_t index = 0; index < cardRectangles_.size(); ++index)
     {
@@ -686,6 +788,19 @@ void CharacterTuningPage::UpdateMotionTuningControls() noexcept
     SetFloatText(motionEdits_[10], motion.reacting.durationSeconds, 2);
 }
 
+void CharacterTuningPage::UpdateLifeTuningControls() noexcept
+{
+    const CharacterLifeRuntimeConfig& life = config_->life;
+    SendMessageW(lifeEnabledToggle_, BM_SETCHECK,
+        life.enabled ? BST_CHECKED : BST_UNCHECKED, 0);
+    SetFloatText(lifeEdits_[0], life.breathStrength, 2);
+    SetFloatText(lifeEdits_[1], life.breathMinPeriodSeconds, 1);
+    SetFloatText(lifeEdits_[2], life.breathMaxPeriodSeconds, 1);
+    SetFloatText(lifeEdits_[3], life.idleMicroStrength, 2);
+    SetFloatText(lifeEdits_[4], life.idleMinIntervalSeconds, 1);
+    SetFloatText(lifeEdits_[5], life.idleMaxIntervalSeconds, 1);
+}
+
 void CharacterTuningPage::HandleSliderChanged(HWND slider) noexcept
 {
     if (updatingControls_ || slider == nullptr) return;
@@ -722,6 +837,11 @@ void CharacterTuningPage::HandleEditChanged(int id) noexcept
     if (id >= MotionEditFirstId && id <= MotionEditLastId)
     {
         HandleMotionEditChanged(id);
+        return;
+    }
+    if (id >= LifeEditFirstId && id <= LifeEditLastId)
+    {
+        HandleLifeEditChanged(id);
         return;
     }
     HWND edit = nullptr;
@@ -794,6 +914,50 @@ void CharacterTuningPage::HandleMotionEditChanged(int id) noexcept
     if (motionChangedCallback_) motionChangedCallback_(config_->motion);
 }
 
+void CharacterTuningPage::HandleLifeEditChanged(int id) noexcept
+{
+    const int index = id - LifeEditFirstId;
+    if (index < 0 || index >= LifeEditCount) return;
+    float value = 0.0f;
+    if (!TryReadFloat(lifeEdits_[static_cast<std::size_t>(index)], value)) return;
+
+    const CharacterLifeRuntimeConfig previous = config_->life;
+    CharacterLifeRuntimeConfig updated = previous;
+    switch (index)
+    {
+    case 0: updated.breathStrength = value; break;
+    case 1: updated.breathMinPeriodSeconds = value; break;
+    case 2: updated.breathMaxPeriodSeconds = value; break;
+    case 3: updated.idleMicroStrength = value; break;
+    case 4: updated.idleMinIntervalSeconds = value; break;
+    case 5: updated.idleMaxIntervalSeconds = value; break;
+    default: return;
+    }
+    updated.Validate();
+    config_->life = updated;
+
+    const bool rangeWasCorrected =
+        (index != 1 && updated.breathMinPeriodSeconds != previous.breathMinPeriodSeconds)
+        || (index != 2 && updated.breathMaxPeriodSeconds != previous.breathMaxPeriodSeconds)
+        || (index != 4 && updated.idleMinIntervalSeconds != previous.idleMinIntervalSeconds)
+        || (index != 5 && updated.idleMaxIntervalSeconds != previous.idleMaxIntervalSeconds);
+    const std::array<float, LifeEditCount> committedValues{
+        updated.breathStrength,
+        updated.breathMinPeriodSeconds,
+        updated.breathMaxPeriodSeconds,
+        updated.idleMicroStrength,
+        updated.idleMinIntervalSeconds,
+        updated.idleMaxIntervalSeconds};
+    if (rangeWasCorrected
+        || committedValues[static_cast<std::size_t>(index)] != value)
+    {
+        updatingControls_ = true;
+        UpdateLifeTuningControls();
+        updatingControls_ = false;
+    }
+    if (lifeChangedCallback_) lifeChangedCallback_(config_->life);
+}
+
 void CharacterTuningPage::RestoreEditValue(int id) noexcept
 {
     updatingControls_ = true;
@@ -822,6 +986,21 @@ void CharacterTuningPage::RestoreEditValue(int id) noexcept
         case 10: SetFloatText(motionEdits_[10], motion.reacting.durationSeconds, 2); break;
         default: break;
         }
+    }
+    else if (id >= LifeEditFirstId && id <= LifeEditLastId)
+    {
+        const int index = id - LifeEditFirstId;
+        const CharacterLifeRuntimeConfig& life = config_->life;
+        const std::array<float, LifeEditCount> values{
+            life.breathStrength,
+            life.breathMinPeriodSeconds,
+            life.breathMaxPeriodSeconds,
+            life.idleMicroStrength,
+            life.idleMinIntervalSeconds,
+            life.idleMaxIntervalSeconds};
+        const int decimals = index == 0 || index == 3 ? 2 : 1;
+        SetFloatText(lifeEdits_[static_cast<std::size_t>(index)],
+            values[static_cast<std::size_t>(index)], decimals);
     }
     updatingControls_ = false;
 }

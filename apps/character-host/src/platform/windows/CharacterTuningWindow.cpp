@@ -155,6 +155,7 @@ void CharacterTuningWindow::Destroy() noexcept
         characterPage_->SetPlacementChangedCallback({});
         characterPage_->SetDesktopChangedCallback({});
         characterPage_->SetMotionChangedCallback({});
+        characterPage_->SetLifeChangedCallback({});
         characterPage_->SetPreviewCallback({});
         characterPage_->SetResumeRuntimeCallback({});
         characterPage_->Destroy();
@@ -282,6 +283,12 @@ void CharacterTuningWindow::SetMotionChangedCallback(
     MotionChangedCallback callback) noexcept
 {
     characterPage_->SetMotionChangedCallback(std::move(callback));
+}
+
+void CharacterTuningWindow::SetLifeChangedCallback(
+    LifeChangedCallback callback) noexcept
+{
+    characterPage_->SetLifeChangedCallback(std::move(callback));
 }
 
 void CharacterTuningWindow::SetPreviewCallback(

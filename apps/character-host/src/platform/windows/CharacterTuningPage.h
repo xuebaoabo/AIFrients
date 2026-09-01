@@ -16,6 +16,7 @@ public:
     using PlacementChangedCallback = std::function<void(const CharacterPlacementTuning&)>;
     using DesktopChangedCallback = std::function<void(const DesktopRuntimeConfig&)>;
     using MotionChangedCallback = std::function<void(const MotionRuntimeConfig&)>;
+    using LifeChangedCallback = std::function<void(const CharacterLifeRuntimeConfig&)>;
     using PreviewCallback = std::function<void(CharacterExpression)>;
     using ActionCallback = std::function<void()>;
 
@@ -37,6 +38,7 @@ public:
     void SetPlacementChangedCallback(PlacementChangedCallback callback) noexcept;
     void SetDesktopChangedCallback(DesktopChangedCallback callback) noexcept;
     void SetMotionChangedCallback(MotionChangedCallback callback) noexcept;
+    void SetLifeChangedCallback(LifeChangedCallback callback) noexcept;
     void SetPreviewCallback(PreviewCallback callback) noexcept;
     void SetResumeRuntimeCallback(ActionCallback callback) noexcept;
 
@@ -49,9 +51,11 @@ private:
     void DrawOwnerDrawButton(const DRAWITEMSTRUCT& item) noexcept;
     void PopulateDesktopMonitors() noexcept;
     void UpdateMotionTuningControls() noexcept;
+    void UpdateLifeTuningControls() noexcept;
     void HandleSliderChanged(HWND slider) noexcept;
     void HandleEditChanged(int controlId) noexcept;
     void HandleMotionEditChanged(int controlId) noexcept;
+    void HandleLifeEditChanged(int controlId) noexcept;
     void RestoreEditValue(int controlId) noexcept;
     void NotifyPlacementChanged() noexcept;
 
@@ -76,16 +80,21 @@ private:
     HWND resumeRuntimeButton_ = nullptr;
     HWND targetMonitorLabel_ = nullptr;
     HWND targetMonitorCombo_ = nullptr;
+    HWND lifeEnabledToggle_ = nullptr;
+    std::array<HWND, 4> lifeLabels_{};
+    std::array<HWND, 6> lifeEdits_{};
+    std::array<HWND, 2> lifeRangeSeparators_{};
     std::array<HWND, 11> motionLabels_{};
     std::array<HWND, 11> motionEdits_{};
     HBRUSH surfaceBrush_ = nullptr;
     HFONT sectionTitleFont_ = nullptr;
     HFONT iconFont_ = nullptr;
-    std::array<RECT, 7> cardRectangles_{};
+    std::array<RECT, 8> cardRectangles_{};
     std::vector<std::wstring> desktopMonitorDevices_;
     PlacementChangedCallback placementChangedCallback_;
     DesktopChangedCallback desktopChangedCallback_;
     MotionChangedCallback motionChangedCallback_;
+    LifeChangedCallback lifeChangedCallback_;
     PreviewCallback previewCallback_;
     ActionCallback resumeRuntimeCallback_;
     bool windowClassRegistered_ = false;

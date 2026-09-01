@@ -367,13 +367,23 @@ The next development direction should therefore focus on making Xiaomian feel al
 
 ### V1-A — Character Life Motion Core
 
-**Next stage / Not started**
+**PASS / Frozen**
+
+Completed and runtime-accepted:
+
+- Stateful `CharacterLifeAnimator`
+- Continuous subtle Breathing
+- Soft Sway and Soft Settle
+- Stateful Idle micro-event scheduler
+- Idle / Thinking / Reacting activity gating
+- Base Motion + Life Motion transform composition
+- Reuse of the existing approximately 33 ms animation tick
 
 Goal:
 
 Add subtle, low-frequency life motion on top of the existing `Idle / Thinking / Reacting` state-motion system without changing the semantic activity-state machine.
 
-Planned architecture:
+Implemented architecture:
 
 `CharacterRuntime → CharacterMotion + CharacterLifeAnimator → composed CharacterMotionTransform → Renderer`
 
@@ -462,7 +472,7 @@ This leaves a clean future path for:
 
 ### V1-B — Life Runtime Tuning
 
-**Planned after V1-A runtime acceptance**
+**In Progress / Not accepted**
 
 Expose only useful high-level controls, likely including:
 
@@ -667,6 +677,6 @@ Deferred for now:
 
 Unless priorities change, the next implementation discussion should start from:
 
-> **V1-A — Character Life Motion Core**
+> **V1-B — Life Runtime Tuning**
 >
-> Add subtle breathing, randomized Soft Sway / Soft Settle, activity-state gating and smooth transition suppression as a stateful transform layer on the existing animation tick. Do not add blink assets, new settings, new activity states, threads or timers in this first stage.
+> Complete and runtime-accept the high-level Character Life configuration path before starting blink renderer support. Keep V1-A motion behavior as the frozen default baseline.

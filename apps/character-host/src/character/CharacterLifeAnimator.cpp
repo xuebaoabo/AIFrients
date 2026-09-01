@@ -1,13 +1,13 @@
 #include "character/CharacterLifeAnimator.h"
 
+#include "tuning/RuntimeTuningConfig.h"
+
 #include <cmath>
 
 namespace
 {
 constexpr double Pi = 3.14159265358979323846;
 constexpr double Tau = Pi * 2.0;
-constexpr float MinimumPeriodSeconds = 4.2f;
-constexpr float MaximumPeriodSeconds = 5.8f;
 constexpr float MinimumScaleAmplitude = 0.0010f;
 constexpr float MaximumScaleAmplitude = 0.0018f;
 constexpr float MinimumVerticalAmplitudeRatio = 0.00008f;
@@ -16,8 +16,6 @@ constexpr float IdleContribution = 1.0f;
 constexpr float ThinkingContribution = 0.45f;
 constexpr float ReactingPulseContribution = 0.10f;
 constexpr float ReactingHoldContribution = 0.60f;
-constexpr float MinimumIdleMicroIntervalSeconds = 9.0f;
-constexpr float MaximumIdleMicroIntervalSeconds = 18.0f;
 constexpr float MinimumReactionRecoverySeconds = 3.0f;
 constexpr float MaximumReactionRecoverySeconds = 6.0f;
 constexpr float MinimumSoftSwayDurationSeconds = 2.0f;
@@ -60,18 +58,28 @@ CharacterLifeAnimator::CharacterLifeAnimator()
     : randomEngine_(std::random_device{}()),
       idleMicroRandomEngine_(std::random_device{}())
 {
-    GenerateBreathingCycleParameters();
 }
 
 CharacterMotionTransform CharacterLifeAnimator::Sample(
     Clock::time_point now,
     CharacterActivityState activityState,
     Duration activityElapsed,
-    float reactingPulseDurationSeconds) noexcept
+    float reactingPulseDurationSeconds,
+    const CharacterLifeRuntimeConfig& tuning) noexcept
 {
+    if (!tuning.enabled)
+    {
+        cycleStarted_ = false;
+        CancelIdleMicroEvent();
+        nextIdleMicroEventScheduled_ = false;
+        previousActivityStateKnown_ = false;
+        return {};
+    }
+
     if (!cycleStarted_)
     {
         cycleStartedAt_ = now;
+        GenerateBreathingCycleParameters(tuning);
         cycleStarted_ = true;
     }
 
@@ -80,7 +88,7 @@ CharacterMotionTransform CharacterLifeAnimator::Sample(
     {
         cycleStartedAt_ += std::chrono::duration_cast<Duration>(
             std::chrono::duration<double>(periodSeconds_));
-        GenerateBreathingCycleParameters();
+        GenerateBreathingCycleParameters(tuning);
         cycleElapsedSeconds = GetElapsedSeconds(now - cycleStartedAt_);
     }
 
@@ -91,7 +99,8 @@ CharacterMotionTransform CharacterLifeAnimator::Sample(
         activityState,
         activityElapsed,
         reactingPulseDurationSeconds);
-    const float weightedBreathing = breathingAmount * contribution;
+    const float weightedBreathing =
+        breathingAmount * contribution * tuning.breathStrength;
     const float verticalOffsetRatio = weightedBreathing > 0.0f
         ? -verticalAmplitudeRatio_ * weightedBreathing
         : 0.0f;
@@ -101,7 +110,8 @@ CharacterMotionTransform CharacterLifeAnimator::Sample(
         1.0f + (scaleAmplitude_ * weightedBreathing)};
     const CharacterMotionTransform idleMicroTransform = SampleIdleMicroMotion(
         now,
-        activityState);
+        activityState,
+        tuning);
 
     return CharacterMotionTransform{
         breathingTransform.horizontalOffsetRatio
@@ -112,11 +122,12 @@ CharacterMotionTransform CharacterLifeAnimator::Sample(
             * idleMicroTransform.scaleMultiplier};
 }
 
-void CharacterLifeAnimator::GenerateBreathingCycleParameters() noexcept
+void CharacterLifeAnimator::GenerateBreathingCycleParameters(
+    const CharacterLifeRuntimeConfig& tuning) noexcept
 {
     periodSeconds_ = std::uniform_real_distribution<float>(
-        MinimumPeriodSeconds,
-        MaximumPeriodSeconds)(randomEngine_);
+        tuning.breathMinPeriodSeconds,
+        tuning.breathMaxPeriodSeconds)(randomEngine_);
     scaleAmplitude_ = std::uniform_real_distribution<float>(
         MinimumScaleAmplitude,
         MaximumScaleAmplitude)(randomEngine_);
@@ -152,7 +163,8 @@ float CharacterLifeAnimator::GetBreathingContribution(
 
 CharacterMotionTransform CharacterLifeAnimator::SampleIdleMicroMotion(
     Clock::time_point now,
-    CharacterActivityState activityState) noexcept
+    CharacterActivityState activityState,
+    const CharacterLifeRuntimeConfig& tuning) noexcept
 {
     const bool enteredIdle = !previousActivityStateKnown_
         || (previousActivityState_ != CharacterActivityState::Idle
@@ -173,7 +185,7 @@ CharacterMotionTransform CharacterLifeAnimator::SampleIdleMicroMotion(
     if (enteredIdle)
     {
         CancelIdleMicroEvent();
-        ScheduleNextIdleMicroEvent(now, enteredIdleFromReacting);
+        ScheduleNextIdleMicroEvent(now, enteredIdleFromReacting, tuning);
     }
 
     if (idleMicroEvent_ != IdleMicroEvent::None)
@@ -185,16 +197,18 @@ CharacterMotionTransform CharacterLifeAnimator::SampleIdleMicroMotion(
             const Clock::time_point eventFinishedAt = idleMicroEventStartedAt_
                 + SecondsToDuration(idleMicroEventDurationSeconds_);
             CancelIdleMicroEvent();
-            ScheduleNextIdleMicroEvent(eventFinishedAt, false);
+            ScheduleNextIdleMicroEvent(eventFinishedAt, false, tuning);
             return {};
         }
 
-        return SampleCurrentIdleMicroEvent(eventElapsedSeconds);
+        return SampleCurrentIdleMicroEvent(
+            eventElapsedSeconds,
+            tuning.idleMicroStrength);
     }
 
     if (!nextIdleMicroEventScheduled_)
     {
-        ScheduleNextIdleMicroEvent(now, false);
+        ScheduleNextIdleMicroEvent(now, false, tuning);
     }
 
     if (now < nextIdleMicroEventAt_)
@@ -207,8 +221,14 @@ CharacterMotionTransform CharacterLifeAnimator::SampleIdleMicroMotion(
 }
 
 CharacterMotionTransform CharacterLifeAnimator::SampleCurrentIdleMicroEvent(
-    double eventElapsedSeconds) const noexcept
+    double eventElapsedSeconds,
+    float strength) const noexcept
 {
+    if (strength <= 0.0f)
+    {
+        return {};
+    }
+
     const float progress = static_cast<float>(
         eventElapsedSeconds / idleMicroEventDurationSeconds_);
 
@@ -232,7 +252,8 @@ CharacterMotionTransform CharacterLifeAnimator::SampleCurrentIdleMicroEvent(
         return CharacterMotionTransform{
             idleMicroDirection_
                 * idleMicroHorizontalAmplitudeRatio_
-                * amount,
+                * amount
+                * strength,
             0.0f,
             1.0f};
     }
@@ -242,8 +263,8 @@ CharacterMotionTransform CharacterLifeAnimator::SampleCurrentIdleMicroEvent(
             (1.0 - std::cos(Tau * progress)) * 0.5);
         return CharacterMotionTransform{
             0.0f,
-            idleMicroVerticalAmplitudeRatio_ * amount,
-            1.0f - (idleMicroScaleAmplitude_ * amount)};
+            idleMicroVerticalAmplitudeRatio_ * amount * strength,
+            1.0f - (idleMicroScaleAmplitude_ * amount * strength)};
     }
     case IdleMicroEvent::None:
         return {};
@@ -254,14 +275,15 @@ CharacterMotionTransform CharacterLifeAnimator::SampleCurrentIdleMicroEvent(
 
 void CharacterLifeAnimator::ScheduleNextIdleMicroEvent(
     Clock::time_point scheduledFrom,
-    bool useReactionRecoveryWindow) noexcept
+    bool useReactionRecoveryWindow,
+    const CharacterLifeRuntimeConfig& tuning) noexcept
 {
     const float minimumSeconds = useReactionRecoveryWindow
         ? MinimumReactionRecoverySeconds
-        : MinimumIdleMicroIntervalSeconds;
+        : tuning.idleMinIntervalSeconds;
     const float maximumSeconds = useReactionRecoveryWindow
         ? MaximumReactionRecoverySeconds
-        : MaximumIdleMicroIntervalSeconds;
+        : tuning.idleMaxIntervalSeconds;
     const float intervalSeconds = std::uniform_real_distribution<float>(
         minimumSeconds,
         maximumSeconds)(idleMicroRandomEngine_);

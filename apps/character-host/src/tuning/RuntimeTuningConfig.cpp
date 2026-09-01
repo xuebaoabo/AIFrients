@@ -93,6 +93,54 @@ void MotionRuntimeConfig::Validate() noexcept
         ReactingMotionRuntimeConfig::MaximumDurationSeconds);
 }
 
+void CharacterLifeRuntimeConfig::Validate() noexcept
+{
+    const auto clampFinite = [](float value, float fallback, float minimum, float maximum)
+    {
+        return std::clamp(std::isfinite(value) ? value : fallback, minimum, maximum);
+    };
+    breathStrength = clampFinite(
+        breathStrength,
+        DefaultBreathStrength,
+        MinimumStrength,
+        MaximumStrength);
+    breathMinPeriodSeconds = clampFinite(
+        breathMinPeriodSeconds,
+        DefaultBreathMinPeriodSeconds,
+        MinimumBreathPeriodSeconds,
+        MaximumBreathPeriodSeconds);
+    breathMaxPeriodSeconds = clampFinite(
+        breathMaxPeriodSeconds,
+        DefaultBreathMaxPeriodSeconds,
+        MinimumBreathPeriodSeconds,
+        MaximumBreathPeriodSeconds);
+    if (breathMinPeriodSeconds > breathMaxPeriodSeconds)
+    {
+        breathMinPeriodSeconds = DefaultBreathMinPeriodSeconds;
+        breathMaxPeriodSeconds = DefaultBreathMaxPeriodSeconds;
+    }
+    idleMicroStrength = clampFinite(
+        idleMicroStrength,
+        DefaultIdleMicroStrength,
+        MinimumStrength,
+        MaximumStrength);
+    idleMinIntervalSeconds = clampFinite(
+        idleMinIntervalSeconds,
+        DefaultIdleMinIntervalSeconds,
+        MinimumIdleIntervalSeconds,
+        MaximumIdleIntervalSeconds);
+    idleMaxIntervalSeconds = clampFinite(
+        idleMaxIntervalSeconds,
+        DefaultIdleMaxIntervalSeconds,
+        MinimumIdleIntervalSeconds,
+        MaximumIdleIntervalSeconds);
+    if (idleMinIntervalSeconds > idleMaxIntervalSeconds)
+    {
+        idleMinIntervalSeconds = DefaultIdleMinIntervalSeconds;
+        idleMaxIntervalSeconds = DefaultIdleMaxIntervalSeconds;
+    }
+}
+
 void ProactiveRuntimeConfig::Validate() noexcept
 {
     idleMinutes = std::clamp(
@@ -162,6 +210,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
 {
     character.Validate();
     motion.Validate();
+    life.Validate();
     proactive.Validate();
     if (dialogue.ollama.endpoint.empty())
     {

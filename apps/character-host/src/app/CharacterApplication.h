@@ -66,6 +66,7 @@ private:
         const CharacterPlacementTuning& placement) noexcept;
     void HandleDesktopChanged(const DesktopRuntimeConfig& desktop) noexcept;
     void HandleMotionChanged(const MotionRuntimeConfig& motion) noexcept;
+    void HandleLifeChanged(const CharacterLifeRuntimeConfig& life) noexcept;
     void HandlePreviewExpression(CharacterExpression expression) noexcept;
     void HandleDialogueChanged(const DialogueRuntimeConfig& dialogue) noexcept;
     void HandleProactiveChanged(const ProactiveRuntimeConfig& proactive) noexcept;
