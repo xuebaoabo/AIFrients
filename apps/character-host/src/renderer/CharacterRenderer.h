@@ -15,10 +15,12 @@
 
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 class SceneRenderer;
 
@@ -61,6 +63,14 @@ public:
         const CharacterDefinition& characterDefinition,
         const std::filesystem::path& assetRoot);
     void SetExpression(CharacterExpression expression);
+    [[nodiscard]] bool IsAnimationClipAvailable(
+        CharacterAnimationKind kind,
+        CharacterExpression baseExpression) const noexcept;
+    [[nodiscard]] bool SetAnimationFrame(
+        CharacterAnimationKind kind,
+        CharacterExpression baseExpression,
+        std::size_t frameIndex) noexcept;
+    void ClearAnimationFrame() noexcept;
     void Render();
     void Render(const CharacterMotionTransform& motionTransform);
     void Render(const CharacterRenderPlacement& placement);
@@ -77,6 +87,13 @@ public:
 
 private:
     using DrawContentCallback = std::function<void(ID2D1DeviceContext& deviceContext)>;
+
+    struct LoadedAnimationClip final
+    {
+        CharacterAnimationKind kind = CharacterAnimationKind::Blink;
+        CharacterExpression baseExpression = CharacterExpression::Idle;
+        std::vector<Microsoft::WRL::ComPtr<ID2D1Bitmap1>> frames;
+    };
 
     friend class SceneRenderer;
 
@@ -109,7 +126,10 @@ private:
     Microsoft::WRL::ComPtr<IDCompositionSurface> characterSurface_;
     std::unordered_map<CharacterExpression, Microsoft::WRL::ComPtr<ID2D1Bitmap1>>
         characterBitmaps_;
+    std::vector<LoadedAnimationClip> animationClips_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentCharacterBitmap_;
+    Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentAnimationBitmap_;
+    std::optional<CharacterExpression> currentExpression_;
     CharacterImageGeometry characterImageGeometry_;
     D2D1_RECT_F lastCharacterBounds_{};
     bool compositionRootAttached_ = false;

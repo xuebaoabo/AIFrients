@@ -1,8 +1,12 @@
 #pragma once
 
+#include "character/CharacterActionController.h"
+#include "character/CharacterBlinkAnimator.h"
 #include "character/CharacterDefinition.h"
 #include "character/CharacterExpression.h"
+#include "character/CharacterInteractionController.h"
 #include "character/CharacterLifeAnimator.h"
+#include "character/CharacterRoamController.h"
 #include "character/CharacterRuntime.h"
 #include "chat/ConversationCoordinator.h"
 #include "platform/windows/ChatWindow.h"
@@ -43,6 +47,13 @@ private:
         std::uint64_t interactionEpoch = 0;
     };
 
+    struct CharacterVisualFrameSelection final
+    {
+        CharacterExpression expression = CharacterExpression::Idle;
+        const CharacterAnimationClip* clip = nullptr;
+        std::size_t frameIndex = 0;
+    };
+
     void RegisterGlobalHotKeys() noexcept;
     void UnregisterGlobalHotKeys() noexcept;
     void HandleGlobalHotKey(int hotKeyId) noexcept;
@@ -67,6 +78,7 @@ private:
     void HandleDesktopChanged(const DesktopRuntimeConfig& desktop) noexcept;
     void HandleMotionChanged(const MotionRuntimeConfig& motion) noexcept;
     void HandleLifeChanged(const CharacterLifeRuntimeConfig& life) noexcept;
+    void HandleRoamChanged(const RoamRuntimeConfig& roam) noexcept;
     void HandlePreviewExpression(CharacterExpression expression) noexcept;
     void HandleDialogueChanged(const DialogueRuntimeConfig& dialogue) noexcept;
     void HandleProactiveChanged(const ProactiveRuntimeConfig& proactive) noexcept;
@@ -95,11 +107,51 @@ private:
     void ResetCharacterTuning() noexcept;
     void HandleWindowResize(unsigned int widthPx, unsigned int heightPx) noexcept;
     void HandleDisplayChanged() noexcept;
+    void HandleFloatingWindowPositionChanged() noexcept;
+    void HandleManualMoveDragStarted() noexcept;
+    void HandlePointerSequenceCompleted(
+        POINT pressedClientPosition,
+        POINT releasedClientPosition,
+        bool windowMoved) noexcept;
     [[nodiscard]] bool BeginPresentationTransition() noexcept;
     void CompletePresentationTransition() noexcept;
     void RenderCurrentPresentation();
     void RenderCurrentPresentation(CharacterRuntime::Clock::time_point now);
     void RenderCurrentPresentationCore(CharacterRuntime::Clock::time_point now);
+    [[nodiscard]] CharacterVisualFrameSelection ResolveCharacterVisual(
+             CharacterRuntime::Clock::time_point now,
+             CharacterActivityState activityState,
+             CharacterRuntime::Clock::duration activityElapsed,
+             bool isDesktopActive,
+             CharacterExpression runtimeVisualExpression,
+             std::optional<CharacterExpression> interactionExpressionOverride) noexcept;
+    void UpdateInteractionLifecycle(
+        bool isDesktopActive,
+        CharacterActivityState activityState,
+        CharacterRuntime::Clock::time_point now) noexcept;
+    void UpdateFloatingActionPolicy(
+        bool isDesktopActive,
+        CharacterActivityState activityState) noexcept;
+    void UpdateFloatingRootLifecycle(
+        bool isDesktopActive,
+        CharacterActivityState activityState,
+        CharacterRuntime::Clock::time_point now) noexcept;
+    void UpdateAutomaticFloatingRoam(
+        CharacterRuntime::Clock::time_point now) noexcept;
+    void ApplyFloatingRootMovement(CharacterRuntime::Clock::time_point now);
+    void CancelFloatingRoam(bool capturePlacement) noexcept;
+    void SynchronizeFloatingRootPosition(bool capturePlacement) noexcept;
+    [[nodiscard]] bool TryStartAutomaticFloatingRoam(
+        CharacterRuntime::Clock::time_point now) noexcept;
+    [[nodiscard]] CharacterMotionTransform ResolveBaseMotionForPresentation(
+        CharacterActivityState activityState,
+        CharacterRuntime::Clock::duration activityElapsed,
+        bool isDesktopActive) const noexcept;
+    [[nodiscard]] CharacterMotionTransform ResolveLifeMotionForPresentation(
+        CharacterRuntime::Clock::time_point now,
+        CharacterActivityState activityState,
+        CharacterRuntime::Clock::duration activityElapsed,
+        bool isDesktopActive) noexcept;
     void RecreateRendererResources(CharacterRuntime::Clock::time_point now);
     void HandleCallbackFailure() noexcept;
     [[nodiscard]] TtsWorkerStartOptions CreateTtsStartOptions(
@@ -108,6 +160,11 @@ private:
     CharacterDefinition characterDefinition_;
     CharacterRuntime characterRuntime_;
     CharacterLifeAnimator characterLifeAnimator_;
+    CharacterBlinkAnimator characterBlinkAnimator_;
+    CharacterInteractionController characterInteractionController_;
+    std::optional<CharacterAnimationClip> activeRoamWalkClip_;
+    CharacterActionController characterActionController_;
+    CharacterRoamController characterRoamController_;
     AIFriendsRuntimeConfig runtimeConfig_;
     std::filesystem::path runtimeConfigPath_;
     std::filesystem::path legacyCharacterConfigPath_;
@@ -141,4 +198,9 @@ private:
     bool tuningToggleHotKeyRegistered_ = false;
     bool presentationTransitionInProgress_ = false;
     bool rendererRecoveryInProgress_ = false;
+    bool desktopAmbientLifeActive_ = false;
+    bool floatingActionPresentationActive_ = false;
+    bool floatingRootPresentationActive_ = false;
+    bool isApplyingRoamWindowPosition_ = false;
+    bool headTouchBlockedForPointerSequence_ = false;
 };

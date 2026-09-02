@@ -16,6 +16,8 @@ public:
 
     CharacterLifeAnimator();
 
+    void Reset() noexcept;
+
     [[nodiscard]] CharacterMotionTransform Sample(
         Clock::time_point now,
         CharacterActivityState activityState,

@@ -22,13 +22,23 @@ add_executable(AIFriendsCharacterHost WIN32
     src/character/AssistantExpressionInference.cpp
     src/character/AssistantExpressionInference.h
     src/character/CharacterActivityState.h
+    src/character/CharacterActionController.cpp
+    src/character/CharacterActionController.h
+    src/character/CharacterAnimationClip.cpp
+    src/character/CharacterAnimationClip.h
+    src/character/CharacterBlinkAnimator.cpp
+    src/character/CharacterBlinkAnimator.h
     src/character/CharacterDefinition.cpp
     src/character/CharacterDefinition.h
     src/character/CharacterExpression.h
+    src/character/CharacterInteractionController.cpp
+    src/character/CharacterInteractionController.h
     src/character/CharacterLifeAnimator.cpp
     src/character/CharacterLifeAnimator.h
     src/character/CharacterMotion.cpp
     src/character/CharacterMotion.h
+    src/character/CharacterRoamController.cpp
+    src/character/CharacterRoamController.h
     src/character/CharacterRuntime.cpp
     src/character/CharacterRuntime.h
     src/character/XiaomianPrompt.cpp

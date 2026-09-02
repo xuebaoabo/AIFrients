@@ -6,6 +6,7 @@
 #include <cmath>
 #include <exception>
 #include <iomanip>
+#include <map>
 #include <new>
 #include <sstream>
 #include <stdexcept>
@@ -86,6 +87,20 @@ void LogExpressionAssetFallback(
     const char* diagnostic) noexcept
 {
     OutputDebugStringW(L"Character expression asset unavailable; using chibi_v1/idle.png: ");
+    OutputDebugStringW(imagePath.c_str());
+    OutputDebugStringW(L"\n");
+    if (diagnostic != nullptr)
+    {
+        OutputDebugStringA(diagnostic);
+        OutputDebugStringA("\n");
+    }
+}
+
+void LogAnimationClipIgnored(
+    const std::filesystem::path& imagePath,
+    const char* diagnostic) noexcept
+{
+    OutputDebugStringW(L"Character animation clip unavailable; using base expression: ");
     OutputDebugStringW(imagePath.c_str());
     OutputDebugStringW(L"\n");
     if (diagnostic != nullptr)
@@ -213,8 +228,91 @@ void CharacterRenderer::LoadCharacterAssets(
         }
     }
 
+    std::map<std::filesystem::path, ComPtr<ID2D1Bitmap1>>
+        loadedAnimationFrameBitmaps;
+    std::vector<LoadedAnimationClip> loadedAnimationClips;
+    loadedAnimationClips.reserve(characterDefinition.GetAnimationClips().size());
+    for (const CharacterAnimationClip& clip : characterDefinition.GetAnimationClips())
+    {
+        bool duplicateClip = false;
+        for (const LoadedAnimationClip& loadedClip : loadedAnimationClips)
+        {
+            if (loadedClip.kind == clip.GetKind()
+                && loadedClip.baseExpression == clip.GetBaseExpression())
+            {
+                duplicateClip = true;
+                break;
+            }
+        }
+        if (duplicateClip)
+        {
+            throw std::invalid_argument(
+                "The character definition contains a duplicate animation clip.");
+        }
+
+        const auto baseBitmap = loadedBitmaps.find(clip.GetBaseExpression());
+        if (baseBitmap == loadedBitmaps.end())
+        {
+            throw std::invalid_argument(
+                "Character animation clip references an unknown base expression.");
+        }
+
+        LoadedAnimationClip loadedClip;
+        loadedClip.kind = clip.GetKind();
+        loadedClip.baseExpression = clip.GetBaseExpression();
+        loadedClip.frames.reserve(clip.GetFrames().size());
+        std::filesystem::path failedPath;
+        try
+        {
+            for (const CharacterAnimationFrame& frame : clip.GetFrames())
+            {
+                if (!frame.relativePath.has_value())
+                {
+                    loadedClip.frames.push_back(baseBitmap->second);
+                    continue;
+                }
+
+                failedPath = assetRoot / *frame.relativePath;
+                const auto cachedBitmap = loadedAnimationFrameBitmaps.find(
+                    *frame.relativePath);
+                if (cachedBitmap != loadedAnimationFrameBitmaps.end())
+                {
+                    loadedClip.frames.push_back(cachedBitmap->second);
+                    continue;
+                }
+
+                ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(failedPath);
+                ValidateBitmapGeometry(*bitmap.Get(), imageGeometry, failedPath);
+                loadedAnimationFrameBitmaps.emplace(*frame.relativePath, bitmap);
+                loadedClip.frames.push_back(std::move(bitmap));
+            }
+            loadedAnimationClips.push_back(std::move(loadedClip));
+        }
+        catch (const GraphicsDeviceLostError&)
+        {
+            throw;
+        }
+        catch (const std::bad_alloc&)
+        {
+            throw;
+        }
+        catch (const std::exception& exception)
+        {
+            LogAnimationClipIgnored(failedPath, exception.what());
+        }
+        catch (...)
+        {
+            LogAnimationClipIgnored(
+                failedPath,
+                "Unknown character animation frame load failure.");
+        }
+    }
+
     currentCharacterBitmap_.Reset();
+    currentAnimationBitmap_.Reset();
+    currentExpression_.reset();
     characterBitmaps_ = std::move(loadedBitmaps);
+    animationClips_ = std::move(loadedAnimationClips);
     characterImageGeometry_ = imageGeometry;
 }
 
@@ -227,6 +325,55 @@ void CharacterRenderer::SetExpression(CharacterExpression expression)
     }
 
     currentCharacterBitmap_ = bitmap->second;
+    currentExpression_ = expression;
+    ClearAnimationFrame();
+}
+
+bool CharacterRenderer::IsAnimationClipAvailable(
+    CharacterAnimationKind kind,
+    CharacterExpression baseExpression) const noexcept
+{
+    for (const LoadedAnimationClip& clip : animationClips_)
+    {
+        if (clip.kind == kind && clip.baseExpression == baseExpression)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool CharacterRenderer::SetAnimationFrame(
+    CharacterAnimationKind kind,
+    CharacterExpression baseExpression,
+    std::size_t frameIndex) noexcept
+{
+    if (!currentExpression_.has_value()
+        || *currentExpression_ != baseExpression)
+    {
+        ClearAnimationFrame();
+        return false;
+    }
+
+    for (const LoadedAnimationClip& clip : animationClips_)
+    {
+        if (clip.kind == kind
+            && clip.baseExpression == baseExpression
+            && frameIndex < clip.frames.size())
+        {
+            currentAnimationBitmap_ = clip.frames[frameIndex];
+            return true;
+        }
+    }
+
+    ClearAnimationFrame();
+    return false;
+}
+
+void CharacterRenderer::ClearAnimationFrame() noexcept
+{
+    currentAnimationBitmap_.Reset();
 }
 
 void CharacterRenderer::Render()
@@ -474,7 +621,10 @@ void CharacterRenderer::Shutdown() noexcept
     }
 
     currentCharacterBitmap_.Reset();
+    currentAnimationBitmap_.Reset();
+    currentExpression_.reset();
     characterBitmaps_.clear();
+    animationClips_.clear();
     characterImageGeometry_ = {};
     lastCharacterBounds_ = {};
     characterSurface_.Reset();
@@ -653,6 +803,9 @@ void CharacterRenderer::DrawCharacter(
 {
     const CharacterMotionTransform sanitizedMotion =
         CharacterMotion::Sanitize(motionTransform);
+    ID2D1Bitmap1* const activeBitmap = currentAnimationBitmap_ != nullptr
+        ? currentAnimationBitmap_.Get()
+        : currentCharacterBitmap_.Get();
     const D2D1_SIZE_U imageSize = currentCharacterBitmap_->GetPixelSize();
     const float baseWidth = static_cast<float>(imageSize.width) * placement.scale;
     const float baseHeight = static_cast<float>(imageSize.height) * placement.scale;
@@ -673,7 +826,7 @@ void CharacterRenderer::DrawCharacter(
     lastCharacterBounds_ = destination;
 
     deviceContext.DrawBitmap(
-        currentCharacterBitmap_.Get(),
+        activeBitmap,
         destination,
         1.0f,
         D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);

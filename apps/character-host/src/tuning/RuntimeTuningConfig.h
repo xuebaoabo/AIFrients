@@ -130,6 +130,19 @@ struct CharacterLifeRuntimeConfig final
     void Validate() noexcept;
 };
 
+struct RoamRuntimeConfig final
+{
+    static constexpr int DefaultWalkFrameDurationMs = 120;
+    static constexpr float DefaultSpeedMinDipPerSecond = 75.0f;
+    static constexpr float DefaultSpeedMaxDipPerSecond = 95.0f;
+
+    int walkFrameDurationMs = DefaultWalkFrameDurationMs;
+    float speedMinDipPerSecond = DefaultSpeedMinDipPerSecond;
+    float speedMaxDipPerSecond = DefaultSpeedMaxDipPerSecond;
+
+    void Validate() noexcept;
+};
+
 struct VoiceProfile final
 {
     static constexpr wchar_t DefaultId[] = L"xiaomian";
@@ -259,6 +272,7 @@ struct AIFriendsRuntimeConfig final
     DesktopRuntimeConfig desktop;
     MotionRuntimeConfig motion;
     CharacterLifeRuntimeConfig life;
+    RoamRuntimeConfig roam;
     DialogueRuntimeConfig dialogue;
     ProactiveRuntimeConfig proactive;
     ReminderRuntimeConfig reminder;

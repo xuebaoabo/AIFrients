@@ -17,6 +17,7 @@ public:
     using DesktopChangedCallback = std::function<void(const DesktopRuntimeConfig&)>;
     using MotionChangedCallback = std::function<void(const MotionRuntimeConfig&)>;
     using LifeChangedCallback = std::function<void(const CharacterLifeRuntimeConfig&)>;
+    using RoamChangedCallback = std::function<void(const RoamRuntimeConfig&)>;
     using PreviewCallback = std::function<void(CharacterExpression)>;
     using ActionCallback = std::function<void()>;
 
@@ -39,6 +40,7 @@ public:
     void SetDesktopChangedCallback(DesktopChangedCallback callback) noexcept;
     void SetMotionChangedCallback(MotionChangedCallback callback) noexcept;
     void SetLifeChangedCallback(LifeChangedCallback callback) noexcept;
+    void SetRoamChangedCallback(RoamChangedCallback callback) noexcept;
     void SetPreviewCallback(PreviewCallback callback) noexcept;
     void SetResumeRuntimeCallback(ActionCallback callback) noexcept;
 
@@ -52,10 +54,12 @@ private:
     void PopulateDesktopMonitors() noexcept;
     void UpdateMotionTuningControls() noexcept;
     void UpdateLifeTuningControls() noexcept;
+    void UpdateRoamTuningControls() noexcept;
     void HandleSliderChanged(HWND slider) noexcept;
     void HandleEditChanged(int controlId) noexcept;
     void HandleMotionEditChanged(int controlId) noexcept;
     void HandleLifeEditChanged(int controlId) noexcept;
+    void HandleRoamEditChanged(int controlId) noexcept;
     void RestoreEditValue(int controlId) noexcept;
     void NotifyPlacementChanged() noexcept;
 
@@ -86,15 +90,20 @@ private:
     std::array<HWND, 2> lifeRangeSeparators_{};
     std::array<HWND, 11> motionLabels_{};
     std::array<HWND, 11> motionEdits_{};
+    std::array<HWND, 2> roamLabels_{};
+    std::array<HWND, 3> roamEdits_{};
+    std::array<HWND, 2> roamUnits_{};
+    HWND roamRangeSeparator_ = nullptr;
     HBRUSH surfaceBrush_ = nullptr;
     HFONT sectionTitleFont_ = nullptr;
     HFONT iconFont_ = nullptr;
-    std::array<RECT, 8> cardRectangles_{};
+    std::array<RECT, 9> cardRectangles_{};
     std::vector<std::wstring> desktopMonitorDevices_;
     PlacementChangedCallback placementChangedCallback_;
     DesktopChangedCallback desktopChangedCallback_;
     MotionChangedCallback motionChangedCallback_;
     LifeChangedCallback lifeChangedCallback_;
+    RoamChangedCallback roamChangedCallback_;
     PreviewCallback previewCallback_;
     ActionCallback resumeRuntimeCallback_;
     bool windowClassRegistered_ = false;

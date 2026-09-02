@@ -147,6 +147,11 @@ void FloatingPresentation::RestorePointerDrag(CharacterWindow& window) noexcept
         });
 }
 
+void FloatingPresentation::CaptureCurrentBounds(CharacterWindow& window) noexcept
+{
+    SaveCurrentBounds(window);
+}
+
 RECT FloatingPresentation::ResolveFloatingBounds(CharacterWindow& window) const
 {
     if (savedFloatingRectangle_

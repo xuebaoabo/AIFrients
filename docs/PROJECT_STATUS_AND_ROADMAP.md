@@ -1,6 +1,6 @@
 # AI Friends Next — Project Status & Roadmap
 
-> Updated: 2026-09-01
+> Updated: 2026-09-02
 >
 > This document records the current agreed development state of **AI Friends Next / 赛博女友系统** and should be treated as the project continuation baseline.
 
@@ -359,9 +359,12 @@ For future Codex prompts:
 
 The system already has substantial backend intelligence, configuration, dialogue-provider flexibility and management UI.
 
-The largest remaining experiential gap is **continuous character life / physical presence**.
+The character-life baseline now has two presentation-specific roles:
 
-The next development direction should therefore focus on making Xiaomian feel alive even when no conversation is happening, rather than immediately adding more backend utilities.
+- **Desktop** presents Xiaomian as a fixed part of the scene and uses **Scene Ambient Life**.
+- **Floating** presents Xiaomian as an action-oriented desktop companion. Its Idle foundation is stable and neutral; its sense of life comes from Blink, explicit activity-state motion and future character actions / Roam.
+
+The multi-frame Idle Blink, Floating Character Action System foundation and R0-A Floating root-movement primitive are runtime-accepted and frozen. R0-B's same-monitor Floating Idle auto-roam Root behavior, scheduling and cancellation are also runtime-accepted. Its original front-facing Walk visual was rejected because the apparent forward/backward gait did not match horizontal Root movement. R0-C replaced only that visual layer with direction-aware side-walk clips and its current 2D baseline is accepted and frozen. R0-D runtime tuning is also accepted and frozen after the user completed practical pacing adjustment. Roam remains Floating world / root movement and stays separate from ambient breathing, state motion and character visual animation.
 
 ## 12. V1 — Character Life
 
@@ -377,24 +380,37 @@ Completed and runtime-accepted:
 - Stateful Idle micro-event scheduler
 - Idle / Thinking / Reacting activity gating
 - Base Motion + Life Motion transform composition
-- Reuse of the existing approximately 33 ms animation tick
+- Original implementation reused the then-current approximately 33 ms animation tick
 
-Goal:
+Historical implementation result:
 
-Add subtle, low-frequency life motion on top of the existing `Idle / Thinking / Reacting` state-motion system without changing the semantic activity-state machine.
+V1-A and V1-B were implemented and runtime-accepted as a general Character Life baseline. Their supported behavior and tuning remain intact, but their product scope is now formally redefined as **Desktop Scene Ambient Life**. This is a scope correction, not a claim that the earlier work was never implemented or accepted.
+
+Goal under the current design:
+
+Add subtle, low-frequency ambient motion on top of the existing Desktop `Idle / Thinking / Reacting` state-motion system without changing the semantic activity-state machine. Floating does not apply this layer.
 
 Implemented architecture:
 
-`CharacterRuntime → CharacterMotion + CharacterLifeAnimator → composed CharacterMotionTransform → Renderer`
+`Presentation Mode + CharacterRuntime → motion policy → resolved CharacterMotionTransform → Renderer`
+
+Presentation motion policy:
+
+- Desktop Base Motion = existing `CharacterMotion::Sample(...)`.
+- Desktop Life Motion = existing `CharacterLifeAnimator::Sample(...)`.
+- Desktop composition remains X = base + life, Y = base + life, Scale = base × life, followed by `CharacterMotion::Sanitize(...)`.
+- Floating Idle Base Motion = Neutral and Life Motion = Neutral.
+- Floating Thinking / Reacting Base Motion = existing `CharacterMotion::Sample(...)`; Life Motion = Neutral.
+- Leaving Desktop resets `CharacterLifeAnimator`, cancelling its current event, breathing cycle and idle deadline. Returning to Desktop starts ambient life from a clean state.
 
 Important implementation constraints:
 
 - No new `CharacterActivityState` values
 - No new worker thread
 - No new timer
-- Reuse the existing approximately 30 FPS animation tick
+- Reuse the shared animation tick; A1-A later raised its sampling rate to approximately 60 FPS without changing motion timing
 - Preserve existing `CharacterMotion`
-- Character Life is an additional stateful transform layer
+- Character Life is an additional stateful transform layer for Desktop only
 - Randomization happens at event boundaries, never frame-by-frame
 - Disabled / neutral Life must reproduce the existing motion behavior exactly
 
@@ -466,58 +482,170 @@ Recommended composition boundary:
 - Scale: `base × life`
 - Final result passes through `CharacterMotion::Sanitize(...)`
 
-This leaves a clean future path for:
-
-`Base State Motion + Life Motion + Interaction Motion = Final Transform`
+This keeps a clean future boundary between Desktop ambient motion and Floating world / root movement. Future Roam must not be added as Character Life or Blink motion.
 
 ### V1-B — Life Runtime Tuning
 
-**In Progress / Not accepted**
+**PASS / Frozen**
 
-Expose only useful high-level controls, likely including:
+Completed and runtime-accepted:
 
 - Life Enabled
 - Breath Strength
 - Breath Min / Max Period
 - Idle micro-motion strength
 - Idle Min / Max Interval
+- Runtime live apply
+- Save / Reload / Restore through Runtime Tuning V4
 
-Do not expose every internal scheduling constant.
+These controls remain available and now primarily tune Desktop Scene Ambient Life. `Life Enabled=true` does not override the Floating presentation policy. Do not expose every internal scheduling constant.
 
-### V1-C — Blink Renderer Support
+### V1-R1 — Presentation-Aware Motion Policy + Blink Visual Stabilization
 
-**Planned after V1-A / V1-B**
+**Presentation Motion Policy accepted; two-state Blink visual rejected**
 
-Blinking should not create a seventh expression.
+Preserved result:
 
-Planned design:
+- Desktop remains **Scene Ambient Life**.
+- Floating remains an **action-oriented companion**.
+- Floating Idle resolves Base Motion and Life Motion to Neutral.
+- Floating Thinking / Reacting retain their explicit Base Motion.
+- The user runtime-confirmed that Floating no longer breathes continuously.
 
-- Matching closed-eye bitmap per existing expression
-- Renderer keeps current open expression bitmap
-- Matching closed-eye bitmap can be alpha blended using a `blinkAmount`
-- Missing blink asset must leave the current open expression visible
-- Missing blink asset must never fall back to Idle
+The discrete Open / Closed full-bitmap Blink still produced visible twitching and flashing while Floating Ambient Life was disabled. This rules out `CharacterLifeAnimator` as the root cause of the Blink defect.
 
-Potential assets:
+Blink approaches formally rejected:
 
-- `idle_blink_closed.png`
-- `smile_blink_closed.png`
-- `happy_blink_closed.png`
-- `shy_blink_closed.png`
-- `thinking_blink_closed.png`
-- `surprised_blink_closed.png`
+- Full-character alpha cross-fade
+- Open / Closed full-character bitmap swap
+- Region-scoped Blink overlay / local patch
 
-### V1-D — Blink Assets + Final Polish
+These are historical implementations, not planned paths.
 
-**Planned**
+### A1-A — Character Animation Clip Foundation + Multi-frame Idle Blink
 
-Suggested blink timing:
+**PASS / Frozen**
 
-- Normal blink interval approximately 3.2–7.0 seconds
-- Blink duration approximately 180–220 ms
-- Small internal probability of a double blink
-- Blink paused during the initial Reacting pulse
-- Blink allowed during Idle / Thinking and the held Reacting-expression period
+The user runtime-confirmed that the multi-frame Idle Blink looks correct in both Desktop and Floating presentations.
+
+Formal direction:
+
+- Blink is the first multi-frame `CharacterAnimationClip`.
+- Animation Clip is visual state, never a motion contribution.
+- `CharacterBlinkAnimator` schedules normal and double Blink clip starts; it does not select visual frames.
+- The clip timeline maps absolute elapsed time to one ordered visual frame.
+- Renderer selects one active full-character bitmap and draws it once at opacity 1.0.
+- The shared character animation sampling interval is approximately 16 ms / 60 FPS.
+- Existing time-driven Character Motion and Desktop Ambient Life parameters are unchanged.
+
+The first registered clip is `Idle + Blink` only. Its 210 ms sequence is:
+
+`idle → 03 → 04 → 06 → 01 → 02 → 05 → 01 → 06 → 04 → 03 → idle`
+
+All ordinary frames last 16 ms, the closed apex `05` lasts 32 ms, and the final Idle frame lasts 18 ms. Repeated assets reuse cached bitmaps. If any required frame fails to load or does not match the common 1024 × 1536 canvas, the entire clip is unavailable and normal Idle remains visible.
+
+Non-Idle expressions do not use the Idle Blink clip. An expression change during playback immediately cancels the visual clip on the next render and displays the real current expression. Desktop / Floating presentation changes do not cancel a compatible Idle clip because visual animation remains independent from resolved motion.
+
+The frozen Character Visual Animation baseline is:
+
+- Multi-frame full-character `CharacterAnimationClip`
+- Exactly one active character bitmap per render frame
+- Fixed opacity 1.0 with no cross-fade or overlay
+- Approximately 16 ms / 60 FPS shared animation sampling
+- Absolute elapsed time to clip-frame resolution
+
+### A1-B — Floating Character Action System Foundation
+
+**PASS / Frozen**
+
+The user completed Build, Run and runtime acceptance, confirming normal Desktop / Floating behavior with no Blink, Thinking or Reacting regression.
+
+Responsibilities:
+
+- Floating-only explicit action lifecycle: no action, start, active playback, automatic completion, cancel and reset
+- `CharacterRuntime` remains responsible only for semantic Idle / Thinking / Reacting state
+- Thinking and Reacting immediately cancel a lower-priority Floating action
+- Entering Desktop resets any Floating action; returning to Floating starts from a clean no-action state
+- Full-character visual arbitration is centralized at the application render-composition boundary
+- Visual ownership priority is Action Clip → Ambient Blink Clip → current Expression
+- An active Action Clip suppresses / cancels Ambient Blink rather than combining two full-character clips
+- Action visual playback reuses the same `CharacterAnimationClip` and absolute-time frame resolution as Blink
+- Renderer remains unaware of schedulers and draws one selected bitmap at opacity 1.0
+
+A1-B adds no random action scheduling, no concrete action asset, no visible Wave / Stretch / Walk behavior and no action motion contribution. Floating Idle remains Neutral.
+
+Roam boundary for the next stage:
+
+- Roam owns Floating world / root position.
+- Walk or other body animation remains a separate Character Visual Clip.
+- `CharacterAnimationClip` never changes X/Y or root position.
+
+### R0-A — Floating Root Movement Foundation
+
+**PASS / Frozen**
+
+The user completed Build, Run and runtime acceptance and confirmed there was no regression in existing behavior.
+
+Formal movement layers:
+
+1. Floating World / Root Movement changes the actual Floating Win32 window top-left in virtual-screen pixel coordinates.
+2. Character State Motion remains the character-local `CharacterMotionTransform` used by Thinking / Reacting.
+3. Character Visual Animation remains the bitmap-only `CharacterAnimationClip` path used by Blink and future body actions.
+
+R0-A adds:
+
+- A separate `CharacterRoamController` owned by `CharacterApplication`, not by Runtime, Renderer, Presentation or ActionController
+- Begin, absolute-time Sample, completion, Cancel, Reset and real-window baseline synchronization
+- Double-precision logical screen position with integer rounding only when applying `SetWindowPosition`
+- Speed-derived movement duration with finite / positive validation and bounded duration
+- Target clamping to the movement-start monitor `rcWork`, accounting for the complete unchanged Floating window size
+- Safe work-area fallback when the Floating window is larger than the available work area
+- The existing approximately 16 ms Animation Tick as the only movement sampling point
+- Programmatic-window-move guarding so its own `WM_MOVE` callback does not cancel Roam
+- Manual drag and external/system position changes taking priority through immediate Cancel + real-RECT synchronization
+- Thinking / Reacting, Desktop entry, presentation/display refresh and shutdown cancellation boundaries
+- In-process final-position capture through the existing `FloatingPresentation` saved-rectangle logic
+- Existing PositionChanged-driven Reply Bubble following; no second Bubble movement path
+
+R0-A deliberately adds no automatic target selection, random scheduler, visible movement, Walk clip, cross-monitor Roam, pathfinding, root-position UI or tuning controls.
+
+Single-monitor boundary:
+
+- A movement selects its monitor from the real Floating window rectangle when movement begins.
+- That monitor's work area remains the movement boundary for the complete primitive.
+- Cross-monitor target selection is deferred.
+
+R0-B Walk synchronization is coordinated above both controllers:
+
+- `CharacterRoamController` resolves real window/root position.
+- `CharacterActionController` resolves the Walk visual clip.
+- Neither controller is merged into the other, and `CharacterAnimationClip` never modifies screen position.
+
+### R0-B — Visible Roam V1
+
+**Root behavior / scheduling / cancellation: PASS / Runtime accepted**
+
+**Original front-facing Walk visual: Rejected for Roam**
+
+Runtime-accepted behavior retained unchanged:
+
+- Floating Idle auto-roam with an 8–15 second initial wait and randomized 12–28 second waits after each completed opportunity
+- Grounded horizontal-only movement: target Y preserves the current valid Floating window top, so the first automatic Roam does not vertically snap the character to a new floor
+- Target X stays inside the current monitor `rcWork` with a 24 DIP horizontal margin
+- Preferred movement distance is 220–520 DIP, with a normal 180 DIP minimum and a reduced safe minimum only when monitor space is constrained
+- Same-monitor Root HWND movement through the R0-A primitive, using `SWP_NOACTIVATE | SWP_NOZORDER`
+- The original R0-B baseline randomized 100–125 DIP/s once when a Roam began; R0-D changes only this speed source to a runtime-tuned range with a 75–95 DIP/s default
+- Root movement and Walk action start and stop together at the `CharacterApplication` Floating behavior-composition boundary
+- Manual drag, external Floating position changes, Thinking, Reacting, non-Idle visual semantics, visible Reply Bubble, visible Composer and presentation changes cancel Root movement and Walk together
+- Manual movement commits the real Floating RECT and waits a fresh randomized 10–20 seconds before another automatic Roam opportunity
+- Floating-to-Desktop cancels movement, Walk and scheduling; Desktop never auto-roams; Desktop-to-Floating synchronizes the real RECT and starts a new initial wait
+
+Rejected visual history:
+
+- `xiaomian_walk_01.png` through `xiaomian_walk_10.png` are retained as legacy assets but are rejected for automatic Roam.
+- The original runtime clip used `xiaomian_walk_02.png` through `xiaomian_walk_10.png` as nine front-facing frames at 80 ms each.
+- Runtime acceptance found a visual mismatch: Xiaomian appeared to step forward/backward while the Root HWND moved horizontally, producing a sideways-sliding result.
+- This rejection applies only to the original Walk visual. It does not invalidate the accepted Root movement, target selection, scheduling, synchronization or cancellation architecture.
 
 ### Explicit V1 exclusions
 
@@ -535,18 +663,119 @@ Do not add during V1 unless scope is deliberately changed:
 - Wave / stretch / jump actions
 - Scheduler-state persistence
 
-## 13. Roadmap after Character Life
+## 13. Roadmap after Roam Runtime Tuning
+
+### R0-C — Direction-aware Walk Visual
+
+**PASS / Frozen**
+
+R0-C replaces only the rejected R0-B Walk visual while preserving the accepted Root / scheduler behavior:
+
+- `WalkRight` is an eight-frame loop using `xiaomian_walk_right_01.png` through `xiaomian_walk_right_08.png` in ascending order.
+- `WalkLeft` is an independent eight-frame loop using `xiaomian_walk_left_01.png` through `xiaomian_walk_left_08.png` in ascending order. These files are pixel-level horizontal mirrors of the corresponding Right assets.
+- The initial R0-C build used 80 ms per frame and a 640 ms cycle. Direction was correct, but the user found the Walk pacing too fast; R0-D changes the built-in default to 120 ms per frame and a 960 ms cycle. Playback remains absolute-elapsed-time modulo the clip timeline.
+- Direction is selected once, before Root movement begins: `targetX > startX` selects `WalkRight`; `targetX < startX` selects `WalkLeft`. Equal or effectively negligible horizontal distance does not begin Roam.
+- The selected direction remains fixed for that complete movement. No frame-by-frame direction reevaluation or turn animation is introduced.
+- Right and Left clips independently reuse the common WIC decode, bitmap cache and 1024 × 1536 character-canvas validation path. A failure in one direction does not disable a valid clip for the other direction.
+- If the clip matching the planned direction is unavailable, the Roam opportunity does not begin. There is no opposite-direction, Idle, legacy-Walk or runtime-mirror fallback.
+- Root movement and the selected loop action receive the same `now` start time. Completion or cancellation stops both; visual ownership immediately returns to the current Idle expression.
+- Walk suppression gives the existing Blink scheduler a clean post-Walk random interval when Idle visual ownership resumes.
+- No Renderer flip, negative scale, source-rectangle reversal, shader mirror, Renderer direction state, new timer, new thread or new activity state is added.
+- The R0-B delays, distance selection, speed, work-area margin, same-monitor boundary, target Y, linear absolute-time interpolation and cancellation rules remain unchanged.
+
+R0-C result: Xiaomian's body-facing direction now agrees with the actual horizontal Root movement direction. The current 2D baseline is accepted and frozen. Walk is still not equivalent to commercial skeletal-animation quality, but it is acceptable for the current product version and further asset micro-tuning is not a productive use of development time.
+
+### R0-D — Roam Runtime Tuning
+
+**PASS / Frozen**
+
+Initial runtime feedback after R0-C:
+
+- The Right / Left body-facing mismatch was resolved.
+- Walk animation still felt too fast at 80 ms per frame.
+- Root movement still felt too fast at 100–125 DIP/s.
+
+R0-D pacing baseline and scope:
+
+- Built-in Walk frame duration changes from 80 ms to 120 ms, producing a 960 ms eight-frame cycle.
+- Built-in Roam speed changes from 100–125 DIP/s to 75–95 DIP/s.
+- `RoamRuntimeConfig` exposes only `walkFrameDurationMs`, `speedMinDipPerSecond` and `speedMaxDipPerSecond`.
+- Runtime Tuning → Character adds one compact `漫游` card containing `Walk Frame [value] ms` and `Roam Speed [min] – [max] DIP/s`.
+- Values persist under the optional `roam` object in `config/runtime_tuning.json`; older files without the object retain compatibility through built-in defaults.
+- Roam tuning no longer imposes artificial Walk-frame or speed ranges. Walk duration accepts any positive integer millisecond value; speed Min / Max accept any finite positive DIP/s values while still requiring Min `<=` Max.
+- Invalid UI edits retain the previous valid value or speed pair and restore it through the existing focus-loss behavior. Invalid persisted values are repaired by validity validation: non-positive Walk duration and non-finite or non-positive speeds use their built-in defaults, while an invalid Min / Max relationship restores the default 75 / 95 pair.
+- The former 50–250 ms and 20–250 DIP/s tuning limits were removed because tactile pacing parameters should not restrict the user's experimentation range; only mathematical and runtime validity constraints remain.
+- Walk duration and speed edits update runtime config immediately, but the active Roam keeps its immutable Walk timeline and speed. The next Roam snapshots the latest values.
+- Right and Left share one Walk-frame-duration value. Direction selection, independent directional asset validation and the no-mirror Renderer contract remain unchanged.
+- New Walk timelines reuse registered frame references and already loaded Renderer bitmaps. Runtime edits do not read or decode PNG files and do not rebuild Renderer resources.
+- Speed remains stored and displayed as DIP/s, then converts through the current window DPI before the Roam plan samples one px/s value at its event boundary.
+- R0-B intervals, distances, margins, same-monitor targeting, target Y, movement interpolation and cancellation boundaries remain unchanged.
+
+Runtime acceptance result:
+
+- The user completed practical runtime tuning and found that a Walk Frame value of approximately 300–350 ms, paired with a slower Root speed, materially improves the subjective walking result.
+- The accepted screenshot showed a Roam Speed preference of approximately 40–60 DIP/s.
+- These values are the user's current Runtime Preference. They are not new mandatory Built-In Defaults; the existing built-in defaults remain unchanged.
+- Walk Frame and Roam Speed retain no artificial tuning bounds. Validation enforces only a positive Walk duration, finite positive speeds and Min `<=` Max.
+
+R0-D result: Walk and Root-movement pacing can be adjusted from Runtime Tuning without recompiling the application, and the stage is accepted and frozen.
+
+### Character runtime direction after R0
+
+- 3D Character Runtime is **Deferred / Future Option**.
+- The current implementation continues on the 2D PNG + `CharacterAnimationClip` + `CharacterActionController` + `CharacterRoamController` route.
+- Do not reopen 3D, Live2D or skeletal-runtime work as part of Physical Interaction.
 
 ### Priority 2 — I1 Physical Interaction
 
-Possible interactions:
+#### I1-A — Head Touch Reaction Foundation
 
-- Head click → blink / tiny recoil / smile
-- Repeated head click → shy or mild annoyance reaction
-- Body click → small contextual reaction
-- Preserve double-click-to-chat behavior
+**PASS / Frozen**
 
-Favor immediate native reactions rather than LLM calls.
+Current first-stage scope:
+
+- Floating presentation only; Desktop interaction remains unchanged.
+- A valid head-region single click immediately produces a small deterministic local transform reaction and temporary Smile expression.
+- Head geometry is character-defined as a normalized rectangle relative to the actual rendered Character Destination Rect.
+- Drag does not trigger touch. Double-click still opens Composer, cancels an in-flight touch and suppresses its final Mouse Up from starting another touch.
+- Active full-character actions and Thinking / Reacting semantic activity have priority over touch.
+- A successful touch during Roam cancels Root movement and Walk together, captures the real Floating placement and uses the normal subsequent auto-roam schedule.
+- Touch suppresses Blink and relies on the existing Blink scheduler's clean reschedule behavior when touch ends.
+- Interaction is a separate short-lived visual / motion layer; no `CharacterActivityState` value, timer, thread, LLM, TTS, Memory, Reminder or Proactive call is added.
+
+Runtime acceptance result:
+
+- PASS: Double Click continues to open Composer.
+- PASS: Drag is correctly distinguished from a Head Touch click.
+- PASS: Thinking / Reacting retain priority over Head Touch.
+- PASS: the 400 ms Head Touch motion and temporary Smile override behave correctly.
+- PASS: the expression override naturally clears after approximately 1200 ms and restores the current Runtime expression.
+- PASS: Blink resumes through its existing clean scheduling path after Touch.
+- PASS: Auto Roam is scheduled from Interaction completion and resumes normally after the 12–28 second subsequent interval.
+- PASS: Head Touch remains entirely local and does not call LLM, TTS, Memory, Reminder or Proactive paths.
+
+The accepted I1-A foundation is frozen unless a genuine regression appears.
+
+#### I1-B — Repeated Head Touch Continuity
+
+**In development / awaiting user Build, Run and runtime acceptance**
+
+Goal and scope:
+
+- Keep a process-local streak of successful Floating Head Touch interactions.
+- A successful Touch within 8 seconds of the previous successful Touch increments the streak; a longer interval restarts it at 1.
+- The streak is capped at 5 and is neither persisted nor exposed through Runtime Tuning.
+- Streak 1–2 uses the existing Smile expression for 1200 ms.
+- Streak 3–5 uses the existing Shy expression for 1500 ms.
+- Both tiers reuse the frozen I1-A 400 ms Head Touch motion without new assets.
+- A new valid Touch may restart the lifecycle before the previous override completes; its motion and expression duration begin from the new successful Touch time.
+- Double Click rolls back the immediately preceding first-click Touch contribution before opening Composer, without delaying ordinary single-click feedback.
+- Drag, invalid pointer sequences, Desktop and semantic suppression do not increment the streak.
+- Thinking / Reacting and higher-priority Actions cancel the visual override while preserving short-term successful-Touch history.
+- Natural completion retains the I1-A one-shot Blink recovery and `ScheduleNextAutoRoam(completionNow)` behavior.
+- The streak is short-term interaction continuity only: no annoyance, anger, Body Touch, Relationship, Mood, Memory, LLM or TTS behavior is added.
+
+Later I1 stages may consider annoyance escalation or Body interaction. Preserve double-click-to-chat behavior and favor immediate native reactions rather than LLM calls.
 
 ### Priority 3 — E1 Emotional Continuity
 
@@ -628,7 +857,7 @@ Later possibilities:
 - Sleepy motion
 - Small happy hop
 
-Do not prioritize these before Character Life and emotional continuity are stable.
+Schedule concrete actions through the Floating Character Action System; do not add them back as persistent ambient motion.
 
 ## 14. Secondary / deferred roadmap
 
@@ -677,6 +906,6 @@ Deferred for now:
 
 Unless priorities change, the next implementation discussion should start from:
 
-> **V1-B — Life Runtime Tuning**
+> **I1-B / Repeated Head Touch Continuity runtime acceptance or targeted fixes**
 >
-> Complete and runtime-accept the high-level Character Life configuration path before starting blink renderer support. Keep V1-A motion behavior as the frozen default baseline.
+> Let the user Build and Run the repeated Floating Head Touch implementation. Verify Smile for Touch 1–2, immediate Shy escalation at Touch 3+, the 8-second streak reset, lifecycle refresh while an override is still active, Double Click rollback, Drag exclusion, semantic priority, Blink recovery and Auto Roam restoration after the final Touch. Address only concrete I1-B acceptance findings; do not continue to another stage automatically.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "character/CharacterAnimationClip.h"
 #include "character/CharacterExpression.h"
 
 #include <filesystem>
@@ -20,6 +21,14 @@ struct CharacterImageGeometry final
     float anchorY = 0.0f;
 };
 
+struct CharacterInteractionRegion final
+{
+    float left = 0.0f;
+    float top = 0.0f;
+    float right = 0.0f;
+    float bottom = 0.0f;
+};
+
 class CharacterDefinition final
 {
 public:
@@ -30,7 +39,12 @@ public:
     [[nodiscard]] unsigned int GetViewportWidthDip() const noexcept;
     [[nodiscard]] unsigned int GetViewportHeightDip() const noexcept;
     [[nodiscard]] const CharacterImageGeometry& GetImageGeometry() const noexcept;
+    [[nodiscard]] const CharacterInteractionRegion& GetHeadInteractionRegion() const noexcept;
     [[nodiscard]] const std::vector<CharacterExpressionAsset>& GetExpressionAssets() const noexcept;
+    [[nodiscard]] const std::vector<CharacterAnimationClip>& GetAnimationClips() const noexcept;
+    [[nodiscard]] const CharacterAnimationClip* FindAnimationClip(
+        CharacterAnimationKind kind,
+        CharacterExpression baseExpression) const noexcept;
     [[nodiscard]] const std::filesystem::path& GetAssetRelativePath(
         CharacterExpression expression) const;
 
@@ -41,12 +55,16 @@ private:
         unsigned int viewportWidthDip,
         unsigned int viewportHeightDip,
         CharacterImageGeometry imageGeometry,
-        std::vector<CharacterExpressionAsset> expressionAssets);
+        CharacterInteractionRegion headInteractionRegion,
+        std::vector<CharacterExpressionAsset> expressionAssets,
+        std::vector<CharacterAnimationClip> animationClips);
 
     std::string characterId_;
     CharacterExpression defaultExpression_ = CharacterExpression::Idle;
     unsigned int viewportWidthDip_ = 0;
     unsigned int viewportHeightDip_ = 0;
     CharacterImageGeometry imageGeometry_;
+    CharacterInteractionRegion headInteractionRegion_;
     std::vector<CharacterExpressionAsset> expressionAssets_;
+    std::vector<CharacterAnimationClip> animationClips_;
 };

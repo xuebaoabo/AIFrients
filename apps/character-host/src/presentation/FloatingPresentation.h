@@ -18,6 +18,7 @@ public:
     void Restore(CharacterWindow& window);
     void ForceRestore(CharacterWindow& window);
     void RestorePointerDrag(CharacterWindow& window) noexcept;
+    void CaptureCurrentBounds(CharacterWindow& window) noexcept;
 
 private:
     [[nodiscard]] RECT ResolveFloatingBounds(CharacterWindow& window) const;

@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cwchar>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -41,6 +42,9 @@ constexpr int LifeEnabledToggleId = 401;
 constexpr int LifeEditFirstId = 410;
 constexpr int LifeEditCount = 6;
 constexpr int LifeEditLastId = LifeEditFirstId + LifeEditCount - 1;
+constexpr int RoamEditFirstId = 420;
+constexpr int RoamEditCount = 3;
+constexpr int RoamEditLastId = RoamEditFirstId + RoamEditCount - 1;
 
 int Dip(int value, unsigned int dpi) noexcept
 {
@@ -82,6 +86,13 @@ void SetFloatText(HWND edit, float value, int decimals) noexcept
     SetWindowTextW(edit, text);
 }
 
+void SetIntText(HWND edit, int value) noexcept
+{
+    wchar_t text[64]{};
+    std::swprintf(text, std::size(text), L"%d", value);
+    SetWindowTextW(edit, text);
+}
+
 bool TryReadFloat(HWND edit, float& value) noexcept
 {
     wchar_t text[64]{};
@@ -93,6 +104,24 @@ bool TryReadFloat(HWND edit, float& value) noexcept
     if (end == nullptr || end == text || *end != L'\0' || !std::isfinite(parsed))
         return false;
     value = parsed;
+    return true;
+}
+
+bool TryReadPositiveInt(HWND edit, int& value) noexcept
+{
+    wchar_t text[64]{};
+    if (GetWindowTextW(edit, text, static_cast<int>(std::size(text))) <= 0)
+        return false;
+    wchar_t* end = nullptr;
+    const long long parsed = std::wcstoll(text, &end, 10);
+    while (end != nullptr && *end == L' ') ++end;
+    if (end == nullptr || end == text || *end != L'\0'
+        || parsed <= 0
+        || parsed > std::numeric_limits<int>::max())
+    {
+        return false;
+    }
+    value = static_cast<int>(parsed);
     return true;
 }
 
@@ -147,6 +176,7 @@ void CharacterTuningPage::Destroy() noexcept
     desktopChangedCallback_ = {};
     motionChangedCallback_ = {};
     lifeChangedCallback_ = {};
+    roamChangedCallback_ = {};
     previewCallback_ = {};
     resumeRuntimeCallback_ = {};
     if (windowHandle_ != nullptr && IsWindow(windowHandle_))
@@ -277,17 +307,62 @@ void CharacterTuningPage::Layout(
 
     const int desktopTop = expressionTop + expressionHeight + gap;
     const int desktopHeight = Dip(92, dpi);
-    cardRectangles_[3] = RECT{0, desktopTop, width, desktopTop + desktopHeight};
+    const int systemCardWidth = (width - gap) / 2;
+    cardRectangles_[3] = RECT{
+        0, desktopTop, systemCardWidth, desktopTop + desktopHeight};
     const int monitorLabelWidth = Dip(138, dpi);
     MoveWindow(targetMonitorLabel_, padding, desktopTop + Dip(53, dpi),
         monitorLabelWidth, row, TRUE);
     MoveWindow(targetMonitorCombo_, padding + monitorLabelWidth,
-        desktopTop + Dip(48, dpi), width - padding * 2 - monitorLabelWidth,
+        desktopTop + Dip(48, dpi),
+        systemCardWidth - padding * 2 - monitorLabelWidth,
         Dip(220, dpi), TRUE);
+
+    const int roamLeft = systemCardWidth + gap;
+    cardRectangles_[4] = RECT{
+        roamLeft, desktopTop, width, desktopTop + desktopHeight};
+    const int roamControlTop = desktopTop + Dip(51, dpi);
+    const int roamControlHeight = row - Dip(6, dpi);
+    const int roamInnerLeft = roamLeft + padding;
+    const int roamWalkLabelWidth = Dip(86, dpi);
+    const int roamWalkEditWidth = Dip(64, dpi);
+    const int roamWalkUnitWidth = Dip(30, dpi);
+    MoveWindow(roamLabels_[0], roamInnerLeft, roamControlTop + Dip(3, dpi),
+        roamWalkLabelWidth, roamControlHeight, TRUE);
+    MoveWindow(roamEdits_[0], roamInnerLeft + roamWalkLabelWidth,
+        roamControlTop, roamWalkEditWidth, roamControlHeight, TRUE);
+    MoveWindow(roamUnits_[0],
+        roamInnerLeft + roamWalkLabelWidth + roamWalkEditWidth,
+        roamControlTop + Dip(3, dpi), roamWalkUnitWidth, roamControlHeight, TRUE);
+
+    const int roamSpeedLeft =
+        roamInnerLeft + roamWalkLabelWidth + roamWalkEditWidth
+        + roamWalkUnitWidth + compactGap;
+    const int roamSpeedLabelWidth = Dip(86, dpi);
+    const int roamSpeedEditWidth = Dip(56, dpi);
+    const int roamSpeedSeparatorWidth = Dip(20, dpi);
+    const int roamSpeedUnitWidth = Dip(52, dpi);
+    MoveWindow(roamLabels_[1], roamSpeedLeft,
+        roamControlTop + Dip(3, dpi), roamSpeedLabelWidth, roamControlHeight, TRUE);
+    MoveWindow(roamEdits_[1], roamSpeedLeft + roamSpeedLabelWidth,
+        roamControlTop, roamSpeedEditWidth, roamControlHeight, TRUE);
+    MoveWindow(roamRangeSeparator_,
+        roamSpeedLeft + roamSpeedLabelWidth + roamSpeedEditWidth,
+        roamControlTop + Dip(3, dpi), roamSpeedSeparatorWidth,
+        roamControlHeight, TRUE);
+    MoveWindow(roamEdits_[2],
+        roamSpeedLeft + roamSpeedLabelWidth + roamSpeedEditWidth
+            + roamSpeedSeparatorWidth,
+        roamControlTop, roamSpeedEditWidth, roamControlHeight, TRUE);
+    MoveWindow(roamUnits_[1],
+        roamSpeedLeft + roamSpeedLabelWidth + roamSpeedEditWidth * 2
+            + roamSpeedSeparatorWidth,
+        roamControlTop + Dip(3, dpi), roamSpeedUnitWidth,
+        roamControlHeight, TRUE);
 
     const int motionTop = desktopTop + desktopHeight + gap;
     const int motionHeight = Dip(250, dpi);
-    cardRectangles_[4] = RECT{0, motionTop, width, motionTop + motionHeight};
+    cardRectangles_[5] = RECT{0, motionTop, width, motionTop + motionHeight};
     const int motionInnerLeft = padding;
     const int motionInnerTop = motionTop + Dip(50, dpi);
     const int motionInnerWidth = width - padding * 2;
@@ -300,7 +375,7 @@ void CharacterTuningPage::Layout(
     {
         const int left = motionInnerLeft
             + static_cast<int>(column) * (columnWidth + gap);
-        cardRectangles_[column + 5] = RECT{
+        cardRectangles_[column + 6] = RECT{
             left, motionInnerTop, left + columnWidth,
             motionTop + motionHeight - Dip(14, dpi)};
         for (int rowIndex = 0; rowIndex < counts[column]; ++rowIndex)
@@ -333,6 +408,7 @@ void CharacterTuningPage::RefreshFromConfig() noexcept
     PopulateDesktopMonitors();
     UpdateLifeTuningControls();
     UpdateMotionTuningControls();
+    UpdateRoamTuningControls();
     updatingControls_ = false;
 }
 
@@ -344,6 +420,8 @@ void CharacterTuningPage::SyncToConfig() noexcept
         motionChangedCallback_, MotionChangedCallback{});
     LifeChangedCallback lifeCallback = std::exchange(
         lifeChangedCallback_, LifeChangedCallback{});
+    RoamChangedCallback roamCallback = std::exchange(
+        roamChangedCallback_, RoamChangedCallback{});
     config_->life.enabled = SendMessageW(
         lifeEnabledToggle_, BM_GETCHECK, 0, 0) == BST_CHECKED;
     HandleEditChanged(PositionXEditId);
@@ -353,9 +431,12 @@ void CharacterTuningPage::SyncToConfig() noexcept
         HandleMotionEditChanged(id);
     for (int id = LifeEditFirstId; id <= LifeEditLastId; ++id)
         HandleLifeEditChanged(id);
+    for (int id = RoamEditFirstId; id <= RoamEditLastId; ++id)
+        HandleRoamEditChanged(id);
     placementChangedCallback_ = std::move(placementCallback);
     motionChangedCallback_ = std::move(motionCallback);
     lifeChangedCallback_ = std::move(lifeCallback);
+    roamChangedCallback_ = std::move(roamCallback);
 }
 
 void CharacterTuningPage::PrepareForShow() noexcept
@@ -363,6 +444,7 @@ void CharacterTuningPage::PrepareForShow() noexcept
     updatingControls_ = true;
     PopulateDesktopMonitors();
     UpdateLifeTuningControls();
+    UpdateRoamTuningControls();
     updatingControls_ = false;
 }
 
@@ -379,6 +461,12 @@ void CharacterTuningPage::SetFont(HFONT controlFont) noexcept
             MAKELPARAM(Dip(8, dpi), Dip(7, dpi)));
     }
     for (HWND editControl : lifeEdits_)
+    {
+        SendMessageW(editControl, EM_SETMARGINS,
+            EC_LEFTMARGIN | EC_RIGHTMARGIN,
+            MAKELPARAM(Dip(8, dpi), Dip(7, dpi)));
+    }
+    for (HWND editControl : roamEdits_)
     {
         SendMessageW(editControl, EM_SETMARGINS,
             EC_LEFTMARGIN | EC_RIGHTMARGIN,
@@ -431,6 +519,12 @@ void CharacterTuningPage::SetLifeChangedCallback(
     LifeChangedCallback callback) noexcept
 {
     lifeChangedCallback_ = std::move(callback);
+}
+
+void CharacterTuningPage::SetRoamChangedCallback(
+    RoamChangedCallback callback) noexcept
+{
+    roamChangedCallback_ = std::move(callback);
 }
 
 void CharacterTuningPage::SetPreviewCallback(PreviewCallback callback) noexcept
@@ -612,6 +706,19 @@ void CharacterTuningPage::CreateControls()
     targetMonitorLabel_ = create(0, L"STATIC", L"Target Monitor", SS_LEFT, 0);
     targetMonitorCombo_ = create(0, L"COMBOBOX", L"",
         CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, TargetMonitorComboId);
+    const std::array<const wchar_t*, 2> roamLabels{
+        L"Walk Frame", L"Roam Speed"};
+    for (std::size_t index = 0; index < roamLabels_.size(); ++index)
+        roamLabels_[index] = create(0, L"STATIC", roamLabels[index], SS_LEFT, 0);
+    for (std::size_t index = 0; index < roamEdits_.size(); ++index)
+    {
+        roamEdits_[index] = create(0, L"EDIT", L"",
+            ES_RIGHT | ES_AUTOHSCROLL | WS_TABSTOP,
+            RoamEditFirstId + static_cast<int>(index));
+    }
+    roamUnits_[0] = create(0, L"STATIC", L"ms", SS_LEFT, 0);
+    roamUnits_[1] = create(0, L"STATIC", L"DIP/s", SS_LEFT, 0);
+    roamRangeSeparator_ = create(0, L"STATIC", L"–", SS_CENTER, 0);
     lifeEnabledToggle_ = create(0, L"BUTTON", L"生命动画",
         BS_AUTOCHECKBOX | WS_TABSTOP, LifeEnabledToggleId);
     const std::array<const wchar_t*, 4> lifeLabels{
@@ -644,13 +751,14 @@ void CharacterTuningPage::CreateControls()
     SendMessageW(positionXSlider_, TBM_SETTICFREQ, 256, 0);
     SendMessageW(positionYSlider_, TBM_SETTICFREQ, 160, 0);
     SendMessageW(scaleSlider_, TBM_SETTICFREQ, 10, 0);
-    const std::array<HWND, 20> editControls{
+    const std::array<HWND, 23> editControls{
         positionXEdit_, positionYEdit_, scaleEdit_,
         lifeEdits_[0], lifeEdits_[1], lifeEdits_[2],
         lifeEdits_[3], lifeEdits_[4], lifeEdits_[5],
         motionEdits_[0], motionEdits_[1], motionEdits_[2], motionEdits_[3],
         motionEdits_[4], motionEdits_[5], motionEdits_[6], motionEdits_[7],
-        motionEdits_[8], motionEdits_[9], motionEdits_[10]};
+        motionEdits_[8], motionEdits_[9], motionEdits_[10],
+        roamEdits_[0], roamEdits_[1], roamEdits_[2]};
     for (HWND editControl : editControls)
     {
         RuntimeUiTheme::StyleEdit(editControl);
@@ -677,6 +785,7 @@ void CharacterTuningPage::CreateControls()
     assert(GetParent(idleButton_) == windowHandle_);
     assert(GetParent(targetMonitorCombo_) == windowHandle_);
     assert(GetParent(lifeEnabledToggle_) == windowHandle_);
+    assert(GetParent(roamEdits_[0]) == windowHandle_);
 }
 
 void CharacterTuningPage::Paint(HDC deviceContext) noexcept
@@ -688,9 +797,9 @@ void CharacterTuningPage::Paint(HDC deviceContext) noexcept
     for (const RECT& card : cardRectangles_)
         RuntimeUiTheme::DrawCard(deviceContext, card, dpi);
 
-    const std::array<std::wstring_view, 8> titles{
-        L"角色位置", L"表情预览", L"角色生命", L"Desktop", L"Motion",
-        L"Idle", L"Thinking", L"Reacting"};
+    const std::array<std::wstring_view, 9> titles{
+        L"角色位置", L"表情预览", L"角色生命", L"Desktop", L"漫游",
+        L"Motion", L"Idle", L"Thinking", L"Reacting"};
     for (std::size_t index = 0; index < cardRectangles_.size(); ++index)
     {
         RECT title = cardRectangles_[index];
@@ -801,6 +910,14 @@ void CharacterTuningPage::UpdateLifeTuningControls() noexcept
     SetFloatText(lifeEdits_[5], life.idleMaxIntervalSeconds, 1);
 }
 
+void CharacterTuningPage::UpdateRoamTuningControls() noexcept
+{
+    const RoamRuntimeConfig& roam = config_->roam;
+    SetIntText(roamEdits_[0], roam.walkFrameDurationMs);
+    SetFloatText(roamEdits_[1], roam.speedMinDipPerSecond, 1);
+    SetFloatText(roamEdits_[2], roam.speedMaxDipPerSecond, 1);
+}
+
 void CharacterTuningPage::HandleSliderChanged(HWND slider) noexcept
 {
     if (updatingControls_ || slider == nullptr) return;
@@ -842,6 +959,11 @@ void CharacterTuningPage::HandleEditChanged(int id) noexcept
     if (id >= LifeEditFirstId && id <= LifeEditLastId)
     {
         HandleLifeEditChanged(id);
+        return;
+    }
+    if (id >= RoamEditFirstId && id <= RoamEditLastId)
+    {
+        HandleRoamEditChanged(id);
         return;
     }
     HWND edit = nullptr;
@@ -958,6 +1080,35 @@ void CharacterTuningPage::HandleLifeEditChanged(int id) noexcept
     if (lifeChangedCallback_) lifeChangedCallback_(config_->life);
 }
 
+void CharacterTuningPage::HandleRoamEditChanged(int id) noexcept
+{
+    const int index = id - RoamEditFirstId;
+    if (index < 0 || index >= RoamEditCount) return;
+
+    RoamRuntimeConfig updated = config_->roam;
+    if (index == 0)
+    {
+        int value = 0;
+        if (!TryReadPositiveInt(
+                roamEdits_[static_cast<std::size_t>(index)], value)) return;
+        updated.walkFrameDurationMs = value;
+    }
+    else
+    {
+        float value = 0.0f;
+        if (!TryReadFloat(
+                roamEdits_[static_cast<std::size_t>(index)], value)
+            || value <= 0.0f) return;
+        if (index == 1) updated.speedMinDipPerSecond = value;
+        else updated.speedMaxDipPerSecond = value;
+        if (updated.speedMinDipPerSecond > updated.speedMaxDipPerSecond)
+            return;
+    }
+
+    config_->roam = updated;
+    if (roamChangedCallback_) roamChangedCallback_(config_->roam);
+}
+
 void CharacterTuningPage::RestoreEditValue(int id) noexcept
 {
     updatingControls_ = true;
@@ -1001,6 +1152,21 @@ void CharacterTuningPage::RestoreEditValue(int id) noexcept
         const int decimals = index == 0 || index == 3 ? 2 : 1;
         SetFloatText(lifeEdits_[static_cast<std::size_t>(index)],
             values[static_cast<std::size_t>(index)], decimals);
+    }
+    else if (id >= RoamEditFirstId && id <= RoamEditLastId)
+    {
+        const int index = id - RoamEditFirstId;
+        if (index == 0)
+        {
+            SetIntText(roamEdits_[0], config_->roam.walkFrameDurationMs);
+        }
+        else
+        {
+            const float value = index == 1
+                ? config_->roam.speedMinDipPerSecond
+                : config_->roam.speedMaxDipPerSecond;
+            SetFloatText(roamEdits_[static_cast<std::size_t>(index)], value, 1);
+        }
     }
     updatingControls_ = false;
 }

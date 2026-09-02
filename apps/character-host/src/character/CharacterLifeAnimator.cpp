@@ -60,6 +60,14 @@ CharacterLifeAnimator::CharacterLifeAnimator()
 {
 }
 
+void CharacterLifeAnimator::Reset() noexcept
+{
+    cycleStarted_ = false;
+    CancelIdleMicroEvent();
+    nextIdleMicroEventScheduled_ = false;
+    previousActivityStateKnown_ = false;
+}
+
 CharacterMotionTransform CharacterLifeAnimator::Sample(
     Clock::time_point now,
     CharacterActivityState activityState,
@@ -69,10 +77,7 @@ CharacterMotionTransform CharacterLifeAnimator::Sample(
 {
     if (!tuning.enabled)
     {
-        cycleStarted_ = false;
-        CancelIdleMicroEvent();
-        nextIdleMicroEventScheduled_ = false;
-        previousActivityStateKnown_ = false;
+        Reset();
         return {};
     }
 

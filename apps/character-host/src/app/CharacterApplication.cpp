@@ -16,6 +16,7 @@
 #include <shellapi.h>
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -33,7 +34,7 @@
 namespace
 {
 constexpr UINT RuntimeTickIntervalMilliseconds = 100;
-constexpr UINT AnimationTickIntervalMilliseconds = 33;
+constexpr UINT AnimationTickIntervalMilliseconds = 16;
 constexpr UINT ProactiveTickIntervalMilliseconds = 30000;
 constexpr UINT ReminderTickIntervalMilliseconds = 15000;
 constexpr DWORD UserPresenceWindowMilliseconds = 5 * 60 * 1000;
@@ -56,6 +57,28 @@ constexpr UINT ForceRestoreFloatingVirtualKey = 'F';
 constexpr UINT DefaultChatToggleVirtualKey = 'X';
 constexpr UINT TuningToggleVirtualKey = 'P';
 constexpr wchar_t ChatHotKeyEnvironmentVariable[] = L"AI_FRIENDS_CHAT_HOTKEY";
+
+bool IsPointInNormalizedCharacterRegion(
+    POINT clientPosition,
+    const RECT& characterRectangle,
+    const CharacterInteractionRegion& region) noexcept
+{
+    const LONG width = characterRectangle.right - characterRectangle.left;
+    const LONG height = characterRectangle.bottom - characterRectangle.top;
+    if (width <= 0 || height <= 0)
+    {
+        return false;
+    }
+
+    const double normalizedX = static_cast<double>(
+        clientPosition.x - characterRectangle.left) / static_cast<double>(width);
+    const double normalizedY = static_cast<double>(
+        clientPosition.y - characterRectangle.top) / static_cast<double>(height);
+    return normalizedX >= static_cast<double>(region.left)
+        && normalizedX <= static_cast<double>(region.right)
+        && normalizedY >= static_cast<double>(region.top)
+        && normalizedY <= static_cast<double>(region.bottom);
+}
 
 void LogReturnProactiveDrop(std::wstring_view reason) noexcept
 {
@@ -590,6 +613,7 @@ CharacterApplication::~CharacterApplication()
     tuningWindow_.SetDesktopChangedCallback({});
     tuningWindow_.SetMotionChangedCallback({});
     tuningWindow_.SetLifeChangedCallback({});
+    tuningWindow_.SetRoamChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetProactiveChangedCallback({});
@@ -605,6 +629,10 @@ CharacterApplication::~CharacterApplication()
     tuningWindow_.SetResetCallback({});
     tuningWindow_.Destroy();
     chatWindow_.Destroy();
+    characterInteractionController_.Reset();
+    characterRoamController_.Reset();
+    characterActionController_.Reset();
+    activeRoamWalkClip_.reset();
     characterRuntime_.Shutdown();
     if (characterWindow_.GetHwnd() != nullptr)
     {
@@ -614,8 +642,10 @@ CharacterApplication::~CharacterApplication()
     characterWindow_.SetResizeCallback({});
     characterWindow_.SetDisplayChangedCallback({});
     characterWindow_.SetPositionChangedCallback({});
+    characterWindow_.SetMoveDragStartedCallback({});
     characterWindow_.SetClientHitTestCallback({});
     characterWindow_.SetDoubleClickCallback({});
+    characterWindow_.SetPointerSequenceCompletedCallback({});
     characterWindow_.SetKeyDownCallback({});
     DesktopPresentationDebugLog::Shutdown();
 }
@@ -752,13 +782,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     characterWindow_.SetPositionChangedCallback(
         [this]
         {
-            if (rendererInitialized_
-                && !presentationController_.IsDesktopActive())
-            {
-                replyBubbleWindow_.Reposition(
-                    characterWindow_.GetHwnd(),
-                    renderer_.GetCharacterClientRectangle());
-            }
+            HandleFloatingWindowPositionChanged();
+        });
+    characterWindow_.SetMoveDragStartedCallback(
+        [this]
+        {
+            HandleManualMoveDragStarted();
         });
     characterWindow_.SetClientHitTestCallback(
         [this](POINT clientPosition)
@@ -771,6 +800,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     characterWindow_.SetDoubleClickCallback(
         [this](POINT clientPosition)
         {
+            characterInteractionController_.CancelAndRollbackLastHeadTouch();
+            headTouchBlockedForPointerSequence_ = false;
             if (rendererInitialized_
                 && !presentationTransitionInProgress_
                 && !presentationController_.IsDesktopActive()
@@ -778,6 +809,17 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             {
                 ShowChatComposerForInteraction();
             }
+        });
+    characterWindow_.SetPointerSequenceCompletedCallback(
+        [this](
+            POINT pressedClientPosition,
+            POINT releasedClientPosition,
+            bool windowMoved)
+        {
+            HandlePointerSequenceCompleted(
+                pressedClientPosition,
+                releasedClientPosition,
+                windowMoved);
         });
     characterWindow_.SetKeyDownCallback(
         [this](unsigned int virtualKey)
@@ -821,6 +863,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this](const CharacterLifeRuntimeConfig& life)
         {
             HandleLifeChanged(life);
+        });
+    tuningWindow_.SetRoamChangedCallback(
+        [this](const RoamRuntimeConfig& roam)
+        {
+            HandleRoamChanged(roam);
         });
     tuningWindow_.SetPreviewCallback(
         [this](CharacterExpression expression)
@@ -894,6 +941,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             NotifyMeaningfulInteraction();
             if (!presentationController_.IsDesktopActive())
             {
+                CancelFloatingRoam(true);
+                characterRoamController_.CancelAutoRoamSchedule();
                 replyBubbleWindow_.Show(
                     completeReply,
                     characterWindow_.GetHwnd(),
@@ -1070,6 +1119,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     tuningWindow_.SetDesktopChangedCallback({});
     tuningWindow_.SetMotionChangedCallback({});
     tuningWindow_.SetLifeChangedCallback({});
+    tuningWindow_.SetRoamChangedCallback({});
     tuningWindow_.SetPreviewCallback({});
     tuningWindow_.SetDialogueChangedCallback({});
     tuningWindow_.SetProactiveChangedCallback({});
@@ -1085,13 +1135,19 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     tuningWindow_.SetResetCallback({});
     tuningWindow_.Destroy();
     chatWindow_.Destroy();
+    characterInteractionController_.Reset();
+    characterRoamController_.Reset();
+    characterActionController_.Reset();
+    activeRoamWalkClip_.reset();
     characterRuntime_.Shutdown();
     UnregisterGlobalHotKeys();
     characterWindow_.SetResizeCallback({});
     characterWindow_.SetDisplayChangedCallback({});
     characterWindow_.SetPositionChangedCallback({});
+    characterWindow_.SetMoveDragStartedCallback({});
     characterWindow_.SetClientHitTestCallback({});
     characterWindow_.SetDoubleClickCallback({});
+    characterWindow_.SetPointerSequenceCompletedCallback({});
     characterWindow_.SetKeyDownCallback({});
     presentationController_.Exit(characterWindow_);
     rendererInitialized_ = false;
@@ -1327,8 +1383,16 @@ void CharacterApplication::HandleTrayIconCommand(
 
 void CharacterApplication::ShowChatComposerForInteraction() noexcept
 {
+    characterInteractionController_.Cancel();
+    headTouchBlockedForPointerSequence_ = false;
     NotifyMeaningfulInteraction();
     replyBubbleWindow_.Hide();
+    if (!presentationController_.IsDesktopActive())
+    {
+        CancelFloatingRoam(true);
+        characterRoamController_.ScheduleNextAutoRoam(
+            CharacterRuntime::Clock::now());
+    }
     if (!chatWindow_.IsVisible())
     {
         RECT characterRectangle{};
@@ -1526,6 +1590,7 @@ void CharacterApplication::HandleUserMessageStarted() noexcept
 
     try
     {
+        characterInteractionController_.Cancel();
         characterRuntime_.OnUserMessageStarted();
     }
     catch (...)
@@ -1544,6 +1609,7 @@ void CharacterApplication::HandleAssistantReplyCompleted(
 
     try
     {
+        characterInteractionController_.Cancel();
         characterRuntime_.OnAssistantReplyCompleted(expression);
     }
     catch (...)
@@ -1586,7 +1652,19 @@ void CharacterApplication::HandleAnimationTick() noexcept
 
     try
     {
-        RenderCurrentPresentation(CharacterRuntime::Clock::now());
+        const CharacterRuntime::Clock::time_point now =
+            CharacterRuntime::Clock::now();
+        const bool isDesktopActive = presentationController_.IsDesktopActive();
+        const CharacterActivityState activityState =
+            characterRuntime_.GetActivityState();
+        UpdateInteractionLifecycle(isDesktopActive, activityState, now);
+        UpdateFloatingRootLifecycle(
+            isDesktopActive,
+            activityState,
+            now);
+        UpdateAutomaticFloatingRoam(now);
+        ApplyFloatingRootMovement(now);
+        RenderCurrentPresentation(now);
     }
     catch (...)
     {
@@ -1596,6 +1674,11 @@ void CharacterApplication::HandleAnimationTick() noexcept
 
 void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression expression)
 {
+    if (characterRuntime_.GetActivityState() != CharacterActivityState::Idle)
+    {
+        characterInteractionController_.Cancel();
+    }
+
     std::wostringstream message;
     message << L"Runtime expression callback; expression="
             << GetExpressionName(expression)
@@ -1689,6 +1772,13 @@ void CharacterApplication::HandleLifeChanged(
     {
         HandleCallbackFailure();
     }
+}
+
+void CharacterApplication::HandleRoamChanged(
+    const RoamRuntimeConfig& roam) noexcept
+{
+    runtimeConfig_.roam = roam;
+    runtimeConfig_.roam.Validate();
 }
 
 void CharacterApplication::HandleDialogueChanged(
@@ -1930,6 +2020,8 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
         const CharacterExpression expression =
             InferAssistantExpression(*result.text);
         characterRuntime_.OnAssistantReplyCompleted(expression);
+        CancelFloatingRoam(true);
+        characterRoamController_.CancelAutoRoamSchedule();
         replyBubbleWindow_.Show(
             *result.text,
             characterWindow_.GetHwnd(),
@@ -2007,6 +2099,11 @@ void CharacterApplication::HandleReminderTick() noexcept
         const CharacterExpression expression =
             InferAssistantExpression(deliveryText);
         characterRuntime_.OnAssistantReplyCompleted(expression);
+        if (!presentationController_.IsDesktopActive())
+        {
+            CancelFloatingRoam(true);
+            characterRoamController_.CancelAutoRoamSchedule();
+        }
         replyBubbleWindow_.Show(
             deliveryText,
             characterWindow_.GetHwnd(),
@@ -2333,8 +2430,105 @@ void CharacterApplication::HandleWindowResize(
 
     try
     {
+        if (!presentationController_.IsDesktopActive()
+            && !isApplyingRoamWindowPosition_)
+        {
+            CancelFloatingRoam(true);
+            characterRoamController_.ScheduleAfterManualMove(
+                CharacterRuntime::Clock::now());
+        }
         renderer_.Resize(widthPx, heightPx);
         RenderCurrentPresentation();
+    }
+    catch (...)
+    {
+        HandleCallbackFailure();
+    }
+}
+
+void CharacterApplication::HandleFloatingWindowPositionChanged() noexcept
+{
+    if (presentationController_.IsDesktopActive())
+    {
+        return;
+    }
+
+    if (!presentationTransitionInProgress_
+        && !isApplyingRoamWindowPosition_)
+    {
+        CancelFloatingRoam(true);
+        characterRoamController_.ScheduleAfterManualMove(
+            CharacterRuntime::Clock::now());
+    }
+
+    if (rendererInitialized_)
+    {
+        replyBubbleWindow_.Reposition(
+            characterWindow_.GetHwnd(),
+            renderer_.GetCharacterClientRectangle());
+    }
+}
+
+void CharacterApplication::HandleManualMoveDragStarted() noexcept
+{
+    if (presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive())
+    {
+        return;
+    }
+
+    const bool roamWalkIsActive = characterRoamController_.IsMoving()
+        && activeRoamWalkClip_.has_value()
+        && characterActionController_.IsPlaying(*activeRoamWalkClip_);
+    headTouchBlockedForPointerSequence_ =
+        characterActionController_.HasActiveAction() && !roamWalkIsActive;
+    characterInteractionController_.Cancel();
+    CancelFloatingRoam(true);
+    characterRoamController_.ScheduleAfterManualMove(
+        CharacterRuntime::Clock::now());
+}
+
+void CharacterApplication::HandlePointerSequenceCompleted(
+    POINT pressedClientPosition,
+    POINT releasedClientPosition,
+    bool windowMoved) noexcept
+{
+    const bool blockedByAction = headTouchBlockedForPointerSequence_;
+    headTouchBlockedForPointerSequence_ = false;
+    if (windowMoved
+        || blockedByAction
+        || !rendererInitialized_
+        || presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive()
+        || characterRuntime_.GetActivityState() != CharacterActivityState::Idle
+        || characterActionController_.HasActiveAction())
+    {
+        return;
+    }
+
+    const RECT characterRectangle = renderer_.GetCharacterClientRectangle();
+    const CharacterInteractionRegion& headRegion =
+        characterDefinition_.GetHeadInteractionRegion();
+    if (!IsPointInNormalizedCharacterRegion(
+            pressedClientPosition,
+            characterRectangle,
+            headRegion)
+        || !IsPointInNormalizedCharacterRegion(
+            releasedClientPosition,
+            characterRectangle,
+            headRegion))
+    {
+        return;
+    }
+
+    const CharacterRuntime::Clock::time_point now =
+        CharacterRuntime::Clock::now();
+    CancelFloatingRoam(true);
+    characterRoamController_.CancelAutoRoamSchedule();
+    characterInteractionController_.BeginHeadTouch(now);
+    try
+    {
+        RenderCurrentPresentation(now);
     }
     catch (...)
     {
@@ -2375,6 +2569,13 @@ bool CharacterApplication::BeginPresentationTransition() noexcept
         return false;
     }
 
+    characterRoamController_.Reset();
+    characterActionController_.Reset();
+    characterInteractionController_.Reset();
+    activeRoamWalkClip_.reset();
+    floatingRootPresentationActive_ = false;
+    floatingActionPresentationActive_ = false;
+    headTouchBlockedForPointerSequence_ = false;
     presentationTransitionInProgress_ = true;
     if (!rendererInitialized_)
     {
@@ -2497,24 +2698,63 @@ void CharacterApplication::RenderCurrentPresentationCore(
     const CharacterActivityState activityState = characterRuntime_.GetActivityState();
     const CharacterRuntime::Clock::duration activityElapsed =
         characterRuntime_.GetActivityElapsed(now);
-    const CharacterMotionTransform baseMotionTransform = CharacterMotion::Sample(
-        activityState,
-        activityElapsed,
-        runtimeConfig_.motion);
-    const CharacterMotionTransform lifeMotionTransform = characterLifeAnimator_.Sample(
-        now,
-        activityState,
-        activityElapsed,
-        runtimeConfig_.motion.reacting.durationSeconds,
-        runtimeConfig_.life);
+    const bool isDesktopActive = presentationController_.IsDesktopActive();
+    UpdateInteractionLifecycle(isDesktopActive, activityState, now);
+    UpdateFloatingRootLifecycle(isDesktopActive, activityState, now);
+    const CharacterMotionTransform baseMotionTransform =
+        ResolveBaseMotionForPresentation(
+            activityState,
+            activityElapsed,
+            isDesktopActive);
+    const CharacterMotionTransform lifeMotionTransform =
+        ResolveLifeMotionForPresentation(
+            now,
+            activityState,
+            activityElapsed,
+            isDesktopActive);
+    const std::optional<CharacterInteractionSample> interactionSample =
+        characterInteractionController_.Sample(now);
+    const CharacterMotionTransform interactionMotionTransform =
+        interactionSample.has_value()
+            ? interactionSample->motionTransform
+            : CharacterMotionTransform{};
+    const CharacterExpression runtimeVisualExpression =
+        previewExpressionOverride_.value_or(characterRuntime_.GetExpression());
+    const CharacterVisualFrameSelection visualSelection =
+        ResolveCharacterVisual(
+            now,
+            activityState,
+            activityElapsed,
+            isDesktopActive,
+            runtimeVisualExpression,
+            interactionSample.has_value()
+                ? interactionSample->expressionOverride
+                : std::nullopt);
+    renderer_.SetExpression(visualSelection.expression);
+    if (visualSelection.clip != nullptr)
+    {
+        if (!renderer_.SetAnimationFrame(
+                visualSelection.clip->GetKind(),
+                visualSelection.clip->GetBaseExpression(),
+                visualSelection.frameIndex))
+        {
+            renderer_.ClearAnimationFrame();
+        }
+    }
+    else
+    {
+        renderer_.ClearAnimationFrame();
+    }
     const CharacterMotionTransform motionTransform = CharacterMotion::Sanitize({
         baseMotionTransform.horizontalOffsetRatio
-            + lifeMotionTransform.horizontalOffsetRatio,
+            + lifeMotionTransform.horizontalOffsetRatio
+            + interactionMotionTransform.horizontalOffsetRatio,
         baseMotionTransform.verticalOffsetRatio
-            + lifeMotionTransform.verticalOffsetRatio,
+            + lifeMotionTransform.verticalOffsetRatio
+            + interactionMotionTransform.verticalOffsetRatio,
         baseMotionTransform.scaleMultiplier
-            * lifeMotionTransform.scaleMultiplier});
-    const bool isDesktopActive = presentationController_.IsDesktopActive();
+            * lifeMotionTransform.scaleMultiplier
+            * interactionMotionTransform.scaleMultiplier});
     const bool controllerModeIsDesktop =
         presentationController_.GetMode() == CharacterPresentationMode::Desktop;
     if (controllerModeIsDesktop != isDesktopActive)
@@ -2530,6 +2770,547 @@ void CharacterApplication::RenderCurrentPresentationCore(
     }
 
     renderer_.Render(motionTransform);
+}
+
+CharacterApplication::CharacterVisualFrameSelection
+CharacterApplication::ResolveCharacterVisual(
+    CharacterRuntime::Clock::time_point now,
+    CharacterActivityState activityState,
+    CharacterRuntime::Clock::duration activityElapsed,
+    bool isDesktopActive,
+    CharacterExpression runtimeVisualExpression,
+    std::optional<CharacterExpression> interactionExpressionOverride) noexcept
+{
+    UpdateFloatingActionPolicy(isDesktopActive, activityState);
+
+    std::optional<CharacterActionVisualFrame> actionFrame;
+    if (!isDesktopActive && activityState == CharacterActivityState::Idle)
+    {
+        actionFrame = characterActionController_.ResolveCurrentFrame(now);
+        if (actionFrame.has_value()
+            && (actionFrame->clip == nullptr
+                || actionFrame->clip->GetBaseExpression()
+                    != runtimeVisualExpression
+                || !renderer_.IsAnimationClipAvailable(
+                    actionFrame->clip->GetKind(),
+                    actionFrame->clip->GetBaseExpression())))
+        {
+            if (characterRoamController_.IsMoving())
+            {
+                CancelFloatingRoam(true);
+                characterRoamController_.ScheduleNextAutoRoam(now);
+            }
+            else
+            {
+                characterActionController_.Cancel();
+                activeRoamWalkClip_.reset();
+            }
+            actionFrame.reset();
+        }
+    }
+
+    const CharacterExpression resolvedExpression = actionFrame.has_value()
+        ? runtimeVisualExpression
+        : interactionExpressionOverride.value_or(runtimeVisualExpression);
+
+    const CharacterAnimationClip* const blinkClip =
+        characterDefinition_.FindAnimationClip(
+            CharacterAnimationKind::Blink,
+            resolvedExpression);
+    const bool blinkClipAvailable = blinkClip != nullptr
+        && renderer_.IsAnimationClipAvailable(
+            CharacterAnimationKind::Blink,
+            resolvedExpression);
+    const CharacterAnimationClip::Duration blinkClipDuration = blinkClip != nullptr
+        ? blinkClip->GetTotalDuration()
+        : CharacterAnimationClip::Duration::zero();
+    const bool blinkAllowed = !actionFrame.has_value()
+        && !interactionExpressionOverride.has_value()
+        && blinkClipAvailable;
+    const std::optional<CharacterRuntime::Clock::time_point> blinkClipStartedAt =
+        characterBlinkAnimator_.Sample(
+            now,
+            activityState,
+            activityElapsed,
+            runtimeConfig_.motion.reacting.durationSeconds,
+            blinkAllowed,
+            blinkClipDuration);
+
+    if (actionFrame.has_value())
+    {
+        return CharacterVisualFrameSelection{
+            resolvedExpression,
+            actionFrame->clip,
+            actionFrame->frameIndex};
+    }
+
+    if (interactionExpressionOverride.has_value()
+        || !blinkClipStartedAt.has_value())
+    {
+        return CharacterVisualFrameSelection{resolvedExpression, nullptr, 0};
+    }
+
+    const std::optional<std::size_t> blinkFrameIndex = blinkClip->GetFrameIndex(
+        now - *blinkClipStartedAt);
+    if (!blinkFrameIndex.has_value())
+    {
+        return CharacterVisualFrameSelection{resolvedExpression, nullptr, 0};
+    }
+
+    return CharacterVisualFrameSelection{
+        resolvedExpression,
+        blinkClip,
+        *blinkFrameIndex};
+}
+
+void CharacterApplication::UpdateInteractionLifecycle(
+    bool isDesktopActive,
+    CharacterActivityState activityState,
+    CharacterRuntime::Clock::time_point now) noexcept
+{
+    if (isDesktopActive
+        || activityState != CharacterActivityState::Idle
+        || characterActionController_.HasActiveAction())
+    {
+        characterInteractionController_.Cancel();
+        return;
+    }
+
+    static_cast<void>(characterInteractionController_.IsActive(now));
+    if (characterInteractionController_.ConsumeCompleted())
+    {
+        characterRoamController_.ScheduleNextAutoRoam(now);
+    }
+}
+
+void CharacterApplication::UpdateFloatingActionPolicy(
+    bool isDesktopActive,
+    CharacterActivityState activityState) noexcept
+{
+    if (isDesktopActive)
+    {
+        characterActionController_.Reset();
+        activeRoamWalkClip_.reset();
+        floatingActionPresentationActive_ = false;
+        return;
+    }
+
+    if (!floatingActionPresentationActive_)
+    {
+        characterActionController_.Reset();
+        activeRoamWalkClip_.reset();
+        floatingActionPresentationActive_ = true;
+    }
+
+    if (activityState != CharacterActivityState::Idle)
+    {
+        characterActionController_.Cancel();
+        activeRoamWalkClip_.reset();
+    }
+}
+
+void CharacterApplication::UpdateFloatingRootLifecycle(
+    bool isDesktopActive,
+    CharacterActivityState activityState,
+    CharacterRuntime::Clock::time_point now) noexcept
+{
+    if (isDesktopActive)
+    {
+        characterRoamController_.Reset();
+        characterActionController_.Reset();
+        activeRoamWalkClip_.reset();
+        floatingRootPresentationActive_ = false;
+        return;
+    }
+
+    if (!floatingRootPresentationActive_)
+    {
+        characterRoamController_.Reset();
+        SynchronizeFloatingRootPosition(false);
+        characterRoamController_.ScheduleInitialAutoRoam(now);
+        floatingRootPresentationActive_ = true;
+    }
+
+    if (activityState != CharacterActivityState::Idle
+        && (characterRoamController_.IsMoving()
+            || characterActionController_.HasActiveAction()))
+    {
+        CancelFloatingRoam(true);
+        characterRoamController_.CancelAutoRoamSchedule();
+    }
+}
+
+void CharacterApplication::UpdateAutomaticFloatingRoam(
+    CharacterRuntime::Clock::time_point now) noexcept
+{
+    if (presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive())
+    {
+        return;
+    }
+
+    const CharacterAnimationClip* const walkRightClip =
+        characterDefinition_.FindAnimationClip(
+            CharacterAnimationKind::WalkRight,
+            CharacterExpression::Idle);
+    const CharacterAnimationClip* const walkLeftClip =
+        characterDefinition_.FindAnimationClip(
+            CharacterAnimationKind::WalkLeft,
+            CharacterExpression::Idle);
+    const bool walkRightAvailable = walkRightClip != nullptr
+        && renderer_.IsAnimationClipAvailable(
+            CharacterAnimationKind::WalkRight,
+            CharacterExpression::Idle);
+    const bool walkLeftAvailable = walkLeftClip != nullptr
+        && renderer_.IsAnimationClipAvailable(
+            CharacterAnimationKind::WalkLeft,
+            CharacterExpression::Idle);
+    const bool walkAvailable = walkRightAvailable || walkLeftAvailable;
+    const CharacterExpression visualExpression =
+        previewExpressionOverride_.value_or(characterRuntime_.GetExpression());
+    const bool semanticRoamAllowed =
+        characterRuntime_.GetActivityState() == CharacterActivityState::Idle
+        && visualExpression == CharacterExpression::Idle;
+    const bool interactionSuppressesRoam =
+        characterInteractionController_.IsActive(now);
+    const bool uiSuppressesRoam = replyBubbleWindow_.IsVisible()
+        || chatWindow_.IsVisible();
+
+    if (characterRoamController_.IsMoving())
+    {
+        const bool matchingWalkPlaying = activeRoamWalkClip_.has_value()
+            && renderer_.IsAnimationClipAvailable(
+                activeRoamWalkClip_->GetKind(),
+                activeRoamWalkClip_->GetBaseExpression())
+            && characterActionController_.IsPlaying(*activeRoamWalkClip_);
+        if (!walkAvailable
+            || !semanticRoamAllowed
+            || interactionSuppressesRoam
+            || uiSuppressesRoam
+            || !matchingWalkPlaying)
+        {
+            CancelFloatingRoam(true);
+            if (walkAvailable && semanticRoamAllowed)
+            {
+                characterRoamController_.ScheduleNextAutoRoam(now);
+            }
+            else
+            {
+                characterRoamController_.CancelAutoRoamSchedule();
+            }
+        }
+        return;
+    }
+
+    if (activeRoamWalkClip_.has_value()
+        && characterActionController_.IsPlaying(*activeRoamWalkClip_))
+    {
+        characterActionController_.Cancel();
+    }
+    if (!characterActionController_.HasActiveAction())
+    {
+        activeRoamWalkClip_.reset();
+    }
+    if (!walkAvailable || !semanticRoamAllowed)
+    {
+        characterRoamController_.CancelAutoRoamSchedule();
+        return;
+    }
+    if (interactionSuppressesRoam)
+    {
+        return;
+    }
+    if (uiSuppressesRoam)
+    {
+        if (characterRoamController_.IsAutoRoamDue(now))
+        {
+            characterRoamController_.ScheduleNextAutoRoam(now);
+        }
+        return;
+    }
+    if (characterActionController_.HasActiveAction())
+    {
+        return;
+    }
+    if (!characterRoamController_.HasScheduledAutoRoam())
+    {
+        characterRoamController_.ScheduleNextAutoRoam(now);
+        return;
+    }
+    if (!characterRoamController_.IsAutoRoamDue(now))
+    {
+        return;
+    }
+    if (!TryStartAutomaticFloatingRoam(now))
+    {
+        characterRoamController_.ScheduleNextAutoRoam(now);
+    }
+}
+
+void CharacterApplication::ApplyFloatingRootMovement(
+    CharacterRuntime::Clock::time_point now)
+{
+    if (presentationController_.IsDesktopActive()
+        || characterRuntime_.GetActivityState() != CharacterActivityState::Idle
+        || !characterRoamController_.IsMoving())
+    {
+        return;
+    }
+
+    const std::optional<CharacterRootMovementSample> sample =
+        characterRoamController_.Sample(now);
+    if (!sample.has_value())
+    {
+        return;
+    }
+
+    const RECT currentBounds = characterWindow_.GetWindowRectangle();
+    const LONG widthPx = currentBounds.right - currentBounds.left;
+    const LONG heightPx = currentBounds.bottom - currentBounds.top;
+    const LONG leftPx = static_cast<LONG>(std::lround(sample->position.xPx));
+    const LONG topPx = static_cast<LONG>(std::lround(sample->position.yPx));
+    const RECT resolvedBounds{
+        leftPx,
+        topPx,
+        leftPx + widthPx,
+        topPx + heightPx};
+
+    isApplyingRoamWindowPosition_ = true;
+    try
+    {
+        characterWindow_.SetWindowPosition(
+            nullptr,
+            resolvedBounds,
+            SWP_NOACTIVATE | SWP_NOZORDER);
+    }
+    catch (...)
+    {
+        isApplyingRoamWindowPosition_ = false;
+        characterRoamController_.Cancel();
+        characterActionController_.Cancel();
+        activeRoamWalkClip_.reset();
+        throw;
+    }
+    isApplyingRoamWindowPosition_ = false;
+
+    if (sample->completed)
+    {
+        characterActionController_.Cancel();
+        activeRoamWalkClip_.reset();
+        SynchronizeFloatingRootPosition(true);
+        characterRoamController_.ScheduleNextAutoRoam(now);
+    }
+}
+
+void CharacterApplication::CancelFloatingRoam(bool capturePlacement) noexcept
+{
+    characterRoamController_.Cancel();
+    characterActionController_.Cancel();
+    activeRoamWalkClip_.reset();
+    if (capturePlacement)
+    {
+        SynchronizeFloatingRootPosition(true);
+    }
+}
+
+void CharacterApplication::SynchronizeFloatingRootPosition(
+    bool capturePlacement) noexcept
+{
+    if (characterWindow_.GetHwnd() == nullptr
+        || presentationController_.IsDesktopActive())
+    {
+        characterRoamController_.Reset();
+        return;
+    }
+
+    try
+    {
+        const RECT bounds = characterWindow_.GetWindowRectangle();
+        characterRoamController_.SyncRootPosition(CharacterRootPosition{
+            static_cast<double>(bounds.left),
+            static_cast<double>(bounds.top)});
+        if (capturePlacement)
+        {
+            presentationController_.CaptureFloatingPlacement(characterWindow_);
+        }
+    }
+    catch (...)
+    {
+        characterRoamController_.Reset();
+        DesktopPresentationDebugLog::Write(
+            L"Floating root position could not be synchronized from the CharacterWindow rectangle.");
+    }
+}
+
+bool CharacterApplication::TryStartAutomaticFloatingRoam(
+    CharacterRuntime::Clock::time_point now) noexcept
+{
+    if (presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive()
+        || characterRuntime_.GetActivityState() != CharacterActivityState::Idle
+        || characterInteractionController_.IsActive(now)
+        || characterActionController_.HasActiveAction()
+        || replyBubbleWindow_.IsVisible()
+        || chatWindow_.IsVisible())
+    {
+        return false;
+    }
+
+    try
+    {
+        const RECT windowBounds = characterWindow_.GetWindowRectangle();
+        const HMONITOR movementMonitor = MonitorFromRect(
+            &windowBounds,
+            MONITOR_DEFAULTTONEAREST);
+        MONITORINFO monitorInfo{};
+        monitorInfo.cbSize = sizeof(monitorInfo);
+        if (movementMonitor == nullptr
+            || !GetMonitorInfoW(movementMonitor, &monitorInfo))
+        {
+            return false;
+        }
+
+        const CharacterRootPosition startPosition{
+            static_cast<double>(windowBounds.left),
+            static_cast<double>(windowBounds.top)};
+        const CharacterRootSize windowSize{
+            static_cast<double>(windowBounds.right - windowBounds.left),
+            static_cast<double>(windowBounds.bottom - windowBounds.top)};
+        const CharacterRootWorkArea workArea{
+            static_cast<double>(monitorInfo.rcWork.left),
+            static_cast<double>(monitorInfo.rcWork.top),
+            static_cast<double>(monitorInfo.rcWork.right),
+            static_cast<double>(monitorInfo.rcWork.bottom)};
+        const UINT windowDpi = GetDpiForWindow(characterWindow_.GetHwnd());
+        const std::optional<CharacterAutoRoamPlan> plan =
+            characterRoamController_.TryCreateHorizontalAutoRoamPlan(
+                startPosition,
+                windowSize,
+                workArea,
+                windowDpi,
+                static_cast<double>(
+                    runtimeConfig_.roam.speedMinDipPerSecond),
+                static_cast<double>(
+                    runtimeConfig_.roam.speedMaxDipPerSecond));
+        if (!plan.has_value())
+        {
+            return false;
+        }
+
+        constexpr double MinimumDirectionalDistancePixels = 1.0;
+        const double horizontalDistance =
+            plan->targetPosition.xPx - startPosition.xPx;
+        if (!std::isfinite(horizontalDistance)
+            || std::abs(horizontalDistance) < MinimumDirectionalDistancePixels)
+        {
+            return false;
+        }
+
+        const CharacterAnimationKind walkKind = horizontalDistance > 0.0
+            ? CharacterAnimationKind::WalkRight
+            : CharacterAnimationKind::WalkLeft;
+        const CharacterAnimationClip* const walkAssetClip =
+            characterDefinition_.FindAnimationClip(
+                walkKind,
+                CharacterExpression::Idle);
+        if (walkAssetClip == nullptr
+            || !renderer_.IsAnimationClipAvailable(
+                walkKind,
+                CharacterExpression::Idle))
+        {
+            return false;
+        }
+
+        std::vector<CharacterAnimationFrame> walkFrames =
+            walkAssetClip->GetFrames();
+        const std::chrono::milliseconds walkFrameDuration(
+            runtimeConfig_.roam.walkFrameDurationMs);
+        for (CharacterAnimationFrame& frame : walkFrames)
+        {
+            frame.duration = walkFrameDuration;
+        }
+        activeRoamWalkClip_.emplace(
+            walkKind,
+            CharacterExpression::Idle,
+            std::move(walkFrames));
+
+        if (!characterRoamController_.BeginMove(
+                startPosition,
+                plan->targetPosition,
+                windowSize,
+                workArea,
+                plan->pixelsPerSecond,
+                now))
+        {
+            activeRoamWalkClip_.reset();
+            return false;
+        }
+
+        if (!characterActionController_.StartAnimationAction(
+                *activeRoamWalkClip_,
+                CharacterAnimationPlayback::Loop,
+                now))
+        {
+            characterRoamController_.Cancel();
+            activeRoamWalkClip_.reset();
+            SynchronizeFloatingRootPosition(false);
+            return false;
+        }
+        return true;
+    }
+    catch (...)
+    {
+        characterRoamController_.Reset();
+        characterActionController_.Cancel();
+        activeRoamWalkClip_.reset();
+        return false;
+    }
+}
+
+CharacterMotionTransform CharacterApplication::ResolveBaseMotionForPresentation(
+    CharacterActivityState activityState,
+    CharacterRuntime::Clock::duration activityElapsed,
+    bool isDesktopActive) const noexcept
+{
+    if (!isDesktopActive && activityState == CharacterActivityState::Idle)
+    {
+        return {};
+    }
+
+    return CharacterMotion::Sample(
+        activityState,
+        activityElapsed,
+        runtimeConfig_.motion);
+}
+
+CharacterMotionTransform CharacterApplication::ResolveLifeMotionForPresentation(
+    CharacterRuntime::Clock::time_point now,
+    CharacterActivityState activityState,
+    CharacterRuntime::Clock::duration activityElapsed,
+    bool isDesktopActive) noexcept
+{
+    if (!isDesktopActive)
+    {
+        if (desktopAmbientLifeActive_)
+        {
+            characterLifeAnimator_.Reset();
+            desktopAmbientLifeActive_ = false;
+        }
+        return {};
+    }
+
+    if (!desktopAmbientLifeActive_)
+    {
+        characterLifeAnimator_.Reset();
+        desktopAmbientLifeActive_ = true;
+    }
+
+    return characterLifeAnimator_.Sample(
+        now,
+        activityState,
+        activityElapsed,
+        runtimeConfig_.motion.reacting.durationSeconds,
+        runtimeConfig_.life);
 }
 
 void CharacterApplication::RecreateRendererResources(

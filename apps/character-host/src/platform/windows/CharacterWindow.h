@@ -18,12 +18,18 @@ public:
     using ResizeCallback = std::function<void(unsigned int widthPx, unsigned int heightPx)>;
     using DisplayChangedCallback = std::function<void()>;
     using PositionChangedCallback = std::function<void()>;
+    using MoveDragStartedCallback = std::function<void()>;
     using ClientHitTestCallback = std::function<bool(POINT clientPosition)>;
     using KeyDownCallback = std::function<void(unsigned int virtualKey)>;
     using HotKeyCallback = std::function<void(int hotKeyId)>;
     using DoubleClickCallback = std::function<void(POINT clientPosition)>;
     using PointerPressedCallback =
         std::function<void(CharacterWindow& window, POINT clientPosition)>;
+    using PointerSequenceCompletedCallback =
+        std::function<void(
+            POINT pressedClientPosition,
+            POINT releasedClientPosition,
+            bool windowMoved)>;
 
     CharacterWindow() = default;
     ~CharacterWindow();
@@ -54,11 +60,14 @@ public:
     void SetResizeCallback(ResizeCallback callback) noexcept;
     void SetDisplayChangedCallback(DisplayChangedCallback callback) noexcept;
     void SetPositionChangedCallback(PositionChangedCallback callback) noexcept;
+    void SetMoveDragStartedCallback(MoveDragStartedCallback callback) noexcept;
     void SetClientHitTestCallback(ClientHitTestCallback callback) noexcept;
     void SetKeyDownCallback(KeyDownCallback callback) noexcept;
     void SetHotKeyCallback(HotKeyCallback callback) noexcept;
     void SetDoubleClickCallback(DoubleClickCallback callback) noexcept;
     void SetPointerPressedCallback(PointerPressedCallback callback) noexcept;
+    void SetPointerSequenceCompletedCallback(
+        PointerSequenceCompletedCallback callback) noexcept;
 
     [[nodiscard]] HWND GetHwnd() const noexcept;
     [[nodiscard]] unsigned int GetDpi() const;
@@ -79,18 +88,26 @@ private:
         WPARAM wParam,
         LPARAM lParam);
     LRESULT HandleMessage(UINT message, WPARAM wParam, LPARAM lParam);
+    void CompletePointerSequence(POINT releasedClientPosition) noexcept;
+    void CancelPointerSequence() noexcept;
 
     HINSTANCE instance_ = nullptr;
     HWND windowHandle_ = nullptr;
     ResizeCallback resizeCallback_;
     DisplayChangedCallback displayChangedCallback_;
     PositionChangedCallback positionChangedCallback_;
+    MoveDragStartedCallback moveDragStartedCallback_;
     ClientHitTestCallback clientHitTestCallback_;
     KeyDownCallback keyDownCallback_;
     HotKeyCallback hotKeyCallback_;
     DoubleClickCallback doubleClickCallback_;
     PointerPressedCallback pointerPressedCallback_;
+    PointerSequenceCompletedCallback pointerSequenceCompletedCallback_;
+    POINT pointerPressedClientPosition_{};
+    RECT pointerPressedWindowRectangle_{};
     std::array<int, 8> registeredHotKeyIds_{};
     std::size_t registeredHotKeyCount_ = 0;
+    bool pointerSequenceActive_ = false;
+    bool pointerSequenceWindowMoved_ = false;
     bool windowClassRegistered_ = false;
 };

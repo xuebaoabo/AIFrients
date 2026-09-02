@@ -26,6 +26,7 @@ public:
     [[nodiscard]] bool ForceRestoreFloating(CharacterWindow& window) noexcept;
     [[nodiscard]] bool RefreshDesktopTargetMonitor(CharacterWindow& window) noexcept;
     [[nodiscard]] bool RefreshFloatingPlacement(CharacterWindow& window) noexcept;
+    void CaptureFloatingPlacement(CharacterWindow& window) noexcept;
 
     [[nodiscard]] CharacterPresentationMode GetMode() const noexcept;
     [[nodiscard]] bool IsDesktopActive() const noexcept;

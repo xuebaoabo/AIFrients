@@ -564,6 +564,18 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             Find(*life, "idleMaxIntervalSeconds"),
             config.life.idleMaxIntervalSeconds);
     }
+    if (const JsonValue* roam = Find(root, "roam"))
+    {
+        AssignInt(
+            Find(*roam, "walkFrameDurationMs"),
+            config.roam.walkFrameDurationMs);
+        AssignFloat(
+            Find(*roam, "speedMinDipPerSecond"),
+            config.roam.speedMinDipPerSecond);
+        AssignFloat(
+            Find(*roam, "speedMaxDipPerSecond"),
+            config.roam.speedMaxDipPerSecond);
+    }
     if (const JsonValue* dialogue = Find(root, "dialogue"))
     {
         AssignDialogueProvider(
@@ -910,6 +922,14 @@ bool RuntimeTuningStore::Save(
                << config.life.idleMinIntervalSeconds
                << ",\n    \"idleMaxIntervalSeconds\": "
                << config.life.idleMaxIntervalSeconds
+               << "\n  },\n  \"roam\": {\n"
+               << std::setprecision(1)
+               << "    \"walkFrameDurationMs\": "
+               << config.roam.walkFrameDurationMs
+               << ",\n    \"speedMinDipPerSecond\": "
+               << config.roam.speedMinDipPerSecond
+               << ",\n    \"speedMaxDipPerSecond\": "
+               << config.roam.speedMaxDipPerSecond
                << "\n  },\n  \"dialogue\": {\n    \"provider\": "
                << std::setprecision(2);
         WriteJsonString(

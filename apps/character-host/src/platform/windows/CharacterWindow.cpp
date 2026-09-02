@@ -144,7 +144,10 @@ void CharacterWindow::Destroy() noexcept
     clientHitTestCallback_ = {};
     keyDownCallback_ = {};
     hotKeyCallback_ = {};
+    doubleClickCallback_ = {};
     pointerPressedCallback_ = {};
+    pointerSequenceCompletedCallback_ = {};
+    CancelPointerSequence();
 
     if (windowHandle_ != nullptr && IsWindow(windowHandle_))
     {
@@ -271,6 +274,10 @@ void CharacterWindow::BeginMoveDrag() noexcept
         return;
     }
 
+    if (moveDragStartedCallback_)
+    {
+        moveDragStartedCallback_();
+    }
     ReleaseCapture();
     SetForegroundWindow(windowHandle_);
     SendMessageW(windowHandle_, WM_NCLBUTTONDOWN, HTCAPTION, 0);
@@ -341,6 +348,12 @@ void CharacterWindow::SetPositionChangedCallback(
     positionChangedCallback_ = std::move(callback);
 }
 
+void CharacterWindow::SetMoveDragStartedCallback(
+    MoveDragStartedCallback callback) noexcept
+{
+    moveDragStartedCallback_ = std::move(callback);
+}
+
 void CharacterWindow::SetClientHitTestCallback(
     ClientHitTestCallback callback) noexcept
 {
@@ -366,6 +379,12 @@ void CharacterWindow::SetDoubleClickCallback(
 void CharacterWindow::SetPointerPressedCallback(PointerPressedCallback callback) noexcept
 {
     pointerPressedCallback_ = std::move(callback);
+}
+
+void CharacterWindow::SetPointerSequenceCompletedCallback(
+    PointerSequenceCompletedCallback callback) noexcept
+{
+    pointerSequenceCompletedCallback_ = std::move(callback);
 }
 
 HWND CharacterWindow::GetHwnd() const noexcept
@@ -470,6 +489,43 @@ bool CharacterWindow::IsVisible() const noexcept
     return windowHandle_ != nullptr && IsWindowVisible(windowHandle_);
 }
 
+void CharacterWindow::CompletePointerSequence(
+    POINT releasedClientPosition) noexcept
+{
+    if (!pointerSequenceActive_)
+    {
+        return;
+    }
+
+    bool windowMoved = pointerSequenceWindowMoved_;
+    RECT currentWindowRectangle{};
+    if (windowHandle_ != nullptr
+        && GetWindowRect(windowHandle_, &currentWindowRectangle))
+    {
+        windowMoved = windowMoved
+            || currentWindowRectangle.left != pointerPressedWindowRectangle_.left
+            || currentWindowRectangle.top != pointerPressedWindowRectangle_.top;
+    }
+
+    const POINT pressedClientPosition = pointerPressedClientPosition_;
+    CancelPointerSequence();
+    if (pointerSequenceCompletedCallback_)
+    {
+        pointerSequenceCompletedCallback_(
+            pressedClientPosition,
+            releasedClientPosition,
+            windowMoved);
+    }
+}
+
+void CharacterWindow::CancelPointerSequence() noexcept
+{
+    pointerSequenceActive_ = false;
+    pointerSequenceWindowMoved_ = false;
+    pointerPressedClientPosition_ = {};
+    pointerPressedWindowRectangle_ = {};
+}
+
 LRESULT CALLBACK CharacterWindow::WindowProcedure(
     HWND windowHandle,
     UINT message,
@@ -564,6 +620,7 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
             if (ScreenToClient(windowHandle_, &clientPosition)
                 && clientHitTestCallback_(clientPosition))
             {
+                CancelPointerSequence();
                 doubleClickCallback_(clientPosition);
                 return 0;
             }
@@ -576,6 +633,7 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
             const POINT clientPosition{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
             if (clientHitTestCallback_(clientPosition))
             {
+                CancelPointerSequence();
                 doubleClickCallback_(clientPosition);
                 return 0;
             }
@@ -585,10 +643,56 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
     case WM_LBUTTONDOWN:
         if (pointerPressedCallback_)
         {
+            pointerSequenceActive_ = true;
+            pointerSequenceWindowMoved_ = false;
+            pointerPressedClientPosition_ =
+                POINT{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+            if (!GetWindowRect(windowHandle_, &pointerPressedWindowRectangle_))
+            {
+                pointerPressedWindowRectangle_ = {};
+            }
             pointerPressedCallback_(
                 *this,
+                pointerPressedClientPosition_);
+            if (pointerSequenceActive_
+                && (GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0)
+            {
+                POINT releasedClientPosition{};
+                if (GetCursorPos(&releasedClientPosition)
+                    && ScreenToClient(windowHandle_, &releasedClientPosition))
+                {
+                    CompletePointerSequence(releasedClientPosition);
+                }
+                else
+                {
+                    CancelPointerSequence();
+                }
+            }
+            return 0;
+        }
+        break;
+
+    case WM_LBUTTONUP:
+        if (pointerSequenceActive_)
+        {
+            CompletePointerSequence(
                 POINT{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)});
             return 0;
+        }
+        break;
+
+    case WM_NCLBUTTONUP:
+        if (pointerSequenceActive_)
+        {
+            POINT releasedClientPosition{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+            if (ScreenToClient(windowHandle_, &releasedClientPosition))
+            {
+                CompletePointerSequence(releasedClientPosition);
+            }
+            else
+            {
+                CancelPointerSequence();
+            }
         }
         break;
 
@@ -602,6 +706,18 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
         return 0;
 
     case WM_MOVE:
+        if (pointerSequenceActive_)
+        {
+            RECT currentWindowRectangle{};
+            if (GetWindowRect(windowHandle_, &currentWindowRectangle)
+                && (currentWindowRectangle.left
+                        != pointerPressedWindowRectangle_.left
+                    || currentWindowRectangle.top
+                        != pointerPressedWindowRectangle_.top))
+            {
+                pointerSequenceWindowMoved_ = true;
+            }
+        }
         if (positionChangedCallback_)
         {
             positionChangedCallback_();

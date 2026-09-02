@@ -26,6 +26,7 @@ public:
     using DesktopChangedCallback = std::function<void(const DesktopRuntimeConfig&)>;
     using MotionChangedCallback = std::function<void(const MotionRuntimeConfig&)>;
     using LifeChangedCallback = std::function<void(const CharacterLifeRuntimeConfig&)>;
+    using RoamChangedCallback = std::function<void(const RoamRuntimeConfig&)>;
     using PreviewCallback = std::function<void(CharacterExpression)>;
     using DialogueChangedCallback = std::function<void(const DialogueRuntimeConfig&)>;
     using ProactiveChangedCallback = std::function<void(const ProactiveRuntimeConfig&)>;
@@ -61,6 +62,7 @@ public:
     void SetDesktopChangedCallback(DesktopChangedCallback callback) noexcept;
     void SetMotionChangedCallback(MotionChangedCallback callback) noexcept;
     void SetLifeChangedCallback(LifeChangedCallback callback) noexcept;
+    void SetRoamChangedCallback(RoamChangedCallback callback) noexcept;
     void SetPreviewCallback(PreviewCallback callback) noexcept;
     void SetDialogueChangedCallback(DialogueChangedCallback callback) noexcept;
     void SetProactiveChangedCallback(ProactiveChangedCallback callback) noexcept;

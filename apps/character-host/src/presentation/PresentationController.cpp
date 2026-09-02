@@ -244,6 +244,15 @@ bool PresentationController::RefreshFloatingPlacement(
     }
 }
 
+void PresentationController::CaptureFloatingPlacement(
+    CharacterWindow& window) noexcept
+{
+    if (!desktopPresentation_.IsActive())
+    {
+        floatingPresentation_.CaptureCurrentBounds(window);
+    }
+}
+
 CharacterPresentationMode PresentationController::GetMode() const noexcept
 {
     return mode_;

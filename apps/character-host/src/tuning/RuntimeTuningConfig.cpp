@@ -141,6 +141,27 @@ void CharacterLifeRuntimeConfig::Validate() noexcept
     }
 }
 
+void RoamRuntimeConfig::Validate() noexcept
+{
+    if (walkFrameDurationMs <= 0)
+        walkFrameDurationMs = DefaultWalkFrameDurationMs;
+    if (!std::isfinite(speedMinDipPerSecond)
+        || speedMinDipPerSecond <= 0.0f)
+    {
+        speedMinDipPerSecond = DefaultSpeedMinDipPerSecond;
+    }
+    if (!std::isfinite(speedMaxDipPerSecond)
+        || speedMaxDipPerSecond <= 0.0f)
+    {
+        speedMaxDipPerSecond = DefaultSpeedMaxDipPerSecond;
+    }
+    if (speedMinDipPerSecond > speedMaxDipPerSecond)
+    {
+        speedMinDipPerSecond = DefaultSpeedMinDipPerSecond;
+        speedMaxDipPerSecond = DefaultSpeedMaxDipPerSecond;
+    }
+}
+
 void ProactiveRuntimeConfig::Validate() noexcept
 {
     idleMinutes = std::clamp(
@@ -211,6 +232,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     character.Validate();
     motion.Validate();
     life.Validate();
+    roam.Validate();
     proactive.Validate();
     if (dialogue.ollama.endpoint.empty())
     {
