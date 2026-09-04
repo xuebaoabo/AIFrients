@@ -17,6 +17,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/chat/ConversationHistoryStore.h
     src/chat/ConversationCoordinator.cpp
     src/chat/ConversationCoordinator.h
+    src/data/UserDataManager.cpp
+    src/data/UserDataManager.h
     src/context/PresenceTracker.cpp
     src/context/PresenceTracker.h
     src/character/AssistantExpressionInference.cpp
@@ -62,6 +64,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/AutoStartup.h
     src/platform/windows/ConsumerSettingsWindow.cpp
     src/platform/windows/ConsumerSettingsWindow.h
+    src/platform/windows/DataManagementWindow.cpp
+    src/platform/windows/DataManagementWindow.h
     src/platform/windows/FirstRunWindow.cpp
     src/platform/windows/FirstRunWindow.h
     src/platform/windows/CharacterTuningPage.cpp
@@ -90,6 +94,7 @@ add_executable(AIFriendsCharacterHost WIN32
     src/presentation/DesktopPresentation.h
     src/presentation/FloatingPresentation.cpp
     src/presentation/FloatingPresentation.h
+    src/presentation/FloatingZOrderPolicy.h
     src/presentation/PresentationController.cpp
     src/presentation/PresentationController.h
     src/proactive/ProactiveCompanionService.cpp
@@ -169,6 +174,7 @@ target_link_libraries(AIFriendsCharacterHost PRIVATE
     ole32
     user32
     shell32
+    uuid
     winhttp
     imm32
     comctl32
@@ -196,6 +202,7 @@ add_executable(AIFriendsConsumerSettingsCoreTests
     src/platform/windows/AutoStartup.h
     src/platform/windows/DesktopPresentationDebugLog.cpp
     src/platform/windows/DesktopPresentationDebugLog.h
+    src/presentation/FloatingZOrderPolicy.h
     src/settings/ConsumerSettings.cpp
     src/settings/ConsumerSettings.h
     src/tuning/CharacterTuningConfig.cpp
@@ -278,5 +285,52 @@ if(MSVC)
 endif()
 
 target_link_libraries(AIFriendsFirstRunTests PRIVATE
+    user32
+)
+
+add_executable(AIFriendsDataManagementTests
+    tests/DataManagementTests.cpp
+    src/chat/ConversationHistoryStore.cpp
+    src/chat/ConversationHistoryStore.h
+    src/data/UserDataManager.cpp
+    src/data/UserDataManager.h
+    src/memory/LongTermMemoryItem.cpp
+    src/memory/LongTermMemoryItem.h
+    src/memory/LongTermMemoryStore.cpp
+    src/memory/LongTermMemoryStore.h
+    src/memory/MemoryJson.cpp
+    src/memory/MemoryJson.h
+    src/platform/windows/DesktopPresentationDebugLog.cpp
+    src/platform/windows/DesktopPresentationDebugLog.h
+    src/platform/windows/LocalAppDataPaths.cpp
+    src/platform/windows/LocalAppDataPaths.h
+)
+
+target_compile_features(AIFriendsDataManagementTests PRIVATE cxx_std_20)
+
+target_include_directories(AIFriendsDataManagementTests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+target_compile_definitions(AIFriendsDataManagementTests PRIVATE
+    UNICODE
+    _UNICODE
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
+)
+
+if(MSVC)
+    target_compile_options(AIFriendsDataManagementTests PRIVATE
+        /W4
+        /permissive-
+        /Zc:__cplusplus
+        /EHsc
+        /utf-8
+    )
+endif()
+
+target_link_libraries(AIFriendsDataManagementTests PRIVATE
+    ole32
+    shell32
     user32
 )

@@ -503,6 +503,7 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
     }
 
     config.display.mode = DisplayMode::Floating;
+    config.display.floatingAlwaysOnTop = false;
     if (const JsonValue* display = Find(root, "display"))
     {
         if (const JsonValue* mode = Find(*display, "mode");
@@ -510,6 +511,14 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             && mode->string == "Desktop")
         {
             config.display.mode = DisplayMode::Desktop;
+        }
+        if (const JsonValue* floatingAlwaysOnTop =
+                Find(*display, "floatingAlwaysOnTop");
+            floatingAlwaysOnTop != nullptr
+            && floatingAlwaysOnTop->type == JsonValue::Type::Boolean)
+        {
+            config.display.floatingAlwaysOnTop =
+                floatingAlwaysOnTop->boolean;
         }
     }
 
@@ -838,7 +847,8 @@ bool ApplyJsonAndMigrateToCurrentSchema(
     switch (sourceSchemaVersion)
     {
     case 0:
-        // Legacy files already match schema version 1; no field transformation is needed.
+    case 1:
+        config.display.floatingAlwaysOnTop = false;
         [[fallthrough]];
     case AIFriendsRuntimeConfig::CurrentSchemaVersion:
         config.schemaVersion = AIFriendsRuntimeConfig::CurrentSchemaVersion;
@@ -1003,12 +1013,6 @@ void CleanupTemporaryFile(
 }
 }
 
-std::filesystem::path RuntimeTuningStore::GetConfigPath(
-    const std::filesystem::path& executableDirectory)
-{
-    return executableDirectory / L"config" / L"runtime_tuning.json";
-}
-
 AIFriendsRuntimeConfig RuntimeTuningStore::Load(
     const std::filesystem::path& configPath,
     const std::filesystem::path& legacyCharacterConfigPath,
@@ -1085,7 +1089,9 @@ bool RuntimeTuningStore::Save(
                << (config.display.mode == DisplayMode::Desktop
                     ? "Desktop"
                     : "Floating")
-               << "\"\n  },\n  \"startup\": {\n    \"enabled\": "
+               << "\",\n    \"floatingAlwaysOnTop\": "
+               << (config.display.floatingAlwaysOnTop ? "true" : "false")
+               << "\n  },\n  \"startup\": {\n    \"enabled\": "
                << (config.startup.enabled ? "true" : "false")
                << "\n  },\n  \"character\": {\n    \"placement\": {\n"
                << "      \"x\": " << config.character.placement.x << ",\n"

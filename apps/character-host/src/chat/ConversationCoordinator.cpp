@@ -528,6 +528,29 @@ bool ConversationCoordinator::RecordProactiveAssistantMessage(
     return RecordLocalAssistantMessage(std::move(text));
 }
 
+bool ConversationCoordinator::ClearConversationHistory() noexcept
+{
+    if (!started_ || isSending_)
+    {
+        return false;
+    }
+    if (!historyStore_.Clear())
+    {
+        return false;
+    }
+    history_.clear();
+    return true;
+}
+
+bool ConversationCoordinator::ClearLongTermMemory() noexcept
+{
+    if (!started_ || isSending_)
+    {
+        return false;
+    }
+    return longTermMemoryService_.Clear();
+}
+
 void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
 {
     if (!started_ || !isSending_)

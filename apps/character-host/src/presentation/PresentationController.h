@@ -18,6 +18,8 @@ public:
     PresentationController(unsigned int widthDip, unsigned int heightDip);
 
     void SetDesktopTargetMonitorDevice(std::wstring targetMonitorDevice);
+    void SetFloatingAlwaysOnTop(bool enabled) noexcept;
+    [[nodiscard]] bool ApplyFloatingZOrder(CharacterWindow& window) noexcept;
     [[nodiscard]] CharacterWindowCreateOptions GetInitialWindowOptions() const noexcept;
     void EnterInitial(CharacterWindow& window);
     [[nodiscard]] bool EnterDesktop(CharacterWindow& window) noexcept;

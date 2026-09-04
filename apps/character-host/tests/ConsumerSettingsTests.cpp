@@ -1,5 +1,6 @@
 #include "settings/ConsumerSettings.h"
 #include "platform/windows/AutoStartup.h"
+#include "presentation/FloatingZOrderPolicy.h"
 #include "tuning/RuntimeTuningStore.h"
 
 #include <Windows.h>
@@ -8,6 +9,8 @@
 #include <fstream>
 #include <iostream>
 #include <optional>
+#include <sstream>
+#include <string>
 #include <string_view>
 #include <system_error>
 
@@ -94,6 +97,14 @@ void WriteTextFile(
     output << text;
 }
 
+std::string ReadTextFile(const std::filesystem::path& path)
+{
+    std::ifstream input(path, std::ios::binary);
+    std::ostringstream output;
+    output << input.rdbuf();
+    return output.str();
+}
+
 void VerifyDisplayPersistence(int& failures)
 {
     TemporaryDirectory directory;
@@ -104,6 +115,7 @@ void VerifyDisplayPersistence(int& failures)
 
     AIFriendsRuntimeConfig fallback;
     fallback.display.mode = DisplayMode::Desktop;
+    fallback.display.floatingAlwaysOnTop = true;
     fallback.startup.enabled = true;
     WriteTextFile(configPath, R"({})");
     AIFriendsRuntimeConfig loaded = RuntimeTuningStore::Load(
@@ -113,21 +125,31 @@ void VerifyDisplayPersistence(int& failures)
         "missing display mode defaults to Floating",
         failures);
     Expect(
+        loaded.schemaVersion == AIFriendsRuntimeConfig::CurrentSchemaVersion
+            && !loaded.display.floatingAlwaysOnTop,
+        "legacy no-version config migrates to v2 with Floating topmost off",
+        failures);
+    Expect(
         !loaded.startup.enabled,
         "missing startup intent defaults to Disabled",
         failures);
 
     WriteTextFile(
         configPath,
-        R"({"schemaVersion":1,"display":{"mode":"Sideways"}})");
+        R"({"schemaVersion":1,"display":{"mode":"Desktop","floatingAlwaysOnTop":true}})");
     loaded = RuntimeTuningStore::Load(configPath, legacyPath, fallback);
     Expect(
-        loaded.display.mode == DisplayMode::Floating,
-        "invalid display mode falls back to Floating",
+        loaded.display.mode == DisplayMode::Desktop,
+        "schema v1 preserves its display mode",
+        failures);
+    Expect(
+        loaded.schemaVersion == 2 && !loaded.display.floatingAlwaysOnTop,
+        "schema v1 migrates to v2 with Floating topmost off",
         failures);
 
     AIFriendsRuntimeConfig config;
     config.display.mode = DisplayMode::Floating;
+    config.display.floatingAlwaysOnTop = false;
     config.startup.enabled = false;
     Expect(
         RuntimeTuningStore::Save(configPath, config),
@@ -135,11 +157,13 @@ void VerifyDisplayPersistence(int& failures)
         failures);
     loaded = RuntimeTuningStore::Load(configPath, legacyPath, fallback);
     Expect(
-        loaded.display.mode == DisplayMode::Floating,
-        "Floating config reloads",
+        loaded.display.mode == DisplayMode::Floating
+            && !loaded.display.floatingAlwaysOnTop,
+        "Floating config with topmost off reloads",
         failures);
 
     config.display.mode = DisplayMode::Desktop;
+    config.display.floatingAlwaysOnTop = true;
     config.startup.enabled = true;
     Expect(
         RuntimeTuningStore::Save(configPath, config),
@@ -149,6 +173,10 @@ void VerifyDisplayPersistence(int& failures)
     Expect(
         loaded.display.mode == DisplayMode::Desktop,
         "Desktop config reloads",
+        failures);
+    Expect(
+        loaded.display.floatingAlwaysOnTop,
+        "Floating topmost true reloads independently of display mode",
         failures);
     Expect(
         loaded.startup.enabled,
@@ -161,6 +189,7 @@ void VerifyDisplayPersistence(int& failures)
         ConsumerProactiveLevel::Normal,
         ConsumerDisplayMode::Floating,
         ConsumerStartupMode::Disabled,
+        true,
     };
     ConsumerSettingsMapper::Apply(consumerSettings, config);
     Expect(
@@ -172,8 +201,23 @@ void VerifyDisplayPersistence(int& failures)
         ConsumerSettingsMapper::Read(loaded);
     Expect(
         reloadedSettings.displayMode == consumerSettings.displayMode
-            && reloadedSettings.startupMode == consumerSettings.startupMode,
-        "consumer display and startup settings reload consistently",
+            && reloadedSettings.startupMode == consumerSettings.startupMode
+            && reloadedSettings.floatingAlwaysOnTop,
+        "consumer display, startup, and Floating topmost settings reload consistently",
+        failures);
+
+    const std::string futureConfig =
+        R"({"schemaVersion":3,"display":{"floatingAlwaysOnTop":true},"futureValue":"keep"})";
+    WriteTextFile(configPath, futureConfig);
+    loaded = RuntimeTuningStore::Load(configPath, legacyPath, fallback);
+    Expect(
+        loaded.schemaVersion == 3,
+        "unknown future schema remains marked unsupported",
+        failures);
+    Expect(
+        !RuntimeTuningStore::Save(configPath, loaded)
+            && ReadTextFile(configPath) == futureConfig,
+        "unknown future schema cannot be overwritten by this version",
         failures);
 
     config.display.mode = static_cast<DisplayMode>(999);
@@ -266,6 +310,12 @@ int main()
     int failures = 0;
 
     AIFriendsRuntimeConfig config;
+    Expect(
+        AIFriendsRuntimeConfig::CurrentSchemaVersion == 2
+            && config.schemaVersion == 2
+            && !config.display.floatingAlwaysOnTop,
+        "schema v2 defaults Floating topmost to false",
+        failures);
     Expect(
         ConsumerSettingsMapper::ReadAiMode(config) == ConsumerAiMode::Local,
         "default AI mode is Local",
@@ -377,6 +427,23 @@ int main()
                 == ConsumerDisplayMode::Desktop,
         "Desktop display mode maps both ways",
         failures);
+    ConsumerSettingsMapper::ApplyFloatingAlwaysOnTop(true, config);
+    Expect(
+        config.display.floatingAlwaysOnTop
+            && ConsumerSettingsMapper::ReadFloatingAlwaysOnTop(config),
+        "Floating topmost maps both ways",
+        failures);
+    ConsumerSettingsMapper::ApplyFloatingAlwaysOnTop(false, config);
+    Expect(
+        !config.display.floatingAlwaysOnTop
+            && !ConsumerSettingsMapper::ReadFloatingAlwaysOnTop(config),
+        "Floating topmost false maps both ways",
+        failures);
+    Expect(
+        FloatingZOrderPolicy::Resolve(true) == HWND_TOPMOST
+            && FloatingZOrderPolicy::Resolve(false) == HWND_NOTOPMOST,
+        "Floating z-order policy maps on and off to explicit Win32 bands",
+        failures);
     ConsumerSettingsMapper::ApplyStartupMode(
         ConsumerStartupMode::Enabled,
         config);
@@ -393,6 +460,7 @@ int main()
         ConsumerProactiveLevel::Active,
         ConsumerDisplayMode::Desktop,
         ConsumerStartupMode::Enabled,
+        true,
     };
     ConsumerSettingsMapper::Apply(settings, config);
     const ConsumerSettings mapped = ConsumerSettingsMapper::Read(config);
@@ -409,6 +477,10 @@ int main()
     Expect(
         mapped.startupMode == settings.startupMode,
         "unified startup mapping",
+        failures);
+    Expect(
+        mapped.floatingAlwaysOnTop == settings.floatingAlwaysOnTop,
+        "unified Floating topmost mapping",
         failures);
 
     VerifyDisplayPersistence(failures);

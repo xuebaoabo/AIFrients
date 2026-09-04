@@ -3,6 +3,7 @@
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
 #include "platform/windows/DisplayMonitorInfo.h"
+#include "presentation/FloatingZOrderPolicy.h"
 
 #include <Windows.h>
 
@@ -113,6 +114,16 @@ void FloatingPresentation::SetDefaultMonitorDevice(
     defaultMonitorDevice_ = std::move(targetMonitorDevice);
 }
 
+void FloatingPresentation::SetAlwaysOnTop(bool enabled) noexcept
+{
+    alwaysOnTop_ = enabled;
+}
+
+void FloatingPresentation::ApplyConfiguredZOrder(CharacterWindow& window)
+{
+    window.SetWindowZOrder(FloatingZOrderPolicy::Resolve(alwaysOnTop_));
+}
+
 void FloatingPresentation::Enter(CharacterWindow& window)
 {
     const RECT bounds = ResolveFloatingBounds(window);
@@ -123,6 +134,15 @@ void FloatingPresentation::Exit(CharacterWindow& window) noexcept
 {
     SaveCurrentBounds(window);
     window.SetPointerPressedCallback({});
+    try
+    {
+        window.SetWindowZOrder(HWND_NOTOPMOST);
+    }
+    catch (...)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Floating exit could not clear TOPMOST; Desktop entry will retry.");
+    }
 }
 
 void FloatingPresentation::Restore(CharacterWindow& window)
@@ -179,7 +199,7 @@ void FloatingPresentation::ApplyFloatingWindowState(
         WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP);
     window.SetOwnerWindow(nullptr);
     window.SetWindowPosition(
-        HWND_TOP,
+        FloatingZOrderPolicy::Resolve(alwaysOnTop_),
         bounds,
         SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
     savedFloatingRectangle_ = bounds;

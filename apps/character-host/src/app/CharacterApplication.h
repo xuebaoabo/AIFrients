@@ -9,10 +9,12 @@
 #include "character/CharacterRoamController.h"
 #include "character/CharacterRuntime.h"
 #include "chat/ConversationCoordinator.h"
+#include "data/UserDataManager.h"
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/CharacterTuningWindow.h"
 #include "platform/windows/ConsumerSettingsWindow.h"
+#include "platform/windows/DataManagementWindow.h"
 #include "platform/windows/FirstRunWindow.h"
 #include "platform/windows/ReplyBubbleWindow.h"
 #include "platform/windows/TrayIcon.h"
@@ -118,6 +120,13 @@ private:
     void ResumeRuntimeExpression() noexcept;
     [[nodiscard]] bool SaveConsumerSettings(
         const ConsumerSettings& settings) noexcept;
+    [[nodiscard]] bool OpenUserDataFolder() noexcept;
+    [[nodiscard]] UserDataOperationReport ExportUserData(
+        const std::filesystem::path& exportDirectory) noexcept;
+    [[nodiscard]] bool ClearConversationHistory() noexcept;
+    [[nodiscard]] bool ClearLongTermMemory() noexcept;
+    [[nodiscard]] std::optional<UserDataOperationReport>
+        ResetUserData() noexcept;
     [[nodiscard]] bool SaveCharacterTuning() noexcept;
     void ReloadCharacterTuning() noexcept;
     void ResetCharacterTuning() noexcept;
@@ -190,6 +199,7 @@ private:
     ChatWindow chatWindow_;
     ReplyBubbleWindow replyBubbleWindow_;
     ConsumerSettingsWindow consumerSettingsWindow_;
+    DataManagementWindow dataManagementWindow_;
     FirstRunWindow firstRunWindow_;
     CharacterTuningWindow tuningWindow_;
     OnlineApiUsageWindow onlineApiUsageWindow_;
@@ -199,6 +209,7 @@ private:
     ProactiveCompanionService proactiveCompanionService_;
     ProactiveCompanionState proactiveState_;
     std::filesystem::path proactiveStatePath_;
+    AIFriendsAppDataLayout appDataLayout_;
     TtsCoordinator ttsCoordinator_;
     RuntimeModelDiscovery modelDiscovery_;
     std::exception_ptr pendingException_;

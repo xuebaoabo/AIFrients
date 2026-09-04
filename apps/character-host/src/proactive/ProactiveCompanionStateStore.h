@@ -14,8 +14,6 @@ struct ProactiveCompanionState final
 class ProactiveCompanionStateStore final
 {
 public:
-    [[nodiscard]] static std::filesystem::path GetStatePath(
-        const std::filesystem::path& executableDirectory);
     [[nodiscard]] static ProactiveCompanionState Load(
         const std::filesystem::path& path) noexcept;
     [[nodiscard]] static bool Save(

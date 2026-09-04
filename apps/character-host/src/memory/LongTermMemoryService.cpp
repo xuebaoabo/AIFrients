@@ -177,6 +177,33 @@ void LongTermMemoryService::Shutdown() noexcept
     stopRequested_ = false;
 }
 
+bool LongTermMemoryService::Clear() noexcept
+{
+    bool shouldRestart = false;
+    {
+        const std::scoped_lock lock(mutex_);
+        shouldRestart = started_;
+    }
+    if (shouldRestart)
+    {
+        Shutdown();
+    }
+
+    const bool cleared = store_.Clear();
+    if (cleared)
+    {
+        const std::scoped_lock lock(mutex_);
+        queue_.clear();
+        items_.clear();
+        nextId_ = 1;
+    }
+    if (shouldRestart)
+    {
+        Start();
+    }
+    return cleared;
+}
+
 void LongTermMemoryService::EnqueueExtraction(
     std::wstring userMessage,
     std::wstring assistantReply) noexcept

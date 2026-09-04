@@ -1,0 +1,326 @@
+#include "data/UserDataManager.h"
+
+#include <array>
+#include <fstream>
+#include <string>
+#include <string_view>
+#include <system_error>
+
+namespace
+{
+struct FileMapping final
+{
+    std::filesystem::path source;
+    std::filesystem::path destination;
+};
+
+template<std::size_t Size>
+UserDataOperationReport CopyExistingFiles(
+    const std::array<FileMapping, Size>& files,
+    bool commitAtomically,
+    bool destinationExistsIsFailure) noexcept
+{
+    UserDataOperationReport report;
+    for (const FileMapping& file : files)
+    {
+        std::error_code error;
+        const bool sourceExists = std::filesystem::exists(file.source, error);
+        if (error)
+        {
+            ++report.failedFileCount;
+            continue;
+        }
+        if (!sourceExists)
+        {
+            ++report.skippedFileCount;
+            continue;
+        }
+
+        const bool destinationExists =
+            std::filesystem::exists(file.destination, error);
+        if (error)
+        {
+            ++report.failedFileCount;
+            continue;
+        }
+        if (destinationExists)
+        {
+            if (destinationExistsIsFailure)
+            {
+                ++report.failedFileCount;
+            }
+            else
+            {
+                ++report.skippedFileCount;
+            }
+            continue;
+        }
+
+        std::filesystem::create_directories(
+            file.destination.parent_path(), error);
+        if (error)
+        {
+            ++report.failedFileCount;
+            continue;
+        }
+        std::filesystem::path copyDestination = file.destination;
+        if (commitAtomically)
+        {
+            copyDestination += L".migration-v1.tmp";
+            std::filesystem::remove(copyDestination, error);
+            error.clear();
+        }
+        if (!std::filesystem::copy_file(
+                file.source,
+                copyDestination,
+                std::filesystem::copy_options::none,
+                error))
+        {
+            if (commitAtomically)
+            {
+                std::error_code cleanupError;
+                std::filesystem::remove(copyDestination, cleanupError);
+            }
+            if (error == std::errc::file_exists && !commitAtomically)
+            {
+                if (destinationExistsIsFailure)
+                {
+                    ++report.failedFileCount;
+                }
+                else
+                {
+                    ++report.skippedFileCount;
+                }
+            }
+            else
+            {
+                ++report.failedFileCount;
+            }
+            continue;
+        }
+        if (!commitAtomically)
+        {
+            ++report.completedFileCount;
+            continue;
+        }
+
+        std::filesystem::rename(copyDestination, file.destination, error);
+        if (!error)
+        {
+            ++report.completedFileCount;
+            continue;
+        }
+        std::error_code destinationError;
+        const bool destinationCreated =
+            std::filesystem::exists(file.destination, destinationError);
+        std::error_code cleanupError;
+        std::filesystem::remove(copyDestination, cleanupError);
+        if (!destinationError && destinationCreated)
+        {
+            ++report.skippedFileCount;
+        }
+        else
+        {
+            ++report.failedFileCount;
+        }
+    }
+    return report;
+}
+
+bool WriteMigrationMarker(const std::filesystem::path& path) noexcept
+{
+    try
+    {
+        std::error_code error;
+        std::filesystem::create_directories(path.parent_path(), error);
+        if (error)
+        {
+            return false;
+        }
+        std::ofstream output(path, std::ios::binary | std::ios::trunc);
+        output << "1\n";
+        output.flush();
+        return static_cast<bool>(output);
+    }
+    catch (...)
+    {
+        return false;
+    }
+}
+
+template<std::size_t Size>
+UserDataOperationReport RemoveFiles(
+    const std::array<std::filesystem::path, Size>& paths) noexcept
+{
+    UserDataOperationReport report;
+    for (const std::filesystem::path& path : paths)
+    {
+        std::error_code error;
+        const bool exists = std::filesystem::exists(path, error);
+        if (error)
+        {
+            ++report.failedFileCount;
+            continue;
+        }
+        if (!exists)
+        {
+            ++report.skippedFileCount;
+            continue;
+        }
+        if (std::filesystem::remove(path, error) && !error)
+        {
+            ++report.completedFileCount;
+        }
+        else
+        {
+            ++report.failedFileCount;
+        }
+    }
+    return report;
+}
+
+std::filesystem::path AppendSuffix(
+    std::filesystem::path path,
+    std::wstring_view suffix)
+{
+    path += suffix;
+    return path;
+}
+
+UserDataOperationReport RemoveRuntimeConfigTemporaryFiles(
+    const std::filesystem::path& configDirectory) noexcept
+{
+    UserDataOperationReport report;
+    std::error_code error;
+    if (!std::filesystem::exists(configDirectory, error))
+    {
+        if (error)
+        {
+            ++report.failedFileCount;
+        }
+        return report;
+    }
+
+    std::filesystem::directory_iterator iterator(configDirectory, error);
+    const std::filesystem::directory_iterator end;
+    while (!error && iterator != end)
+    {
+        const std::filesystem::path path = iterator->path();
+        const std::wstring fileName = path.filename().wstring();
+        if (fileName.starts_with(L"runtime_tuning.")
+            && fileName.ends_with(L".tmp"))
+        {
+            std::error_code removeError;
+            if (std::filesystem::remove(path, removeError) && !removeError)
+            {
+                ++report.completedFileCount;
+            }
+            else
+            {
+                ++report.failedFileCount;
+            }
+        }
+        iterator.increment(error);
+    }
+    if (error)
+    {
+        ++report.failedFileCount;
+    }
+    return report;
+}
+}
+
+UserDataOperationReport UserDataManager::MigrateLegacyData(
+    const AIFriendsLegacyDataLayout& legacyLayout,
+    const AIFriendsAppDataLayout& destinationLayout) noexcept
+{
+    std::error_code markerError;
+    if (std::filesystem::exists(
+            destinationLayout.legacyMigrationMarkerPath, markerError)
+        && !markerError)
+    {
+        UserDataOperationReport report;
+        report.migrationAlreadyCompleted = true;
+        return report;
+    }
+
+    const std::array files{
+        FileMapping{legacyLayout.runtimeConfigPath,
+                    destinationLayout.runtimeConfigPath},
+        FileMapping{legacyLayout.characterConfigPath,
+                    destinationLayout.compatibilityCharacterConfigPath},
+        FileMapping{legacyLayout.conversationHistoryPath,
+                    destinationLayout.conversationHistoryPath},
+        FileMapping{legacyLayout.longTermMemoryPath,
+                    destinationLayout.longTermMemoryPath},
+        FileMapping{legacyLayout.remindersPath,
+                    destinationLayout.remindersPath},
+        FileMapping{legacyLayout.proactiveStatePath,
+                    destinationLayout.proactiveStatePath}};
+    UserDataOperationReport report = CopyExistingFiles(files, true, false);
+    if (report.Succeeded()
+        && !WriteMigrationMarker(destinationLayout.legacyMigrationMarkerPath))
+    {
+        ++report.failedFileCount;
+    }
+    return report;
+}
+
+UserDataOperationReport UserDataManager::ExportToDirectory(
+    const AIFriendsAppDataLayout& sourceLayout,
+    const std::filesystem::path& exportDirectory) noexcept
+{
+    std::error_code directoryError;
+    std::filesystem::create_directories(exportDirectory, directoryError);
+    if (directoryError)
+    {
+        UserDataOperationReport report;
+        ++report.failedFileCount;
+        return report;
+    }
+    const std::array files{
+        FileMapping{sourceLayout.runtimeConfigPath,
+                    exportDirectory / L"config" / L"runtime_tuning.json"},
+        FileMapping{sourceLayout.conversationHistoryPath,
+                    exportDirectory / L"data" / L"conversation_history.jsonl"},
+        FileMapping{sourceLayout.longTermMemoryPath,
+                    exportDirectory / L"data" / L"long_term_memory.jsonl"},
+        FileMapping{sourceLayout.remindersPath,
+                    exportDirectory / L"data" / L"reminders.jsonl"},
+        FileMapping{sourceLayout.proactiveStatePath,
+                    exportDirectory / L"data" / L"proactive_state.json"},
+        FileMapping{sourceLayout.onlineApiUsagePath,
+                    exportDirectory / L"data" / L"online_api_usage.jsonl"}};
+    return CopyExistingFiles(files, false, true);
+}
+
+UserDataOperationReport UserDataManager::Reset(
+    const AIFriendsAppDataLayout& layout) noexcept
+{
+    const std::array paths{
+        layout.runtimeConfigPath,
+        layout.compatibilityCharacterConfigPath,
+        layout.conversationHistoryPath,
+        layout.longTermMemoryPath,
+        layout.remindersPath,
+        layout.proactiveStatePath,
+        layout.onlineApiUsagePath,
+        AppendSuffix(layout.conversationHistoryPath, L".tmp"),
+        AppendSuffix(layout.longTermMemoryPath, L".tmp"),
+        AppendSuffix(layout.remindersPath, L".tmp"),
+        AppendSuffix(layout.proactiveStatePath, L".tmp"),
+        AppendSuffix(layout.runtimeConfigPath, L".migration-v1.tmp"),
+        AppendSuffix(
+            layout.compatibilityCharacterConfigPath, L".migration-v1.tmp"),
+        AppendSuffix(layout.conversationHistoryPath, L".migration-v1.tmp"),
+        AppendSuffix(layout.longTermMemoryPath, L".migration-v1.tmp"),
+        AppendSuffix(layout.remindersPath, L".migration-v1.tmp"),
+        AppendSuffix(layout.proactiveStatePath, L".migration-v1.tmp")};
+    UserDataOperationReport report = RemoveFiles(paths);
+    const UserDataOperationReport runtimeTemporaryFiles =
+        RemoveRuntimeConfigTemporaryFiles(layout.configDirectory);
+    report.completedFileCount += runtimeTemporaryFiles.completedFileCount;
+    report.skippedFileCount += runtimeTemporaryFiles.skippedFileCount;
+    report.failedFileCount += runtimeTemporaryFiles.failedFileCount;
+    return report;
+}

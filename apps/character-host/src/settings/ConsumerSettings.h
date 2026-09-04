@@ -42,6 +42,7 @@ struct ConsumerSettings final
     ConsumerProactiveLevel proactiveLevel = ConsumerProactiveLevel::Normal;
     ConsumerDisplayMode displayMode = ConsumerDisplayMode::Floating;
     ConsumerStartupMode startupMode = ConsumerStartupMode::Disabled;
+    bool floatingAlwaysOnTop = false;
 };
 
 class ConsumerSettingsMapper final
@@ -75,6 +76,12 @@ public:
         const AIFriendsRuntimeConfig& config) noexcept;
     static void ApplyDisplayMode(
         ConsumerDisplayMode mode,
+        AIFriendsRuntimeConfig& config) noexcept;
+
+    [[nodiscard]] static bool ReadFloatingAlwaysOnTop(
+        const AIFriendsRuntimeConfig& config) noexcept;
+    static void ApplyFloatingAlwaysOnTop(
+        bool enabled,
         AIFriendsRuntimeConfig& config) noexcept;
 
     [[nodiscard]] static ConsumerStartupMode ReadStartupMode(

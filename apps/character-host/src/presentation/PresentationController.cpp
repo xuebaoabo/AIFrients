@@ -61,6 +61,31 @@ void PresentationController::SetDesktopTargetMonitorDevice(
     desktopPresentation_.SetTargetMonitorDevice(std::move(targetMonitorDevice));
 }
 
+void PresentationController::SetFloatingAlwaysOnTop(bool enabled) noexcept
+{
+    floatingPresentation_.SetAlwaysOnTop(enabled);
+}
+
+bool PresentationController::ApplyFloatingZOrder(
+    CharacterWindow& window) noexcept
+{
+    if (desktopPresentation_.IsActive())
+    {
+        return true;
+    }
+
+    try
+    {
+        floatingPresentation_.ApplyConfiguredZOrder(window);
+        return true;
+    }
+    catch (...)
+    {
+        DebugTransitionFailure(L"ApplyFloatingZOrder");
+        return false;
+    }
+}
+
 CharacterWindowCreateOptions PresentationController::GetInitialWindowOptions() const noexcept
 {
     return floatingPresentation_.GetInitialWindowOptions();

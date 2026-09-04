@@ -207,6 +207,7 @@ void DesktopPresentation::Enter(CharacterWindow& window)
 
     try
     {
+        window.SetWindowZOrder(HWND_NOTOPMOST);
         DesktopShellContext context = shellAdapter_.Resolve();
         if (!context.IsValid())
         {
@@ -230,7 +231,8 @@ void DesktopPresentation::Enter(CharacterWindow& window)
             (savedState.style & ~static_cast<DWORD>(WS_POPUP)) | WS_CHILD;
         const DWORD desktopExtendedStyle =
             (savedState.extendedStyle
-                & ~static_cast<DWORD>(WS_EX_LAYERED | WS_EX_APPWINDOW))
+                & ~static_cast<DWORD>(
+                    WS_EX_LAYERED | WS_EX_APPWINDOW | WS_EX_TOPMOST))
             | WS_EX_NOACTIVATE
             | WS_EX_TOOLWINDOW;
         window.SetWindowStyles(desktopStyle, desktopExtendedStyle);

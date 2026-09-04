@@ -147,12 +147,6 @@ std::string FormatUtcTimestamp(std::uint64_t value)
 }
 }
 
-std::filesystem::path ProactiveCompanionStateStore::GetStatePath(
-    const std::filesystem::path& executableDirectory)
-{
-    return executableDirectory / L"data" / L"proactive_state.json";
-}
-
 ProactiveCompanionState ProactiveCompanionStateStore::Load(
     const std::filesystem::path& path) noexcept
 {

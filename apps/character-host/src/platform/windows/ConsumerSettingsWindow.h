@@ -31,6 +31,7 @@ public:
     void SetLoadCallback(LoadCallback callback) noexcept;
     void SetSaveCallback(SaveCallback callback) noexcept;
     void SetAdvancedCallback(ActionCallback callback) noexcept;
+    void SetDataManagementCallback(ActionCallback callback) noexcept;
 
 private:
     static LRESULT CALLBACK WindowProcedure(
@@ -62,8 +63,10 @@ private:
     HWND proactiveDescription_ = nullptr;
     HWND displayHeading_ = nullptr;
     std::array<HWND, 2> displayRadioButtons_{};
+    HWND floatingAlwaysOnTopCheckBox_ = nullptr;
     HWND startupCheckBox_ = nullptr;
     HWND advancedButton_ = nullptr;
+    HWND dataManagementButton_ = nullptr;
     HWND saveButton_ = nullptr;
     HWND cancelButton_ = nullptr;
     HBRUSH backgroundBrush_ = nullptr;
@@ -78,6 +81,7 @@ private:
     LoadCallback loadCallback_;
     SaveCallback saveCallback_;
     ActionCallback advancedCallback_;
+    ActionCallback dataManagementCallback_;
     unsigned int layoutDpi_ = USER_DEFAULT_SCREEN_DPI;
     bool credentialConfigured_ = false;
     bool refreshWhenActivated_ = false;

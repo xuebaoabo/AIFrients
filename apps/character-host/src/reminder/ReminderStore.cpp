@@ -75,12 +75,6 @@ ReminderItem ParseReminderLine(std::string_view line)
 }
 }
 
-std::filesystem::path ReminderStore::GetStorePath(
-    const std::filesystem::path& executableDirectory)
-{
-    return executableDirectory / L"data" / L"reminders.jsonl";
-}
-
 std::vector<ReminderItem> ReminderStore::Load(
     const std::filesystem::path& path) noexcept
 {

@@ -45,6 +45,7 @@ public:
     void SetWindowStyles(DWORD style, DWORD extendedStyle);
     void SetWindowBounds(const RECT& bounds);
     void SetWindowPosition(HWND insertAfter, const RECT& bounds, UINT flags);
+    void SetWindowZOrder(HWND insertAfter);
     void SetParentWindow(HWND parentWindow);
     void SetOwnerWindow(HWND ownerWindow);
     void SetVisible(bool visible) noexcept;

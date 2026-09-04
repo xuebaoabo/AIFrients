@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <system_error>
 
-std::filesystem::path GetAIFriendsLocalDataDirectory()
+namespace
+{
+std::filesystem::path GetLocalAppDataDirectory()
 {
     PWSTR localAppData = nullptr;
     const HRESULT result = SHGetKnownFolderPath(
@@ -23,6 +25,53 @@ std::filesystem::path GetAIFriendsLocalDataDirectory()
     }
     std::filesystem::path path(localAppData);
     CoTaskMemFree(localAppData);
-    return path / L"AIFriendsNext" / L"data";
+    return path;
+}
 }
 
+AIFriendsAppDataLayout CreateAIFriendsAppDataLayout(
+    const std::filesystem::path& localAppDataDirectory)
+{
+    AIFriendsAppDataLayout layout;
+    layout.rootDirectory = localAppDataDirectory / L"AIFriendsNext";
+    layout.configDirectory = layout.rootDirectory / L"config";
+    layout.dataDirectory = layout.rootDirectory / L"data";
+    layout.runtimeConfigPath =
+        layout.configDirectory / L"runtime_tuning.json";
+    layout.compatibilityCharacterConfigPath =
+        layout.configDirectory / L"character_tuning.json";
+    layout.conversationHistoryPath =
+        layout.dataDirectory / L"conversation_history.jsonl";
+    layout.longTermMemoryPath =
+        layout.dataDirectory / L"long_term_memory.jsonl";
+    layout.remindersPath = layout.dataDirectory / L"reminders.jsonl";
+    layout.proactiveStatePath =
+        layout.dataDirectory / L"proactive_state.json";
+    layout.onlineApiUsagePath =
+        layout.dataDirectory / L"online_api_usage.jsonl";
+    layout.legacyMigrationMarkerPath =
+        layout.rootDirectory / L"legacy_data_migration_v1.completed";
+    return layout;
+}
+
+AIFriendsLegacyDataLayout CreateAIFriendsLegacyDataLayout(
+    const std::filesystem::path& executableDirectory)
+{
+    return AIFriendsLegacyDataLayout{
+        executableDirectory / L"config" / L"runtime_tuning.json",
+        executableDirectory / L"config" / L"character_tuning.json",
+        executableDirectory / L"data" / L"conversation_history.jsonl",
+        executableDirectory / L"data" / L"long_term_memory.jsonl",
+        executableDirectory / L"data" / L"reminders.jsonl",
+        executableDirectory / L"data" / L"proactive_state.json"};
+}
+
+AIFriendsAppDataLayout GetAIFriendsAppDataLayout()
+{
+    return CreateAIFriendsAppDataLayout(GetLocalAppDataDirectory());
+}
+
+std::filesystem::path GetAIFriendsLocalDataDirectory()
+{
+    return GetAIFriendsAppDataLayout().dataDirectory;
+}

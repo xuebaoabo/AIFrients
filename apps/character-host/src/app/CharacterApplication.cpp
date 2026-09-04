@@ -3,17 +3,15 @@
 #include "character/AssistantExpressionInference.h"
 #include "character/CharacterMotion.h"
 #include "chat/DialogueCredentialStore.h"
-#include "memory/LongTermMemoryStore.h"
+#include "data/UserDataManager.h"
 #include "platform/windows/AutoStartup.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
 #include "platform/windows/DisplayMonitorInfo.h"
+#include "platform/windows/LocalAppDataPaths.h"
 #include "settings/FirstRunFlow.h"
-#include "reminder/ReminderStore.h"
 #include "tts/TtsModelRegistry.h"
-#include "tuning/CharacterTuningStore.h"
 #include "tuning/RuntimeTuningStore.h"
 #include "usage/OnlineApiUsageService.h"
-#include "usage/OnlineApiUsageStore.h"
 
 #include <Windows.h>
 #include <shellapi.h>
@@ -678,7 +676,9 @@ CharacterApplication::~CharacterApplication()
     consumerSettingsWindow_.SetLoadCallback({});
     consumerSettingsWindow_.SetSaveCallback({});
     consumerSettingsWindow_.SetAdvancedCallback({});
+    consumerSettingsWindow_.SetDataManagementCallback({});
     consumerSettingsWindow_.Destroy();
+    dataManagementWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
     replyBubbleWindow_.SetClickCallback({});
     replyBubbleWindow_.Destroy();
@@ -734,10 +734,25 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this]
         {
             const std::filesystem::path executableDirectory = GetExecutableDirectory();
+            appDataLayout_ = GetAIFriendsAppDataLayout();
+            const UserDataOperationReport migration =
+                UserDataManager::MigrateLegacyData(
+                    CreateAIFriendsLegacyDataLayout(executableDirectory),
+                    appDataLayout_);
+            std::wostringstream migrationMessage;
+            migrationMessage
+                << L"Legacy user data migration: copied="
+                << migration.completedFileCount
+                << L" skipped=" << migration.skippedFileCount
+                << L" failed=" << migration.failedFileCount
+                << L" alreadyCompleted="
+                << (migration.migrationAlreadyCompleted ? L"true" : L"false")
+                << L".";
+            DesktopPresentationDebugLog::Write(migrationMessage.str());
             try
             {
                 OnlineApiUsageService::Instance().Configure(
-                    OnlineApiUsageStore::GetStorePath());
+                    appDataLayout_.onlineApiUsagePath);
             }
             catch (...)
             {
@@ -745,17 +760,16 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                     L"Online API usage storage is unavailable; chat remains enabled.\n");
             }
             conversationCoordinator_.SetHistoryPath(
-                ConversationHistoryStore::GetHistoryPath(executableDirectory));
+                appDataLayout_.conversationHistoryPath);
             conversationCoordinator_.SetLongTermMemoryPath(
-                LongTermMemoryStore::GetMemoryPath(executableDirectory));
+                appDataLayout_.longTermMemoryPath);
             conversationCoordinator_.SetReminderPath(
-                ReminderStore::GetStorePath(executableDirectory));
-            proactiveStatePath_ =
-                ProactiveCompanionStateStore::GetStatePath(executableDirectory);
+                appDataLayout_.remindersPath);
+            proactiveStatePath_ = appDataLayout_.proactiveStatePath;
             proactiveState_ = ProactiveCompanionStateStore::Load(proactiveStatePath_);
-            runtimeConfigPath_ = RuntimeTuningStore::GetConfigPath(executableDirectory);
+            runtimeConfigPath_ = appDataLayout_.runtimeConfigPath;
             legacyCharacterConfigPath_ =
-                CharacterTuningStore::GetConfigPath(executableDirectory);
+                appDataLayout_.compatibilityCharacterConfigPath;
             runtimeConfig_ = RuntimeTuningStore::Load(
                 runtimeConfigPath_,
                 legacyCharacterConfigPath_,
@@ -763,6 +777,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             firstRunActive_ = FirstRunFlow::ShouldShow(runtimeConfig_);
             presentationController_.SetDesktopTargetMonitorDevice(
                 runtimeConfig_.desktop.targetMonitorDevice);
+            presentationController_.SetFloatingAlwaysOnTop(
+                runtimeConfig_.display.floatingAlwaysOnTop);
             if (!TtsModelRegistry::IsSupported(runtimeConfig_.voice.modelDir))
             {
                 const VoiceRuntimeConfig builtInVoice =
@@ -824,6 +840,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this, instance]
         {
             consumerSettingsWindow_.Create(instance);
+        });
+    RunStartupStage(
+        "DataManagementWindow::Create",
+        [this, instance]
+        {
+            dataManagementWindow_.Create(instance);
         });
     RunStartupStage(
         "FirstRunWindow::Create",
@@ -956,6 +978,36 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             tuningWindow_.SetConfig(runtimeConfig_);
             tuningWindow_.Show();
+        });
+    consumerSettingsWindow_.SetDataManagementCallback(
+        [this]
+        {
+            dataManagementWindow_.Show();
+        });
+    dataManagementWindow_.SetOpenFolderCallback(
+        [this]
+        {
+            return OpenUserDataFolder();
+        });
+    dataManagementWindow_.SetExportCallback(
+        [this](const std::filesystem::path& exportDirectory)
+        {
+            return ExportUserData(exportDirectory);
+        });
+    dataManagementWindow_.SetClearConversationCallback(
+        [this]
+        {
+            return ClearConversationHistory();
+        });
+    dataManagementWindow_.SetClearMemoryCallback(
+        [this]
+        {
+            return ClearLongTermMemory();
+        });
+    dataManagementWindow_.SetResetCallback(
+        [this]
+        {
+            return ResetUserData();
         });
     firstRunWindow_.SetAiValidationCallback(
         [this](ConsumerAiMode mode, std::wstring_view apiKey)
@@ -1242,6 +1294,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             continue;
         }
+        if (dataManagementWindow_.PreTranslateMessage(message))
+        {
+            continue;
+        }
         if (tuningWindow_.PreTranslateMessage(message))
         {
             continue;
@@ -1272,7 +1328,9 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     consumerSettingsWindow_.SetLoadCallback({});
     consumerSettingsWindow_.SetSaveCallback({});
     consumerSettingsWindow_.SetAdvancedCallback({});
+    consumerSettingsWindow_.SetDataManagementCallback({});
     consumerSettingsWindow_.Destroy();
+    dataManagementWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
     replyBubbleWindow_.SetClickCallback({});
     replyBubbleWindow_.Destroy();
@@ -1820,10 +1878,10 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
             FirstRunFlow::BuildCompletedConfig(runtimeConfig_, draft);
         const std::filesystem::path executablePath = GetExecutablePath();
         const bool previousStartupEnabled = runtimeConfig_.startup.enabled;
-        const DisplayMode previousDisplayMode =
-            presentationController_.IsDesktopActive()
-                ? DisplayMode::Desktop
-                : DisplayMode::Floating;
+        DisplayRuntimeConfig previousDisplay = runtimeConfig_.display;
+        previousDisplay.mode = presentationController_.IsDesktopActive()
+            ? DisplayMode::Desktop
+            : DisplayMode::Floating;
         const bool usesByok =
             draft.settings.aiMode == ConsumerAiMode::Byok;
         DeepSeekCredentialBackup credentialBackup;
@@ -1834,7 +1892,7 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
 
         bool credentialTouched = false;
         const auto rollback = [this, &credentialBackup, &credentialTouched,
-                               previousStartupEnabled, previousDisplayMode,
+                               previousStartupEnabled, previousDisplay,
                                &executablePath]() noexcept
         {
             if (credentialTouched && !credentialBackup.Restore())
@@ -1847,10 +1905,17 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
                 DesktopPresentationDebugLog::Write(
                     L"First Run rollback could not restore the prior auto startup state.");
             }
-            if (!ApplyDisplayMode(previousDisplayMode, false, false))
+            presentationController_.SetFloatingAlwaysOnTop(
+                previousDisplay.floatingAlwaysOnTop);
+            if (!ApplyDisplayMode(previousDisplay.mode, false, false))
             {
                 DesktopPresentationDebugLog::Write(
                     L"First Run rollback could not restore the prior display mode.");
+            }
+            if (!presentationController_.ApplyFloatingZOrder(characterWindow_))
+            {
+                DesktopPresentationDebugLog::Write(
+                    L"First Run rollback could not restore the prior Floating z-order.");
             }
             characterWindow_.SetVisible(false);
         };
@@ -1860,7 +1925,10 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
             rollback();
             return FirstRunCompletionResult::StartupUpdateFailed;
         }
-        if (!ApplyDisplayMode(candidate.display.mode, false, false))
+        presentationController_.SetFloatingAlwaysOnTop(
+            candidate.display.floatingAlwaysOnTop);
+        if (!ApplyDisplayMode(candidate.display.mode, false, false)
+            || !presentationController_.ApplyFloatingZOrder(characterWindow_))
         {
             rollback();
             return FirstRunCompletionResult::DisplayUpdateFailed;
@@ -2703,6 +2771,111 @@ void CharacterApplication::ResumeRuntimeExpression() noexcept
     }
 }
 
+bool CharacterApplication::OpenUserDataFolder() noexcept
+{
+    try
+    {
+        std::error_code error;
+        std::filesystem::create_directories(
+            appDataLayout_.rootDirectory, error);
+        if (error)
+        {
+            return false;
+        }
+        const HINSTANCE result = ShellExecuteW(
+            nullptr,
+            L"open",
+            appDataLayout_.rootDirectory.c_str(),
+            nullptr,
+            nullptr,
+            SW_SHOWNORMAL);
+        return reinterpret_cast<INT_PTR>(result) > 32;
+    }
+    catch (...)
+    {
+        return false;
+    }
+}
+
+UserDataOperationReport CharacterApplication::ExportUserData(
+    const std::filesystem::path& exportDirectory) noexcept
+{
+    return UserDataManager::ExportToDirectory(
+        appDataLayout_, exportDirectory);
+}
+
+bool CharacterApplication::ClearConversationHistory() noexcept
+{
+    if (proactiveCompanionService_.IsGenerationInFlight())
+    {
+        return false;
+    }
+    const bool cleared = conversationCoordinator_.ClearConversationHistory();
+    if (cleared)
+    {
+        replyBubbleWindow_.Hide();
+        DesktopPresentationDebugLog::Write(
+            L"Recent conversation history cleared by the user.");
+    }
+    return cleared;
+}
+
+bool CharacterApplication::ClearLongTermMemory() noexcept
+{
+    if (proactiveCompanionService_.IsGenerationInFlight())
+    {
+        return false;
+    }
+    const bool cleared = conversationCoordinator_.ClearLongTermMemory();
+    if (cleared)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Long-term memory cleared by the user.");
+    }
+    return cleared;
+}
+
+std::optional<UserDataOperationReport>
+CharacterApplication::ResetUserData() noexcept
+{
+    if (conversationCoordinator_.IsSending()
+        || proactiveCompanionService_.IsGenerationInFlight())
+    {
+        return std::nullopt;
+    }
+
+    ++interactionEpoch_;
+    proactiveCompanionService_.SetCompletionCallback({});
+    proactiveCompanionService_.Shutdown();
+    conversationCoordinator_.SetAssistantReplyCompletedCallback({});
+    conversationCoordinator_.Shutdown();
+    try
+    {
+        OnlineApiUsageService::Instance().Configure({});
+    }
+    catch (...)
+    {
+    }
+
+    UserDataOperationReport report = UserDataManager::Reset(appDataLayout_);
+    try
+    {
+        if (!AutoStartup::Apply(false, GetExecutablePath()))
+        {
+            ++report.failedFileCount;
+        }
+    }
+    catch (...)
+    {
+        ++report.failedFileCount;
+    }
+    DesktopPresentationDebugLog::Write(
+        report.Succeeded()
+            ? L"User requested AI Friends reset completed."
+            : L"User requested AI Friends reset was only partially completed.");
+    return report;
+}
+
 bool CharacterApplication::SaveConsumerSettings(
     const ConsumerSettings& settings) noexcept
 {
@@ -2719,23 +2892,30 @@ bool CharacterApplication::SaveConsumerSettings(
         ConsumerSettingsMapper::Apply(settings, candidate);
         const std::filesystem::path executablePath = GetExecutablePath();
         const bool previousStartupEnabled = runtimeConfig_.startup.enabled;
-        const DisplayMode previousDisplayMode =
-            presentationController_.IsDesktopActive()
-                ? DisplayMode::Desktop
-                : DisplayMode::Floating;
+        DisplayRuntimeConfig previousDisplay = runtimeConfig_.display;
+        previousDisplay.mode = presentationController_.IsDesktopActive()
+            ? DisplayMode::Desktop
+            : DisplayMode::Floating;
 
         const auto rollbackSystemState = [this, previousStartupEnabled,
-                                          previousDisplayMode, &executablePath]() noexcept
+                                          previousDisplay, &executablePath]() noexcept
         {
             if (!AutoStartup::Apply(previousStartupEnabled, executablePath))
             {
                 DesktopPresentationDebugLog::Write(
                     L"Consumer settings rollback could not restore the prior auto startup state.");
             }
-            if (!ApplyDisplayMode(previousDisplayMode, false, false))
+            presentationController_.SetFloatingAlwaysOnTop(
+                previousDisplay.floatingAlwaysOnTop);
+            if (!ApplyDisplayMode(previousDisplay.mode, false, false))
             {
                 DesktopPresentationDebugLog::Write(
                     L"Consumer settings rollback could not restore the prior display mode.");
+            }
+            if (!presentationController_.ApplyFloatingZOrder(characterWindow_))
+            {
+                DesktopPresentationDebugLog::Write(
+                    L"Consumer settings rollback could not restore the prior Floating z-order.");
             }
         };
 
@@ -2744,7 +2924,10 @@ bool CharacterApplication::SaveConsumerSettings(
             rollbackSystemState();
             return false;
         }
-        if (!ApplyDisplayMode(candidate.display.mode, false, false))
+        presentationController_.SetFloatingAlwaysOnTop(
+            candidate.display.floatingAlwaysOnTop);
+        if (!ApplyDisplayMode(candidate.display.mode, false, false)
+            || !presentationController_.ApplyFloatingZOrder(characterWindow_))
         {
             rollbackSystemState();
             return false;
@@ -2794,10 +2977,17 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
     HandleProactiveChanged(loadedProactive);
     presentationController_.SetDesktopTargetMonitorDevice(
         runtimeConfig_.desktop.targetMonitorDevice);
+    presentationController_.SetFloatingAlwaysOnTop(
+        runtimeConfig_.display.floatingAlwaysOnTop);
     ReconcileAutoStartup();
     if (!ApplyDisplayMode(runtimeConfig_.display.mode, false, false))
     {
         SynchronizeDisplayModeFromPresentation(false);
+    }
+    else if (!presentationController_.ApplyFloatingZOrder(characterWindow_))
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Runtime tuning reload could not apply the Floating z-order.");
     }
     tuningWindow_.SetConfig(runtimeConfig_);
     HandleDialogueChanged(runtimeConfig_.dialogue);

@@ -26,6 +26,7 @@ public:
     void SetRequestOptions(ChatRequestOptions options);
     void Start() noexcept;
     void Shutdown() noexcept;
+    [[nodiscard]] bool Clear() noexcept;
     void EnqueueExtraction(
         std::wstring userMessage,
         std::wstring assistantReply) noexcept;

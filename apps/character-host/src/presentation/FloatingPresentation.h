@@ -12,6 +12,8 @@ public:
     FloatingPresentation(unsigned int widthDip, unsigned int heightDip);
 
     void SetDefaultMonitorDevice(std::wstring targetMonitorDevice);
+    void SetAlwaysOnTop(bool enabled) noexcept;
+    void ApplyConfiguredZOrder(CharacterWindow& window);
     [[nodiscard]] CharacterWindowCreateOptions GetInitialWindowOptions() const noexcept;
     void Enter(CharacterWindow& window) override;
     void Exit(CharacterWindow& window) noexcept override;
@@ -29,4 +31,5 @@ private:
     unsigned int heightDip_ = 0;
     std::wstring defaultMonitorDevice_;
     std::optional<RECT> savedFloatingRectangle_;
+    bool alwaysOnTop_ = false;
 };

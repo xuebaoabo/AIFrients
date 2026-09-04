@@ -30,9 +30,11 @@ constexpr int ProactiveCustomRadioId = 304;
 constexpr int DisplayFloatingRadioId = 401;
 constexpr int DisplayDesktopRadioId = 402;
 constexpr int StartupCheckBoxId = 403;
+constexpr int FloatingAlwaysOnTopCheckBoxId = 404;
 constexpr int AdvancedButtonId = 501;
 constexpr int SaveButtonId = 502;
 constexpr int CancelButtonId = 503;
+constexpr int DataManagementButtonId = 504;
 
 int Dip(int value, unsigned int dpi) noexcept
 {
@@ -158,6 +160,7 @@ void ConsumerSettingsWindow::Destroy() noexcept
     loadCallback_ = {};
     saveCallback_ = {};
     advancedCallback_ = {};
+    dataManagementCallback_ = {};
     if (windowHandle_ != nullptr && IsWindow(windowHandle_))
     {
         DestroyWindow(windowHandle_);
@@ -176,8 +179,10 @@ void ConsumerSettingsWindow::Destroy() noexcept
     proactiveDescription_ = nullptr;
     displayHeading_ = nullptr;
     displayRadioButtons_.fill(nullptr);
+    floatingAlwaysOnTopCheckBox_ = nullptr;
     startupCheckBox_ = nullptr;
     advancedButton_ = nullptr;
+    dataManagementButton_ = nullptr;
     saveButton_ = nullptr;
     cancelButton_ = nullptr;
     if (controlFont_ != nullptr) DeleteObject(controlFont_);
@@ -280,6 +285,12 @@ void ConsumerSettingsWindow::SetAdvancedCallback(
     ActionCallback callback) noexcept
 {
     advancedCallback_ = std::move(callback);
+}
+
+void ConsumerSettingsWindow::SetDataManagementCallback(
+    ActionCallback callback) noexcept
+{
+    dataManagementCallback_ = std::move(callback);
 }
 
 LRESULT CALLBACK ConsumerSettingsWindow::WindowProcedure(
@@ -441,7 +452,8 @@ LRESULT ConsumerSettingsWindow::HandleMessage(
                 && id <= ProactiveCustomRadioId)
             || (id >= DisplayFloatingRadioId
                 && id <= DisplayDesktopRadioId)
-            || id == StartupCheckBoxId)
+            || id == StartupCheckBoxId
+            || id == FloatingAlwaysOnTopCheckBoxId)
         {
             UpdateEditingSettingsFromControls();
             UpdateCredentialStatus();
@@ -458,7 +470,7 @@ LRESULT ConsumerSettingsWindow::HandleMessage(
             {
                 MessageBoxW(
                     windowHandle_,
-                    L"设置保存失败。原有设置未更改，请检查程序目录或 Windows 启动项权限后重试。",
+                    L"设置保存失败。原有设置未更改，请检查本机存储或 Windows 启动项权限后重试。",
                     L"保存失败",
                     MB_OK | MB_ICONERROR);
                 RefreshFromSource();
@@ -474,6 +486,11 @@ LRESULT ConsumerSettingsWindow::HandleMessage(
         {
             refreshWhenActivated_ = true;
             advancedCallback_();
+            return 0;
+        }
+        if (id == DataManagementButtonId && dataManagementCallback_)
+        {
+            dataManagementCallback_();
             return 0;
         }
         break;
@@ -546,6 +563,11 @@ void ConsumerSettingsWindow::CreateControls()
     displayRadioButtons_[1] = CreateControl(
         instance_, windowHandle_, L"BUTTON", L"桌面模式",
         BS_AUTORADIOBUTTON | WS_TABSTOP, DisplayDesktopRadioId);
+    floatingAlwaysOnTopCheckBox_ = CreateControl(
+        instance_, windowHandle_, L"BUTTON",
+        L"Floating 始终置顶（仅浮窗模式生效）",
+        BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,
+        FloatingAlwaysOnTopCheckBoxId);
     startupCheckBox_ = CreateControl(
         instance_, windowHandle_, L"BUTTON",
         L"登录 Windows 时自动启动 AI Friends",
@@ -555,6 +577,9 @@ void ConsumerSettingsWindow::CreateControls()
     advancedButton_ = CreateControl(
         instance_, windowHandle_, L"BUTTON", L"高级设置...",
         BS_OWNERDRAW | BS_NOTIFY | WS_TABSTOP, AdvancedButtonId);
+    dataManagementButton_ = CreateControl(
+        instance_, windowHandle_, L"BUTTON", L"数据管理...",
+        BS_OWNERDRAW | BS_NOTIFY | WS_TABSTOP, DataManagementButtonId);
     saveButton_ = CreateControl(
         instance_, windowHandle_, L"BUTTON", L"保存",
         BS_OWNERDRAW | BS_NOTIFY | WS_TABSTOP, SaveButtonId);
@@ -562,6 +587,7 @@ void ConsumerSettingsWindow::CreateControls()
         instance_, windowHandle_, L"BUTTON", L"取消",
         BS_OWNERDRAW | BS_NOTIFY | WS_TABSTOP, CancelButtonId);
     RuntimeUiTheme::StyleOwnerDrawButton(advancedButton_);
+    RuntimeUiTheme::StyleOwnerDrawButton(dataManagementButton_);
     RuntimeUiTheme::StyleOwnerDrawButton(saveButton_);
     RuntimeUiTheme::StyleOwnerDrawButton(cancelButton_);
 }
@@ -637,18 +663,24 @@ void ConsumerSettingsWindow::LayoutControls(int width, int) noexcept
         displayHeading_, innerLeft, Dip(476, dpi),
         Dip(180, dpi), Dip(25, dpi), TRUE);
     MoveWindow(
-        displayRadioButtons_[0], innerLeft, Dip(507, dpi),
-        Dip(150, dpi), Dip(28, dpi), TRUE);
+        displayRadioButtons_[0], innerLeft, Dip(505, dpi),
+        Dip(150, dpi), Dip(26, dpi), TRUE);
     MoveWindow(
-        displayRadioButtons_[1], innerLeft + Dip(160, dpi), Dip(507, dpi),
-        Dip(150, dpi), Dip(28, dpi), TRUE);
+        displayRadioButtons_[1], innerLeft + Dip(160, dpi), Dip(505, dpi),
+        Dip(150, dpi), Dip(26, dpi), TRUE);
     MoveWindow(
-        startupCheckBox_, innerLeft, Dip(545, dpi),
-        contentWidth - Dip(40, dpi), Dip(28, dpi), TRUE);
+        floatingAlwaysOnTopCheckBox_, innerLeft, Dip(532, dpi),
+        contentWidth - Dip(40, dpi), Dip(24, dpi), TRUE);
+    MoveWindow(
+        startupCheckBox_, innerLeft, Dip(558, dpi),
+        contentWidth - Dip(40, dpi), Dip(24, dpi), TRUE);
 
     MoveWindow(
         advancedButton_, margin, Dip(618, dpi),
-        Dip(160, dpi), Dip(44, dpi), TRUE);
+        Dip(140, dpi), Dip(44, dpi), TRUE);
+    MoveWindow(
+        dataManagementButton_, margin + Dip(150, dpi), Dip(618, dpi),
+        Dip(140, dpi), Dip(44, dpi), TRUE);
     MoveWindow(
         cancelButton_, width - margin - Dip(270, dpi), Dip(618, dpi),
         Dip(120, dpi), Dip(44, dpi), TRUE);
@@ -797,6 +829,11 @@ void ConsumerSettingsWindow::UpdateControlsFromSettings() noexcept
             ? 1U
             : 0U);
     SendMessageW(
+        floatingAlwaysOnTopCheckBox_,
+        BM_SETCHECK,
+        editingSettings_.floatingAlwaysOnTop ? BST_CHECKED : BST_UNCHECKED,
+        0);
+    SendMessageW(
         startupCheckBox_,
         BM_SETCHECK,
         editingSettings_.startupMode == ConsumerStartupMode::Enabled
@@ -830,6 +867,8 @@ void ConsumerSettingsWindow::UpdateEditingSettingsFromControls() noexcept
     editingSettings_.displayMode = IsChecked(displayRadioButtons_[1])
         ? ConsumerDisplayMode::Desktop
         : ConsumerDisplayMode::Floating;
+    editingSettings_.floatingAlwaysOnTop =
+        IsChecked(floatingAlwaysOnTopCheckBox_);
     editingSettings_.startupMode = IsChecked(startupCheckBox_)
         ? ConsumerStartupMode::Enabled
         : ConsumerStartupMode::Disabled;
@@ -857,6 +896,10 @@ void ConsumerSettingsWindow::DrawOwnerDrawButton(
     else if (item.CtlID == AdvancedButtonId)
     {
         RuntimeUiTheme::DrawOutlineButton(item, L"\xE713", iconFont_);
+    }
+    else if (item.CtlID == DataManagementButtonId)
+    {
+        RuntimeUiTheme::DrawOutlineButton(item, L"\xE8B7", iconFont_);
     }
     else
     {

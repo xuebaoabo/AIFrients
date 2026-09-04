@@ -232,7 +232,7 @@ OnlineApiUsageSource ParseOnlineApiUsageSource(const std::string& value) noexcep
 
 std::filesystem::path OnlineApiUsageStore::GetStorePath()
 {
-    return GetAIFriendsLocalDataDirectory() / L"online_api_usage.jsonl";
+    return GetAIFriendsAppDataLayout().onlineApiUsagePath;
 }
 
 OnlineApiUsageStore::OnlineApiUsageStore(std::filesystem::path path)

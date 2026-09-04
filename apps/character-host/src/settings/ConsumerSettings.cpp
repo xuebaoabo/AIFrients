@@ -98,6 +98,7 @@ ConsumerSettings ConsumerSettingsMapper::Read(
         ReadProactiveLevel(config),
         ReadDisplayMode(config),
         ReadStartupMode(config),
+        ReadFloatingAlwaysOnTop(config),
     };
 }
 
@@ -110,6 +111,7 @@ void ConsumerSettingsMapper::Apply(
     ApplyProactiveLevel(settings.proactiveLevel, config);
     ApplyDisplayMode(settings.displayMode, config);
     ApplyStartupMode(settings.startupMode, config);
+    ApplyFloatingAlwaysOnTop(settings.floatingAlwaysOnTop, config);
 }
 
 ConsumerAiMode ConsumerSettingsMapper::ReadAiMode(
@@ -218,6 +220,19 @@ void ConsumerSettingsMapper::ApplyDisplayMode(
     config.display.mode = mode == ConsumerDisplayMode::Desktop
         ? DisplayMode::Desktop
         : DisplayMode::Floating;
+}
+
+bool ConsumerSettingsMapper::ReadFloatingAlwaysOnTop(
+    const AIFriendsRuntimeConfig& config) noexcept
+{
+    return config.display.floatingAlwaysOnTop;
+}
+
+void ConsumerSettingsMapper::ApplyFloatingAlwaysOnTop(
+    bool enabled,
+    AIFriendsRuntimeConfig& config) noexcept
+{
+    config.display.floatingAlwaysOnTop = enabled;
 }
 
 ConsumerStartupMode ConsumerSettingsMapper::ReadStartupMode(

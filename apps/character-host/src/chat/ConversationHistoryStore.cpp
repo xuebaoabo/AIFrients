@@ -4,6 +4,7 @@
 
 #include <Windows.h>
 
+#include <array>
 #include <cstdint>
 #include <fstream>
 #include <limits>
@@ -500,12 +501,6 @@ void LogFailure(
 }
 }
 
-std::filesystem::path ConversationHistoryStore::GetHistoryPath(
-    const std::filesystem::path& executableDirectory)
-{
-    return executableDirectory / L"data" / L"conversation_history.jsonl";
-}
-
 void ConversationHistoryStore::SetPath(std::filesystem::path path)
 {
     path_ = std::move(path);
@@ -618,6 +613,40 @@ std::vector<ChatMessage> ConversationHistoryStore::Load() const noexcept
         LogFailure(L"load", path_, L"unknown error");
     }
     return {};
+}
+
+bool ConversationHistoryStore::Clear() const noexcept
+{
+    if (path_.empty())
+    {
+        return false;
+    }
+    try
+    {
+        std::filesystem::path temporaryPath = path_;
+        temporaryPath += L".tmp";
+        const std::array paths{path_, temporaryPath};
+        for (const std::filesystem::path& path : paths)
+        {
+            std::error_code error;
+            if (std::filesystem::exists(path, error)
+                && !std::filesystem::remove(path, error))
+            {
+                return false;
+            }
+            if (error)
+            {
+                return false;
+            }
+        }
+        LogCount(L"cleared", 0);
+        return true;
+    }
+    catch (...)
+    {
+    }
+    LogFailure(L"clear", path_, L"file removal failed");
+    return false;
 }
 
 bool ConversationHistoryStore::Save(

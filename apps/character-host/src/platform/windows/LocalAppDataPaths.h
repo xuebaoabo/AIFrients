@@ -2,5 +2,34 @@
 
 #include <filesystem>
 
-[[nodiscard]] std::filesystem::path GetAIFriendsLocalDataDirectory();
+struct AIFriendsAppDataLayout final
+{
+    std::filesystem::path rootDirectory;
+    std::filesystem::path configDirectory;
+    std::filesystem::path dataDirectory;
+    std::filesystem::path runtimeConfigPath;
+    std::filesystem::path compatibilityCharacterConfigPath;
+    std::filesystem::path conversationHistoryPath;
+    std::filesystem::path longTermMemoryPath;
+    std::filesystem::path remindersPath;
+    std::filesystem::path proactiveStatePath;
+    std::filesystem::path onlineApiUsagePath;
+    std::filesystem::path legacyMigrationMarkerPath;
+};
 
+struct AIFriendsLegacyDataLayout final
+{
+    std::filesystem::path runtimeConfigPath;
+    std::filesystem::path characterConfigPath;
+    std::filesystem::path conversationHistoryPath;
+    std::filesystem::path longTermMemoryPath;
+    std::filesystem::path remindersPath;
+    std::filesystem::path proactiveStatePath;
+};
+
+[[nodiscard]] AIFriendsAppDataLayout CreateAIFriendsAppDataLayout(
+    const std::filesystem::path& localAppDataDirectory);
+[[nodiscard]] AIFriendsLegacyDataLayout CreateAIFriendsLegacyDataLayout(
+    const std::filesystem::path& executableDirectory);
+[[nodiscard]] AIFriendsAppDataLayout GetAIFriendsAppDataLayout();
+[[nodiscard]] std::filesystem::path GetAIFriendsLocalDataDirectory();

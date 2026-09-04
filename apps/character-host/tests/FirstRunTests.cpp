@@ -91,8 +91,11 @@ int main()
         legacyPath,
         AIFriendsRuntimeConfig::StartupDefaults());
     Expect(
-        loaded.onboardingCompleted && !FirstRunFlow::ShouldShow(loaded),
-        "existing config without onboarding field skips First Run",
+        loaded.schemaVersion == 2
+            && !loaded.display.floatingAlwaysOnTop
+            && loaded.onboardingCompleted
+            && !FirstRunFlow::ShouldShow(loaded),
+        "schema v1 migrates to v2 and skips First Run",
         failures);
     WriteTextFile(configPath, R"({"character":{}})");
     loaded = RuntimeTuningStore::Load(
@@ -100,8 +103,11 @@ int main()
         legacyPath,
         AIFriendsRuntimeConfig::StartupDefaults());
     Expect(
-        loaded.onboardingCompleted && !FirstRunFlow::ShouldShow(loaded),
-        "legacy version zero config skips First Run",
+        loaded.schemaVersion == 2
+            && !loaded.display.floatingAlwaysOnTop
+            && loaded.onboardingCompleted
+            && !FirstRunFlow::ShouldShow(loaded),
+        "legacy version zero config migrates to v2 and skips First Run",
         failures);
     AIFriendsRuntimeConfig futureConfig;
     futureConfig.schemaVersion =
@@ -115,8 +121,9 @@ int main()
     Expect(
         flow.GetPage() == FirstRunPage::Welcome
             && flow.GetDraft().settings.startupMode
-                == ConsumerStartupMode::Enabled,
-        "First Run defaults to Welcome with startup suggested",
+                == ConsumerStartupMode::Enabled
+            && !flow.GetDraft().settings.floatingAlwaysOnTop,
+        "First Run keeps Floating topmost off without adding a step",
         failures);
     flow.GetDraft().settings.aiMode = ConsumerAiMode::Byok;
     flow.GetDraft().settings.voiceMode = ConsumerVoiceMode::Off;
@@ -158,8 +165,9 @@ int main()
         failures);
     Expect(
         candidate.display.mode == DisplayMode::Floating
+            && !candidate.display.floatingAlwaysOnTop
             && !candidate.startup.enabled,
-        "Floating and startup Disabled apply",
+        "Floating topmost off and startup Disabled apply",
         failures);
     Expect(
         ConsumerSettingsMapper::ReadProactiveLevel(candidate)

@@ -62,6 +62,8 @@ public:
     [[nodiscard]] bool MarkReminderDelivered(std::uint64_t id) noexcept;
     [[nodiscard]] bool RecordLocalAssistantMessage(std::wstring text) noexcept;
     [[nodiscard]] bool RecordProactiveAssistantMessage(std::wstring text) noexcept;
+    [[nodiscard]] bool ClearConversationHistory() noexcept;
+    [[nodiscard]] bool ClearLongTermMemory() noexcept;
 
 private:
     struct AsyncState;

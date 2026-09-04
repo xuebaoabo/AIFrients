@@ -44,6 +44,7 @@ enum class DisplayMode
 struct DisplayRuntimeConfig final
 {
     DisplayMode mode = DisplayMode::Floating;
+    bool floatingAlwaysOnTop = false;
 };
 
 struct StartupRuntimeConfig final
@@ -284,7 +285,7 @@ struct VoiceRuntimeConfig final
 
 struct AIFriendsRuntimeConfig final
 {
-    static constexpr int CurrentSchemaVersion = 1;
+    static constexpr int CurrentSchemaVersion = 2;
 
     int schemaVersion = CurrentSchemaVersion;
     bool onboardingCompleted = false;

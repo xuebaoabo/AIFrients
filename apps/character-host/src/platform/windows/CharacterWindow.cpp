@@ -225,6 +225,26 @@ void CharacterWindow::SetWindowPosition(
     }
 }
 
+void CharacterWindow::SetWindowZOrder(HWND insertAfter)
+{
+    if (windowHandle_ == nullptr)
+    {
+        throw std::logic_error("CharacterWindow has no HWND to reorder.");
+    }
+
+    if (!SetWindowPos(
+            windowHandle_,
+            insertAfter,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE))
+    {
+        ThrowLastError("SetWindowPos for CharacterWindow z-order failed");
+    }
+}
+
 void CharacterWindow::SetParentWindow(HWND parentWindow)
 {
     if (windowHandle_ == nullptr)

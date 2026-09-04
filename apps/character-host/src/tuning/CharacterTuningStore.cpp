@@ -362,12 +362,6 @@ void LogStoreFailure(const wchar_t* operation, const std::filesystem::path& path
 }
 }
 
-std::filesystem::path CharacterTuningStore::GetConfigPath(
-    const std::filesystem::path& executableDirectory)
-{
-    return executableDirectory / L"config" / L"character_tuning.json";
-}
-
 CharacterTuningConfig CharacterTuningStore::Load(
     const std::filesystem::path& configPath) noexcept
 {
