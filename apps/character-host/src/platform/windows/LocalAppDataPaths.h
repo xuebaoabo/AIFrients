@@ -7,6 +7,7 @@ struct AIFriendsAppDataLayout final
     std::filesystem::path rootDirectory;
     std::filesystem::path configDirectory;
     std::filesystem::path dataDirectory;
+    std::filesystem::path logsDirectory;
     std::filesystem::path runtimeConfigPath;
     std::filesystem::path compatibilityCharacterConfigPath;
     std::filesystem::path conversationHistoryPath;

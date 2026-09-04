@@ -65,7 +65,7 @@ TtsCoordinator::~TtsCoordinator()
 
 void TtsCoordinator::Start(
     DWORD uiThreadId,
-    const std::filesystem::path& executableDirectory,
+    const ApplicationPaths& applicationPaths,
     const TtsWorkerStartOptions& options) noexcept
 {
     if (started_)
@@ -74,11 +74,11 @@ void TtsCoordinator::Start(
     }
     started_ = true;
     uiThreadId_ = uiThreadId;
-    executableDirectory_ = executableDirectory;
+    applicationPaths_ = applicationPaths;
     pendingOptions_ = options;
     SetStatus(TtsRuntimeStatus::Loading);
     pcmPlayer_.Start(uiThreadId);
-    workerClient_.Start(uiThreadId, executableDirectory, options);
+    workerClient_.Start(uiThreadId, applicationPaths, options);
 }
 
 void TtsCoordinator::Shutdown() noexcept
@@ -102,7 +102,7 @@ void TtsCoordinator::Shutdown() noexcept
     lifecycleInProgress_.store(false, std::memory_order_release);
     SetStatus(TtsRuntimeStatus::NotStarted);
     uiThreadId_ = 0;
-    executableDirectory_.clear();
+    applicationPaths_ = {};
     rollbackRequested_ = false;
     rollbackAttempt_ = false;
 }
@@ -570,7 +570,7 @@ void TtsCoordinator::BeginWorkerRestart(
             [this, options]
             {
                 workerClient_.Shutdown();
-                workerClient_.Start(uiThreadId_, executableDirectory_, options);
+                workerClient_.Start(uiThreadId_, applicationPaths_, options);
                 static_cast<void>(PostThreadMessageW(
                     uiThreadId_, LifecycleCompletionMessage, 0, 0));
             });

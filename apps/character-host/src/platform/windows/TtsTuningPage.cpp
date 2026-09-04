@@ -1,5 +1,6 @@
 #include "platform/windows/TtsTuningPage.h"
 
+#include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/RuntimeUiTheme.h"
 
 #include <CommCtrl.h>
@@ -168,6 +169,58 @@ const wchar_t* StatusText(TtsRuntimeStatus status) noexcept
     return L"错误";
 }
 
+bool PathsEqual(
+    const std::filesystem::path& left,
+    const std::filesystem::path& right) noexcept
+{
+    try
+    {
+        const std::wstring normalizedLeft = left.lexically_normal().wstring();
+        const std::wstring normalizedRight = right.lexically_normal().wstring();
+        return _wcsicmp(normalizedLeft.c_str(), normalizedRight.c_str()) == 0;
+    }
+    catch (...)
+    {
+        return false;
+    }
+}
+
+std::filesystem::path CreateStoredModelPath(
+    const std::filesystem::path& installRoot,
+    const std::filesystem::path& discoveredModel)
+{
+    const std::filesystem::path normalizedRoot = installRoot.lexically_normal();
+    const std::filesystem::path resolvedModel = ResolveInstallRelativePath(
+        normalizedRoot,
+        discoveredModel);
+
+    auto rootPart = normalizedRoot.begin();
+    auto modelPart = resolvedModel.begin();
+    while (rootPart != normalizedRoot.end() && modelPart != resolvedModel.end())
+    {
+        if (_wcsicmp(rootPart->c_str(), modelPart->c_str()) != 0)
+        {
+            return resolvedModel;
+        }
+        ++rootPart;
+        ++modelPart;
+    }
+    if (rootPart != normalizedRoot.end())
+    {
+        return resolvedModel;
+    }
+
+    std::filesystem::path relativeModel;
+    while (modelPart != resolvedModel.end())
+    {
+        relativeModel /= *modelPart;
+        ++modelPart;
+    }
+    return relativeModel.empty()
+        ? std::filesystem::path{L"."}
+        : relativeModel;
+}
+
 BOOL CALLBACK SetChildFont(HWND child, LPARAM font) noexcept
 {
     SendMessageW(child, WM_SETFONT, static_cast<WPARAM>(font), TRUE);
@@ -183,11 +236,13 @@ TtsTuningPage::~TtsTuningPage()
 void TtsTuningPage::Create(
     HINSTANCE instance,
     HWND parent,
+    const std::filesystem::path& installRoot,
     AIFriendsRuntimeConfig& config)
 {
     if (windowHandle_ != nullptr)
         throw std::logic_error("TTS Tuning Page already owns an HWND.");
     instance_ = instance;
+    installRoot_ = installRoot.lexically_normal();
     config_ = &config;
     INITCOMMONCONTROLSEX controls{};
     controls.dwSize = sizeof(controls);
@@ -243,6 +298,7 @@ void TtsTuningPage::Destroy() noexcept
         UnregisterClassW(PageClassName, instance_);
     windowClassRegistered_ = false;
     instance_ = nullptr;
+    installRoot_.clear();
     config_ = nullptr;
 }
 
@@ -805,8 +861,9 @@ LRESULT TtsTuningPage::HandleMessage(
             if (!updatingControls_ && index >= 0
                 && static_cast<std::size_t>(index) < models_.size())
             {
-                config_->voice.modelDir =
-                    models_[static_cast<std::size_t>(index)].modelDir;
+                config_->voice.modelDir = CreateStoredModelPath(
+                    installRoot_,
+                    models_[static_cast<std::size_t>(index)].modelDir);
                 UpdateVoiceSelectionText();
                 UpdateAvailability();
                 NotifyVoiceChanged();
@@ -1424,13 +1481,23 @@ void TtsTuningPage::PopulateModels() noexcept
 {
     if (windowHandle_ == nullptr || config_ == nullptr) return;
     SendMessageW(ttsModelCombo_, CB_RESETCONTENT, 0, 0);
+    std::filesystem::path configuredModel;
+    try
+    {
+        configuredModel = ResolveInstallRelativePath(
+            installRoot_,
+            config_->voice.modelDir);
+    }
+    catch (...)
+    {
+        configuredModel = config_->voice.modelDir;
+    }
     int selected = -1;
     for (std::size_t index = 0; index < models_.size(); ++index)
     {
         SendMessageW(ttsModelCombo_, CB_ADDSTRING, 0,
             reinterpret_cast<LPARAM>(models_[index].displayName.c_str()));
-        if (models_[index].modelDir.lexically_normal()
-            == config_->voice.modelDir.lexically_normal())
+        if (PathsEqual(models_[index].modelDir, configuredModel))
         {
             selected = static_cast<int>(index);
         }
@@ -1506,7 +1573,18 @@ void TtsTuningPage::UpdateControls() noexcept
 void TtsTuningPage::UpdateAvailability() noexcept
 {
     if (windowHandle_ == nullptr || config_ == nullptr) return;
-    const TtsModelKind modelKind = TtsModelRegistry::GetModelKind(config_->voice.modelDir);
+    std::filesystem::path resolvedModel;
+    try
+    {
+        resolvedModel = ResolveInstallRelativePath(
+            installRoot_,
+            config_->voice.modelDir);
+    }
+    catch (...)
+    {
+        resolvedModel = config_->voice.modelDir;
+    }
+    const TtsModelKind modelKind = TtsModelRegistry::GetModelKind(resolvedModel);
     const bool isBaseVoiceClone = modelKind == TtsModelKind::BaseVoiceClone;
     const bool isCustomVoice = modelKind == TtsModelKind::CustomVoice;
     EnableWindow(voiceProfileCombo_, isBaseVoiceClone);

@@ -4,6 +4,7 @@
 #include "character/CharacterMotion.h"
 #include "chat/DialogueCredentialStore.h"
 #include "data/UserDataManager.h"
+#include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/AutoStartup.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
 #include "platform/windows/DisplayMonitorInfo.h"
@@ -329,39 +330,6 @@ public:
 private:
     UINT_PTR timerId_ = 0;
 };
-
-std::filesystem::path GetExecutablePath()
-{
-    std::vector<wchar_t> pathBuffer(MAX_PATH);
-
-    while (true)
-    {
-        const DWORD length = GetModuleFileNameW(
-            nullptr,
-            pathBuffer.data(),
-            static_cast<DWORD>(pathBuffer.size()));
-
-        if (length == 0)
-        {
-            throw std::system_error(
-                static_cast<int>(GetLastError()),
-                std::system_category(),
-                "GetModuleFileNameW failed");
-        }
-
-        if (length < pathBuffer.size())
-        {
-            return std::filesystem::path(std::wstring(pathBuffer.data(), length));
-        }
-
-        pathBuffer.resize(pathBuffer.size() * 2);
-    }
-}
-
-std::filesystem::path GetExecutableDirectory()
-{
-    return GetExecutablePath().parent_path();
-}
 
 class DeepSeekCredentialBackup final
 {
@@ -725,7 +693,17 @@ CharacterApplication::~CharacterApplication()
 
 int CharacterApplication::Run(HINSTANCE instance, int showCommand)
 {
-    DesktopPresentationDebugLog::Initialize();
+    RunStartupStage(
+        "ApplicationPaths",
+        [this]
+        {
+            appDataLayout_ = GetAIFriendsAppDataLayout();
+            applicationPaths_ = CreateApplicationPaths(
+                GetApplicationExecutablePath(),
+                appDataLayout_.rootDirectory);
+            DesktopPresentationDebugLog::Initialize(
+                applicationPaths_.desktopDebugLogPath);
+        });
     DesktopPresentationDebugLog::Write(L"STARTUP");
     lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
 
@@ -733,11 +711,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "RuntimeTuningStore::Load",
         [this]
         {
-            const std::filesystem::path executableDirectory = GetExecutableDirectory();
-            appDataLayout_ = GetAIFriendsAppDataLayout();
             const UserDataOperationReport migration =
                 UserDataManager::MigrateLegacyData(
-                    CreateAIFriendsLegacyDataLayout(executableDirectory),
+                    CreateAIFriendsLegacyDataLayout(
+                        applicationPaths_.installRoot),
                     appDataLayout_);
             std::wostringstream migrationMessage;
             migrationMessage
@@ -779,14 +756,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 runtimeConfig_.desktop.targetMonitorDevice);
             presentationController_.SetFloatingAlwaysOnTop(
                 runtimeConfig_.display.floatingAlwaysOnTop);
-            if (!TtsModelRegistry::IsSupported(runtimeConfig_.voice.modelDir))
+            if (!TtsModelRegistry::IsSupported(
+                    CreateTtsStartOptions(runtimeConfig_.voice).modelDir))
             {
-                const VoiceRuntimeConfig builtInVoice =
-                    AIFriendsRuntimeConfig::BuiltInDefaults().voice;
-                runtimeConfig_.voice.modelDir = builtInVoice.modelDir;
-                runtimeConfig_.voice.modelsRoot = builtInVoice.modelsRoot;
                 DesktopPresentationDebugLog::Write(
-                    L"Configured TTS model is not supported; using the verified built-in model.");
+                    L"Configured TTS model is unavailable; saved voice paths were preserved.");
             }
             conversationCoordinator_.SetRequestOptions(
                 CreateChatRequestOptions(runtimeConfig_.dialogue));
@@ -833,7 +807,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "CharacterTuningWindow::Create",
         [this, instance]
         {
-            tuningWindow_.Create(instance, runtimeConfig_);
+            tuningWindow_.Create(
+                instance,
+                applicationPaths_.installRoot,
+                runtimeConfig_);
         });
     RunStartupStage(
         "ConsumerSettingsWindow::Create",
@@ -874,9 +851,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "Character asset load",
         [this]
         {
-            renderer_.LoadCharacterAssets(characterDefinition_, GetExecutableDirectory());
+            renderer_.LoadCharacterAssets(
+                characterDefinition_,
+                applicationPaths_.installRoot);
             renderer_.SetExpression(characterRuntime_.GetExpression());
-            sceneRenderer_.LoadAssets(GetExecutableDirectory());
+            sceneRenderer_.LoadAssets(applicationPaths_.installRoot);
             RenderCurrentPresentation();
         });
     DebugExpressionChanged(characterRuntime_.GetExpression());
@@ -1162,7 +1141,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
     ttsCoordinator_.Start(
         GetCurrentThreadId(),
-        GetExecutableDirectory(),
+        applicationPaths_,
         CreateTtsStartOptions(runtimeConfig_.voice));
     tuningWindow_.SetPlaybackCapabilities(
         ttsCoordinator_.GetPlaybackCapabilities());
@@ -1821,7 +1800,7 @@ void CharacterApplication::ReconcileAutoStartup() noexcept
     {
         static_cast<void>(AutoStartup::Reconcile(
             runtimeConfig_.startup.enabled,
-            GetExecutablePath()));
+            applicationPaths_.executablePath));
     }
     catch (...)
     {
@@ -1876,7 +1855,8 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
     {
         AIFriendsRuntimeConfig candidate =
             FirstRunFlow::BuildCompletedConfig(runtimeConfig_, draft);
-        const std::filesystem::path executablePath = GetExecutablePath();
+        const std::filesystem::path& executablePath =
+            applicationPaths_.executablePath;
         const bool previousStartupEnabled = runtimeConfig_.startup.enabled;
         DisplayRuntimeConfig previousDisplay = runtimeConfig_.display;
         previousDisplay.mode = presentationController_.IsDesktopActive()
@@ -2680,7 +2660,9 @@ void CharacterApplication::RefreshOllamaModels() noexcept
 void CharacterApplication::RefreshTtsModels() noexcept
 {
     modelDiscovery_.RefreshTts(
-        runtimeConfig_.voice.modelsRoot,
+        ResolveInstallRelativePath(
+            applicationPaths_.installRoot,
+            runtimeConfig_.voice.modelsRoot),
         [this](std::vector<SupportedTtsModel> models, std::wstring error)
         {
             tuningWindow_.SetTtsModels(models, error);
@@ -2692,20 +2674,21 @@ void CharacterApplication::ApplyVoiceModel() noexcept
     try
     {
         const VoiceRuntimeConfig& voice = runtimeConfig_.voice;
-        if (!TtsModelRegistry::IsSupported(voice.modelDir))
+        const TtsWorkerStartOptions options = CreateTtsStartOptions(voice);
+        if (!TtsModelRegistry::IsSupported(options.modelDir))
         {
             tuningWindow_.SetTtsValidationError(
                 L"所选模型不在支持列表中。");
             return;
         }
         const TtsModelKind modelKind =
-            TtsModelRegistry::GetModelKind(voice.modelDir);
+            TtsModelRegistry::GetModelKind(options.modelDir);
         const bool isBaseVoiceClone =
             modelKind == TtsModelKind::BaseVoiceClone;
-        if (!std::filesystem::is_directory(voice.benchmarkDir)
+        if (!std::filesystem::is_directory(options.benchmarkDir)
             || (isBaseVoiceClone
                 && !std::filesystem::is_regular_file(
-                    voice.voiceProfile.referenceWav)))
+                    options.voiceWav)))
         {
             tuningWindow_.SetTtsValidationError(
                 isBaseVoiceClone
@@ -2713,7 +2696,7 @@ void CharacterApplication::ApplyVoiceModel() noexcept
                     : L"基准目录不存在。");
             return;
         }
-        if (!ttsCoordinator_.ApplyVoiceModel(CreateTtsStartOptions(voice)))
+        if (!ttsCoordinator_.ApplyVoiceModel(options))
         {
             tuningWindow_.SetTtsValidationError(
                 L"语音模型切换正在进行，或参数无效。");
@@ -2860,7 +2843,7 @@ CharacterApplication::ResetUserData() noexcept
     UserDataOperationReport report = UserDataManager::Reset(appDataLayout_);
     try
     {
-        if (!AutoStartup::Apply(false, GetExecutablePath()))
+        if (!AutoStartup::Apply(false, applicationPaths_.executablePath))
         {
             ++report.failedFileCount;
         }
@@ -2890,7 +2873,8 @@ bool CharacterApplication::SaveConsumerSettings(
         }
         AIFriendsRuntimeConfig candidate = runtimeConfig_;
         ConsumerSettingsMapper::Apply(settings, candidate);
-        const std::filesystem::path executablePath = GetExecutablePath();
+        const std::filesystem::path& executablePath =
+            applicationPaths_.executablePath;
         const bool previousStartupEnabled = runtimeConfig_.startup.enabled;
         DisplayRuntimeConfig previousDisplay = runtimeConfig_.display;
         previousDisplay.mode = presentationController_.IsDesktopActive()
@@ -3052,19 +3036,27 @@ void CharacterApplication::ResetCharacterTuning() noexcept
 TtsWorkerStartOptions CharacterApplication::CreateTtsStartOptions(
     const VoiceRuntimeConfig& voice) const
 {
-    if (TtsModelRegistry::GetModelKind(voice.modelDir)
+    const std::filesystem::path modelDirectory = ResolveInstallRelativePath(
+        applicationPaths_.installRoot,
+        voice.modelDir);
+    const std::filesystem::path benchmarkDirectory = ResolveInstallRelativePath(
+        applicationPaths_.installRoot,
+        voice.benchmarkDir);
+    if (TtsModelRegistry::GetModelKind(modelDirectory)
         == TtsModelKind::CustomVoice)
     {
         return TtsWorkerStartOptions{
-            voice.modelDir,
-            voice.benchmarkDir,
+            modelDirectory,
+            benchmarkDirectory,
             {},
             {}};
     }
     return TtsWorkerStartOptions{
-        voice.modelDir,
-        voice.benchmarkDir,
-        voice.voiceProfile.referenceWav,
+        modelDirectory,
+        benchmarkDirectory,
+        ResolveInstallRelativePath(
+            applicationPaths_.installRoot,
+            voice.voiceProfile.referenceWav),
         voice.voiceProfile.referenceText};
 }
 
@@ -3992,11 +3984,12 @@ void CharacterApplication::RecreateRendererResources(
             characterWindow_.GetHwnd(),
             static_cast<unsigned int>(clientSize.cx),
             static_cast<unsigned int>(clientSize.cy));
-        const std::filesystem::path executableDirectory = GetExecutableDirectory();
-        renderer_.LoadCharacterAssets(characterDefinition_, executableDirectory);
+        renderer_.LoadCharacterAssets(
+            characterDefinition_,
+            applicationPaths_.installRoot);
         renderer_.SetExpression(
             previewExpressionOverride_.value_or(characterRuntime_.GetExpression()));
-        sceneRenderer_.LoadAssets(executableDirectory);
+        sceneRenderer_.LoadAssets(applicationPaths_.installRoot);
 
         RenderCurrentPresentationCore(now);
         rendererInitialized_ = true;

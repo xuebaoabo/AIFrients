@@ -22,11 +22,6 @@
 namespace
 {
 constexpr wchar_t PythonEnvironmentVariable[] = L"AI_FRIENDS_TTS_PYTHON";
-constexpr wchar_t DefaultPythonExecutable[] =
-    L"C:\\AI\\Qwen3-TTS\\.venv\\Scripts\\python.exe";
-constexpr wchar_t WorkerScriptName[] = L"worker_main.py";
-constexpr wchar_t WorkerLogName[] = L"tts-worker-debug.log";
-constexpr wchar_t NativeLogName[] = L"tts-native-debug.log";
 constexpr ULONGLONG WorkerConnectTimeoutMilliseconds = 30ULL * 1000ULL;
 constexpr ULONGLONG WorkerReadyTimeoutMilliseconds = 10ULL * 60ULL * 1000ULL;
 
@@ -74,6 +69,51 @@ std::wstring GetEnvironmentValue(const wchar_t* name)
     }
     value.resize(written);
     return value;
+}
+
+const char* GetTtsRuntimePathDiagnosticUtf8(
+    TtsRuntimePathStatus status) noexcept
+{
+    switch (status)
+    {
+    case TtsRuntimePathStatus::Available:
+        return "TTS runtime paths are available.";
+    case TtsRuntimePathStatus::PythonUnavailable:
+        return "TTS Python executable is unavailable.";
+    case TtsRuntimePathStatus::WorkerDirectoryUnavailable:
+        return "TTS worker directory is unavailable.";
+    case TtsRuntimePathStatus::WorkerScriptUnavailable:
+        return "TTS worker script is unavailable.";
+    case TtsRuntimePathStatus::ModelDirectoryUnavailable:
+        return "TTS model directory is unavailable.";
+    case TtsRuntimePathStatus::BenchmarkDirectoryUnavailable:
+        return "TTS benchmark directory is unavailable.";
+    case TtsRuntimePathStatus::VoiceWavUnavailable:
+        return "TTS voice reference WAV is unavailable.";
+    }
+    return "TTS runtime paths are unavailable.";
+}
+
+void EnsureLogDirectory(const std::filesystem::path& directory) noexcept
+{
+    try
+    {
+        if (directory.empty())
+        {
+            return;
+        }
+
+        std::error_code error;
+        std::filesystem::create_directories(directory, error);
+        if (!error)
+        {
+            return;
+        }
+    }
+    catch (...)
+    {
+    }
+    Log(L"Could not create the TTS log directory; file logging may be unavailable.");
 }
 
 std::wstring QuoteCommandLineArgument(std::wstring_view argument)
@@ -210,18 +250,6 @@ void AppendLogLine(
     }
     WriteLogLine(logFile, text);
     CloseHandle(logFile);
-}
-
-bool IsRegularFile(const std::filesystem::path& path) noexcept
-{
-    std::error_code error;
-    return std::filesystem::is_regular_file(path, error) && !error;
-}
-
-bool IsDirectory(const std::filesystem::path& path) noexcept
-{
-    std::error_code error;
-    return std::filesystem::is_directory(path, error) && !error;
 }
 
 enum class IoProgress
@@ -842,7 +870,7 @@ void TtsWorkerClient::SetPcmCallback(PcmCallback callback) noexcept
 
 void TtsWorkerClient::Start(
     DWORD uiThreadId,
-    const std::filesystem::path& executableDirectory,
+    const ApplicationPaths& applicationPaths,
     const TtsWorkerStartOptions& options) noexcept
 {
     if (started_ || uiThreadId == 0)
@@ -865,8 +893,8 @@ void TtsWorkerClient::Start(
     pipeName << L"\\\\.\\pipe\\AIFriendsNext.Tts."
              << GetCurrentProcessId() << L"." << GetTickCount64();
     state_->pipeName = pipeName.str();
-    state_->nativeLogPath =
-        (executableDirectory / NativeLogName).lexically_normal();
+    EnsureLogDirectory(applicationPaths.logsDirectory);
+    state_->nativeLogPath = applicationPaths.ttsNativeDebugLogPath;
     Log(L"Worker starting.");
 
     try
@@ -881,7 +909,7 @@ void TtsWorkerClient::Start(
         workerThread_ = std::thread(
             &TtsWorkerClient::WorkerThreadMain,
             state_,
-            executableDirectory,
+            applicationPaths,
             options);
         started_ = true;
     }
@@ -1376,27 +1404,29 @@ void TtsWorkerClient::LogThreadMain(const std::shared_ptr<State>& state) noexcep
 
 void TtsWorkerClient::WorkerThreadMain(
     const std::shared_ptr<State>& state,
-    std::filesystem::path executableDirectory,
+    ApplicationPaths applicationPaths,
     TtsWorkerStartOptions options) noexcept
 {
     try
     {
-    executableDirectory = executableDirectory.lexically_normal();
-    const std::filesystem::path workerDirectory =
-        (executableDirectory / L"workers" / L"tts").lexically_normal();
-    const std::wstring configuredPython = GetEnvironmentValue(PythonEnvironmentVariable);
-    std::filesystem::path python = configuredPython.empty()
-        ? std::filesystem::path(DefaultPythonExecutable)
-        : std::filesystem::path(configuredPython);
-    if (python.is_relative())
-    {
-        python = executableDirectory / python;
-    }
-    python = python.lexically_normal();
-    const std::filesystem::path script =
-        (workerDirectory / WorkerScriptName).lexically_normal();
-    const std::filesystem::path logPath =
-        (executableDirectory / WorkerLogName).lexically_normal();
+    const std::filesystem::path configuredPython =
+        GetEnvironmentValue(PythonEnvironmentVariable);
+    const TtsModelKind modelKind =
+        TtsModelRegistry::GetModelKind(options.modelDir);
+    const TtsRuntimePathCheck runtimePathCheck = CheckTtsRuntimePaths(
+        applicationPaths,
+        configuredPython,
+        options.modelDir,
+        options.benchmarkDir,
+        options.voiceWav,
+        modelKind == TtsModelKind::BaseVoiceClone);
+    const std::filesystem::path& python = runtimePathCheck.pythonExecutable;
+    const std::filesystem::path& workerDirectory =
+        applicationPaths.ttsWorkerDirectory;
+    const std::filesystem::path& script =
+        applicationPaths.ttsWorkerScriptPath;
+    const std::filesystem::path& logPath =
+        applicationPaths.ttsWorkerDebugLogPath;
 
     LogResolvedStartupPaths(python, script, workerDirectory, logPath);
 
@@ -1426,11 +1456,13 @@ void TtsWorkerClient::WorkerThreadMain(
         LogError(L"CreateFileW for tts-worker-debug.log", GetLastError());
     }
 
-    const auto failBeforeProcess = [&](const char* diagnostic, const wchar_t* logMessage)
+    const auto failBeforeProcess = [&workerLog, &state](
+        std::string diagnostic,
+        const wchar_t* logMessage)
     {
         Log(logMessage);
         WriteLogLine(workerLog, std::wstring(logMessage) + L"\r\n");
-        state->QueueEvent(Event{EventType::Error, 0, {}, diagnostic});
+        state->QueueEvent(Event{EventType::Error, 0, {}, std::move(diagnostic)});
         if (workerLog != INVALID_HANDLE_VALUE)
         {
             CloseHandle(workerLog);
@@ -1438,25 +1470,13 @@ void TtsWorkerClient::WorkerThreadMain(
         }
     };
 
-    if (!IsRegularFile(python))
+    if (!runtimePathCheck.IsAvailable())
     {
+        const wchar_t* diagnostic =
+            GetTtsRuntimePathDiagnostic(runtimePathCheck.status);
         failBeforeProcess(
-            "TTS Python executable does not exist.",
-            L"Python executable does not exist.");
-        return;
-    }
-    if (!IsDirectory(workerDirectory))
-    {
-        failBeforeProcess(
-            "TTS worker directory does not exist.",
-            L"Worker working directory does not exist.");
-        return;
-    }
-    if (!IsRegularFile(script))
-    {
-        failBeforeProcess(
-            "TTS worker script does not exist.",
-            L"Worker script does not exist.");
+            GetTtsRuntimePathDiagnosticUtf8(runtimePathCheck.status),
+            diagnostic);
         return;
     }
 

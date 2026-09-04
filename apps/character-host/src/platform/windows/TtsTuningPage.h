@@ -24,7 +24,11 @@ public:
     TtsTuningPage(const TtsTuningPage&) = delete;
     TtsTuningPage& operator=(const TtsTuningPage&) = delete;
 
-    void Create(HINSTANCE instance, HWND parent, AIFriendsRuntimeConfig& config);
+    void Create(
+        HINSTANCE instance,
+        HWND parent,
+        const std::filesystem::path& installRoot,
+        AIFriendsRuntimeConfig& config);
     void Destroy() noexcept;
     [[nodiscard]] HWND Hwnd() const noexcept { return windowHandle_; }
     void Show(bool visible) noexcept;
@@ -71,6 +75,7 @@ private:
 
     HINSTANCE instance_ = nullptr;
     HWND windowHandle_ = nullptr;
+    std::filesystem::path installRoot_;
     AIFriendsRuntimeConfig* config_ = nullptr;
     HWND ttsEnabledCheck_ = nullptr;
     HWND ttsEngineLabel_ = nullptr;

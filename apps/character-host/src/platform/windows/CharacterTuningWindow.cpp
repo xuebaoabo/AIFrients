@@ -86,6 +86,7 @@ CharacterTuningWindow::~CharacterTuningWindow()
 
 void CharacterTuningWindow::Create(
     HINSTANCE instance,
+    const std::filesystem::path& installRoot,
     const AIFriendsRuntimeConfig& config)
 {
     if (windowHandle_ != nullptr)
@@ -93,6 +94,7 @@ void CharacterTuningWindow::Create(
         throw std::logic_error("Runtime Tuning Window already owns an HWND.");
     }
     instance_ = instance;
+    installRoot_ = installRoot.lexically_normal();
     config_ = config;
     config_.Validate();
 
@@ -199,6 +201,7 @@ void CharacterTuningWindow::Destroy() noexcept
     }
     windowClassRegistered_ = false;
     instance_ = nullptr;
+    installRoot_.clear();
 }
 
 void CharacterTuningWindow::Toggle() noexcept
@@ -437,7 +440,11 @@ LRESULT CharacterTuningWindow::HandleMessage(
             CreateShellControls();
             dialoguePage_->Create(instance_, windowHandle_, config_);
             characterPage_->Create(instance_, windowHandle_, config_);
-            ttsPage_->Create(instance_, windowHandle_, config_);
+            ttsPage_->Create(
+                instance_,
+                windowHandle_,
+                installRoot_,
+                config_);
             assert(GetParent(dialoguePage_->Hwnd()) == windowHandle_);
             assert(GetParent(characterPage_->Hwnd()) == windowHandle_);
             assert(GetParent(ttsPage_->Hwnd()) == windowHandle_);

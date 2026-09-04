@@ -1,5 +1,7 @@
 #pragma once
 
+#include "platform/windows/ApplicationPaths.h"
+
 #include <Windows.h>
 
 #include <cstdint>
@@ -83,7 +85,7 @@ public:
     void SetPcmCallback(PcmCallback callback) noexcept;
     void Start(
         DWORD uiThreadId,
-        const std::filesystem::path& executableDirectory,
+        const ApplicationPaths& applicationPaths,
         const TtsWorkerStartOptions& options) noexcept;
     void Shutdown() noexcept;
     [[nodiscard]] bool Speak(
@@ -103,7 +105,7 @@ private:
 
     static void WorkerThreadMain(
         const std::shared_ptr<State>& state,
-        std::filesystem::path executableDirectory,
+        ApplicationPaths applicationPaths,
         TtsWorkerStartOptions options) noexcept;
     static void SenderThreadMain(const std::shared_ptr<State>& state) noexcept;
     static void LogThreadMain(const std::shared_ptr<State>& state) noexcept;

@@ -10,6 +10,7 @@
 #include "character/CharacterRuntime.h"
 #include "chat/ConversationCoordinator.h"
 #include "data/UserDataManager.h"
+#include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/CharacterTuningWindow.h"
@@ -191,6 +192,7 @@ private:
     CharacterActionController characterActionController_;
     CharacterRoamController characterRoamController_;
     AIFriendsRuntimeConfig runtimeConfig_;
+    ApplicationPaths applicationPaths_;
     std::filesystem::path runtimeConfigPath_;
     std::filesystem::path legacyCharacterConfigPath_;
     PresentationController presentationController_;

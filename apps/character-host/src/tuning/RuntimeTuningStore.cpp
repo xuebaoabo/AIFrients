@@ -1238,9 +1238,12 @@ bool RuntimeTuningStore::Save(
         }
 
         const std::string content = output.str();
-        const std::filesystem::path directory = configPath.has_parent_path()
-            ? configPath.parent_path()
-            : std::filesystem::current_path();
+        if (!configPath.has_parent_path())
+        {
+            LogFailure(L"resolve parent directory", configPath);
+            return false;
+        }
+        const std::filesystem::path directory = configPath.parent_path();
         std::filesystem::create_directories(directory);
 
         std::filesystem::path temporaryPath;

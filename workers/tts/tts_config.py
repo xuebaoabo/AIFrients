@@ -6,9 +6,14 @@ import os
 from pathlib import Path
 
 
-DEFAULT_MODEL_DIR = Path(r"C:\AI\Qwen3-TTS\models\Qwen3-TTS-12Hz-1.7B-Base")
-DEFAULT_BENCHMARK_DIR = Path(r"C:\AI\Qwen3-TTS\benchmark")
-DEFAULT_VOICE_WAV = DEFAULT_BENCHMARK_DIR / "clone_2.wav"
+INSTALL_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MODEL_DIR = (
+    INSTALL_ROOT / "runtime" / "tts" / "models" / "Qwen3-TTS-12Hz-1.7B-Base"
+)
+DEFAULT_BENCHMARK_DIR = INSTALL_ROOT / "runtime" / "tts" / "benchmark"
+DEFAULT_VOICE_WAV = (
+    INSTALL_ROOT / "runtime" / "tts" / "voices" / "xiaomian" / "clone_2.wav"
+)
 
 MODEL_DIR = Path(
     os.environ.get("AI_FRIENDS_TTS_MODEL_DIR", str(DEFAULT_MODEL_DIR))

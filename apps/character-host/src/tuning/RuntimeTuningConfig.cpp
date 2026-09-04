@@ -265,7 +265,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     }
     if (voice.modelsRoot.empty())
     {
-        voice.modelsRoot = LR"(C:\AI\Qwen3-TTS\models)";
+        voice.modelsRoot = LR"(runtime\tts\models)";
     }
     if (voice.modelDir.empty())
     {
@@ -273,7 +273,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     }
     if (voice.benchmarkDir.empty())
     {
-        voice.benchmarkDir = LR"(C:\AI\Qwen3-TTS\benchmark)";
+        voice.benchmarkDir = LR"(runtime\tts\benchmark)";
     }
     if (voice.voiceProfile.id.empty())
     {

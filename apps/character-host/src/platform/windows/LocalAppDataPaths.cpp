@@ -36,6 +36,7 @@ AIFriendsAppDataLayout CreateAIFriendsAppDataLayout(
     layout.rootDirectory = localAppDataDirectory / L"AIFriendsNext";
     layout.configDirectory = layout.rootDirectory / L"config";
     layout.dataDirectory = layout.rootDirectory / L"data";
+    layout.logsDirectory = layout.rootDirectory / L"logs";
     layout.runtimeConfigPath =
         layout.configDirectory / L"runtime_tuning.json";
     layout.compatibilityCharacterConfigPath =

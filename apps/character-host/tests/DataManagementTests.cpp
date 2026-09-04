@@ -96,6 +96,10 @@ void VerifyCanonicalLayout(int& failures)
     const std::filesystem::path root = localAppData / L"AIFriendsNext";
     Expect(layout.rootDirectory == root, "canonical root path", failures);
     Expect(
+        layout.logsDirectory == root / L"logs",
+        "canonical logs path",
+        failures);
+    Expect(
         layout.runtimeConfigPath
             == root / L"config" / L"runtime_tuning.json",
         "canonical runtime config path",

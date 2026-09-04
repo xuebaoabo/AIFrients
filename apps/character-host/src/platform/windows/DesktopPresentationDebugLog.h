@@ -2,11 +2,12 @@
 
 #include <Windows.h>
 
+#include <filesystem>
 #include <string_view>
 
 namespace DesktopPresentationDebugLog
 {
-void Initialize() noexcept;
+void Initialize(const std::filesystem::path& logPath) noexcept;
 void Shutdown() noexcept;
 void Write(std::wstring_view message) noexcept;
 void WriteWin32Failure(std::wstring_view apiName, DWORD error) noexcept;

@@ -171,7 +171,7 @@ struct VoiceProfile final
     std::wstring id = DefaultId;
     std::wstring displayName = DefaultDisplayName;
     std::filesystem::path referenceWav =
-        LR"(C:\AI\Qwen3-TTS\benchmark\clone_2.wav)";
+        LR"(runtime\tts\voices\xiaomian\clone_2.wav)";
     std::wstring referenceText = DefaultReferenceText;
 };
 
@@ -256,10 +256,10 @@ struct VoiceRuntimeConfig final
 
     bool enabled = true;
     std::wstring engine = DefaultEngine;
-    std::filesystem::path modelsRoot = LR"(C:\AI\Qwen3-TTS\models)";
+    std::filesystem::path modelsRoot = LR"(runtime\tts\models)";
     std::filesystem::path modelDir =
-        LR"(C:\AI\Qwen3-TTS\models\Qwen3-TTS-12Hz-1.7B-Base)";
-    std::filesystem::path benchmarkDir = LR"(C:\AI\Qwen3-TTS\benchmark)";
+        LR"(runtime\tts\models\Qwen3-TTS-12Hz-1.7B-Base)";
+    std::filesystem::path benchmarkDir = LR"(runtime\tts\benchmark)";
     VoiceProfile voiceProfile;
     std::wstring customVoiceSpeaker = DefaultCustomVoiceSpeaker;
     std::wstring customVoiceInstruct;

@@ -39,38 +39,55 @@ bool NearlyEqual(float left, float right) noexcept
 
 bool MatchesDefaultVoice(const VoiceRuntimeConfig& voice)
 {
+    const auto matches = [&voice](const VoiceRuntimeConfig& defaults)
+    {
+        return voice.engine == defaults.engine
+            && voice.modelsRoot == defaults.modelsRoot
+            && voice.modelDir == defaults.modelDir
+            && voice.benchmarkDir == defaults.benchmarkDir
+            && voice.voiceProfile.id == defaults.voiceProfile.id
+            && voice.voiceProfile.displayName == defaults.voiceProfile.displayName
+            && voice.voiceProfile.referenceWav == defaults.voiceProfile.referenceWav
+            && voice.voiceProfile.referenceText == defaults.voiceProfile.referenceText
+            && voice.customVoiceSpeaker == defaults.customVoiceSpeaker
+            && voice.customVoiceInstruct == defaults.customVoiceInstruct
+            && NearlyEqual(voice.volume, defaults.volume)
+            && NearlyEqual(voice.playbackRate, defaults.playbackRate)
+            && NearlyEqual(voice.pitchSemitones, defaults.pitchSemitones)
+            && NearlyEqual(voice.temperature, defaults.temperature)
+            && voice.topK == defaults.topK
+            && NearlyEqual(voice.topP, defaults.topP)
+            && NearlyEqual(voice.repetitionPenalty, defaults.repetitionPenalty)
+            && NearlyEqual(
+                voice.subtalkerTemperature,
+                defaults.subtalkerTemperature)
+            && voice.subtalkerTopK == defaults.subtalkerTopK
+            && NearlyEqual(voice.subtalkerTopP, defaults.subtalkerTopP)
+            && voice.codecChunkFrames == defaults.codecChunkFrames
+            && voice.playbackPrebufferMs == defaults.playbackPrebufferMs
+            && voice.segmentationMinChars == defaults.segmentationMinChars
+            && voice.segmentationTargetChars == defaults.segmentationTargetChars
+            && voice.segmentationSoftMaxChars == defaults.segmentationSoftMaxChars
+            && voice.segmentationTailMergeMaxChars
+                == defaults.segmentationTailMergeMaxChars
+            && voice.seedMode == defaults.seedMode
+            && voice.seed == defaults.seed;
+    };
+
     const VoiceRuntimeConfig defaults;
-    return voice.engine == defaults.engine
-        && voice.modelsRoot == defaults.modelsRoot
-        && voice.modelDir == defaults.modelDir
-        && voice.benchmarkDir == defaults.benchmarkDir
-        && voice.voiceProfile.id == defaults.voiceProfile.id
-        && voice.voiceProfile.displayName == defaults.voiceProfile.displayName
-        && voice.voiceProfile.referenceWav == defaults.voiceProfile.referenceWav
-        && voice.voiceProfile.referenceText == defaults.voiceProfile.referenceText
-        && voice.customVoiceSpeaker == defaults.customVoiceSpeaker
-        && voice.customVoiceInstruct == defaults.customVoiceInstruct
-        && NearlyEqual(voice.volume, defaults.volume)
-        && NearlyEqual(voice.playbackRate, defaults.playbackRate)
-        && NearlyEqual(voice.pitchSemitones, defaults.pitchSemitones)
-        && NearlyEqual(voice.temperature, defaults.temperature)
-        && voice.topK == defaults.topK
-        && NearlyEqual(voice.topP, defaults.topP)
-        && NearlyEqual(voice.repetitionPenalty, defaults.repetitionPenalty)
-        && NearlyEqual(
-            voice.subtalkerTemperature,
-            defaults.subtalkerTemperature)
-        && voice.subtalkerTopK == defaults.subtalkerTopK
-        && NearlyEqual(voice.subtalkerTopP, defaults.subtalkerTopP)
-        && voice.codecChunkFrames == defaults.codecChunkFrames
-        && voice.playbackPrebufferMs == defaults.playbackPrebufferMs
-        && voice.segmentationMinChars == defaults.segmentationMinChars
-        && voice.segmentationTargetChars == defaults.segmentationTargetChars
-        && voice.segmentationSoftMaxChars == defaults.segmentationSoftMaxChars
-        && voice.segmentationTailMergeMaxChars
-            == defaults.segmentationTailMergeMaxChars
-        && voice.seedMode == defaults.seedMode
-        && voice.seed == defaults.seed;
+    if (matches(defaults))
+    {
+        return true;
+    }
+
+    VoiceRuntimeConfig legacyDefaults = defaults;
+    legacyDefaults.modelsRoot = LR"(C:\AI\Qwen3-TTS\models)";
+    legacyDefaults.modelDir =
+        LR"(C:\AI\Qwen3-TTS\models\Qwen3-TTS-12Hz-1.7B-Base)";
+    legacyDefaults.benchmarkDir = LR"(C:\AI\Qwen3-TTS\benchmark)";
+    legacyDefaults.voiceProfile.referenceWav =
+        LR"(C:\AI\Qwen3-TTS\benchmark\clone_2.wav)";
+    return matches(legacyDefaults);
 }
 
 bool MatchesProactivePreset(

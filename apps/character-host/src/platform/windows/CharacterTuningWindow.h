@@ -40,7 +40,10 @@ public:
     CharacterTuningWindow(const CharacterTuningWindow&) = delete;
     CharacterTuningWindow& operator=(const CharacterTuningWindow&) = delete;
 
-    void Create(HINSTANCE instance, const AIFriendsRuntimeConfig& config);
+    void Create(
+        HINSTANCE instance,
+        const std::filesystem::path& installRoot,
+        const AIFriendsRuntimeConfig& config);
     void Destroy() noexcept;
     void Toggle() noexcept;
     void Show() noexcept;
@@ -116,6 +119,7 @@ private:
     RECT footerRectangle_{};
     unsigned int layoutDpi_ = USER_DEFAULT_SCREEN_DPI;
     int activePage_ = 0;
+    std::filesystem::path installRoot_;
     AIFriendsRuntimeConfig config_;
     std::unique_ptr<DialogueTuningPage> dialoguePage_;
     std::unique_ptr<CharacterTuningPage> characterPage_;

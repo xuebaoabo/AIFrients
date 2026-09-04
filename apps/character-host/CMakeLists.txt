@@ -75,6 +75,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/RuntimeUiTheme.h
     src/platform/windows/TtsTuningPage.cpp
     src/platform/windows/TtsTuningPage.h
+    src/platform/windows/ApplicationPaths.cpp
+    src/platform/windows/ApplicationPaths.h
     src/platform/windows/DesktopPresentationDebugLog.cpp
     src/platform/windows/DesktopPresentationDebugLog.h
     src/platform/windows/DisplayMonitorInfo.cpp
@@ -194,6 +196,25 @@ add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD
         "${PROJECT_SOURCE_DIR}/workers/tts"
         "$<TARGET_FILE_DIR:AIFriendsCharacterHost>/workers/tts"
     COMMENT "Copying the Qwen3-TTS worker beside AIFriendsCharacterHost"
+)
+
+install(TARGETS AIFriendsCharacterHost
+    RUNTIME DESTINATION "."
+)
+
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/assets/"
+    DESTINATION "assets"
+    FILES_MATCHING
+        PATTERN "*.png"
+)
+
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/workers/tts/"
+    DESTINATION "workers/tts"
+    FILES_MATCHING
+        PATTERN "*.py"
+        PATTERN "__pycache__" EXCLUDE
+        PATTERN "*.pyc" EXCLUDE
+        PATTERN "*.pyo" EXCLUDE
 )
 
 add_executable(AIFriendsConsumerSettingsCoreTests
@@ -330,6 +351,55 @@ if(MSVC)
 endif()
 
 target_link_libraries(AIFriendsDataManagementTests PRIVATE
+    ole32
+    shell32
+    user32
+)
+
+add_executable(AIFriendsDistributionTests
+    tests/DistributionTests.cpp
+    src/platform/windows/ApplicationPaths.cpp
+    src/platform/windows/ApplicationPaths.h
+    src/platform/windows/DesktopPresentationDebugLog.cpp
+    src/platform/windows/DesktopPresentationDebugLog.h
+    src/platform/windows/LocalAppDataPaths.cpp
+    src/platform/windows/LocalAppDataPaths.h
+    src/settings/ConsumerSettings.cpp
+    src/settings/ConsumerSettings.h
+    src/tuning/CharacterTuningConfig.cpp
+    src/tuning/CharacterTuningConfig.h
+    src/tuning/CharacterTuningStore.cpp
+    src/tuning/CharacterTuningStore.h
+    src/tuning/RuntimeTuningConfig.cpp
+    src/tuning/RuntimeTuningConfig.h
+    src/tuning/RuntimeTuningStore.cpp
+    src/tuning/RuntimeTuningStore.h
+)
+
+target_compile_features(AIFriendsDistributionTests PRIVATE cxx_std_20)
+
+target_include_directories(AIFriendsDistributionTests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+target_compile_definitions(AIFriendsDistributionTests PRIVATE
+    UNICODE
+    _UNICODE
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
+)
+
+if(MSVC)
+    target_compile_options(AIFriendsDistributionTests PRIVATE
+        /W4
+        /permissive-
+        /Zc:__cplusplus
+        /EHsc
+        /utf-8
+    )
+endif()
+
+target_link_libraries(AIFriendsDistributionTests PRIVATE
     ole32
     shell32
     user32

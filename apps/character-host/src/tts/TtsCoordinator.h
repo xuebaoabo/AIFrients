@@ -1,6 +1,7 @@
 #pragma once
 
 #include "audio/PcmPlayer.h"
+#include "platform/windows/ApplicationPaths.h"
 #include "tts/TtsWorkerClient.h"
 #include "tuning/RuntimeTuningConfig.h"
 
@@ -40,7 +41,7 @@ public:
 
     void Start(
         DWORD uiThreadId,
-        const std::filesystem::path& executableDirectory,
+        const ApplicationPaths& applicationPaths,
         const TtsWorkerStartOptions& options) noexcept;
     void Shutdown() noexcept;
     void Speak(std::wstring_view completeAssistantReply) noexcept;
@@ -66,7 +67,7 @@ private:
     TtsWorkerClient workerClient_;
     PcmPlayer pcmPlayer_;
     DWORD uiThreadId_ = 0;
-    std::filesystem::path executableDirectory_;
+    ApplicationPaths applicationPaths_;
     std::optional<TtsWorkerStartOptions> pendingOptions_;
     std::optional<TtsWorkerStartOptions> effectiveOptions_;
     std::optional<TtsWorkerStartOptions> rollbackOptions_;

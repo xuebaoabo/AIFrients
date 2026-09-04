@@ -7,12 +7,9 @@
 #include <mutex>
 #include <sstream>
 #include <string>
-#include <vector>
 
 namespace
 {
-constexpr wchar_t DebugLogFileName[] = L"desktop-presentation-debug.txt";
-
 HANDLE logFile = INVALID_HANDLE_VALUE;
 std::mutex logMutex;
 
@@ -123,7 +120,8 @@ void WriteUtf8(HANDLE file, std::wstring_view message) noexcept
 }
 }
 
-void DesktopPresentationDebugLog::Initialize() noexcept
+void DesktopPresentationDebugLog::Initialize(
+    const std::filesystem::path& logPath) noexcept
 {
     std::scoped_lock lock(logMutex);
     if (logFile != INVALID_HANDLE_VALUE)
@@ -132,47 +130,43 @@ void DesktopPresentationDebugLog::Initialize() noexcept
         logFile = INVALID_HANDLE_VALUE;
     }
 
-    std::vector<wchar_t> executablePath(MAX_PATH);
-    DWORD length = 0;
-    while (true)
+    try
     {
-        length = GetModuleFileNameW(
-            nullptr,
-            executablePath.data(),
-            static_cast<DWORD>(executablePath.size()));
-        if (length == 0)
+        if (logPath.empty() || !logPath.has_parent_path())
         {
-            OutputDebugStringW(L"Desktop debug log initialization failed: GetModuleFileNameW.\n");
+            OutputDebugStringW(
+                L"Desktop debug log initialization failed: invalid log path.\n");
             return;
         }
-        if (length < executablePath.size())
+        std::error_code directoryError;
+        std::filesystem::create_directories(
+            logPath.parent_path(),
+            directoryError);
+        if (directoryError)
         {
-            break;
+            OutputDebugStringW(
+                L"Desktop debug log initialization failed: log directory unavailable.\n");
+            return;
         }
-        executablePath.resize(executablePath.size() * 2);
-    }
 
-    std::wstring logPath(executablePath.data(), length);
-    const std::size_t separator = logPath.find_last_of(L"\\/");
-    if (separator == std::wstring::npos)
-    {
-        OutputDebugStringW(L"Desktop debug log initialization failed: executable directory missing.\n");
-        return;
+        logFile = CreateFileW(
+            logPath.c_str(),
+            GENERIC_WRITE,
+            FILE_SHARE_READ | FILE_SHARE_WRITE,
+            nullptr,
+            CREATE_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL,
+            nullptr);
+        if (logFile == INVALID_HANDLE_VALUE)
+        {
+            OutputDebugStringW(
+                L"Desktop debug log initialization failed: CreateFileW.\n");
+        }
     }
-    logPath.resize(separator + 1);
-    logPath += DebugLogFileName;
-
-    logFile = CreateFileW(
-        logPath.c_str(),
-        GENERIC_WRITE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE,
-        nullptr,
-        CREATE_ALWAYS,
-        FILE_ATTRIBUTE_NORMAL,
-        nullptr);
-    if (logFile == INVALID_HANDLE_VALUE)
+    catch (...)
     {
-        OutputDebugStringW(L"Desktop debug log initialization failed: CreateFileW.\n");
+        OutputDebugStringW(
+            L"Desktop debug log initialization failed unexpectedly.\n");
     }
 }
 
