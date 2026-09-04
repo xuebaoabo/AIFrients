@@ -58,6 +58,12 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/CompanionUiPalette.h
     src/platform/windows/CharacterTuningWindow.cpp
     src/platform/windows/CharacterTuningWindow.h
+    src/platform/windows/AutoStartup.cpp
+    src/platform/windows/AutoStartup.h
+    src/platform/windows/ConsumerSettingsWindow.cpp
+    src/platform/windows/ConsumerSettingsWindow.h
+    src/platform/windows/FirstRunWindow.cpp
+    src/platform/windows/FirstRunWindow.h
     src/platform/windows/CharacterTuningPage.cpp
     src/platform/windows/CharacterTuningPage.h
     src/platform/windows/DialogueTuningPage.cpp
@@ -96,6 +102,10 @@ add_executable(AIFriendsCharacterHost WIN32
     src/reminder/ReminderService.h
     src/reminder/ReminderStore.cpp
     src/reminder/ReminderStore.h
+    src/settings/ConsumerSettings.cpp
+    src/settings/ConsumerSettings.h
+    src/settings/FirstRunFlow.cpp
+    src/settings/FirstRunFlow.h
     src/renderer/CharacterRenderer.cpp
     src/renderer/CharacterRenderer.h
     src/renderer/SceneRenderer.cpp
@@ -178,4 +188,95 @@ add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD
         "${PROJECT_SOURCE_DIR}/workers/tts"
         "$<TARGET_FILE_DIR:AIFriendsCharacterHost>/workers/tts"
     COMMENT "Copying the Qwen3-TTS worker beside AIFriendsCharacterHost"
+)
+
+add_executable(AIFriendsConsumerSettingsCoreTests
+    tests/ConsumerSettingsTests.cpp
+    src/platform/windows/AutoStartup.cpp
+    src/platform/windows/AutoStartup.h
+    src/platform/windows/DesktopPresentationDebugLog.cpp
+    src/platform/windows/DesktopPresentationDebugLog.h
+    src/settings/ConsumerSettings.cpp
+    src/settings/ConsumerSettings.h
+    src/tuning/CharacterTuningConfig.cpp
+    src/tuning/CharacterTuningConfig.h
+    src/tuning/CharacterTuningStore.cpp
+    src/tuning/CharacterTuningStore.h
+    src/tuning/RuntimeTuningConfig.cpp
+    src/tuning/RuntimeTuningConfig.h
+    src/tuning/RuntimeTuningStore.cpp
+    src/tuning/RuntimeTuningStore.h
+)
+
+target_compile_features(AIFriendsConsumerSettingsCoreTests PRIVATE cxx_std_20)
+
+target_include_directories(AIFriendsConsumerSettingsCoreTests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+target_compile_definitions(AIFriendsConsumerSettingsCoreTests PRIVATE
+    UNICODE
+    _UNICODE
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
+)
+
+if(MSVC)
+    target_compile_options(AIFriendsConsumerSettingsCoreTests PRIVATE
+        /W4
+        /permissive-
+        /Zc:__cplusplus
+        /EHsc
+        /utf-8
+    )
+endif()
+
+target_link_libraries(AIFriendsConsumerSettingsCoreTests PRIVATE
+    advapi32
+    user32
+)
+
+add_executable(AIFriendsFirstRunTests
+    tests/FirstRunTests.cpp
+    src/platform/windows/DesktopPresentationDebugLog.cpp
+    src/platform/windows/DesktopPresentationDebugLog.h
+    src/settings/ConsumerSettings.cpp
+    src/settings/ConsumerSettings.h
+    src/settings/FirstRunFlow.cpp
+    src/settings/FirstRunFlow.h
+    src/tuning/CharacterTuningConfig.cpp
+    src/tuning/CharacterTuningConfig.h
+    src/tuning/CharacterTuningStore.cpp
+    src/tuning/CharacterTuningStore.h
+    src/tuning/RuntimeTuningConfig.cpp
+    src/tuning/RuntimeTuningConfig.h
+    src/tuning/RuntimeTuningStore.cpp
+    src/tuning/RuntimeTuningStore.h
+)
+
+target_compile_features(AIFriendsFirstRunTests PRIVATE cxx_std_20)
+
+target_include_directories(AIFriendsFirstRunTests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+target_compile_definitions(AIFriendsFirstRunTests PRIVATE
+    UNICODE
+    _UNICODE
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
+)
+
+if(MSVC)
+    target_compile_options(AIFriendsFirstRunTests PRIVATE
+        /W4
+        /permissive-
+        /Zc:__cplusplus
+        /EHsc
+        /utf-8
+    )
+endif()
+
+target_link_libraries(AIFriendsFirstRunTests PRIVATE
+    user32
 )

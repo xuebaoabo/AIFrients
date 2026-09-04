@@ -358,7 +358,7 @@ void CharacterTuningWindow::SetResumeRuntimeCallback(
     characterPage_->SetResumeRuntimeCallback(std::move(callback));
 }
 
-void CharacterTuningWindow::SetSaveCallback(ActionCallback callback) noexcept
+void CharacterTuningWindow::SetSaveCallback(SaveCallback callback) noexcept
 {
     saveCallback_ = std::move(callback);
 }
@@ -579,7 +579,14 @@ LRESULT CharacterTuningWindow::HandleMessage(
         }
         else if (id == SaveButtonId && saveCallback_)
         {
-            if (SyncPagesToConfig()) saveCallback_();
+            if (SyncPagesToConfig() && !saveCallback_())
+            {
+                MessageBoxW(
+                    windowHandle_,
+                    L"设置保存失败。原有配置未被覆盖，请检查程序目录权限后重试。",
+                    L"保存失败",
+                    MB_OK | MB_ICONERROR);
+            }
         }
         else if (id == ReloadButtonId && reloadCallback_)
         {

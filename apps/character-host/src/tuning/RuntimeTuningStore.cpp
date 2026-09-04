@@ -491,6 +491,38 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
     {
         throw std::invalid_argument("Runtime config root must be an object.");
     }
+
+    // A config that predates this field belongs to an existing user.
+    config.onboardingCompleted = true;
+    if (const JsonValue* onboardingCompleted =
+            Find(root, "onboardingCompleted");
+        onboardingCompleted != nullptr
+        && onboardingCompleted->type == JsonValue::Type::Boolean)
+    {
+        config.onboardingCompleted = onboardingCompleted->boolean;
+    }
+
+    config.display.mode = DisplayMode::Floating;
+    if (const JsonValue* display = Find(root, "display"))
+    {
+        if (const JsonValue* mode = Find(*display, "mode");
+            mode != nullptr && mode->type == JsonValue::Type::String
+            && mode->string == "Desktop")
+        {
+            config.display.mode = DisplayMode::Desktop;
+        }
+    }
+
+    config.startup.enabled = false;
+    if (const JsonValue* startup = Find(root, "startup"))
+    {
+        if (const JsonValue* enabled = Find(*startup, "enabled");
+            enabled != nullptr && enabled->type == JsonValue::Type::Boolean)
+        {
+            config.startup.enabled = enabled->boolean;
+        }
+    }
+
     if (const JsonValue* character = Find(root, "character"))
     {
         if (const JsonValue* placement = Find(*character, "placement"))
@@ -766,6 +798,56 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
     config.Validate();
 }
 
+int ReadSchemaVersion(const JsonValue& root)
+{
+    constexpr int LegacySchemaVersion = 0;
+    const JsonValue* value = Find(root, "schemaVersion");
+    if (value == nullptr)
+    {
+        return LegacySchemaVersion;
+    }
+    if (value->type != JsonValue::Type::Number || value->numberText.empty())
+    {
+        throw std::invalid_argument("Runtime config schemaVersion must be an integer.");
+    }
+
+    int schemaVersion = LegacySchemaVersion;
+    const char* begin = value->numberText.data();
+    const char* end = begin + value->numberText.size();
+    const auto [position, error] = std::from_chars(begin, end, schemaVersion);
+    if (error != std::errc{} || position != end || schemaVersion < 0)
+    {
+        throw std::invalid_argument(
+            "Runtime config schemaVersion must be a non-negative integer.");
+    }
+    return schemaVersion;
+}
+
+bool ApplyJsonAndMigrateToCurrentSchema(
+    const JsonValue& root,
+    AIFriendsRuntimeConfig& config)
+{
+    const int sourceSchemaVersion = ReadSchemaVersion(root);
+    if (sourceSchemaVersion > AIFriendsRuntimeConfig::CurrentSchemaVersion)
+    {
+        config.schemaVersion = sourceSchemaVersion;
+        return false;
+    }
+
+    ApplyJson(root, config);
+    switch (sourceSchemaVersion)
+    {
+    case 0:
+        // Legacy files already match schema version 1; no field transformation is needed.
+        [[fallthrough]];
+    case AIFriendsRuntimeConfig::CurrentSchemaVersion:
+        config.schemaVersion = AIFriendsRuntimeConfig::CurrentSchemaVersion;
+        return true;
+    default:
+        throw std::invalid_argument("Runtime config schemaVersion is unsupported.");
+    }
+}
+
 void WriteJsonString(std::ostream& output, std::wstring_view value)
 {
     output << '"';
@@ -801,6 +883,123 @@ void LogFailure(std::wstring_view operation, const std::filesystem::path& path) 
     DesktopPresentationDebugLog::Write(
         std::wstring(L"Runtime tuning ") + std::wstring(operation)
         + L" failed for " + path.wstring() + L"; safe fallback values remain active.");
+}
+
+void LogUnsupportedSchemaVersion(int schemaVersion, bool saving) noexcept
+{
+    DesktopPresentationDebugLog::Write(
+        std::wstring(L"Runtime tuning schemaVersion=")
+        + std::to_wstring(schemaVersion)
+        + L" is not supported; current schemaVersion="
+        + std::to_wstring(AIFriendsRuntimeConfig::CurrentSchemaVersion)
+        + (saving
+            ? L"; save blocked and the existing config was not modified."
+            : L"; config fields were not loaded and saving is disabled to prevent data loss."));
+}
+
+void LogWin32Failure(
+    std::wstring_view operation,
+    const std::filesystem::path& path,
+    DWORD error) noexcept
+{
+    DesktopPresentationDebugLog::Write(
+        std::wstring(L"Runtime tuning ") + std::wstring(operation)
+        + L" failed for " + path.wstring()
+        + L"; Win32 error=" + std::to_wstring(error)
+        + L"; the existing config remains active.");
+}
+
+bool CreateUniqueTemporaryFile(
+    const std::filesystem::path& directory,
+    std::filesystem::path& temporaryPath,
+    HANDLE& temporaryFile,
+    DWORD& error)
+{
+    LARGE_INTEGER performanceCounter{};
+    const ULONGLONG uniqueValue = QueryPerformanceCounter(&performanceCounter)
+        ? static_cast<ULONGLONG>(performanceCounter.QuadPart)
+        : GetTickCount64();
+
+    for (unsigned int attempt = 0; attempt < 128; ++attempt)
+    {
+        const std::wstring fileName =
+            L".aifriends-runtime-"
+            + std::to_wstring(GetCurrentProcessId()) + L"-"
+            + std::to_wstring(GetCurrentThreadId()) + L"-"
+            + std::to_wstring(uniqueValue) + L"-"
+            + std::to_wstring(attempt) + L".tmp";
+        temporaryPath = directory / fileName;
+        temporaryFile = CreateFileW(
+            temporaryPath.c_str(),
+            GENERIC_WRITE,
+            0,
+            nullptr,
+            CREATE_NEW,
+            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH,
+            nullptr);
+        if (temporaryFile != INVALID_HANDLE_VALUE)
+        {
+            return true;
+        }
+
+        error = GetLastError();
+        if (error != ERROR_FILE_EXISTS && error != ERROR_ALREADY_EXISTS)
+        {
+            return false;
+        }
+    }
+
+    error = ERROR_FILE_EXISTS;
+    return false;
+}
+
+bool WriteAll(HANDLE file, std::string_view content, DWORD& error) noexcept
+{
+    std::size_t offset = 0;
+    while (offset < content.size())
+    {
+        const std::size_t remaining = content.size() - offset;
+        const DWORD requested = remaining > static_cast<std::size_t>(MAXDWORD)
+            ? MAXDWORD
+            : static_cast<DWORD>(remaining);
+        DWORD written = 0;
+        if (!WriteFile(
+                file,
+                content.data() + offset,
+                requested,
+                &written,
+                nullptr))
+        {
+            error = GetLastError();
+            return false;
+        }
+        if (written == 0)
+        {
+            error = ERROR_WRITE_FAULT;
+            return false;
+        }
+        offset += written;
+    }
+    return true;
+}
+
+void CleanupTemporaryFile(
+    HANDLE& temporaryFile,
+    const std::filesystem::path& temporaryPath) noexcept
+{
+    if (temporaryFile != INVALID_HANDLE_VALUE)
+    {
+        static_cast<void>(CloseHandle(temporaryFile));
+        temporaryFile = INVALID_HANDLE_VALUE;
+    }
+    if (!temporaryPath.empty() && !DeleteFileW(temporaryPath.c_str()))
+    {
+        const DWORD error = GetLastError();
+        if (error != ERROR_FILE_NOT_FOUND)
+        {
+            LogWin32Failure(L"temporary file cleanup", temporaryPath, error);
+        }
+    }
 }
 }
 
@@ -839,7 +1038,10 @@ AIFriendsRuntimeConfig RuntimeTuningStore::Load(
         std::ostringstream content;
         content << input.rdbuf();
         const JsonValue root = JsonParser(content.str()).Parse();
-        ApplyJson(root, config);
+        if (!ApplyJsonAndMigrateToCurrentSchema(root, config))
+        {
+            LogUnsupportedSchemaVersion(config.schemaVersion, false);
+        }
         return config;
     }
     catch (const std::exception& exception)
@@ -863,18 +1065,29 @@ bool RuntimeTuningStore::Save(
 {
     try
     {
-        AIFriendsRuntimeConfig config = sourceConfig;
-        config.Validate();
-        std::filesystem::create_directories(configPath.parent_path());
-        std::ofstream output(configPath, std::ios::binary | std::ios::trunc);
-        if (!output)
+        if (sourceConfig.schemaVersion
+            != AIFriendsRuntimeConfig::CurrentSchemaVersion)
         {
-            LogFailure(L"save", configPath);
+            LogUnsupportedSchemaVersion(sourceConfig.schemaVersion, true);
             return false;
         }
 
+        AIFriendsRuntimeConfig config = sourceConfig;
+        config.Validate();
+        std::ostringstream output;
+
         output << std::fixed << std::setprecision(2)
-               << "{\n  \"character\": {\n    \"placement\": {\n"
+               << "{\n  \"schemaVersion\": "
+               << AIFriendsRuntimeConfig::CurrentSchemaVersion
+               << ",\n  \"onboardingCompleted\": "
+               << (config.onboardingCompleted ? "true" : "false")
+               << ",\n  \"display\": {\n    \"mode\": \""
+               << (config.display.mode == DisplayMode::Desktop
+                    ? "Desktop"
+                    : "Floating")
+               << "\"\n  },\n  \"startup\": {\n    \"enabled\": "
+               << (config.startup.enabled ? "true" : "false")
+               << "\n  },\n  \"character\": {\n    \"placement\": {\n"
                << "      \"x\": " << config.character.placement.x << ",\n"
                << "      \"y\": " << config.character.placement.y << ",\n"
                << "      \"scale\": " << config.character.placement.scale << "\n"
@@ -1012,10 +1225,62 @@ bool RuntimeTuningStore::Save(
         output << ",\n      \"referenceText\": ";
         WriteJsonString(output, config.voice.voiceProfile.referenceText);
         output << "\n    }\n  }\n}\n";
-        output.close();
         if (!output)
         {
-            LogFailure(L"write", configPath);
+            LogFailure(L"serialize", configPath);
+            return false;
+        }
+
+        const std::string content = output.str();
+        const std::filesystem::path directory = configPath.has_parent_path()
+            ? configPath.parent_path()
+            : std::filesystem::current_path();
+        std::filesystem::create_directories(directory);
+
+        std::filesystem::path temporaryPath;
+        HANDLE temporaryFile = INVALID_HANDLE_VALUE;
+        DWORD error = ERROR_SUCCESS;
+        if (!CreateUniqueTemporaryFile(
+                directory,
+                temporaryPath,
+                temporaryFile,
+                error))
+        {
+            LogWin32Failure(L"temporary file creation", configPath, error);
+            return false;
+        }
+        if (!WriteAll(temporaryFile, content, error))
+        {
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"temporary file write", configPath, error);
+            return false;
+        }
+        if (!FlushFileBuffers(temporaryFile))
+        {
+            error = GetLastError();
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"temporary file flush", configPath, error);
+            return false;
+        }
+
+        const HANDLE fileToClose = temporaryFile;
+        temporaryFile = INVALID_HANDLE_VALUE;
+        if (!CloseHandle(fileToClose))
+        {
+            error = GetLastError();
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"temporary file close", configPath, error);
+            return false;
+        }
+
+        if (!MoveFileExW(
+                temporaryPath.c_str(),
+                configPath.c_str(),
+                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        {
+            error = GetLastError();
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"atomic replace", configPath, error);
             return false;
         }
         DesktopPresentationDebugLog::Write(

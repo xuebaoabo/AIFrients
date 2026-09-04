@@ -35,6 +35,22 @@ struct DesktopRuntimeConfig final
     std::wstring targetMonitorDevice;
 };
 
+enum class DisplayMode
+{
+    Floating,
+    Desktop,
+};
+
+struct DisplayRuntimeConfig final
+{
+    DisplayMode mode = DisplayMode::Floating;
+};
+
+struct StartupRuntimeConfig final
+{
+    bool enabled = false;
+};
+
 struct ProactiveRuntimeConfig final
 {
     static constexpr int MinimumIdleMinutes = 1;
@@ -268,8 +284,14 @@ struct VoiceRuntimeConfig final
 
 struct AIFriendsRuntimeConfig final
 {
+    static constexpr int CurrentSchemaVersion = 1;
+
+    int schemaVersion = CurrentSchemaVersion;
+    bool onboardingCompleted = false;
     CharacterTuningConfig character;
     DesktopRuntimeConfig desktop;
+    DisplayRuntimeConfig display;
+    StartupRuntimeConfig startup;
     MotionRuntimeConfig motion;
     CharacterLifeRuntimeConfig life;
     RoamRuntimeConfig roam;

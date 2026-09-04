@@ -12,6 +12,8 @@
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/CharacterTuningWindow.h"
+#include "platform/windows/ConsumerSettingsWindow.h"
+#include "platform/windows/FirstRunWindow.h"
 #include "platform/windows/ReplyBubbleWindow.h"
 #include "platform/windows/TrayIcon.h"
 #include "platform/windows/OnlineApiUsageWindow.h"
@@ -66,6 +68,18 @@ private:
     void ShowFloatingPresentation() noexcept;
     void ShowDesktopPresentation() noexcept;
     void TogglePresentation() noexcept;
+    [[nodiscard]] bool ApplyDisplayMode(
+        DisplayMode mode,
+        bool forceFloating,
+        bool notifyInteraction) noexcept;
+    void SynchronizeDisplayModeFromPresentation(bool persist) noexcept;
+    void ReconcileAutoStartup() noexcept;
+    [[nodiscard]] std::optional<std::wstring> ValidateFirstRunAi(
+        ConsumerAiMode mode,
+        std::wstring_view apiKey) const;
+    [[nodiscard]] FirstRunCompletionResult CompleteFirstRun(
+        const FirstRunDraft& draft,
+        std::wstring_view apiKey) noexcept;
     void HandleWindowKeyDown(unsigned int virtualKey) noexcept;
     void HandleDebugExpressionRequest(CharacterExpression expression) noexcept;
     void HandleUserMessageStarted() noexcept;
@@ -102,7 +116,9 @@ private:
     void RefreshTtsModels() noexcept;
     void ApplyVoiceModel() noexcept;
     void ResumeRuntimeExpression() noexcept;
-    void SaveCharacterTuning() noexcept;
+    [[nodiscard]] bool SaveConsumerSettings(
+        const ConsumerSettings& settings) noexcept;
+    [[nodiscard]] bool SaveCharacterTuning() noexcept;
     void ReloadCharacterTuning() noexcept;
     void ResetCharacterTuning() noexcept;
     void HandleWindowResize(unsigned int widthPx, unsigned int heightPx) noexcept;
@@ -173,6 +189,8 @@ private:
     TrayIcon trayIcon_;
     ChatWindow chatWindow_;
     ReplyBubbleWindow replyBubbleWindow_;
+    ConsumerSettingsWindow consumerSettingsWindow_;
+    FirstRunWindow firstRunWindow_;
     CharacterTuningWindow tuningWindow_;
     OnlineApiUsageWindow onlineApiUsageWindow_;
     CharacterRenderer renderer_;
@@ -185,6 +203,7 @@ private:
     RuntimeModelDiscovery modelDiscovery_;
     std::exception_ptr pendingException_;
     std::optional<CharacterExpression> previewExpressionOverride_;
+    std::optional<bool> localAiAvailable_;
     std::chrono::steady_clock::time_point lastMeaningfulInteraction_{};
     std::chrono::steady_clock::time_point nextProactiveAttemptNotBefore_{};
     std::chrono::steady_clock::time_point nextReturnOpportunityCheck_{};
@@ -203,4 +222,5 @@ private:
     bool floatingRootPresentationActive_ = false;
     bool isApplyingRoamWindowPosition_ = false;
     bool headTouchBlockedForPointerSequence_ = false;
+    bool firstRunActive_ = false;
 };

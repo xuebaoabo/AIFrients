@@ -229,6 +229,15 @@ AIFriendsRuntimeConfig AIFriendsRuntimeConfig::BuiltInDefaults() noexcept
 
 void AIFriendsRuntimeConfig::Validate() noexcept
 {
+    switch (display.mode)
+    {
+    case DisplayMode::Floating:
+    case DisplayMode::Desktop:
+        break;
+    default:
+        display.mode = DisplayMode::Floating;
+        break;
+    }
     character.Validate();
     motion.Validate();
     life.Validate();

@@ -19,6 +19,7 @@ constexpr UINT DesktopCommandId = 2;
 constexpr UINT ExitCommandId = 3;
 constexpr UINT ChatCommandId = 4;
 constexpr UINT OnlineApiUsageCommandId = 5;
+constexpr UINT SettingsCommandId = 6;
 
 NOTIFYICONDATAW CreateIconData(HWND windowHandle)
 {
@@ -207,6 +208,7 @@ void TrayIcon::ShowContextMenu() noexcept
     }
 
     AppendMenuW(menu, MF_STRING, ChatCommandId, L"Chat");
+    AppendMenuW(menu, MF_STRING, SettingsCommandId, L"Settings...");
     AppendMenuW(menu, MF_STRING, OnlineApiUsageCommandId, L"在线 API 用量");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, FloatingCommandId, L"Floating");
@@ -235,6 +237,9 @@ void TrayIcon::ShowContextMenu() noexcept
     {
     case ChatCommandId:
         commandCallback_(TrayIconCommand::Chat);
+        break;
+    case SettingsCommandId:
+        commandCallback_(TrayIconCommand::Settings);
         break;
     case OnlineApiUsageCommandId:
         commandCallback_(TrayIconCommand::OnlineApiUsage);

@@ -33,6 +33,7 @@ public:
     using ReminderChangedCallback = std::function<void(const ReminderRuntimeConfig&)>;
     using VoiceChangedCallback = std::function<void(const VoiceRuntimeConfig&)>;
     using ActionCallback = std::function<void()>;
+    using SaveCallback = std::function<bool()>;
 
     CharacterTuningWindow();
     ~CharacterTuningWindow();
@@ -73,7 +74,7 @@ public:
     void SetApplyVoiceModelCallback(ActionCallback callback) noexcept;
     void SetPreviewVoiceCallback(ActionCallback callback) noexcept;
     void SetResumeRuntimeCallback(ActionCallback callback) noexcept;
-    void SetSaveCallback(ActionCallback callback) noexcept;
+    void SetSaveCallback(SaveCallback callback) noexcept;
     void SetReloadCallback(ActionCallback callback) noexcept;
     void SetResetCallback(ActionCallback callback) noexcept;
 
@@ -119,7 +120,7 @@ private:
     std::unique_ptr<DialogueTuningPage> dialoguePage_;
     std::unique_ptr<CharacterTuningPage> characterPage_;
     std::unique_ptr<TtsTuningPage> ttsPage_;
-    ActionCallback saveCallback_;
+    SaveCallback saveCallback_;
     ActionCallback reloadCallback_;
     ActionCallback resetCallback_;
     bool windowClassRegistered_ = false;
