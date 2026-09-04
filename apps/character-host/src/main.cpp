@@ -11,6 +11,26 @@
 
 namespace
 {
+constexpr wchar_t CharacterHostRunningMutexName[] =
+    L"Local\\AIFriendsNext.CharacterHost";
+
+// The native installer and uninstaller use this mutex to detect every running
+// CharacterHost instance. Let Windows release it only after the process exits.
+HANDLE characterHostRunningMutex = nullptr;
+
+void CreateCharacterHostRunningMutex() noexcept
+{
+    characterHostRunningMutex = CreateMutexW(
+        nullptr,
+        FALSE,
+        CharacterHostRunningMutexName);
+    if (characterHostRunningMutex == nullptr)
+    {
+        OutputDebugStringW(
+            L"CharacterHost running mutex creation failed; application startup will continue.\n");
+    }
+}
+
 class ComApartment final
 {
 public:
@@ -93,6 +113,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand)
 {
     try
     {
+        CreateCharacterHostRunningMutex();
         EnablePerMonitorDpiAwareness();
         ComApartment comApartment;
         CharacterApplication application;
