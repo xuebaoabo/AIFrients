@@ -100,9 +100,23 @@ void VerifyCanonicalLayout(int& failures)
         "canonical logs path",
         failures);
     Expect(
+        layout.recoveryDirectory == root / L"recovery",
+        "canonical recovery directory",
+        failures);
+    Expect(
         layout.runtimeConfigPath
             == root / L"config" / L"runtime_tuning.json",
         "canonical runtime config path",
+        failures);
+    Expect(
+        layout.startupStatePath
+            == root / L"recovery" / L"startup_state.json",
+        "canonical startup state path",
+        failures);
+    Expect(
+        layout.runtimeTuningLastGoodPath
+            == root / L"recovery" / L"runtime_tuning.last_good.json",
+        "canonical last-good runtime config path",
         failures);
     Expect(
         layout.conversationHistoryPath
@@ -217,6 +231,11 @@ void VerifyExportExcludesCredentials(int& failures)
     WriteTextFile(
         layout.rootDirectory / L"authorization_header.txt",
         "Authorization: Bearer secret");
+    WriteTextFile(layout.startupStatePath, "startup state");
+    WriteTextFile(layout.runtimeTuningLastGoodPath, "last good config");
+    WriteTextFile(
+        layout.recoveryDirectory / L"runtime_tuning.corrupt-test.json",
+        "corrupt config backup");
     const std::filesystem::path exportDirectory =
         directory.GetPath() / L"export";
 
@@ -231,8 +250,10 @@ void VerifyExportExcludesCredentials(int& failures)
             && !std::filesystem::exists(
                 exportDirectory / L"authorization_header.txt")
             && !std::filesystem::exists(
-                exportDirectory / L"config" / L"character_tuning.json"),
-        "export excludes credentials and compatibility files",
+                exportDirectory / L"config" / L"character_tuning.json")
+            && !std::filesystem::exists(
+                exportDirectory / L"recovery"),
+        "export excludes credentials, compatibility, and recovery files",
         failures);
     Expect(
         ReadTextFile(layout.conversationHistoryPath) == "conversation",
@@ -303,7 +324,18 @@ void VerifyResetScope(int& failures)
     WriteTextFile(
         layout.configDirectory / L"runtime_tuning.100.200.0.tmp",
         "temporary runtime config");
+    WriteTextFile(layout.startupStatePath, "startup state");
+    WriteTextFile(layout.runtimeTuningLastGoodPath, "last good config");
+    WriteTextFile(
+        layout.recoveryDirectory / L"runtime_tuning.corrupt-1.json",
+        "corrupt config backup");
+    WriteTextFile(
+        layout.recoveryDirectory / L"future" / L"internal-state.json",
+        "future recovery metadata");
     WriteTextFile(layout.legacyMigrationMarkerPath, "1");
+    const std::filesystem::path credentialSentinel =
+        layout.rootDirectory / L"credential-manager-sentinel.txt";
+    WriteTextFile(credentialSentinel, "credential remains external");
     const std::filesystem::path asset =
         directory.GetPath() / L"application" / L"assets" / L"character.png";
     const std::filesystem::path legacy = directory.GetPath()
@@ -313,7 +345,7 @@ void VerifyResetScope(int& failures)
 
     const UserDataOperationReport report = UserDataManager::Reset(layout);
     Expect(
-        report.Succeeded() && report.completedFileCount == 9,
+        report.Succeeded() && report.completedFileCount == 10,
         "reset removes every reset-scoped file",
         failures);
     Expect(
@@ -328,12 +360,18 @@ void VerifyResetScope(int& failures)
         "reset scope includes config, M1, M2, reminders, proactive, and usage",
         failures);
     Expect(
+        !std::filesystem::exists(layout.recoveryDirectory),
+        "reset removes the exact recovery directory and all metadata",
+        failures);
+    Expect(
         std::filesystem::exists(layout.legacyMigrationMarkerPath),
         "reset retains migration marker",
         failures);
     Expect(
-        std::filesystem::exists(asset) && std::filesystem::exists(legacy),
-        "reset does not touch executable resources or legacy source",
+        std::filesystem::exists(asset)
+            && std::filesystem::exists(legacy)
+            && std::filesystem::exists(credentialSentinel),
+        "reset retains resources, legacy source, and credential semantics",
         failures);
     Expect(
         !std::filesystem::exists(
@@ -341,6 +379,23 @@ void VerifyResetScope(int& failures)
             && !std::filesystem::exists(
                 layout.configDirectory / L"runtime_tuning.100.200.0.tmp"),
         "reset removes stale user-data temporary files",
+        failures);
+
+    const AIFriendsAppDataLayout guardedLayout =
+        CreateAIFriendsAppDataLayout(directory.GetPath() / L"guarded-local");
+    WriteTextFile(
+        guardedLayout.dataDirectory / L"relationship-data-sentinel.jsonl",
+        "must remain");
+    AIFriendsAppDataLayout invalidLayout = guardedLayout;
+    invalidLayout.recoveryDirectory = guardedLayout.dataDirectory;
+    const UserDataOperationReport guardedReport =
+        UserDataManager::Reset(invalidLayout);
+    Expect(
+        !guardedReport.Succeeded()
+            && std::filesystem::exists(
+                guardedLayout.dataDirectory
+                    / L"relationship-data-sentinel.jsonl"),
+        "reset rejects a recovery directory outside the exact recovery path",
         failures);
 }
 }

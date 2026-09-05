@@ -1,5 +1,7 @@
 #include "data/UserDataManager.h"
 
+#include <Windows.h>
+
 #include <array>
 #include <fstream>
 #include <string>
@@ -228,6 +230,92 @@ UserDataOperationReport RemoveRuntimeConfigTemporaryFiles(
     }
     return report;
 }
+
+bool IsExactRecoveryDirectory(
+    const AIFriendsAppDataLayout& layout) noexcept
+{
+    try
+    {
+        if (layout.rootDirectory.empty() || layout.recoveryDirectory.empty())
+        {
+            return false;
+        }
+        const std::filesystem::path root =
+            layout.rootDirectory.lexically_normal();
+        const std::filesystem::path expected =
+            (root / L"recovery").lexically_normal();
+        return expected != root
+            && layout.recoveryDirectory.lexically_normal() == expected;
+    }
+    catch (...)
+    {
+        return false;
+    }
+}
+
+UserDataOperationReport RemoveRecoveryDirectory(
+    const AIFriendsAppDataLayout& layout) noexcept
+{
+    UserDataOperationReport report;
+    if (!IsExactRecoveryDirectory(layout))
+    {
+        ++report.failedFileCount;
+        return report;
+    }
+
+    const DWORD attributes = GetFileAttributesW(
+        layout.recoveryDirectory.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+    {
+        const DWORD error = GetLastError();
+        if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND)
+        {
+            ++report.skippedFileCount;
+        }
+        else
+        {
+            ++report.failedFileCount;
+        }
+        return report;
+    }
+
+    if ((attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+    {
+        const BOOL removed = (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0
+            ? RemoveDirectoryW(layout.recoveryDirectory.c_str())
+            : DeleteFileW(layout.recoveryDirectory.c_str());
+        if (removed)
+        {
+            ++report.completedFileCount;
+        }
+        else
+        {
+            ++report.failedFileCount;
+        }
+        return report;
+    }
+
+    std::error_code error;
+    if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+    {
+        static_cast<void>(std::filesystem::remove_all(
+            layout.recoveryDirectory, error));
+    }
+    else
+    {
+        static_cast<void>(std::filesystem::remove(
+            layout.recoveryDirectory, error));
+    }
+    if (error)
+    {
+        ++report.failedFileCount;
+    }
+    else
+    {
+        ++report.completedFileCount;
+    }
+    return report;
+}
 }
 
 UserDataOperationReport UserDataManager::MigrateLegacyData(
@@ -322,5 +410,10 @@ UserDataOperationReport UserDataManager::Reset(
     report.completedFileCount += runtimeTemporaryFiles.completedFileCount;
     report.skippedFileCount += runtimeTemporaryFiles.skippedFileCount;
     report.failedFileCount += runtimeTemporaryFiles.failedFileCount;
+    const UserDataOperationReport recoveryDirectory =
+        RemoveRecoveryDirectory(layout);
+    report.completedFileCount += recoveryDirectory.completedFileCount;
+    report.skippedFileCount += recoveryDirectory.skippedFileCount;
+    report.failedFileCount += recoveryDirectory.failedFileCount;
     return report;
 }

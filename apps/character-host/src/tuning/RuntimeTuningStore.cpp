@@ -7,7 +7,7 @@
 
 #include <charconv>
 #include <cmath>
-#include <fstream>
+#include <cstdint>
 #include <iomanip>
 #include <limits>
 #include <map>
@@ -20,6 +20,9 @@
 
 namespace
 {
+constexpr std::uint64_t MaximumRuntimeConfigSizeBytes = 1024ULL * 1024ULL;
+constexpr std::size_t MaximumRuntimeJsonDepth = 32;
+
 struct JsonValue final
 {
     enum class Type
@@ -38,6 +41,7 @@ struct JsonValue final
     std::string string;
     std::string numberText;
     double number = 0.0;
+    bool numberOutOfRange = false;
     bool boolean = false;
 };
 
@@ -71,7 +75,7 @@ public:
     JsonValue Parse()
     {
         SkipWhitespace();
-        JsonValue value = ParseValue();
+        JsonValue value = ParseValue(0);
         SkipWhitespace();
         if (position_ != json_.size())
         {
@@ -81,7 +85,7 @@ public:
     }
 
 private:
-    JsonValue ParseValue()
+    JsonValue ParseValue(std::size_t depth)
     {
         SkipWhitespace();
         if (position_ >= json_.size())
@@ -90,11 +94,21 @@ private:
         }
         if (json_[position_] == '{')
         {
-            return ParseObject();
+            if (depth >= MaximumRuntimeJsonDepth)
+            {
+                throw std::invalid_argument(
+                    "Runtime config JSON nesting is too deep.");
+            }
+            return ParseObject(depth);
         }
         if (json_[position_] == '[')
         {
-            return ParseArray();
+            if (depth >= MaximumRuntimeJsonDepth)
+            {
+                throw std::invalid_argument(
+                    "Runtime config JSON nesting is too deep.");
+            }
+            return ParseArray(depth);
         }
         if (json_[position_] == '"')
         {
@@ -123,7 +137,7 @@ private:
         return ParseNumber();
     }
 
-    JsonValue ParseObject()
+    JsonValue ParseObject(std::size_t depth)
     {
         Expect('{');
         JsonValue value;
@@ -139,7 +153,7 @@ private:
             const std::string name = ParseString();
             SkipWhitespace();
             Expect(':');
-            value.object.insert_or_assign(name, ParseValue());
+            value.object.insert_or_assign(name, ParseValue(depth + 1));
             SkipWhitespace();
             if (Consume('}'))
             {
@@ -149,7 +163,7 @@ private:
         }
     }
 
-    JsonValue ParseArray()
+    JsonValue ParseArray(std::size_t depth)
     {
         Expect('[');
         JsonValue value;
@@ -161,7 +175,7 @@ private:
         }
         while (true)
         {
-            value.array.push_back(ParseValue());
+            value.array.push_back(ParseValue(depth + 1));
             SkipWhitespace();
             if (Consume(']'))
             {
@@ -233,7 +247,16 @@ private:
         JsonValue value;
         value.type = JsonValue::Type::Number;
         value.numberText = std::string(json_.substr(start, position_ - start));
-        value.number = std::stod(value.numberText);
+        try
+        {
+            value.number = std::stod(value.numberText);
+        }
+        catch (const std::out_of_range&)
+        {
+            // Keep the exact token so schemaVersion can still recognize an
+            // arbitrarily large positive future version without data loss.
+            value.numberOutOfRange = true;
+        }
         return value;
     }
 
@@ -348,7 +371,7 @@ private:
     std::size_t position_ = 0;
 };
 
-const JsonValue* Find(const JsonValue& object, std::string_view name) noexcept
+const JsonValue* Find(const JsonValue& object, std::string_view name)
 {
     if (object.type != JsonValue::Type::Object)
     {
@@ -356,6 +379,37 @@ const JsonValue* Find(const JsonValue& object, std::string_view name) noexcept
     }
     const auto item = object.object.find(std::string(name));
     return item == object.object.end() ? nullptr : &item->second;
+}
+
+const JsonValue* RequireObject(
+    const JsonValue* value,
+    std::string_view fieldName)
+{
+    if (value == nullptr)
+    {
+        return nullptr;
+    }
+    if (value->type != JsonValue::Type::Object)
+    {
+        throw std::invalid_argument(
+            std::string("Runtime config field must be an object: ")
+            + std::string(fieldName));
+    }
+    return value;
+}
+
+void AssignBool(const JsonValue* value, bool& target)
+{
+    if (value == nullptr)
+    {
+        return;
+    }
+    if (value->type != JsonValue::Type::Boolean)
+    {
+        throw std::invalid_argument(
+            "Runtime config boolean field has the wrong type.");
+    }
+    target = value->boolean;
 }
 
 std::wstring Utf8ToWide(std::string_view value)
@@ -407,19 +461,30 @@ std::string WideToUtf8(std::wstring_view value)
 
 void AssignString(const JsonValue* value, std::wstring& target)
 {
-    if (value != nullptr && value->type == JsonValue::Type::String)
+    if (value == nullptr)
     {
-        target = Utf8ToWide(value->string);
+        return;
     }
+    if (value->type != JsonValue::Type::String)
+    {
+        throw std::invalid_argument(
+            "Runtime config string field has the wrong type.");
+    }
+    target = Utf8ToWide(value->string);
 }
 
 void AssignDialogueProvider(
     const JsonValue* value,
-    ChatProvider& target) noexcept
+    ChatProvider& target)
 {
-    if (value == nullptr || value->type != JsonValue::Type::String)
+    if (value == nullptr)
     {
         return;
+    }
+    if (value->type != JsonValue::Type::String)
+    {
+        throw std::invalid_argument(
+            "Runtime config provider field has the wrong type.");
     }
     if (value->string == "DeepSeek"
         || value->string == "DeepSeek API"
@@ -432,57 +497,177 @@ void AssignDialogueProvider(
     {
         target = ChatProvider::Ollama;
     }
+    else
+    {
+        throw std::invalid_argument(
+            "Runtime config provider value is invalid.");
+    }
 }
 
 void AssignPath(const JsonValue* value, std::filesystem::path& target)
 {
     std::wstring path;
-    if (value != nullptr && value->type == JsonValue::Type::String)
-    {
-        path = Utf8ToWide(value->string);
-        if (!path.empty())
-        {
-            target = path;
-        }
-    }
-}
-
-void AssignFloat(const JsonValue* value, float& target) noexcept
-{
-    if (value != nullptr && value->type == JsonValue::Type::Number
-        && std::isfinite(value->number))
-    {
-        target = static_cast<float>(value->number);
-    }
-}
-
-void AssignInt(const JsonValue* value, int& target) noexcept
-{
-    if (value != nullptr && value->type == JsonValue::Type::Number
-        && std::isfinite(value->number)
-        && std::floor(value->number) == value->number
-        && value->number >= static_cast<double>(std::numeric_limits<int>::min())
-        && value->number <= static_cast<double>(std::numeric_limits<int>::max()))
-    {
-        target = static_cast<int>(value->number);
-    }
-}
-
-void AssignInt64(const JsonValue* value, std::int64_t& target) noexcept
-{
-    if (value == nullptr || value->type != JsonValue::Type::Number
-        || value->numberText.empty())
+    if (value == nullptr)
     {
         return;
+    }
+    if (value->type != JsonValue::Type::String)
+    {
+        throw std::invalid_argument(
+            "Runtime config path field has the wrong type.");
+    }
+    path = Utf8ToWide(value->string);
+    target = path;
+}
+
+void AssignFloat(const JsonValue* value, float& target)
+{
+    if (value == nullptr)
+    {
+        return;
+    }
+    if (value->type != JsonValue::Type::Number
+        || value->numberOutOfRange
+        || !std::isfinite(value->number)
+        || value->number < -std::numeric_limits<float>::max()
+        || value->number > std::numeric_limits<float>::max())
+    {
+        throw std::invalid_argument(
+            "Runtime config floating-point field is invalid.");
+    }
+    target = static_cast<float>(value->number);
+}
+
+void AssignInt(const JsonValue* value, int& target)
+{
+    if (value == nullptr)
+    {
+        return;
+    }
+    if (value->type != JsonValue::Type::Number
+        || value->numberOutOfRange
+        || !std::isfinite(value->number)
+        || std::floor(value->number) != value->number
+        || value->number < static_cast<double>(std::numeric_limits<int>::min())
+        || value->number > static_cast<double>(std::numeric_limits<int>::max()))
+    {
+        throw std::invalid_argument(
+            "Runtime config integer field is invalid.");
+    }
+    target = static_cast<int>(value->number);
+}
+
+void AssignInt64(const JsonValue* value, std::int64_t& target)
+{
+    if (value == nullptr)
+    {
+        return;
+    }
+    if (value->type != JsonValue::Type::Number
+        || value->numberText.empty()
+        || value->numberOutOfRange)
+    {
+        throw std::invalid_argument(
+            "Runtime config 64-bit integer value is out of range.");
     }
     std::int64_t parsed = 0;
     const char* begin = value->numberText.data();
     const char* end = begin + value->numberText.size();
     const auto [position, error] = std::from_chars(begin, end, parsed);
-    if (error == std::errc{} && position == end && parsed >= 0)
+    if (error != std::errc{} || position != end || parsed < 0)
     {
-        target = parsed;
+        throw std::invalid_argument(
+            "Runtime config 64-bit integer field is invalid.");
     }
+    target = parsed;
+}
+
+bool ValidationLeftParsedValuesUnchanged(
+    const AIFriendsRuntimeConfig& before,
+    const AIFriendsRuntimeConfig& after) noexcept
+{
+    const auto sameLoop = [](
+        const LoopMotionRuntimeConfig& left,
+        const LoopMotionRuntimeConfig& right) noexcept
+    {
+        return left.horizontalAmplitudeRatio == right.horizontalAmplitudeRatio
+            && left.verticalAmplitudeRatio == right.verticalAmplitudeRatio
+            && left.scaleAmplitude == right.scaleAmplitude
+            && left.periodSeconds == right.periodSeconds;
+    };
+    return before.display.mode == after.display.mode
+        && before.character.placement.x == after.character.placement.x
+        && before.character.placement.y == after.character.placement.y
+        && before.character.placement.scale == after.character.placement.scale
+        && sameLoop(before.motion.idle, after.motion.idle)
+        && sameLoop(before.motion.thinking, after.motion.thinking)
+        && before.motion.reacting.liftRatio
+            == after.motion.reacting.liftRatio
+        && before.motion.reacting.scaleAmplitude
+            == after.motion.reacting.scaleAmplitude
+        && before.motion.reacting.durationSeconds
+            == after.motion.reacting.durationSeconds
+        && before.life.breathStrength == after.life.breathStrength
+        && before.life.breathMinPeriodSeconds
+            == after.life.breathMinPeriodSeconds
+        && before.life.breathMaxPeriodSeconds
+            == after.life.breathMaxPeriodSeconds
+        && before.life.idleMicroStrength == after.life.idleMicroStrength
+        && before.life.idleMinIntervalSeconds
+            == after.life.idleMinIntervalSeconds
+        && before.life.idleMaxIntervalSeconds
+            == after.life.idleMaxIntervalSeconds
+        && before.roam.walkFrameDurationMs == after.roam.walkFrameDurationMs
+        && before.roam.speedMinDipPerSecond
+            == after.roam.speedMinDipPerSecond
+        && before.roam.speedMaxDipPerSecond
+            == after.roam.speedMaxDipPerSecond
+        && before.proactive.idleMinutes == after.proactive.idleMinutes
+        && before.proactive.cooldownMinutes
+            == after.proactive.cooldownMinutes
+        && before.proactive.maxPerDay == after.proactive.maxPerDay
+        && before.proactive.quietStartHour == after.proactive.quietStartHour
+        && before.proactive.quietEndHour == after.proactive.quietEndHour
+        && before.dialogue.ollama.endpoint
+            == after.dialogue.ollama.endpoint
+        && before.dialogue.ollama.model == after.dialogue.ollama.model
+        && before.dialogue.deepSeek.model == after.dialogue.deepSeek.model
+        && before.voice.engine == after.voice.engine
+        && before.voice.modelsRoot == after.voice.modelsRoot
+        && before.voice.modelDir == after.voice.modelDir
+        && before.voice.benchmarkDir == after.voice.benchmarkDir
+        && before.voice.voiceProfile.id == after.voice.voiceProfile.id
+        && before.voice.voiceProfile.displayName
+            == after.voice.voiceProfile.displayName
+        && before.voice.voiceProfile.referenceWav
+            == after.voice.voiceProfile.referenceWav
+        && before.voice.voiceProfile.referenceText
+            == after.voice.voiceProfile.referenceText
+        && before.voice.customVoiceSpeaker
+            == after.voice.customVoiceSpeaker
+        && before.voice.volume == after.voice.volume
+        && before.voice.playbackRate == after.voice.playbackRate
+        && before.voice.pitchSemitones == after.voice.pitchSemitones
+        && before.voice.temperature == after.voice.temperature
+        && before.voice.topK == after.voice.topK
+        && before.voice.topP == after.voice.topP
+        && before.voice.repetitionPenalty == after.voice.repetitionPenalty
+        && before.voice.subtalkerTemperature
+            == after.voice.subtalkerTemperature
+        && before.voice.subtalkerTopK == after.voice.subtalkerTopK
+        && before.voice.subtalkerTopP == after.voice.subtalkerTopP
+        && before.voice.codecChunkFrames == after.voice.codecChunkFrames
+        && before.voice.playbackPrebufferMs
+            == after.voice.playbackPrebufferMs
+        && before.voice.segmentationMinChars
+            == after.voice.segmentationMinChars
+        && before.voice.segmentationTargetChars
+            == after.voice.segmentationTargetChars
+        && before.voice.segmentationSoftMaxChars
+            == after.voice.segmentationSoftMaxChars
+        && before.voice.segmentationTailMergeMaxChars
+            == after.voice.segmentationTailMergeMaxChars
+        && before.voice.seed == after.voice.seed;
 }
 
 void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
@@ -491,63 +676,68 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
     {
         throw std::invalid_argument("Runtime config root must be an object.");
     }
+    config.Validate();
 
     // A config that predates this field belongs to an existing user.
     config.onboardingCompleted = true;
-    if (const JsonValue* onboardingCompleted =
-            Find(root, "onboardingCompleted");
-        onboardingCompleted != nullptr
-        && onboardingCompleted->type == JsonValue::Type::Boolean)
-    {
-        config.onboardingCompleted = onboardingCompleted->boolean;
-    }
+    AssignBool(
+        Find(root, "onboardingCompleted"),
+        config.onboardingCompleted);
 
     config.display.mode = DisplayMode::Floating;
     config.display.floatingAlwaysOnTop = false;
-    if (const JsonValue* display = Find(root, "display"))
+    if (const JsonValue* display = RequireObject(
+            Find(root, "display"), "display"))
     {
-        if (const JsonValue* mode = Find(*display, "mode");
-            mode != nullptr && mode->type == JsonValue::Type::String
-            && mode->string == "Desktop")
+        if (const JsonValue* mode = Find(*display, "mode"))
         {
-            config.display.mode = DisplayMode::Desktop;
+            if (mode->type != JsonValue::Type::String)
+            {
+                throw std::invalid_argument(
+                    "Runtime config display mode has the wrong type.");
+            }
+            if (mode->string == "Desktop")
+            {
+                config.display.mode = DisplayMode::Desktop;
+            }
+            else if (mode->string != "Floating")
+            {
+                throw std::invalid_argument(
+                    "Runtime config display mode is invalid.");
+            }
         }
-        if (const JsonValue* floatingAlwaysOnTop =
-                Find(*display, "floatingAlwaysOnTop");
-            floatingAlwaysOnTop != nullptr
-            && floatingAlwaysOnTop->type == JsonValue::Type::Boolean)
-        {
-            config.display.floatingAlwaysOnTop =
-                floatingAlwaysOnTop->boolean;
-        }
+        AssignBool(
+            Find(*display, "floatingAlwaysOnTop"),
+            config.display.floatingAlwaysOnTop);
     }
 
     config.startup.enabled = false;
-    if (const JsonValue* startup = Find(root, "startup"))
+    if (const JsonValue* startup = RequireObject(
+            Find(root, "startup"), "startup"))
     {
-        if (const JsonValue* enabled = Find(*startup, "enabled");
-            enabled != nullptr && enabled->type == JsonValue::Type::Boolean)
-        {
-            config.startup.enabled = enabled->boolean;
-        }
+        AssignBool(Find(*startup, "enabled"), config.startup.enabled);
     }
 
-    if (const JsonValue* character = Find(root, "character"))
+    if (const JsonValue* character = RequireObject(
+            Find(root, "character"), "character"))
     {
-        if (const JsonValue* placement = Find(*character, "placement"))
+        if (const JsonValue* placement = RequireObject(
+                Find(*character, "placement"), "character.placement"))
         {
             AssignFloat(Find(*placement, "x"), config.character.placement.x);
             AssignFloat(Find(*placement, "y"), config.character.placement.y);
             AssignFloat(Find(*placement, "scale"), config.character.placement.scale);
         }
     }
-    if (const JsonValue* desktop = Find(root, "desktop"))
+    if (const JsonValue* desktop = RequireObject(
+            Find(root, "desktop"), "desktop"))
     {
         AssignString(
             Find(*desktop, "targetMonitorDevice"),
             config.desktop.targetMonitorDevice);
     }
-    if (const JsonValue* motion = Find(root, "motion"))
+    if (const JsonValue* motion = RequireObject(
+            Find(root, "motion"), "motion"))
     {
         const auto assignLoop = [](const JsonValue* value, LoopMotionRuntimeConfig& target)
         {
@@ -555,6 +745,7 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             {
                 return;
             }
+            value = RequireObject(value, "motion loop");
             AssignFloat(
                 Find(*value, "horizontalAmplitudeRatio"),
                 target.horizontalAmplitudeRatio);
@@ -566,7 +757,8 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
         };
         assignLoop(Find(*motion, "idle"), config.motion.idle);
         assignLoop(Find(*motion, "thinking"), config.motion.thinking);
-        if (const JsonValue* reacting = Find(*motion, "reacting"))
+        if (const JsonValue* reacting = RequireObject(
+                Find(*motion, "reacting"), "motion.reacting"))
         {
             AssignFloat(
                 Find(*reacting, "liftRatio"),
@@ -579,13 +771,10 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
                 config.motion.reacting.durationSeconds);
         }
     }
-    if (const JsonValue* life = Find(root, "life"))
+    if (const JsonValue* life = RequireObject(
+            Find(root, "life"), "life"))
     {
-        if (const JsonValue* enabled = Find(*life, "enabled");
-            enabled != nullptr && enabled->type == JsonValue::Type::Boolean)
-        {
-            config.life.enabled = enabled->boolean;
-        }
+        AssignBool(Find(*life, "enabled"), config.life.enabled);
         AssignFloat(
             Find(*life, "breathStrength"),
             config.life.breathStrength);
@@ -605,7 +794,8 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             Find(*life, "idleMaxIntervalSeconds"),
             config.life.idleMaxIntervalSeconds);
     }
-    if (const JsonValue* roam = Find(root, "roam"))
+    if (const JsonValue* roam = RequireObject(
+            Find(root, "roam"), "roam"))
     {
         AssignInt(
             Find(*roam, "walkFrameDurationMs"),
@@ -617,7 +807,8 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             Find(*roam, "speedMaxDipPerSecond"),
             config.roam.speedMaxDipPerSecond);
     }
-    if (const JsonValue* dialogue = Find(root, "dialogue"))
+    if (const JsonValue* dialogue = RequireObject(
+            Find(root, "dialogue"), "dialogue"))
     {
         AssignDialogueProvider(
             Find(*dialogue, "provider"),
@@ -631,7 +822,8 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             Find(*dialogue, "model"),
             config.dialogue.ollama.model);
 
-        if (const JsonValue* ollama = Find(*dialogue, "ollama"))
+        if (const JsonValue* ollama = RequireObject(
+                Find(*dialogue, "ollama"), "dialogue.ollama"))
         {
             AssignString(
                 Find(*ollama, "endpoint"),
@@ -640,46 +832,32 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
                 Find(*ollama, "model"),
                 config.dialogue.ollama.model);
         }
-        if (const JsonValue* deepSeek = Find(*dialogue, "deepseek"))
+        if (const JsonValue* deepSeek = RequireObject(
+                Find(*dialogue, "deepseek"), "dialogue.deepseek"))
         {
             AssignString(
                 Find(*deepSeek, "model"),
                 config.dialogue.deepSeek.model);
         }
     }
-    if (const JsonValue* proactive = Find(root, "proactive"))
+    if (const JsonValue* proactive = RequireObject(
+            Find(root, "proactive"), "proactive"))
     {
-        if (const JsonValue* enabled = Find(*proactive, "enabled");
-            enabled != nullptr && enabled->type == JsonValue::Type::Boolean)
-        {
-            config.proactive.enabled = enabled->boolean;
-        }
-        if (const JsonValue* returnGreetingEnabled =
-                Find(*proactive, "returnGreetingEnabled");
-            returnGreetingEnabled != nullptr
-            && returnGreetingEnabled->type == JsonValue::Type::Boolean)
-        {
-            config.proactive.returnGreetingEnabled =
-                returnGreetingEnabled->boolean;
-        }
-        if (const JsonValue* voiceEnabled = Find(*proactive, "voiceEnabled");
-            voiceEnabled != nullptr
-            && voiceEnabled->type == JsonValue::Type::Boolean)
-        {
-            config.proactive.voiceEnabled = voiceEnabled->boolean;
-        }
+        AssignBool(Find(*proactive, "enabled"), config.proactive.enabled);
+        AssignBool(
+            Find(*proactive, "returnGreetingEnabled"),
+            config.proactive.returnGreetingEnabled);
+        AssignBool(
+            Find(*proactive, "voiceEnabled"),
+            config.proactive.voiceEnabled);
         AssignInt(Find(*proactive, "idleMinutes"), config.proactive.idleMinutes);
         AssignInt(
             Find(*proactive, "cooldownMinutes"),
             config.proactive.cooldownMinutes);
         AssignInt(Find(*proactive, "maxPerDay"), config.proactive.maxPerDay);
-        if (const JsonValue* quietHoursEnabled =
-                Find(*proactive, "quietHoursEnabled");
-            quietHoursEnabled != nullptr
-            && quietHoursEnabled->type == JsonValue::Type::Boolean)
-        {
-            config.proactive.quietHoursEnabled = quietHoursEnabled->boolean;
-        }
+        AssignBool(
+            Find(*proactive, "quietHoursEnabled"),
+            config.proactive.quietHoursEnabled);
         AssignInt(
             Find(*proactive, "quietStartHour"),
             config.proactive.quietStartHour);
@@ -687,22 +865,17 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             Find(*proactive, "quietEndHour"),
             config.proactive.quietEndHour);
     }
-    if (const JsonValue* reminder = Find(root, "reminder"))
+    if (const JsonValue* reminder = RequireObject(
+            Find(root, "reminder"), "reminder"))
     {
-        if (const JsonValue* voiceEnabled = Find(*reminder, "voiceEnabled");
-            voiceEnabled != nullptr
-            && voiceEnabled->type == JsonValue::Type::Boolean)
-        {
-            config.reminder.voiceEnabled = voiceEnabled->boolean;
-        }
+        AssignBool(
+            Find(*reminder, "voiceEnabled"),
+            config.reminder.voiceEnabled);
     }
-    if (const JsonValue* voice = Find(root, "voice"))
+    if (const JsonValue* voice = RequireObject(
+            Find(root, "voice"), "voice"))
     {
-        if (const JsonValue* enabled = Find(*voice, "enabled");
-            enabled != nullptr && enabled->type == JsonValue::Type::Boolean)
-        {
-            config.voice.enabled = enabled->boolean;
-        }
+        AssignBool(Find(*voice, "enabled"), config.voice.enabled);
         AssignString(Find(*voice, "engine"), config.voice.engine);
         const JsonValue* modelsRoot = Find(*voice, "modelsRoot");
         const JsonValue* modelDir = Find(*voice, "modelDir");
@@ -729,57 +902,76 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
         AssignInt(Find(*voice, "subtalkerTopK"), config.voice.subtalkerTopK);
         AssignFloat(Find(*voice, "subtalkerTopP"), config.voice.subtalkerTopP);
         int codecChunkFrames = config.voice.codecChunkFrames;
-        AssignInt(Find(*voice, "codecChunkFrames"), codecChunkFrames);
-        if (codecChunkFrames >= VoiceRuntimeConfig::MinimumCodecChunkFrames
-            && codecChunkFrames <= VoiceRuntimeConfig::MaximumCodecChunkFrames)
+        const JsonValue* codecChunkFramesValue =
+            Find(*voice, "codecChunkFrames");
+        AssignInt(codecChunkFramesValue, codecChunkFrames);
+        if (codecChunkFramesValue != nullptr
+            && (codecChunkFrames < VoiceRuntimeConfig::MinimumCodecChunkFrames
+                || codecChunkFrames
+                    > VoiceRuntimeConfig::MaximumCodecChunkFrames))
         {
-            config.voice.codecChunkFrames = codecChunkFrames;
+            throw std::invalid_argument(
+                "Runtime config codecChunkFrames is out of range.");
         }
+        config.voice.codecChunkFrames = codecChunkFrames;
         int playbackPrebufferMs = config.voice.playbackPrebufferMs;
-        AssignInt(Find(*voice, "playbackPrebufferMs"), playbackPrebufferMs);
-        if (playbackPrebufferMs >= VoiceRuntimeConfig::MinimumPlaybackPrebufferMs
-            && playbackPrebufferMs <= VoiceRuntimeConfig::MaximumPlaybackPrebufferMs)
+        const JsonValue* playbackPrebufferValue =
+            Find(*voice, "playbackPrebufferMs");
+        AssignInt(playbackPrebufferValue, playbackPrebufferMs);
+        if (playbackPrebufferValue != nullptr
+            && (playbackPrebufferMs
+                    < VoiceRuntimeConfig::MinimumPlaybackPrebufferMs
+                || playbackPrebufferMs
+                    > VoiceRuntimeConfig::MaximumPlaybackPrebufferMs))
         {
-            config.voice.playbackPrebufferMs = playbackPrebufferMs;
+            throw std::invalid_argument(
+                "Runtime config playbackPrebufferMs is out of range.");
         }
+        config.voice.playbackPrebufferMs = playbackPrebufferMs;
         int segmentationMinChars = config.voice.segmentationMinChars;
         int segmentationTargetChars = config.voice.segmentationTargetChars;
         int segmentationSoftMaxChars = config.voice.segmentationSoftMaxChars;
         int segmentationTailMergeMaxChars =
             config.voice.segmentationTailMergeMaxChars;
-        AssignInt(
-            Find(*voice, "segmentationMinChars"),
-            segmentationMinChars);
-        AssignInt(
-            Find(*voice, "segmentationTargetChars"),
-            segmentationTargetChars);
-        AssignInt(
-            Find(*voice, "segmentationSoftMaxChars"),
-            segmentationSoftMaxChars);
-        AssignInt(
-            Find(*voice, "segmentationTailMergeMaxChars"),
-            segmentationTailMergeMaxChars);
-        if (VoiceRuntimeConfig::AreSegmentationSettingsValid(
+        const JsonValue* segmentationMinValue =
+            Find(*voice, "segmentationMinChars");
+        const JsonValue* segmentationTargetValue =
+            Find(*voice, "segmentationTargetChars");
+        const JsonValue* segmentationSoftMaxValue =
+            Find(*voice, "segmentationSoftMaxChars");
+        const JsonValue* segmentationTailMergeValue =
+            Find(*voice, "segmentationTailMergeMaxChars");
+        AssignInt(segmentationMinValue, segmentationMinChars);
+        AssignInt(segmentationTargetValue, segmentationTargetChars);
+        AssignInt(segmentationSoftMaxValue, segmentationSoftMaxChars);
+        AssignInt(segmentationTailMergeValue, segmentationTailMergeMaxChars);
+        if (!VoiceRuntimeConfig::AreSegmentationSettingsValid(
                 segmentationMinChars,
                 segmentationTargetChars,
                 segmentationSoftMaxChars,
                 segmentationTailMergeMaxChars))
         {
-            config.voice.segmentationMinChars = segmentationMinChars;
-            config.voice.segmentationTargetChars = segmentationTargetChars;
-            config.voice.segmentationSoftMaxChars = segmentationSoftMaxChars;
-            config.voice.segmentationTailMergeMaxChars =
-                segmentationTailMergeMaxChars;
+            throw std::invalid_argument(
+                "Runtime config voice segmentation values are invalid.");
         }
+        config.voice.segmentationMinChars = segmentationMinChars;
+        config.voice.segmentationTargetChars = segmentationTargetChars;
+        config.voice.segmentationSoftMaxChars = segmentationSoftMaxChars;
+        config.voice.segmentationTailMergeMaxChars =
+            segmentationTailMergeMaxChars;
         AssignString(
             Find(*voice, "customVoiceSpeaker"),
             config.voice.customVoiceSpeaker);
         AssignString(
             Find(*voice, "customVoiceInstruct"),
             config.voice.customVoiceInstruct);
-        if (const JsonValue* seedMode = Find(*voice, "seedMode");
-            seedMode != nullptr && seedMode->type == JsonValue::Type::String)
+        if (const JsonValue* seedMode = Find(*voice, "seedMode"))
         {
+            if (seedMode->type != JsonValue::Type::String)
+            {
+                throw std::invalid_argument(
+                    "Runtime config seedMode has the wrong type.");
+            }
             if (seedMode->string == "fixed")
             {
                 config.voice.seedMode = VoiceRuntimeConfig::SeedMode::Fixed;
@@ -788,9 +980,15 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             {
                 config.voice.seedMode = VoiceRuntimeConfig::SeedMode::Random;
             }
+            else
+            {
+                throw std::invalid_argument(
+                    "Runtime config seedMode is invalid.");
+            }
         }
         AssignInt64(Find(*voice, "seed"), config.voice.seed);
-        if (const JsonValue* profile = Find(*voice, "voiceProfile"))
+        if (const JsonValue* profile = RequireObject(
+                Find(*voice, "voiceProfile"), "voice.voiceProfile"))
         {
             AssignString(Find(*profile, "id"), config.voice.voiceProfile.id);
             AssignString(
@@ -804,12 +1002,23 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
                 config.voice.voiceProfile.referenceText);
         }
     }
+    const AIFriendsRuntimeConfig parsedConfig = config;
     config.Validate();
+    if (!ValidationLeftParsedValuesUnchanged(parsedConfig, config))
+    {
+        throw std::invalid_argument(
+            "Runtime config contains a value outside the supported range.");
+    }
 }
 
-int ReadSchemaVersion(const JsonValue& root)
+std::uint64_t ReadSchemaVersion(const JsonValue& root)
 {
-    constexpr int LegacySchemaVersion = 0;
+    constexpr std::uint64_t LegacySchemaVersion = 0;
+    if (root.type != JsonValue::Type::Object)
+    {
+        throw std::invalid_argument(
+            "Runtime config JSON root must be an object.");
+    }
     const JsonValue* value = Find(root, "schemaVersion");
     if (value == nullptr)
     {
@@ -820,11 +1029,24 @@ int ReadSchemaVersion(const JsonValue& root)
         throw std::invalid_argument("Runtime config schemaVersion must be an integer.");
     }
 
-    int schemaVersion = LegacySchemaVersion;
     const char* begin = value->numberText.data();
     const char* end = begin + value->numberText.size();
+    for (const char digit : value->numberText)
+    {
+        if (digit < '0' || digit > '9')
+        {
+            throw std::invalid_argument(
+                "Runtime config schemaVersion must be a non-negative integer.");
+        }
+    }
+
+    std::uint64_t schemaVersion = LegacySchemaVersion;
     const auto [position, error] = std::from_chars(begin, end, schemaVersion);
-    if (error != std::errc{} || position != end || schemaVersion < 0)
+    if (error == std::errc::result_out_of_range && position == end)
+    {
+        return std::numeric_limits<std::uint64_t>::max();
+    }
+    if (error != std::errc{} || position != end)
     {
         throw std::invalid_argument(
             "Runtime config schemaVersion must be a non-negative integer.");
@@ -834,12 +1056,15 @@ int ReadSchemaVersion(const JsonValue& root)
 
 bool ApplyJsonAndMigrateToCurrentSchema(
     const JsonValue& root,
-    AIFriendsRuntimeConfig& config)
+    AIFriendsRuntimeConfig& config,
+    std::uint64_t& sourceSchemaVersion)
 {
-    const int sourceSchemaVersion = ReadSchemaVersion(root);
-    if (sourceSchemaVersion > AIFriendsRuntimeConfig::CurrentSchemaVersion)
+    sourceSchemaVersion = ReadSchemaVersion(root);
+    if (sourceSchemaVersion
+        > static_cast<std::uint64_t>(
+            AIFriendsRuntimeConfig::CurrentSchemaVersion))
     {
-        config.schemaVersion = sourceSchemaVersion;
+        config.schemaVersion = AIFriendsRuntimeConfig::CurrentSchemaVersion + 1;
         return false;
     }
 
@@ -917,6 +1142,170 @@ void LogWin32Failure(
         + L" failed for " + path.wstring()
         + L"; Win32 error=" + std::to_wstring(error)
         + L"; the existing config remains active.");
+}
+
+void LogLoadIoFailure(
+    std::wstring_view operation,
+    const std::filesystem::path& path,
+    DWORD error) noexcept
+{
+    DesktopPresentationDebugLog::Write(
+        std::wstring(L"Runtime tuning ") + std::wstring(operation)
+        + L" failed for " + path.wstring()
+        + L"; Win32 error=" + std::to_wstring(error)
+        + L"; safe in-memory fallback values remain active.");
+}
+
+void LogOversizedConfig(
+    const std::filesystem::path& path,
+    std::uint64_t size) noexcept
+{
+    DesktopPresentationDebugLog::Write(
+        std::wstring(L"Runtime tuning file is too large to classify safely: ")
+        + path.wstring() + L"; bytes=" + std::to_wstring(size)
+        + L"; maximum=" + std::to_wstring(MaximumRuntimeConfigSizeBytes)
+        + L"; the source will not be modified.");
+}
+
+[[nodiscard]] bool IsMissingFileError(DWORD error) noexcept
+{
+    return error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND;
+}
+
+class ScopedFileHandle final
+{
+public:
+    explicit ScopedFileHandle(HANDLE handle) noexcept
+        : handle_(handle)
+    {
+    }
+
+    ~ScopedFileHandle()
+    {
+        if (handle_ != INVALID_HANDLE_VALUE)
+        {
+            static_cast<void>(CloseHandle(handle_));
+        }
+    }
+
+    ScopedFileHandle(const ScopedFileHandle&) = delete;
+    ScopedFileHandle& operator=(const ScopedFileHandle&) = delete;
+
+    [[nodiscard]] HANDLE Get() const noexcept
+    {
+        return handle_;
+    }
+
+private:
+    HANDLE handle_ = INVALID_HANDLE_VALUE;
+};
+
+enum class RuntimeConfigReadStatus
+{
+    Success,
+    Missing,
+    TooLarge,
+    IoFailure,
+};
+
+struct RuntimeConfigReadResult final
+{
+    RuntimeConfigReadStatus status = RuntimeConfigReadStatus::IoFailure;
+    std::string content;
+    bool sourceFileExists = false;
+    DWORD error = ERROR_SUCCESS;
+    std::uint64_t fileSize = 0;
+};
+
+[[nodiscard]] RuntimeConfigReadResult ReadRuntimeConfigFile(
+    const std::filesystem::path& path)
+{
+    RuntimeConfigReadResult result;
+    const DWORD attributes = GetFileAttributesW(path.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+    {
+        result.error = GetLastError();
+        result.status = IsMissingFileError(result.error)
+            ? RuntimeConfigReadStatus::Missing
+            : RuntimeConfigReadStatus::IoFailure;
+        return result;
+    }
+
+    result.sourceFileExists = true;
+    if ((attributes
+            & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) != 0)
+    {
+        result.error = (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0
+            ? ERROR_DIRECTORY
+            : ERROR_ACCESS_DENIED;
+        return result;
+    }
+
+    const HANDLE rawFile = CreateFileW(
+        path.c_str(),
+        GENERIC_READ,
+        FILE_SHARE_READ,
+        nullptr,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN,
+        nullptr);
+    if (rawFile == INVALID_HANDLE_VALUE)
+    {
+        result.error = GetLastError();
+        return result;
+    }
+    const ScopedFileHandle file(rawFile);
+
+    LARGE_INTEGER fileSize{};
+    if (!GetFileSizeEx(file.Get(), &fileSize))
+    {
+        result.error = GetLastError();
+        return result;
+    }
+    if (fileSize.QuadPart < 0)
+    {
+        result.error = ERROR_FILE_INVALID;
+        return result;
+    }
+
+    result.fileSize = static_cast<std::uint64_t>(fileSize.QuadPart);
+    if (result.fileSize > MaximumRuntimeConfigSizeBytes)
+    {
+        result.status = RuntimeConfigReadStatus::TooLarge;
+        return result;
+    }
+
+    result.content.resize(static_cast<std::size_t>(result.fileSize));
+    std::size_t offset = 0;
+    while (offset < result.content.size())
+    {
+        const std::size_t remaining = result.content.size() - offset;
+        const DWORD requested = remaining > static_cast<std::size_t>(MAXDWORD)
+            ? MAXDWORD
+            : static_cast<DWORD>(remaining);
+        DWORD bytesRead = 0;
+        if (!ReadFile(
+                file.Get(),
+                result.content.data() + offset,
+                requested,
+                &bytesRead,
+                nullptr))
+        {
+            result.error = GetLastError();
+            result.content.clear();
+            return result;
+        }
+        if (bytesRead == 0)
+        {
+            result.error = ERROR_HANDLE_EOF;
+            result.content.clear();
+            return result;
+        }
+        offset += bytesRead;
+    }
+
+    result.status = RuntimeConfigReadStatus::Success;
+    return result;
 }
 
 bool CreateUniqueTemporaryFile(
@@ -1013,54 +1402,154 @@ void CleanupTemporaryFile(
 }
 }
 
+RuntimeTuningLoadResult RuntimeTuningStore::LoadWithStatus(
+    const std::filesystem::path& configPath,
+    const std::filesystem::path& legacyCharacterConfigPath,
+    const AIFriendsRuntimeConfig& fallbackConfig) noexcept
+{
+    RuntimeTuningLoadResult result;
+    try
+    {
+        result.config = fallbackConfig;
+
+        const RuntimeConfigReadResult readResult =
+            ReadRuntimeConfigFile(configPath);
+        result.sourceFileExists = readResult.sourceFileExists;
+        if (readResult.status == RuntimeConfigReadStatus::Missing)
+        {
+            if (legacyCharacterConfigPath.empty())
+            {
+                result.status = RuntimeTuningLoadStatus::Missing;
+                return result;
+            }
+
+            const DWORD legacyAttributes =
+                GetFileAttributesW(legacyCharacterConfigPath.c_str());
+            if (legacyAttributes == INVALID_FILE_ATTRIBUTES)
+            {
+                const DWORD error = GetLastError();
+                if (IsMissingFileError(error))
+                {
+                    result.status = RuntimeTuningLoadStatus::Missing;
+                }
+                else
+                {
+                    LogLoadIoFailure(
+                        L"legacy character config inspection",
+                        legacyCharacterConfigPath,
+                        error);
+                    result.status = RuntimeTuningLoadStatus::IoFailure;
+                }
+                return result;
+            }
+            if ((legacyAttributes
+                    & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))
+                != 0)
+            {
+                LogLoadIoFailure(
+                    L"legacy character config inspection",
+                    legacyCharacterConfigPath,
+                    (legacyAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0
+                        ? ERROR_DIRECTORY
+                        : ERROR_ACCESS_DENIED);
+                result.status = RuntimeTuningLoadStatus::IoFailure;
+                return result;
+            }
+
+            result.config.character =
+                CharacterTuningStore::Load(legacyCharacterConfigPath);
+            result.config.onboardingCompleted = true;
+            result.config.Validate();
+            result.status = RuntimeTuningLoadStatus::Migrated;
+            DesktopPresentationDebugLog::Write(
+                L"Runtime tuning imported placement from legacy character_tuning.json.");
+            return result;
+        }
+        if (readResult.status == RuntimeConfigReadStatus::IoFailure)
+        {
+            LogLoadIoFailure(L"read", configPath, readResult.error);
+            result.status = RuntimeTuningLoadStatus::IoFailure;
+            return result;
+        }
+        if (readResult.status == RuntimeConfigReadStatus::TooLarge)
+        {
+            LogOversizedConfig(configPath, readResult.fileSize);
+            // The bounded reader cannot safely inspect the schema. Preserve the
+            // source exactly as an I/O-protected file rather than guessing that
+            // a potentially newer config is corrupt.
+            result.status = RuntimeTuningLoadStatus::IoFailure;
+            return result;
+        }
+
+        try
+        {
+            const JsonValue root = JsonParser(readResult.content).Parse();
+            std::uint64_t sourceSchemaVersion =
+                AIFriendsRuntimeConfig::CurrentSchemaVersion;
+            if (!ApplyJsonAndMigrateToCurrentSchema(
+                    root,
+                    result.config,
+                    sourceSchemaVersion))
+            {
+                LogUnsupportedSchemaVersion(result.config.schemaVersion, false);
+                result.status =
+                    RuntimeTuningLoadStatus::UnsupportedFutureSchema;
+                return result;
+            }
+            result.status = sourceSchemaVersion
+                    == static_cast<std::uint64_t>(
+                        AIFriendsRuntimeConfig::CurrentSchemaVersion)
+                ? RuntimeTuningLoadStatus::Loaded
+                : RuntimeTuningLoadStatus::Migrated;
+            return result;
+        }
+        catch (const std::invalid_argument& exception)
+        {
+            OutputDebugStringA("Runtime tuning parse failed: ");
+            OutputDebugStringA(exception.what());
+            OutputDebugStringA("\n");
+            LogFailure(L"parse", configPath);
+            result.config = fallbackConfig;
+            result.status = RuntimeTuningLoadStatus::Corrupt;
+            return result;
+        }
+        catch (const std::out_of_range& exception)
+        {
+            OutputDebugStringA("Runtime tuning parse failed: ");
+            OutputDebugStringA(exception.what());
+            OutputDebugStringA("\n");
+            LogFailure(L"parse", configPath);
+            result.config = fallbackConfig;
+            result.status = RuntimeTuningLoadStatus::Corrupt;
+            return result;
+        }
+    }
+    catch (const std::exception& exception)
+    {
+        OutputDebugStringA("Runtime tuning load failed: ");
+        OutputDebugStringA(exception.what());
+        OutputDebugStringA("\n");
+        LogFailure(L"load", configPath);
+        result.status = RuntimeTuningLoadStatus::IoFailure;
+        return result;
+    }
+    catch (...)
+    {
+        LogFailure(L"load", configPath);
+        result.status = RuntimeTuningLoadStatus::IoFailure;
+        return result;
+    }
+}
+
 AIFriendsRuntimeConfig RuntimeTuningStore::Load(
     const std::filesystem::path& configPath,
     const std::filesystem::path& legacyCharacterConfigPath,
     const AIFriendsRuntimeConfig& fallbackConfig) noexcept
 {
-    AIFriendsRuntimeConfig config = fallbackConfig;
-    try
-    {
-        if (!std::filesystem::exists(configPath))
-        {
-            if (std::filesystem::exists(legacyCharacterConfigPath))
-            {
-                config.character = CharacterTuningStore::Load(legacyCharacterConfigPath);
-                config.Validate();
-                DesktopPresentationDebugLog::Write(
-                    L"Runtime tuning imported placement from legacy character_tuning.json.");
-            }
-            return config;
-        }
-
-        std::ifstream input(configPath, std::ios::binary);
-        if (!input)
-        {
-            LogFailure(L"load", configPath);
-            return config;
-        }
-        std::ostringstream content;
-        content << input.rdbuf();
-        const JsonValue root = JsonParser(content.str()).Parse();
-        if (!ApplyJsonAndMigrateToCurrentSchema(root, config))
-        {
-            LogUnsupportedSchemaVersion(config.schemaVersion, false);
-        }
-        return config;
-    }
-    catch (const std::exception& exception)
-    {
-        OutputDebugStringA("Runtime tuning parse failed: ");
-        OutputDebugStringA(exception.what());
-        OutputDebugStringA("\n");
-        LogFailure(L"parse", configPath);
-        return fallbackConfig;
-    }
-    catch (...)
-    {
-        LogFailure(L"parse", configPath);
-        return fallbackConfig;
-    }
+    return LoadWithStatus(
+        configPath,
+        legacyCharacterConfigPath,
+        fallbackConfig).config;
 }
 
 bool RuntimeTuningStore::Save(
@@ -1244,7 +1733,46 @@ bool RuntimeTuningStore::Save(
             return false;
         }
         const std::filesystem::path directory = configPath.parent_path();
+        const DWORD initialDirectoryAttributes =
+            GetFileAttributesW(directory.c_str());
+        if (initialDirectoryAttributes != INVALID_FILE_ATTRIBUTES
+            && ((initialDirectoryAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0
+                || (initialDirectoryAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+                    != 0))
+        {
+            LogFailure(L"validate save directory", configPath);
+            return false;
+        }
+        if (initialDirectoryAttributes == INVALID_FILE_ATTRIBUTES
+            && !IsMissingFileError(GetLastError()))
+        {
+            LogFailure(L"inspect save directory", configPath);
+            return false;
+        }
         std::filesystem::create_directories(directory);
+        const DWORD directoryAttributes = GetFileAttributesW(directory.c_str());
+        if (directoryAttributes == INVALID_FILE_ATTRIBUTES
+            || (directoryAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0
+            || (directoryAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+        {
+            LogFailure(L"validate created save directory", configPath);
+            return false;
+        }
+        const DWORD targetAttributes = GetFileAttributesW(configPath.c_str());
+        if (targetAttributes != INVALID_FILE_ATTRIBUTES
+            && (targetAttributes
+                & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))
+                != 0)
+        {
+            LogFailure(L"validate save target", configPath);
+            return false;
+        }
+        if (targetAttributes == INVALID_FILE_ATTRIBUTES
+            && !IsMissingFileError(GetLastError()))
+        {
+            LogFailure(L"inspect save target", configPath);
+            return false;
+        }
 
         std::filesystem::path temporaryPath;
         HANDLE temporaryFile = INVALID_HANDLE_VALUE;

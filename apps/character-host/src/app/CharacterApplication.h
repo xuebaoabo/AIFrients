@@ -23,6 +23,7 @@
 #include "presentation/PresentationController.h"
 #include "proactive/ProactiveCompanionService.h"
 #include "proactive/ProactiveCompanionStateStore.h"
+#include "recovery/StartupRecoveryManager.h"
 #include "renderer/CharacterRenderer.h"
 #include "renderer/SceneRenderer.h"
 #include "tts/TtsCoordinator.h"
@@ -76,6 +77,8 @@ private:
         bool forceFloating,
         bool notifyInteraction) noexcept;
     void SynchronizeDisplayModeFromPresentation(bool persist) noexcept;
+    [[nodiscard]] bool SaveRuntimeConfig(
+        const AIFriendsRuntimeConfig& config) noexcept;
     void ReconcileAutoStartup() noexcept;
     [[nodiscard]] std::optional<std::wstring> ValidateFirstRunAi(
         ConsumerAiMode mode,
@@ -212,6 +215,8 @@ private:
     ProactiveCompanionState proactiveState_;
     std::filesystem::path proactiveStatePath_;
     AIFriendsAppDataLayout appDataLayout_;
+    std::optional<StartupRecoveryManager> startupRecoveryManager_;
+    RuntimeConfigRecoveryResult runtimeConfigRecoveryResult_;
     TtsCoordinator ttsCoordinator_;
     RuntimeModelDiscovery modelDiscovery_;
     std::exception_ptr pendingException_;
@@ -224,6 +229,15 @@ private:
     std::uint64_t lastHandledReturnEventId_ = 0;
     std::uint64_t interactionEpoch_ = 1;
     bool rendererInitialized_ = false;
+    bool tuningWindowAvailable_ = false;
+    bool consumerSettingsWindowAvailable_ = false;
+    bool dataManagementWindowAvailable_ = false;
+    bool onlineApiUsageWindowAvailable_ = false;
+    bool modelDiscoveryAvailable_ = false;
+    bool proactiveCompanionAvailable_ = false;
+    bool trayIconAvailable_ = false;
+    bool runtimeConfigWritesAllowed_ = false;
+    bool autoStartupReconciliationAllowed_ = false;
     bool presentationToggleHotKeyRegistered_ = false;
     bool forceRestoreHotKeyRegistered_ = false;
     bool chatToggleHotKeyRegistered_ = false;

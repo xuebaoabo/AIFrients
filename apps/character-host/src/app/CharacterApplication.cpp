@@ -263,8 +263,25 @@ void LogHotKeyRegistrationFailure(
     DesktopPresentationDebugLog::Write(message.str());
 }
 
+void LogCurrentException(const wchar_t* stage) noexcept;
+
+void LogOptionalStageDisabled(const wchar_t* stage) noexcept
+{
+    try
+    {
+        std::wstring message(stage);
+        message += L" failed; feature disabled and application startup will continue.";
+        DesktopPresentationDebugLog::Write(message);
+    }
+    catch (...)
+    {
+        OutputDebugStringW(
+            L"Optional startup stage failed; feature disabled.\n");
+    }
+}
+
 template <typename Action>
-void RunStartupStage(const char* stage, Action&& action)
+void RunRequiredStartupStage(const char* stage, Action&& action)
 {
     try
     {
@@ -286,6 +303,65 @@ void RunStartupStage(const char* stage, Action&& action)
         OutputDebugStringA("\n");
         throw std::runtime_error(message);
     }
+}
+
+template <typename Action, typename Cleanup>
+[[nodiscard]] bool RunOptionalStartupStage(
+    const wchar_t* stage,
+    Action&& action,
+    Cleanup&& cleanup) noexcept
+{
+    try
+    {
+        std::forward<Action>(action)();
+        return true;
+    }
+    catch (...)
+    {
+        LogCurrentException(stage);
+        LogOptionalStageDisabled(stage);
+        try
+        {
+            std::forward<Cleanup>(cleanup)();
+        }
+        catch (...)
+        {
+            DesktopPresentationDebugLog::Write(
+                L"Optional startup stage cleanup failed; application startup will continue.");
+        }
+        return false;
+    }
+}
+
+enum class RecoveryPromptChoice
+{
+    SafeSettings,
+    CurrentSettings,
+    Exit,
+};
+
+[[nodiscard]] RecoveryPromptChoice ShowStartupRecoveryPrompt() noexcept
+{
+    const int choice = MessageBoxW(
+        nullptr,
+        L"AI Friends Next 连续未能完成启动。\n\n"
+        L"你可以使用安全设置重新启动。原来的设置会保留备份，"
+        L"对话、长期记忆和提醒不会被删除。\n\n"
+        L"是 = 使用安全设置\n"
+        L"否 = 继续尝试当前设置\n"
+        L"取消 = 退出",
+        L"AI Friends Next 启动恢复",
+        MB_ICONWARNING | MB_YESNOCANCEL | MB_DEFBUTTON1
+            | MB_SETFOREGROUND | MB_TASKMODAL);
+    if (choice == IDYES)
+    {
+        return RecoveryPromptChoice::SafeSettings;
+    }
+    if (choice == IDNO)
+    {
+        return RecoveryPromptChoice::CurrentSettings;
+    }
+    return RecoveryPromptChoice::Exit;
 }
 
 class MessageLoopTimer final
@@ -627,11 +703,17 @@ CharacterApplication::CharacterApplication()
 
 CharacterApplication::~CharacterApplication()
 {
-    trayIcon_.Destroy();
+    if (trayIconAvailable_)
+    {
+        trayIcon_.Destroy();
+        trayIconAvailable_ = false;
+    }
     modelDiscovery_.Shutdown();
+    modelDiscoveryAvailable_ = false;
     ++interactionEpoch_;
     proactiveCompanionService_.SetCompletionCallback({});
     proactiveCompanionService_.Shutdown();
+    proactiveCompanionAvailable_ = false;
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
@@ -693,9 +775,10 @@ CharacterApplication::~CharacterApplication()
 
 int CharacterApplication::Run(HINSTANCE instance, int showCommand)
 {
-    RunStartupStage(
+    StartupBeginResult startupBeginResult;
+    RunRequiredStartupStage(
         "ApplicationPaths",
-        [this]
+        [this, &startupBeginResult]
         {
             appDataLayout_ = GetAIFriendsAppDataLayout();
             applicationPaths_ = CreateApplicationPaths(
@@ -703,13 +786,37 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 appDataLayout_.rootDirectory);
             DesktopPresentationDebugLog::Initialize(
                 applicationPaths_.desktopDebugLogPath);
+            DesktopPresentationDebugLog::Write(L"STARTUP");
+            startupRecoveryManager_.emplace(appDataLayout_);
+            startupBeginResult = startupRecoveryManager_->BeginStartup();
         });
-    DesktopPresentationDebugLog::Write(L"STARTUP");
     lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
 
-    RunStartupStage(
+    bool useSafeRecoverySettings = false;
+    if (startupBeginResult.recoveryRequired)
+    {
+        DesktopPresentationDebugLog::Write(L"Recovery mode offered.");
+        switch (ShowStartupRecoveryPrompt())
+        {
+        case RecoveryPromptChoice::SafeSettings:
+            useSafeRecoverySettings = true;
+            DesktopPresentationDebugLog::Write(
+                L"User selected safe startup settings.");
+            break;
+        case RecoveryPromptChoice::CurrentSettings:
+            DesktopPresentationDebugLog::Write(
+                L"User selected the current startup settings.");
+            break;
+        case RecoveryPromptChoice::Exit:
+            DesktopPresentationDebugLog::Write(
+                L"User cancelled startup recovery and exited.");
+            return EXIT_FAILURE;
+        }
+    }
+
+    RunRequiredStartupStage(
         "RuntimeTuningStore::Load",
-        [this]
+        [this, useSafeRecoverySettings]
         {
             const UserDataOperationReport migration =
                 UserDataManager::MigrateLegacyData(
@@ -747,10 +854,20 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             runtimeConfigPath_ = appDataLayout_.runtimeConfigPath;
             legacyCharacterConfigPath_ =
                 appDataLayout_.compatibilityCharacterConfigPath;
-            runtimeConfig_ = RuntimeTuningStore::Load(
-                runtimeConfigPath_,
-                legacyCharacterConfigPath_,
-                AIFriendsRuntimeConfig::StartupDefaults());
+            const RuntimeTuningLoadResult primaryLoad =
+                RuntimeTuningStore::LoadWithStatus(
+                    runtimeConfigPath_,
+                    legacyCharacterConfigPath_,
+                    AIFriendsRuntimeConfig::StartupDefaults());
+            runtimeConfigRecoveryResult_ =
+                startupRecoveryManager_->ResolveRuntimeConfig(
+                    primaryLoad,
+                    useSafeRecoverySettings);
+            runtimeConfig_ = runtimeConfigRecoveryResult_.config;
+            runtimeConfigWritesAllowed_ =
+                runtimeConfigRecoveryResult_.persistentConfigWritesAllowed;
+            autoStartupReconciliationAllowed_ =
+                runtimeConfigRecoveryResult_.autoStartupReconciliationAllowed;
             firstRunActive_ = FirstRunFlow::ShouldShow(runtimeConfig_);
             presentationController_.SetDesktopTargetMonitorDevice(
                 runtimeConfig_.desktop.targetMonitorDevice);
@@ -766,14 +883,17 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 CreateChatRequestOptions(runtimeConfig_.dialogue));
         });
 
-    RunStartupStage(
-        "Auto startup reconciliation",
+    static_cast<void>(RunOptionalStartupStage(
+        L"Auto startup reconciliation",
         [this]
         {
             ReconcileAutoStartup();
-        });
+        },
+        []() noexcept
+        {
+        }));
 
-    RunStartupStage(
+    RunRequiredStartupStage(
         "CharacterWindow::Create",
         [this, instance]
         {
@@ -781,7 +901,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 instance,
                 presentationController_.GetInitialWindowOptions());
         });
-    RunStartupStage(
+    RunRequiredStartupStage(
         "PresentationController::EnterInitial",
         [this]
         {
@@ -791,53 +911,72 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 characterWindow_.SetVisible(false);
             }
         });
-    RunStartupStage(
+    RunRequiredStartupStage(
         "ChatWindow::Create",
         [this, instance]
         {
             chatWindow_.Create(instance);
         });
-    RunStartupStage(
+    RunRequiredStartupStage(
         "ReplyBubbleWindow::Create",
         [this, instance]
         {
             replyBubbleWindow_.Create(instance);
         });
-    RunStartupStage(
-        "CharacterTuningWindow::Create",
+    tuningWindowAvailable_ = RunOptionalStartupStage(
+        L"CharacterTuningWindow::Create",
         [this, instance]
         {
             tuningWindow_.Create(
                 instance,
                 applicationPaths_.installRoot,
                 runtimeConfig_);
+        },
+        [this]() noexcept
+        {
+            tuningWindow_.Destroy();
         });
-    RunStartupStage(
-        "ConsumerSettingsWindow::Create",
+    consumerSettingsWindowAvailable_ = RunOptionalStartupStage(
+        L"ConsumerSettingsWindow::Create",
         [this, instance]
         {
             consumerSettingsWindow_.Create(instance);
+        },
+        [this]() noexcept
+        {
+            consumerSettingsWindow_.Destroy();
         });
-    RunStartupStage(
-        "DataManagementWindow::Create",
+    dataManagementWindowAvailable_ = RunOptionalStartupStage(
+        L"DataManagementWindow::Create",
         [this, instance]
         {
             dataManagementWindow_.Create(instance);
-        });
-    RunStartupStage(
-        "FirstRunWindow::Create",
-        [this, instance]
+        },
+        [this]() noexcept
         {
-            firstRunWindow_.Create(instance);
+            dataManagementWindow_.Destroy();
         });
-    RunStartupStage(
-        "OnlineApiUsageWindow::Create",
+    if (firstRunActive_)
+    {
+        RunRequiredStartupStage(
+            "FirstRunWindow::Create",
+            [this, instance]
+            {
+                firstRunWindow_.Create(instance);
+            });
+    }
+    onlineApiUsageWindowAvailable_ = RunOptionalStartupStage(
+        L"OnlineApiUsageWindow::Create",
         [this, instance]
         {
             onlineApiUsageWindow_.Create(instance, runtimeConfig_.dialogue);
+        },
+        [this]() noexcept
+        {
+            onlineApiUsageWindow_.Destroy();
         });
 
-    RunStartupStage(
+    RunRequiredStartupStage(
         "CharacterRenderer::Initialize",
         [this]
         {
@@ -847,7 +986,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 static_cast<unsigned int>(clientSize.cx),
                 static_cast<unsigned int>(clientSize.cy));
         });
-    RunStartupStage(
+    RunRequiredStartupStage(
         "Character asset load",
         [this]
         {
@@ -942,167 +1081,185 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             ShowChatComposerForInteraction();
         });
-    consumerSettingsWindow_.SetLoadCallback(
-        [this]
-        {
-            return ConsumerSettingsMapper::Read(runtimeConfig_);
-        });
-    consumerSettingsWindow_.SetSaveCallback(
-        [this](const ConsumerSettings& settings)
-        {
-            return SaveConsumerSettings(settings);
-        });
-    consumerSettingsWindow_.SetAdvancedCallback(
-        [this]
-        {
-            tuningWindow_.SetConfig(runtimeConfig_);
-            tuningWindow_.Show();
-        });
-    consumerSettingsWindow_.SetDataManagementCallback(
-        [this]
-        {
-            dataManagementWindow_.Show();
-        });
-    dataManagementWindow_.SetOpenFolderCallback(
-        [this]
-        {
-            return OpenUserDataFolder();
-        });
-    dataManagementWindow_.SetExportCallback(
-        [this](const std::filesystem::path& exportDirectory)
-        {
-            return ExportUserData(exportDirectory);
-        });
-    dataManagementWindow_.SetClearConversationCallback(
-        [this]
-        {
-            return ClearConversationHistory();
-        });
-    dataManagementWindow_.SetClearMemoryCallback(
-        [this]
-        {
-            return ClearLongTermMemory();
-        });
-    dataManagementWindow_.SetResetCallback(
-        [this]
-        {
-            return ResetUserData();
-        });
-    firstRunWindow_.SetAiValidationCallback(
-        [this](ConsumerAiMode mode, std::wstring_view apiKey)
-        {
-            return ValidateFirstRunAi(mode, apiKey);
-        });
-    firstRunWindow_.SetCompleteCallback(
-        [this, showCommand](
-            const FirstRunDraft& draft,
-            std::wstring_view apiKey)
-        {
-            const FirstRunCompletionResult result =
-                CompleteFirstRun(draft, apiKey);
-            if (result == FirstRunCompletionResult::Success)
+    if (consumerSettingsWindowAvailable_)
+    {
+        consumerSettingsWindow_.SetLoadCallback(
+            [this]
             {
-                firstRunActive_ = false;
-                characterWindow_.Show(showCommand);
-            }
-            return result;
-        });
-    firstRunWindow_.SetCancelCallback(
-        [this]
+                return ConsumerSettingsMapper::Read(runtimeConfig_);
+            });
+        consumerSettingsWindow_.SetSaveCallback(
+            [this](const ConsumerSettings& settings)
+            {
+                return SaveConsumerSettings(settings);
+            });
+        if (tuningWindowAvailable_)
         {
-            characterWindow_.Close();
-        });
-    tuningWindow_.SetPlacementChangedCallback(
-        [this](const CharacterPlacementTuning& placement)
+            consumerSettingsWindow_.SetAdvancedCallback(
+                [this]
+                {
+                    tuningWindow_.SetConfig(runtimeConfig_);
+                    tuningWindow_.Show();
+                });
+        }
+        if (dataManagementWindowAvailable_)
         {
-            HandleTuningPlacementChanged(placement);
-        });
-    tuningWindow_.SetDesktopChangedCallback(
-        [this](const DesktopRuntimeConfig& desktop)
-        {
-            HandleDesktopChanged(desktop);
-        });
-    tuningWindow_.SetMotionChangedCallback(
-        [this](const MotionRuntimeConfig& motion)
-        {
-            HandleMotionChanged(motion);
-        });
-    tuningWindow_.SetLifeChangedCallback(
-        [this](const CharacterLifeRuntimeConfig& life)
-        {
-            HandleLifeChanged(life);
-        });
-    tuningWindow_.SetRoamChangedCallback(
-        [this](const RoamRuntimeConfig& roam)
-        {
-            HandleRoamChanged(roam);
-        });
-    tuningWindow_.SetPreviewCallback(
-        [this](CharacterExpression expression)
-        {
-            HandlePreviewExpression(expression);
-        });
-    tuningWindow_.SetDialogueChangedCallback(
-        [this](const DialogueRuntimeConfig& dialogue)
-        {
-            HandleDialogueChanged(dialogue);
-        });
-    tuningWindow_.SetProactiveChangedCallback(
-        [this](const ProactiveRuntimeConfig& proactive)
-        {
-            HandleProactiveChanged(proactive);
-        });
-    tuningWindow_.SetReminderChangedCallback(
-        [this](const ReminderRuntimeConfig& reminder)
-        {
-            HandleReminderChanged(reminder);
-        });
-    tuningWindow_.SetVoiceChangedCallback(
-        [this](const VoiceRuntimeConfig& voice)
-        {
-            HandleVoiceChanged(voice);
-        });
-    tuningWindow_.SetRefreshOllamaCallback(
-        [this]
-        {
-            RefreshOllamaModels();
-        });
-    tuningWindow_.SetRefreshTtsCallback(
-        [this]
-        {
-            RefreshTtsModels();
-        });
-    tuningWindow_.SetApplyVoiceModelCallback(
-        [this]
-        {
-            ApplyVoiceModel();
-        });
-    tuningWindow_.SetPreviewVoiceCallback(
-        [this]
-        {
-            ttsCoordinator_.Interrupt();
-            ttsCoordinator_.Speak(L"晚上好呀，今天过得怎么样？");
-        });
-    tuningWindow_.SetResumeRuntimeCallback(
-        [this]
-        {
-            ResumeRuntimeExpression();
-        });
-    tuningWindow_.SetSaveCallback(
-        [this]
-        {
-            return SaveCharacterTuning();
-        });
-    tuningWindow_.SetReloadCallback(
-        [this]
-        {
-            ReloadCharacterTuning();
-        });
-    tuningWindow_.SetResetCallback(
-        [this]
-        {
-            ResetCharacterTuning();
-        });
+            consumerSettingsWindow_.SetDataManagementCallback(
+                [this]
+                {
+                    dataManagementWindow_.Show();
+                });
+        }
+    }
+    if (dataManagementWindowAvailable_)
+    {
+        dataManagementWindow_.SetOpenFolderCallback(
+            [this]
+            {
+                return OpenUserDataFolder();
+            });
+        dataManagementWindow_.SetExportCallback(
+            [this](const std::filesystem::path& exportDirectory)
+            {
+                return ExportUserData(exportDirectory);
+            });
+        dataManagementWindow_.SetClearConversationCallback(
+            [this]
+            {
+                return ClearConversationHistory();
+            });
+        dataManagementWindow_.SetClearMemoryCallback(
+            [this]
+            {
+                return ClearLongTermMemory();
+            });
+        dataManagementWindow_.SetResetCallback(
+            [this]
+            {
+                return ResetUserData();
+            });
+    }
+    if (firstRunActive_)
+    {
+        firstRunWindow_.SetAiValidationCallback(
+            [this](ConsumerAiMode mode, std::wstring_view apiKey)
+            {
+                return ValidateFirstRunAi(mode, apiKey);
+            });
+        firstRunWindow_.SetCompleteCallback(
+            [this, showCommand](
+                const FirstRunDraft& draft,
+                std::wstring_view apiKey)
+            {
+                const FirstRunCompletionResult result =
+                    CompleteFirstRun(draft, apiKey);
+                if (result == FirstRunCompletionResult::Success)
+                {
+                    firstRunActive_ = false;
+                    characterWindow_.Show(showCommand);
+                }
+                return result;
+            });
+        firstRunWindow_.SetCancelCallback(
+            [this]
+            {
+                characterWindow_.Close();
+            });
+    }
+    if (tuningWindowAvailable_)
+    {
+        tuningWindow_.SetPlacementChangedCallback(
+            [this](const CharacterPlacementTuning& placement)
+            {
+                HandleTuningPlacementChanged(placement);
+            });
+        tuningWindow_.SetDesktopChangedCallback(
+            [this](const DesktopRuntimeConfig& desktop)
+            {
+                HandleDesktopChanged(desktop);
+            });
+        tuningWindow_.SetMotionChangedCallback(
+            [this](const MotionRuntimeConfig& motion)
+            {
+                HandleMotionChanged(motion);
+            });
+        tuningWindow_.SetLifeChangedCallback(
+            [this](const CharacterLifeRuntimeConfig& life)
+            {
+                HandleLifeChanged(life);
+            });
+        tuningWindow_.SetRoamChangedCallback(
+            [this](const RoamRuntimeConfig& roam)
+            {
+                HandleRoamChanged(roam);
+            });
+        tuningWindow_.SetPreviewCallback(
+            [this](CharacterExpression expression)
+            {
+                HandlePreviewExpression(expression);
+            });
+        tuningWindow_.SetDialogueChangedCallback(
+            [this](const DialogueRuntimeConfig& dialogue)
+            {
+                HandleDialogueChanged(dialogue);
+            });
+        tuningWindow_.SetProactiveChangedCallback(
+            [this](const ProactiveRuntimeConfig& proactive)
+            {
+                HandleProactiveChanged(proactive);
+            });
+        tuningWindow_.SetReminderChangedCallback(
+            [this](const ReminderRuntimeConfig& reminder)
+            {
+                HandleReminderChanged(reminder);
+            });
+        tuningWindow_.SetVoiceChangedCallback(
+            [this](const VoiceRuntimeConfig& voice)
+            {
+                HandleVoiceChanged(voice);
+            });
+        tuningWindow_.SetRefreshOllamaCallback(
+            [this]
+            {
+                RefreshOllamaModels();
+            });
+        tuningWindow_.SetRefreshTtsCallback(
+            [this]
+            {
+                RefreshTtsModels();
+            });
+        tuningWindow_.SetApplyVoiceModelCallback(
+            [this]
+            {
+                ApplyVoiceModel();
+            });
+        tuningWindow_.SetPreviewVoiceCallback(
+            [this]
+            {
+                ttsCoordinator_.Interrupt();
+                ttsCoordinator_.Speak(L"晚上好呀，今天过得怎么样？");
+            });
+        tuningWindow_.SetResumeRuntimeCallback(
+            [this]
+            {
+                ResumeRuntimeExpression();
+            });
+        tuningWindow_.SetSaveCallback(
+            [this]
+            {
+                return SaveCharacterTuning();
+            });
+        tuningWindow_.SetReloadCallback(
+            [this]
+            {
+                ReloadCharacterTuning();
+            });
+        tuningWindow_.SetResetCallback(
+            [this]
+            {
+                ResetCharacterTuning();
+            });
+    }
     conversationCoordinator_.SetAssistantReplyCompletedCallback(
         [this](std::wstring_view completeReply)
         {
@@ -1118,24 +1275,55 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             }
             ttsCoordinator_.Speak(completeReply);
         });
-    conversationCoordinator_.Start(GetCurrentThreadId());
+    RunRequiredStartupStage(
+        "ConversationCoordinator::Start",
+        [this]
+        {
+            conversationCoordinator_.Start(GetCurrentThreadId());
+        });
     proactiveCompanionService_.SetCompletionCallback(
         [this](ProactiveGenerationResult result)
         {
             HandleProactiveGenerationCompleted(std::move(result));
         });
-    static_cast<void>(
-        proactiveCompanionService_.Start(GetCurrentThreadId()));
+    proactiveCompanionAvailable_ = RunOptionalStartupStage(
+        L"ProactiveCompanionService::Start",
+        [this]
+        {
+            if (!proactiveCompanionService_.Start(GetCurrentThreadId()))
+            {
+                throw std::runtime_error(
+                    "ProactiveCompanionService::Start returned false.");
+            }
+        },
+        [this]() noexcept
+        {
+            proactiveCompanionService_.SetCompletionCallback({});
+            proactiveCompanionService_.Shutdown();
+        });
     ResetProactiveDailyStateIfNeeded();
-    modelDiscovery_.Start(GetCurrentThreadId());
+    modelDiscoveryAvailable_ = RunOptionalStartupStage(
+        L"RuntimeModelDiscovery::Start",
+        [this]
+        {
+            modelDiscovery_.Start(GetCurrentThreadId());
+        },
+        [this]() noexcept
+        {
+            modelDiscovery_.Shutdown();
+            localAiAvailable_ = false;
+        });
     ttsCoordinator_.SetStatusChangedCallback(
         [this](
             TtsRuntimeStatus status,
             const std::filesystem::path& effectiveModel,
             std::wstring_view diagnostic)
         {
-            tuningWindow_.SetTtsRuntimeStatus(
-                status, effectiveModel, diagnostic);
+            if (tuningWindowAvailable_)
+            {
+                tuningWindow_.SetTtsRuntimeStatus(
+                    status, effectiveModel, diagnostic);
+            }
         });
     ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
@@ -1143,38 +1331,80 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         GetCurrentThreadId(),
         applicationPaths_,
         CreateTtsStartOptions(runtimeConfig_.voice));
-    tuningWindow_.SetPlaybackCapabilities(
-        ttsCoordinator_.GetPlaybackCapabilities());
+    if (tuningWindowAvailable_)
+    {
+        tuningWindow_.SetPlaybackCapabilities(
+            ttsCoordinator_.GetPlaybackCapabilities());
+    }
     RefreshOllamaModels();
     RefreshTtsModels();
     RegisterGlobalHotKeys();
 
-    MessageLoopTimer runtimeTickTimer(RuntimeTickIntervalMilliseconds);
-    MessageLoopTimer animationTickTimer(AnimationTickIntervalMilliseconds);
-    MessageLoopTimer proactiveTickTimer(ProactiveTickIntervalMilliseconds);
-    MessageLoopTimer reminderTickTimer(ReminderTickIntervalMilliseconds);
-    RunStartupStage(
-        "CharacterWindow::Show",
-        [this, showCommand]
+    std::optional<MessageLoopTimer> runtimeTickTimer;
+    std::optional<MessageLoopTimer> animationTickTimer;
+    std::optional<MessageLoopTimer> proactiveTickTimer;
+    std::optional<MessageLoopTimer> reminderTickTimer;
+    RunRequiredStartupStage(
+        "Character runtime timer",
+        [&runtimeTickTimer]
         {
-            if (!firstRunActive_)
+            runtimeTickTimer.emplace(RuntimeTickIntervalMilliseconds);
+        });
+    RunRequiredStartupStage(
+        "Character animation timer",
+        [&animationTickTimer]
+        {
+            animationTickTimer.emplace(AnimationTickIntervalMilliseconds);
+        });
+    if (proactiveCompanionAvailable_)
+    {
+        static_cast<void>(RunOptionalStartupStage(
+            L"Proactive companion timer",
+            [&proactiveTickTimer]
+            {
+                proactiveTickTimer.emplace(ProactiveTickIntervalMilliseconds);
+            },
+            [&proactiveTickTimer]() noexcept
+            {
+                proactiveTickTimer.reset();
+            }));
+    }
+    static_cast<void>(RunOptionalStartupStage(
+        L"Reminder timer",
+        [&reminderTickTimer]
+        {
+            reminderTickTimer.emplace(ReminderTickIntervalMilliseconds);
+        },
+        [&reminderTickTimer]() noexcept
+        {
+            reminderTickTimer.reset();
+        }));
+    if (!firstRunActive_)
+    {
+        RunRequiredStartupStage(
+            "CharacterWindow::Show",
+            [this, showCommand]
             {
                 characterWindow_.Show(showCommand);
-            }
-        });
-    RunStartupStage(
-        "Saved presentation initialization",
-        [this]
-        {
-            if (!firstRunActive_
-                && !ApplyDisplayMode(
-                    runtimeConfig_.display.mode, false, false))
+            });
+        static_cast<void>(RunOptionalStartupStage(
+            L"Saved presentation initialization",
+            [this]
             {
-                SynchronizeDisplayModeFromPresentation(false);
-            }
-        });
-    RunStartupStage(
-        "TrayIcon::Create",
+                if (!ApplyDisplayMode(
+                        runtimeConfig_.display.mode, false, false))
+                {
+                    SynchronizeDisplayModeFromPresentation(false);
+                    throw std::runtime_error(
+                        "The saved presentation mode could not be applied.");
+                }
+            },
+            []() noexcept
+            {
+            }));
+    }
+    trayIconAvailable_ = RunOptionalStartupStage(
+        L"TrayIcon::Create",
         [this, instance]
         {
             trayIcon_.Create(
@@ -1183,10 +1413,37 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 {
                     HandleTrayIconCommand(command);
                 });
+        },
+        [this]() noexcept
+        {
+            trayIcon_.Destroy();
         });
-    if (firstRunActive_)
+    RunRequiredStartupStage(
+        "Visible startup entry",
+        [this]
+        {
+            if (firstRunActive_)
+            {
+                firstRunWindow_.Show();
+                if (!firstRunWindow_.IsVisible())
+                {
+                    throw std::runtime_error(
+                        "First Run Window did not become visible.");
+                }
+                return;
+            }
+            if (!characterWindow_.IsVisible())
+            {
+                throw std::runtime_error(
+                    "Character Window did not become visible.");
+            }
+        });
+
+    if (startupRecoveryManager_.has_value())
     {
-        firstRunWindow_.Show();
+        static_cast<void>(startupRecoveryManager_->MarkHealthy());
+        static_cast<void>(startupRecoveryManager_->UpdateLastKnownGood(
+            runtimeConfigRecoveryResult_));
     }
 
     MSG message{};
@@ -1211,31 +1468,34 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             break;
         }
 
-        if (runtimeTickTimer.Matches(message))
+        if (runtimeTickTimer->Matches(message))
         {
             HandleRuntimeTick();
             continue;
         }
 
-        if (animationTickTimer.Matches(message))
+        if (animationTickTimer->Matches(message))
         {
             HandleAnimationTick();
             continue;
         }
 
-        if (proactiveTickTimer.Matches(message))
+        if (proactiveTickTimer.has_value()
+            && proactiveTickTimer->Matches(message))
         {
             HandleProactiveTick();
             continue;
         }
 
-        if (reminderTickTimer.Matches(message))
+        if (reminderTickTimer.has_value()
+            && reminderTickTimer->Matches(message))
         {
             HandleReminderTick();
             continue;
         }
 
-        if (proactiveCompanionService_.HandleThreadMessage(message))
+        if (proactiveCompanionAvailable_
+            && proactiveCompanionService_.HandleThreadMessage(message))
         {
             continue;
         }
@@ -1245,7 +1505,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             continue;
         }
 
-        if (modelDiscovery_.HandleThreadMessage(message))
+        if (modelDiscoveryAvailable_
+            && modelDiscovery_.HandleThreadMessage(message))
         {
             continue;
         }
@@ -1265,19 +1526,23 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             continue;
         }
-        if (firstRunWindow_.PreTranslateMessage(message))
+        if (firstRunActive_
+            && firstRunWindow_.PreTranslateMessage(message))
         {
             continue;
         }
-        if (consumerSettingsWindow_.PreTranslateMessage(message))
+        if (consumerSettingsWindowAvailable_
+            && consumerSettingsWindow_.PreTranslateMessage(message))
         {
             continue;
         }
-        if (dataManagementWindow_.PreTranslateMessage(message))
+        if (dataManagementWindowAvailable_
+            && dataManagementWindow_.PreTranslateMessage(message))
         {
             continue;
         }
-        if (tuningWindow_.PreTranslateMessage(message))
+        if (tuningWindowAvailable_
+            && tuningWindow_.PreTranslateMessage(message))
         {
             continue;
         }
@@ -1286,15 +1551,27 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         DispatchMessageW(&message);
     }
 
-    runtimeTickTimer.Stop();
-    animationTickTimer.Stop();
-    proactiveTickTimer.Stop();
-    reminderTickTimer.Stop();
-    trayIcon_.Destroy();
+    runtimeTickTimer->Stop();
+    animationTickTimer->Stop();
+    if (proactiveTickTimer.has_value())
+    {
+        proactiveTickTimer->Stop();
+    }
+    if (reminderTickTimer.has_value())
+    {
+        reminderTickTimer->Stop();
+    }
+    if (trayIconAvailable_)
+    {
+        trayIcon_.Destroy();
+        trayIconAvailable_ = false;
+    }
     modelDiscovery_.Shutdown();
+    modelDiscoveryAvailable_ = false;
     ++interactionEpoch_;
     proactiveCompanionService_.SetCompletionCallback({});
     proactiveCompanionService_.Shutdown();
+    proactiveCompanionAvailable_ = false;
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
@@ -1356,6 +1633,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     if (pendingException_)
     {
         std::rethrow_exception(pendingException_);
+    }
+
+    if (exitCode == EXIT_SUCCESS && startupRecoveryManager_.has_value())
+    {
+        static_cast<void>(startupRecoveryManager_->MarkClean());
     }
 
     return exitCode;
@@ -1440,25 +1722,28 @@ void CharacterApplication::RegisterGlobalHotKeys() noexcept
             error);
     }
 
-    SetLastError(ERROR_SUCCESS);
-    tuningToggleHotKeyRegistered_ = RegisterHotKey(
-        nullptr,
-        TuningToggleHotKeyId,
-        TuningToggleHotKeyModifiers,
-        TuningToggleVirtualKey) != FALSE;
-    if (tuningToggleHotKeyRegistered_)
+    if (tuningWindowAvailable_)
     {
-        DesktopPresentationDebugLog::Write(
-            L"RegisterHotKey Ctrl+Shift+Alt+P succeeded for Runtime Tuning Panel.");
-    }
-    else
-    {
-        LogHotKeyRegistrationFailure(
-            L"Runtime Tuning Panel Ctrl+Shift+Alt+P",
+        SetLastError(ERROR_SUCCESS);
+        tuningToggleHotKeyRegistered_ = RegisterHotKey(
+            nullptr,
             TuningToggleHotKeyId,
             TuningToggleHotKeyModifiers,
-            TuningToggleVirtualKey,
-            GetLastError());
+            TuningToggleVirtualKey) != FALSE;
+        if (tuningToggleHotKeyRegistered_)
+        {
+            DesktopPresentationDebugLog::Write(
+                L"RegisterHotKey Ctrl+Shift+Alt+P succeeded for Runtime Tuning Panel.");
+        }
+        else
+        {
+            LogHotKeyRegistrationFailure(
+                L"Runtime Tuning Panel Ctrl+Shift+Alt+P",
+                TuningToggleHotKeyId,
+                TuningToggleHotKeyModifiers,
+                TuningToggleVirtualKey,
+                GetLastError());
+        }
     }
 }
 
@@ -1539,7 +1824,9 @@ void CharacterApplication::HandleGlobalHotKey(int hotKeyId) noexcept
         return;
     }
 
-    if (hotKeyId == TuningToggleHotKeyId && tuningToggleHotKeyRegistered_)
+    if (hotKeyId == TuningToggleHotKeyId
+        && tuningWindowAvailable_
+        && tuningToggleHotKeyRegistered_)
     {
         tuningWindow_.Toggle();
         return;
@@ -1575,10 +1862,16 @@ void CharacterApplication::HandleTrayIconCommand(
         ShowChatComposerForInteraction();
         break;
     case TrayIconCommand::Settings:
-        consumerSettingsWindow_.Show();
+        if (consumerSettingsWindowAvailable_)
+        {
+            consumerSettingsWindow_.Show();
+        }
         break;
     case TrayIconCommand::OnlineApiUsage:
-        onlineApiUsageWindow_.Show();
+        if (onlineApiUsageWindowAvailable_)
+        {
+            onlineApiUsageWindow_.Show();
+        }
         break;
     case TrayIconCommand::Floating:
         ShowFloatingPresentation();
@@ -1776,15 +2069,33 @@ void CharacterApplication::SynchronizeDisplayModeFromPresentation(
     runtimeConfig_.display.mode = presentationController_.IsDesktopActive()
         ? DisplayMode::Desktop
         : DisplayMode::Floating;
-    if (persist && !RuntimeTuningStore::Save(runtimeConfigPath_, runtimeConfig_))
+    if (persist && !SaveRuntimeConfig(runtimeConfig_))
     {
         DesktopPresentationDebugLog::Write(
             L"Display mode changed in the running application but could not be persisted.");
     }
 }
 
+bool CharacterApplication::SaveRuntimeConfig(
+    const AIFriendsRuntimeConfig& config) noexcept
+{
+    if (!runtimeConfigWritesAllowed_)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Runtime config save was blocked to preserve an unreadable or unsupported source file.");
+        return false;
+    }
+    return RuntimeTuningStore::Save(runtimeConfigPath_, config);
+}
+
 void CharacterApplication::ReconcileAutoStartup() noexcept
 {
+    if (!autoStartupReconciliationAllowed_)
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Auto startup reconciliation was skipped because the runtime config was not safely loaded or recovered.");
+        return;
+    }
     if (!runtimeConfig_.onboardingCompleted)
     {
         return;
@@ -1922,7 +2233,7 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
                 return FirstRunCompletionResult::CredentialSaveFailed;
             }
         }
-        if (!RuntimeTuningStore::Save(runtimeConfigPath_, candidate))
+        if (!SaveRuntimeConfig(candidate))
         {
             rollback();
             return FirstRunCompletionResult::ConfigSaveFailed;
@@ -1934,8 +2245,14 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
         HandleDialogueChanged(candidate.dialogue);
         HandleProactiveChanged(candidate.proactive);
         HandleVoiceChanged(candidate.voice);
-        tuningWindow_.SetConfig(runtimeConfig_);
-        consumerSettingsWindow_.Refresh();
+        if (tuningWindowAvailable_)
+        {
+            tuningWindow_.SetConfig(runtimeConfig_);
+        }
+        if (consumerSettingsWindowAvailable_)
+        {
+            consumerSettingsWindow_.Refresh();
+        }
         return FirstRunCompletionResult::Success;
     }
     catch (...)
@@ -2198,7 +2515,10 @@ void CharacterApplication::HandleDialogueChanged(
         runtimeConfig_.Validate();
         conversationCoordinator_.SetRequestOptions(
             CreateChatRequestOptions(runtimeConfig_.dialogue));
-        onlineApiUsageWindow_.SetDialogue(runtimeConfig_.dialogue);
+        if (onlineApiUsageWindowAvailable_)
+        {
+            onlineApiUsageWindow_.SetDialogue(runtimeConfig_.dialogue);
+        }
         if (runtimeConfig_.dialogue.provider == ChatProvider::Ollama)
         {
             RefreshOllamaModels();
@@ -2244,6 +2564,11 @@ void CharacterApplication::NotifyMeaningfulInteraction() noexcept
 
 void CharacterApplication::HandleReturnProactiveTick() noexcept
 {
+    if (!proactiveCompanionAvailable_)
+    {
+        return;
+    }
+
     const auto now = std::chrono::steady_clock::now();
     const std::optional<RecentReturnSnapshot> recentReturn =
         conversationCoordinator_.PeekRecentReturn();
@@ -2359,7 +2684,7 @@ void CharacterApplication::HandleReturnProactiveTick() noexcept
 
 void CharacterApplication::HandleProactiveTick() noexcept
 {
-    if (firstRunActive_)
+    if (!proactiveCompanionAvailable_ || firstRunActive_)
     {
         return;
     }
@@ -2377,6 +2702,11 @@ bool CharacterApplication::TryQueueProactiveGeneration(
     ProactiveTriggerType triggerType,
     std::optional<std::uint64_t> approximateAwayDurationMinutes) noexcept
 {
+    if (!proactiveCompanionAvailable_)
+    {
+        return false;
+    }
+
     try
     {
         ProactiveGenerationRequest request;
@@ -2405,6 +2735,11 @@ bool CharacterApplication::TryQueueProactiveGeneration(
 void CharacterApplication::HandleProactiveGenerationCompleted(
     ProactiveGenerationResult result) noexcept
 {
+    if (!proactiveCompanionAvailable_)
+    {
+        return;
+    }
+
     if (!result.text)
     {
         nextProactiveAttemptNotBefore_ =
@@ -2552,6 +2887,11 @@ bool CharacterApplication::IsProactiveEligible(
     ProactiveTriggerType triggerType,
     bool includeAttemptBackoff) noexcept
 {
+    if (!proactiveCompanionAvailable_)
+    {
+        return false;
+    }
+
     ResetProactiveDailyStateIfNeeded();
     const ProactiveRuntimeConfig& proactive = runtimeConfig_.proactive;
     const bool isReturnTrigger =
@@ -2565,7 +2905,8 @@ bool CharacterApplication::IsProactiveEligible(
         || conversationCoordinator_.IsSending()
         || (isReturnTrigger
             && (replyBubbleWindow_.IsVisible()
-                || tuningWindow_.IsVisible()))
+                || (tuningWindowAvailable_
+                    && tuningWindow_.IsVisible())))
         || (includeAttemptBackoff
             && proactiveCompanionService_.IsGenerationInFlight()))
     {
@@ -2637,7 +2978,8 @@ void CharacterApplication::HandleVoiceChanged(
 
 void CharacterApplication::RefreshOllamaModels() noexcept
 {
-    if (runtimeConfig_.dialogue.provider != ChatProvider::Ollama)
+    if (!modelDiscoveryAvailable_
+        || runtimeConfig_.dialogue.provider != ChatProvider::Ollama)
     {
         return;
     }
@@ -2653,19 +2995,29 @@ void CharacterApplication::RefreshOllamaModels() noexcept
                 && std::find(
                     models.begin(), models.end(), expectedModel)
                     != models.end();
-            tuningWindow_.SetOllamaModels(models, error);
+            if (tuningWindowAvailable_)
+            {
+                tuningWindow_.SetOllamaModels(models, error);
+            }
         });
 }
 
 void CharacterApplication::RefreshTtsModels() noexcept
 {
+    if (!modelDiscoveryAvailable_)
+    {
+        return;
+    }
     modelDiscovery_.RefreshTts(
         ResolveInstallRelativePath(
             applicationPaths_.installRoot,
             runtimeConfig_.voice.modelsRoot),
         [this](std::vector<SupportedTtsModel> models, std::wstring error)
         {
-            tuningWindow_.SetTtsModels(models, error);
+            if (tuningWindowAvailable_)
+            {
+                tuningWindow_.SetTtsModels(models, error);
+            }
         });
 }
 
@@ -2789,7 +3141,8 @@ UserDataOperationReport CharacterApplication::ExportUserData(
 
 bool CharacterApplication::ClearConversationHistory() noexcept
 {
-    if (proactiveCompanionService_.IsGenerationInFlight())
+    if (proactiveCompanionAvailable_
+        && proactiveCompanionService_.IsGenerationInFlight())
     {
         return false;
     }
@@ -2805,7 +3158,8 @@ bool CharacterApplication::ClearConversationHistory() noexcept
 
 bool CharacterApplication::ClearLongTermMemory() noexcept
 {
-    if (proactiveCompanionService_.IsGenerationInFlight())
+    if (proactiveCompanionAvailable_
+        && proactiveCompanionService_.IsGenerationInFlight())
     {
         return false;
     }
@@ -2822,7 +3176,8 @@ std::optional<UserDataOperationReport>
 CharacterApplication::ResetUserData() noexcept
 {
     if (conversationCoordinator_.IsSending()
-        || proactiveCompanionService_.IsGenerationInFlight())
+        || (proactiveCompanionAvailable_
+            && proactiveCompanionService_.IsGenerationInFlight()))
     {
         return std::nullopt;
     }
@@ -2830,6 +3185,7 @@ CharacterApplication::ResetUserData() noexcept
     ++interactionEpoch_;
     proactiveCompanionService_.SetCompletionCallback({});
     proactiveCompanionService_.Shutdown();
+    proactiveCompanionAvailable_ = false;
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
     try
@@ -2840,6 +3196,10 @@ CharacterApplication::ResetUserData() noexcept
     {
     }
 
+    if (startupRecoveryManager_.has_value())
+    {
+        startupRecoveryManager_->DisableTracking();
+    }
     UserDataOperationReport report = UserDataManager::Reset(appDataLayout_);
     try
     {
@@ -2864,6 +3224,12 @@ bool CharacterApplication::SaveConsumerSettings(
 {
     try
     {
+        if (!runtimeConfigWritesAllowed_)
+        {
+            DesktopPresentationDebugLog::Write(
+                L"Consumer settings save was blocked to preserve the existing runtime config.");
+            return false;
+        }
         if (runtimeConfig_.schemaVersion
             != AIFriendsRuntimeConfig::CurrentSchemaVersion)
         {
@@ -2916,7 +3282,7 @@ bool CharacterApplication::SaveConsumerSettings(
             rollbackSystemState();
             return false;
         }
-        if (!RuntimeTuningStore::Save(runtimeConfigPath_, candidate))
+        if (!SaveRuntimeConfig(candidate))
         {
             rollbackSystemState();
             return false;
@@ -2927,7 +3293,10 @@ bool CharacterApplication::SaveConsumerSettings(
         HandleDialogueChanged(candidate.dialogue);
         HandleProactiveChanged(candidate.proactive);
         HandleVoiceChanged(candidate.voice);
-        tuningWindow_.SetConfig(runtimeConfig_);
+        if (tuningWindowAvailable_)
+        {
+            tuningWindow_.SetConfig(runtimeConfig_);
+        }
         return true;
     }
     catch (...)
@@ -2940,11 +3309,13 @@ bool CharacterApplication::SaveConsumerSettings(
 
 bool CharacterApplication::SaveCharacterTuning() noexcept
 {
-    const bool saved = RuntimeTuningStore::Save(
-        runtimeConfigPath_, runtimeConfig_);
+    const bool saved = SaveRuntimeConfig(runtimeConfig_);
     if (saved)
     {
-        consumerSettingsWindow_.Refresh();
+        if (consumerSettingsWindowAvailable_)
+        {
+            consumerSettingsWindow_.Refresh();
+        }
     }
     return saved;
 }
@@ -2952,10 +3323,18 @@ bool CharacterApplication::SaveCharacterTuning() noexcept
 void CharacterApplication::ReloadCharacterTuning() noexcept
 {
     const ProactiveRuntimeConfig previousProactive = runtimeConfig_.proactive;
-    runtimeConfig_ = RuntimeTuningStore::Load(
-        runtimeConfigPath_,
-        legacyCharacterConfigPath_,
-        AIFriendsRuntimeConfig::StartupDefaults());
+    const RuntimeTuningLoadResult primaryLoad =
+        RuntimeTuningStore::LoadWithStatus(
+            runtimeConfigPath_,
+            legacyCharacterConfigPath_,
+            AIFriendsRuntimeConfig::StartupDefaults());
+    runtimeConfigRecoveryResult_ =
+        startupRecoveryManager_->ResolveRuntimeConfig(primaryLoad, false);
+    runtimeConfig_ = runtimeConfigRecoveryResult_.config;
+    runtimeConfigWritesAllowed_ =
+        runtimeConfigRecoveryResult_.persistentConfigWritesAllowed;
+    autoStartupReconciliationAllowed_ =
+        runtimeConfigRecoveryResult_.autoStartupReconciliationAllowed;
     const ProactiveRuntimeConfig loadedProactive = runtimeConfig_.proactive;
     runtimeConfig_.proactive = previousProactive;
     HandleProactiveChanged(loadedProactive);
@@ -2973,7 +3352,10 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
         DesktopPresentationDebugLog::Write(
             L"Runtime tuning reload could not apply the Floating z-order.");
     }
-    tuningWindow_.SetConfig(runtimeConfig_);
+    if (tuningWindowAvailable_)
+    {
+        tuningWindow_.SetConfig(runtimeConfig_);
+    }
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
     RefreshTtsModels();
@@ -3011,7 +3393,10 @@ void CharacterApplication::ResetCharacterTuning() noexcept
     HandleProactiveChanged(defaultProactive);
     presentationController_.SetDesktopTargetMonitorDevice(
         runtimeConfig_.desktop.targetMonitorDevice);
-    tuningWindow_.SetConfig(runtimeConfig_);
+    if (tuningWindowAvailable_)
+    {
+        tuningWindow_.SetConfig(runtimeConfig_);
+    }
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
     RefreshTtsModels();

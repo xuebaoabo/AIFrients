@@ -103,6 +103,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/proactive/ProactiveCompanionService.h
     src/proactive/ProactiveCompanionStateStore.cpp
     src/proactive/ProactiveCompanionStateStore.h
+    src/recovery/StartupRecoveryManager.cpp
+    src/recovery/StartupRecoveryManager.h
     src/reminder/ReminderItem.cpp
     src/reminder/ReminderItem.h
     src/reminder/ReminderService.cpp
@@ -306,6 +308,59 @@ if(MSVC)
 endif()
 
 target_link_libraries(AIFriendsFirstRunTests PRIVATE
+    user32
+)
+
+add_executable(AIFriendsStartupRecoveryTests
+    tests/StartupRecoveryTests.cpp
+    src/memory/MemoryJson.cpp
+    src/memory/MemoryJson.h
+    src/platform/windows/DesktopPresentationDebugLog.cpp
+    src/platform/windows/DesktopPresentationDebugLog.h
+    src/platform/windows/LocalAppDataPaths.cpp
+    src/platform/windows/LocalAppDataPaths.h
+    src/recovery/StartupRecoveryManager.cpp
+    src/recovery/StartupRecoveryManager.h
+    src/settings/ConsumerSettings.cpp
+    src/settings/ConsumerSettings.h
+    src/settings/FirstRunFlow.cpp
+    src/settings/FirstRunFlow.h
+    src/tuning/CharacterTuningConfig.cpp
+    src/tuning/CharacterTuningConfig.h
+    src/tuning/CharacterTuningStore.cpp
+    src/tuning/CharacterTuningStore.h
+    src/tuning/RuntimeTuningConfig.cpp
+    src/tuning/RuntimeTuningConfig.h
+    src/tuning/RuntimeTuningStore.cpp
+    src/tuning/RuntimeTuningStore.h
+)
+
+target_compile_features(AIFriendsStartupRecoveryTests PRIVATE cxx_std_20)
+
+target_include_directories(AIFriendsStartupRecoveryTests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+target_compile_definitions(AIFriendsStartupRecoveryTests PRIVATE
+    UNICODE
+    _UNICODE
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
+)
+
+if(MSVC)
+    target_compile_options(AIFriendsStartupRecoveryTests PRIVATE
+        /W4
+        /permissive-
+        /Zc:__cplusplus
+        /EHsc
+        /utf-8
+    )
+endif()
+
+target_link_libraries(AIFriendsStartupRecoveryTests PRIVATE
+    ole32
+    shell32
     user32
 )
 
