@@ -3,7 +3,9 @@
 #include "character/AssistantExpressionInference.h"
 #include "character/CharacterMotion.h"
 #include "chat/DialogueCredentialStore.h"
+#include "controlcenter/ControlCenterLauncher.h"
 #include "data/UserDataManager.h"
+#include "diagnostics/RuntimeDiagnosticsService.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/AutoStartup.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
@@ -15,6 +17,7 @@
 #include "usage/OnlineApiUsageService.h"
 
 #include <Windows.h>
+#include <commctrl.h>
 #include <shellapi.h>
 
 #include <algorithm>
@@ -36,6 +39,7 @@
 
 namespace
 {
+constexpr UINT ControlCenterCollectMessage = WM_APP + 0x160;
 constexpr UINT RuntimeTickIntervalMilliseconds = 100;
 constexpr UINT AnimationTickIntervalMilliseconds = 16;
 constexpr UINT ProactiveTickIntervalMilliseconds = 30000;
@@ -703,6 +707,7 @@ CharacterApplication::CharacterApplication()
 
 CharacterApplication::~CharacterApplication()
 {
+    StopControlCenterIpc();
     if (trayIconAvailable_)
     {
         trayIcon_.Destroy();
@@ -718,39 +723,13 @@ CharacterApplication::~CharacterApplication()
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
-    onlineApiUsageWindow_.Destroy();
     firstRunWindow_.SetAiValidationCallback({});
     firstRunWindow_.SetCompleteCallback({});
     firstRunWindow_.SetCancelCallback({});
     firstRunWindow_.Destroy();
-    consumerSettingsWindow_.SetLoadCallback({});
-    consumerSettingsWindow_.SetSaveCallback({});
-    consumerSettingsWindow_.SetAdvancedCallback({});
-    consumerSettingsWindow_.SetDataManagementCallback({});
-    consumerSettingsWindow_.Destroy();
-    dataManagementWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
     replyBubbleWindow_.SetClickCallback({});
     replyBubbleWindow_.Destroy();
-    tuningWindow_.SetPlacementChangedCallback({});
-    tuningWindow_.SetDesktopChangedCallback({});
-    tuningWindow_.SetMotionChangedCallback({});
-    tuningWindow_.SetLifeChangedCallback({});
-    tuningWindow_.SetRoamChangedCallback({});
-    tuningWindow_.SetPreviewCallback({});
-    tuningWindow_.SetDialogueChangedCallback({});
-    tuningWindow_.SetProactiveChangedCallback({});
-    tuningWindow_.SetReminderChangedCallback({});
-    tuningWindow_.SetVoiceChangedCallback({});
-    tuningWindow_.SetRefreshOllamaCallback({});
-    tuningWindow_.SetRefreshTtsCallback({});
-    tuningWindow_.SetApplyVoiceModelCallback({});
-    tuningWindow_.SetPreviewVoiceCallback({});
-    tuningWindow_.SetResumeRuntimeCallback({});
-    tuningWindow_.SetSaveCallback({});
-    tuningWindow_.SetReloadCallback({});
-    tuningWindow_.SetResetCallback({});
-    tuningWindow_.Destroy();
     chatWindow_.Destroy();
     characterInteractionController_.Reset();
     characterRoamController_.Reset();
@@ -923,39 +902,6 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             replyBubbleWindow_.Create(instance);
         });
-    tuningWindowAvailable_ = RunOptionalStartupStage(
-        L"CharacterTuningWindow::Create",
-        [this, instance]
-        {
-            tuningWindow_.Create(
-                instance,
-                applicationPaths_.installRoot,
-                runtimeConfig_);
-        },
-        [this]() noexcept
-        {
-            tuningWindow_.Destroy();
-        });
-    consumerSettingsWindowAvailable_ = RunOptionalStartupStage(
-        L"ConsumerSettingsWindow::Create",
-        [this, instance]
-        {
-            consumerSettingsWindow_.Create(instance);
-        },
-        [this]() noexcept
-        {
-            consumerSettingsWindow_.Destroy();
-        });
-    dataManagementWindowAvailable_ = RunOptionalStartupStage(
-        L"DataManagementWindow::Create",
-        [this, instance]
-        {
-            dataManagementWindow_.Create(instance);
-        },
-        [this]() noexcept
-        {
-            dataManagementWindow_.Destroy();
-        });
     if (firstRunActive_)
     {
         RunRequiredStartupStage(
@@ -965,16 +911,6 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 firstRunWindow_.Create(instance);
             });
     }
-    onlineApiUsageWindowAvailable_ = RunOptionalStartupStage(
-        L"OnlineApiUsageWindow::Create",
-        [this, instance]
-        {
-            onlineApiUsageWindow_.Create(instance, runtimeConfig_.dialogue);
-        },
-        [this]() noexcept
-        {
-            onlineApiUsageWindow_.Destroy();
-        });
 
     RunRequiredStartupStage(
         "CharacterRenderer::Initialize",
@@ -1081,64 +1017,6 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             ShowChatComposerForInteraction();
         });
-    if (consumerSettingsWindowAvailable_)
-    {
-        consumerSettingsWindow_.SetLoadCallback(
-            [this]
-            {
-                return ConsumerSettingsMapper::Read(runtimeConfig_);
-            });
-        consumerSettingsWindow_.SetSaveCallback(
-            [this](const ConsumerSettings& settings)
-            {
-                return SaveConsumerSettings(settings);
-            });
-        if (tuningWindowAvailable_)
-        {
-            consumerSettingsWindow_.SetAdvancedCallback(
-                [this]
-                {
-                    tuningWindow_.SetConfig(runtimeConfig_);
-                    tuningWindow_.Show();
-                });
-        }
-        if (dataManagementWindowAvailable_)
-        {
-            consumerSettingsWindow_.SetDataManagementCallback(
-                [this]
-                {
-                    dataManagementWindow_.Show();
-                });
-        }
-    }
-    if (dataManagementWindowAvailable_)
-    {
-        dataManagementWindow_.SetOpenFolderCallback(
-            [this]
-            {
-                return OpenUserDataFolder();
-            });
-        dataManagementWindow_.SetExportCallback(
-            [this](const std::filesystem::path& exportDirectory)
-            {
-                return ExportUserData(exportDirectory);
-            });
-        dataManagementWindow_.SetClearConversationCallback(
-            [this]
-            {
-                return ClearConversationHistory();
-            });
-        dataManagementWindow_.SetClearMemoryCallback(
-            [this]
-            {
-                return ClearLongTermMemory();
-            });
-        dataManagementWindow_.SetResetCallback(
-            [this]
-            {
-                return ResetUserData();
-            });
-    }
     if (firstRunActive_)
     {
         firstRunWindow_.SetAiValidationCallback(
@@ -1164,100 +1042,6 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             [this]
             {
                 characterWindow_.Close();
-            });
-    }
-    if (tuningWindowAvailable_)
-    {
-        tuningWindow_.SetPlacementChangedCallback(
-            [this](const CharacterPlacementTuning& placement)
-            {
-                HandleTuningPlacementChanged(placement);
-            });
-        tuningWindow_.SetDesktopChangedCallback(
-            [this](const DesktopRuntimeConfig& desktop)
-            {
-                HandleDesktopChanged(desktop);
-            });
-        tuningWindow_.SetMotionChangedCallback(
-            [this](const MotionRuntimeConfig& motion)
-            {
-                HandleMotionChanged(motion);
-            });
-        tuningWindow_.SetLifeChangedCallback(
-            [this](const CharacterLifeRuntimeConfig& life)
-            {
-                HandleLifeChanged(life);
-            });
-        tuningWindow_.SetRoamChangedCallback(
-            [this](const RoamRuntimeConfig& roam)
-            {
-                HandleRoamChanged(roam);
-            });
-        tuningWindow_.SetPreviewCallback(
-            [this](CharacterExpression expression)
-            {
-                HandlePreviewExpression(expression);
-            });
-        tuningWindow_.SetDialogueChangedCallback(
-            [this](const DialogueRuntimeConfig& dialogue)
-            {
-                HandleDialogueChanged(dialogue);
-            });
-        tuningWindow_.SetProactiveChangedCallback(
-            [this](const ProactiveRuntimeConfig& proactive)
-            {
-                HandleProactiveChanged(proactive);
-            });
-        tuningWindow_.SetReminderChangedCallback(
-            [this](const ReminderRuntimeConfig& reminder)
-            {
-                HandleReminderChanged(reminder);
-            });
-        tuningWindow_.SetVoiceChangedCallback(
-            [this](const VoiceRuntimeConfig& voice)
-            {
-                HandleVoiceChanged(voice);
-            });
-        tuningWindow_.SetRefreshOllamaCallback(
-            [this]
-            {
-                RefreshOllamaModels();
-            });
-        tuningWindow_.SetRefreshTtsCallback(
-            [this]
-            {
-                RefreshTtsModels();
-            });
-        tuningWindow_.SetApplyVoiceModelCallback(
-            [this]
-            {
-                ApplyVoiceModel();
-            });
-        tuningWindow_.SetPreviewVoiceCallback(
-            [this]
-            {
-                ttsCoordinator_.Interrupt();
-                ttsCoordinator_.Speak(L"晚上好呀，今天过得怎么样？");
-            });
-        tuningWindow_.SetResumeRuntimeCallback(
-            [this]
-            {
-                ResumeRuntimeExpression();
-            });
-        tuningWindow_.SetSaveCallback(
-            [this]
-            {
-                return SaveCharacterTuning();
-            });
-        tuningWindow_.SetReloadCallback(
-            [this]
-            {
-                ReloadCharacterTuning();
-            });
-        tuningWindow_.SetResetCallback(
-            [this]
-            {
-                ResetCharacterTuning();
             });
     }
     conversationCoordinator_.SetAssistantReplyCompletedCallback(
@@ -1319,11 +1103,9 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             const std::filesystem::path& effectiveModel,
             std::wstring_view diagnostic)
         {
-            if (tuningWindowAvailable_)
-            {
-                tuningWindow_.SetTtsRuntimeStatus(
-                    status, effectiveModel, diagnostic);
-            }
+            controlCenterTuningContext_.voiceStatus = status;
+            controlCenterTuningContext_.effectiveVoiceModel = effectiveModel;
+            controlCenterTuningContext_.voiceDiagnostic = diagnostic;
         });
     ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
@@ -1331,11 +1113,6 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         GetCurrentThreadId(),
         applicationPaths_,
         CreateTtsStartOptions(runtimeConfig_.voice));
-    if (tuningWindowAvailable_)
-    {
-        tuningWindow_.SetPlaybackCapabilities(
-            ttsCoordinator_.GetPlaybackCapabilities());
-    }
     RefreshOllamaModels();
     RefreshTtsModels();
     RegisterGlobalHotKeys();
@@ -1446,6 +1223,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             runtimeConfigRecoveryResult_));
     }
 
+    // Optional subsystem: startup failure is logged by the server and does not
+    // affect the companion. Runtime references are collected on this UI thread.
+    StartControlCenterIpc();
+
     MSG message{};
     int exitCode = EXIT_SUCCESS;
 
@@ -1531,26 +1312,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             continue;
         }
-        if (consumerSettingsWindowAvailable_
-            && consumerSettingsWindow_.PreTranslateMessage(message))
-        {
-            continue;
-        }
-        if (dataManagementWindowAvailable_
-            && dataManagementWindow_.PreTranslateMessage(message))
-        {
-            continue;
-        }
-        if (tuningWindowAvailable_
-            && tuningWindow_.PreTranslateMessage(message))
-        {
-            continue;
-        }
 
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
 
+    StopControlCenterIpc();
     runtimeTickTimer->Stop();
     animationTickTimer->Stop();
     if (proactiveTickTimer.has_value())
@@ -1576,39 +1343,13 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
-    onlineApiUsageWindow_.Destroy();
     firstRunWindow_.SetAiValidationCallback({});
     firstRunWindow_.SetCompleteCallback({});
     firstRunWindow_.SetCancelCallback({});
     firstRunWindow_.Destroy();
-    consumerSettingsWindow_.SetLoadCallback({});
-    consumerSettingsWindow_.SetSaveCallback({});
-    consumerSettingsWindow_.SetAdvancedCallback({});
-    consumerSettingsWindow_.SetDataManagementCallback({});
-    consumerSettingsWindow_.Destroy();
-    dataManagementWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
     replyBubbleWindow_.SetClickCallback({});
     replyBubbleWindow_.Destroy();
-    tuningWindow_.SetPlacementChangedCallback({});
-    tuningWindow_.SetDesktopChangedCallback({});
-    tuningWindow_.SetMotionChangedCallback({});
-    tuningWindow_.SetLifeChangedCallback({});
-    tuningWindow_.SetRoamChangedCallback({});
-    tuningWindow_.SetPreviewCallback({});
-    tuningWindow_.SetDialogueChangedCallback({});
-    tuningWindow_.SetProactiveChangedCallback({});
-    tuningWindow_.SetReminderChangedCallback({});
-    tuningWindow_.SetVoiceChangedCallback({});
-    tuningWindow_.SetRefreshOllamaCallback({});
-    tuningWindow_.SetRefreshTtsCallback({});
-    tuningWindow_.SetApplyVoiceModelCallback({});
-    tuningWindow_.SetPreviewVoiceCallback({});
-    tuningWindow_.SetResumeRuntimeCallback({});
-    tuningWindow_.SetSaveCallback({});
-    tuningWindow_.SetReloadCallback({});
-    tuningWindow_.SetResetCallback({});
-    tuningWindow_.Destroy();
     chatWindow_.Destroy();
     characterInteractionController_.Reset();
     characterRoamController_.Reset();
@@ -1641,6 +1382,280 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     }
 
     return exitCode;
+}
+
+void CharacterApplication::StartControlCenterIpc() noexcept
+{
+    const HWND window = characterWindow_.GetHwnd();
+    const auto subclassId = reinterpret_cast<UINT_PTR>(this);
+    // A subclass also receives posted checks inside native modal/resize loops.
+    if (!SetWindowSubclass(window, ControlCenterSubclassProcedure, subclassId,
+            reinterpret_cast<DWORD_PTR>(this)))
+    {
+        DesktopPresentationDebugLog::Write(
+            L"Control Center UI dispatch unavailable; CharacterHost continues running.");
+        return;
+    }
+    if (!controlCenterIpcServer_.Start(window, ControlCenterCollectMessage,
+            [this](std::string_view method, const MemoryJson::Value& parameters)
+            {
+                return HandleControlCenterCommand(method, parameters);
+            }))
+    {
+        RemoveWindowSubclass(window, ControlCenterSubclassProcedure, subclassId);
+    }
+}
+
+void CharacterApplication::StopControlCenterIpc() noexcept
+{
+    controlCenterIpcServer_.Stop();
+    const HWND window = characterWindow_.GetHwnd();
+    if (IsWindow(window))
+    {
+        RemoveWindowSubclass(window, ControlCenterSubclassProcedure,
+            reinterpret_cast<UINT_PTR>(this));
+    }
+}
+
+void CharacterApplication::OpenControlCenter(std::wstring_view page) noexcept
+{
+    if (!ControlCenterLauncher::Open(applicationPaths_, page))
+    {
+        MessageBoxW(characterWindow_.GetHwnd(),
+            L"暂时无法打开控制中心。\n请确认控制中心已随 AI Friends Next 完整安装。",
+            L"AI Friends Next", MB_OK | MB_ICONINFORMATION);
+    }
+}
+
+std::string CharacterApplication::HandleControlCenterCommand(
+    std::string_view method, const MemoryJson::Value& parameters)
+{
+    const bool canSave = runtimeConfigWritesAllowed_
+        && runtimeConfig_.schemaVersion == AIFriendsRuntimeConfig::CurrentSchemaVersion;
+    if (firstRunActive_ && !method.ends_with(".get"))
+        throw std::runtime_error("请先完成小棉的首次设置。");
+    if (!method.starts_with("tuning."))
+    {
+        const ControlCenterManagementCallbacks callbacks{
+            [this](const ConsumerSettings& settings) { return SaveConsumerSettings(settings); },
+            [this] { return OpenUserDataFolder(); },
+            [this](const std::filesystem::path& directory) { return ExportUserData(directory); },
+            [this] { return ClearConversationHistory(); },
+            [this] { return ClearLongTermMemory(); },
+            [this] { return ResetUserData(); }};
+        const bool busy = conversationCoordinator_.IsSending()
+            || (proactiveCompanionAvailable_ && proactiveCompanionService_.IsGenerationInFlight());
+        return controlCenterManagement_.Handle(method, parameters, runtimeConfig_,
+            appDataLayout_, canSave, busy, callbacks);
+    }
+
+    const auto* pageValue = parameters.FindMember("page");
+    if (!pageValue || pageValue->type != MemoryJson::ValueType::String)
+        throw std::invalid_argument("Tuning page is required.");
+    const std::string& page = pageValue->stringValue;
+    if (page != "ai" && page != "voice" && page != "character")
+        throw std::invalid_argument("Unsupported tuning page.");
+    const auto updateContext = [this, &page, &method, &parameters]
+    {
+        controlCenterTuningContext_.optionField.clear();
+        controlCenterTuningContext_.optionOffset = 0;
+        if (method == "tuning.get")
+        {
+            const auto* field = parameters.FindMember("optionField");
+            const auto* offset = parameters.FindMember("optionOffset");
+            if (field || offset)
+            {
+                if (!field || field->type != MemoryJson::ValueType::String || field->stringValue.size() > 128
+                    || !offset || offset->type != MemoryJson::ValueType::Integer
+                    || offset->integerValue < 0 || offset->integerValue > 1000000)
+                    throw std::invalid_argument("选项分页参数不正确。");
+                controlCenterTuningContext_.optionField = field->stringValue;
+                controlCenterTuningContext_.optionOffset = static_cast<std::size_t>(offset->integerValue);
+            }
+        }
+        controlCenterTuningContext_.installRoot = applicationPaths_.installRoot;
+        controlCenterTuningContext_.hasDeepSeekKey = DialogueCredentialStore::HasDeepSeekApiKey();
+        controlCenterTuningContext_.playbackCapabilities = ttsCoordinator_.GetPlaybackCapabilities();
+        controlCenterTuningContext_.modelError = page == "ai" ? ollamaModelError_ : ttsModelError_;
+        controlCenterTuningContext_.modelsLoading = page == "ai" ? ollamaModelsLoading_ : ttsModelsLoading_;
+    };
+    updateContext();
+    bool resetDrafts = false;
+
+    const auto applyValues = [this, &page, &parameters]
+    {
+        const auto* values = parameters.FindMember("values");
+        if (!values) return;
+        AIFriendsRuntimeConfig candidate = runtimeConfig_;
+        ControlCenterTuning::ApplyValues(page, *values, candidate, controlCenterTuningContext_);
+        ApplyControlCenterTuning(page, candidate);
+    };
+    if (method == "tuning.preview")
+    {
+        applyValues();
+    }
+    else if (method == "tuning.save")
+    {
+        if (!canSave) throw std::runtime_error("当前设置受到恢复保护，暂时无法保存。");
+        applyValues();
+        const auto* values = parameters.FindMember("values");
+        const auto* key = values ? values->FindMember("dialogue.deepSeek.apiKey") : nullptr;
+        DeepSeekCredentialBackup credentialBackup;
+        bool credentialChanged = false;
+        if (key)
+        {
+            if (key->type != MemoryJson::ValueType::String)
+                throw std::invalid_argument("API key must be a string.");
+            if (!key->stringValue.empty())
+            {
+                if (!credentialBackup.Capture())
+                    throw std::runtime_error("暂时无法备份现有密钥，本次更改尚未保存。");
+                std::wstring secret = MemoryJson::Utf8ToWide(key->stringValue);
+                const bool saved = DialogueCredentialStore::WriteDeepSeekApiKey(secret);
+                SecureZeroMemory(secret.data(), secret.size() * sizeof(wchar_t));
+                if (!saved) throw std::runtime_error("Windows 凭据管理器未能保存密钥。");
+                credentialChanged = true;
+            }
+        }
+        if (!SaveCharacterTuning())
+        {
+            if (credentialChanged && !credentialBackup.Restore())
+                throw std::runtime_error("参数保存失败，密钥已更新但未能回退。请重试保存；当前预览仍然有效。");
+            throw std::runtime_error("参数保存失败，密钥保持原值。当前预览仍然有效，请重试保存。");
+        }
+    }
+    else if (method == "tuning.reload")
+    {
+        ReloadCharacterTuning();
+        resetDrafts = true;
+    }
+    else if (method == "tuning.defaults")
+    {
+        ResetCharacterTuning();
+        resetDrafts = true;
+    }
+    else if (method == "tuning.models")
+    {
+        applyValues();
+        if (!modelDiscoveryAvailable_) throw std::runtime_error("本机模型发现服务暂时不可用。");
+        if (page == "ai") RefreshOllamaModels();
+        else if (page == "voice") RefreshTtsModels();
+    }
+    else if (method == "tuning.action")
+    {
+        const auto* actionValue = parameters.FindMember("action");
+        if (!actionValue || actionValue->type != MemoryJson::ValueType::String)
+            throw std::invalid_argument("Tuning action is required.");
+        const std::string& action = actionValue->stringValue;
+        if (page == "ai" && action == "clearDeepSeekKey")
+        {
+            applyValues();
+            if (!DialogueCredentialStore::DeleteDeepSeekApiKey())
+                throw std::runtime_error("Windows 凭据管理器未能清除密钥。");
+            resetDrafts = true;
+        }
+        else if (page == "voice" && action == "restoreBaseline")
+        {
+            applyValues();
+            auto voice = runtimeConfig_.voice;
+            ControlCenterTuning::RestoreVoiceBaseline(voice);
+            HandleVoiceChanged(voice);
+            resetDrafts = true;
+        }
+        else if (page == "voice" && (action == "applyModel" || action == "previewVoice"))
+        {
+            applyValues();
+            if (action == "applyModel")
+            {
+                if (!ApplyVoiceModel())
+                    throw std::runtime_error(MemoryJson::WideToUtf8(controlCenterTuningContext_.voiceDiagnostic));
+            }
+            else
+            {
+                ttsCoordinator_.Interrupt();
+                ttsCoordinator_.Speak(L"晚上好呀，今天过得怎么样？");
+            }
+        }
+        else if (page == "character")
+        {
+            applyValues();
+            if (action == "resume") ResumeRuntimeExpression();
+            else if (action == "idle") HandlePreviewExpression(CharacterExpression::Idle);
+            else if (action == "thinking") HandlePreviewExpression(CharacterExpression::Thinking);
+            else if (action == "smile") HandlePreviewExpression(CharacterExpression::Smile);
+            else if (action == "happy") HandlePreviewExpression(CharacterExpression::Happy);
+            else if (action == "shy") HandlePreviewExpression(CharacterExpression::Shy);
+            else if (action == "surprised") HandlePreviewExpression(CharacterExpression::Surprised);
+            else throw std::invalid_argument("Unsupported character action.");
+        }
+        else throw std::invalid_argument("Unsupported tuning action.");
+    }
+    else if (method != "tuning.get")
+    {
+        throw std::invalid_argument("Unsupported tuning method.");
+    }
+    updateContext();
+    std::string result = ControlCenterTuning::Serialize(page, runtimeConfig_, controlCenterTuningContext_);
+    result.pop_back();
+    result += runtimeConfigWritesAllowed_
+        && runtimeConfig_.schemaVersion == AIFriendsRuntimeConfig::CurrentSchemaVersion
+        ? ",\"canSave\":true" : ",\"canSave\":false";
+    if (resetDrafts) result += ",\"resetDrafts\":true";
+    if (method == "tuning.reload" || method == "tuning.defaults")
+        result += ",\"resetScope\":\"all\"";
+    return result + '}';
+}
+
+void CharacterApplication::ApplyControlCenterTuning(
+    std::string_view page, const AIFriendsRuntimeConfig& config) noexcept
+{
+    if (page == "ai")
+    {
+        const auto& before = runtimeConfig_.dialogue;
+        const auto& after = config.dialogue;
+        if (before.provider != after.provider || before.ollama.endpoint != after.ollama.endpoint
+            || before.ollama.model != after.ollama.model || before.deepSeek.model != after.deepSeek.model)
+            HandleDialogueChanged(after);
+        HandleProactiveChanged(config.proactive);
+        HandleReminderChanged(config.reminder);
+    }
+    else if (page == "voice")
+    {
+        HandleVoiceChanged(config.voice);
+    }
+    else if (page == "character")
+    {
+        HandleTuningPlacementChanged(config.character.placement);
+        if (runtimeConfig_.desktop.targetMonitorDevice != config.desktop.targetMonitorDevice)
+            HandleDesktopChanged(config.desktop);
+        HandleMotionChanged(config.motion);
+        HandleLifeChanged(config.life);
+        HandleRoamChanged(config.roam);
+    }
+}
+
+LRESULT CALLBACK CharacterApplication::ControlCenterSubclassProcedure(
+    HWND window, UINT message, WPARAM wParam, LPARAM lParam,
+    UINT_PTR subclassId, DWORD_PTR referenceData)
+{
+    if (message == ControlCenterCollectMessage)
+    {
+        auto* self = reinterpret_cast<CharacterApplication*>(referenceData);
+        self->controlCenterIpcServer_.ProcessPendingCollection({
+            self->applicationPaths_, self->appDataLayout_, self->runtimeConfig_,
+            self->runtimeConfigRecoveryResult_,
+            self->startupRecoveryManager_ ? &*self->startupRecoveryManager_ : nullptr,
+            self->characterDefinition_, self->presentationController_, self->sceneRenderer_,
+            self->conversationCoordinator_, self->ttsCoordinator_,
+            self->presentationController_.IsEntered() && self->rendererInitialized_
+                && self->renderer_.IsPresentationReady() && IsWindow(window) != FALSE});
+        return 0;
+    }
+    if (message == WM_NCDESTROY)
+    {
+        RemoveWindowSubclass(window, ControlCenterSubclassProcedure, subclassId);
+    }
+    return DefSubclassProc(window, message, wParam, lParam);
 }
 
 void CharacterApplication::RegisterGlobalHotKeys() noexcept
@@ -1722,7 +1737,6 @@ void CharacterApplication::RegisterGlobalHotKeys() noexcept
             error);
     }
 
-    if (tuningWindowAvailable_)
     {
         SetLastError(ERROR_SUCCESS);
         tuningToggleHotKeyRegistered_ = RegisterHotKey(
@@ -1825,10 +1839,9 @@ void CharacterApplication::HandleGlobalHotKey(int hotKeyId) noexcept
     }
 
     if (hotKeyId == TuningToggleHotKeyId
-        && tuningWindowAvailable_
         && tuningToggleHotKeyRegistered_)
     {
-        tuningWindow_.Toggle();
+        OpenControlCenter(L"general");
         return;
     }
 
@@ -1862,16 +1875,10 @@ void CharacterApplication::HandleTrayIconCommand(
         ShowChatComposerForInteraction();
         break;
     case TrayIconCommand::Settings:
-        if (consumerSettingsWindowAvailable_)
-        {
-            consumerSettingsWindow_.Show();
-        }
+        OpenControlCenter(L"general");
         break;
     case TrayIconCommand::OnlineApiUsage:
-        if (onlineApiUsageWindowAvailable_)
-        {
-            onlineApiUsageWindow_.Show();
-        }
+        OpenControlCenter(L"usage");
         break;
     case TrayIconCommand::Floating:
         ShowFloatingPresentation();
@@ -2245,14 +2252,6 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
         HandleDialogueChanged(candidate.dialogue);
         HandleProactiveChanged(candidate.proactive);
         HandleVoiceChanged(candidate.voice);
-        if (tuningWindowAvailable_)
-        {
-            tuningWindow_.SetConfig(runtimeConfig_);
-        }
-        if (consumerSettingsWindowAvailable_)
-        {
-            consumerSettingsWindow_.Refresh();
-        }
         return FirstRunCompletionResult::Success;
     }
     catch (...)
@@ -2515,10 +2514,6 @@ void CharacterApplication::HandleDialogueChanged(
         runtimeConfig_.Validate();
         conversationCoordinator_.SetRequestOptions(
             CreateChatRequestOptions(runtimeConfig_.dialogue));
-        if (onlineApiUsageWindowAvailable_)
-        {
-            onlineApiUsageWindow_.SetDialogue(runtimeConfig_.dialogue);
-        }
         if (runtimeConfig_.dialogue.provider == ChatProvider::Ollama)
         {
             RefreshOllamaModels();
@@ -2905,8 +2900,7 @@ bool CharacterApplication::IsProactiveEligible(
         || conversationCoordinator_.IsSending()
         || (isReturnTrigger
             && (replyBubbleWindow_.IsVisible()
-                || (tuningWindowAvailable_
-                    && tuningWindow_.IsVisible())))
+                || ControlCenterLauncher::IsVisible()))
         || (includeAttemptBackoff
             && proactiveCompanionService_.IsGenerationInFlight()))
     {
@@ -2984,6 +2978,8 @@ void CharacterApplication::RefreshOllamaModels() noexcept
         return;
     }
     localAiAvailable_.reset();
+    ollamaModelsLoading_ = true;
+    ollamaModelError_.clear();
     const std::wstring expectedModel = runtimeConfig_.dialogue.ollama.model;
     modelDiscovery_.RefreshOllama(
         runtimeConfig_.dialogue.ollama.endpoint,
@@ -2995,10 +2991,9 @@ void CharacterApplication::RefreshOllamaModels() noexcept
                 && std::find(
                     models.begin(), models.end(), expectedModel)
                     != models.end();
-            if (tuningWindowAvailable_)
-            {
-                tuningWindow_.SetOllamaModels(models, error);
-            }
+            controlCenterTuningContext_.ollamaModels = std::move(models);
+            ollamaModelError_ = std::move(error);
+            ollamaModelsLoading_ = false;
         });
 }
 
@@ -3008,20 +3003,21 @@ void CharacterApplication::RefreshTtsModels() noexcept
     {
         return;
     }
+    ttsModelsLoading_ = true;
+    ttsModelError_.clear();
     modelDiscovery_.RefreshTts(
         ResolveInstallRelativePath(
             applicationPaths_.installRoot,
             runtimeConfig_.voice.modelsRoot),
         [this](std::vector<SupportedTtsModel> models, std::wstring error)
         {
-            if (tuningWindowAvailable_)
-            {
-                tuningWindow_.SetTtsModels(models, error);
-            }
+            controlCenterTuningContext_.ttsModels = std::move(models);
+            ttsModelError_ = std::move(error);
+            ttsModelsLoading_ = false;
         });
 }
 
-void CharacterApplication::ApplyVoiceModel() noexcept
+bool CharacterApplication::ApplyVoiceModel() noexcept
 {
     try
     {
@@ -3029,9 +3025,8 @@ void CharacterApplication::ApplyVoiceModel() noexcept
         const TtsWorkerStartOptions options = CreateTtsStartOptions(voice);
         if (!TtsModelRegistry::IsSupported(options.modelDir))
         {
-            tuningWindow_.SetTtsValidationError(
-                L"所选模型不在支持列表中。");
-            return;
+            controlCenterTuningContext_.voiceDiagnostic = L"所选模型不在支持列表中。";
+            return false;
         }
         const TtsModelKind modelKind =
             TtsModelRegistry::GetModelKind(options.modelDir);
@@ -3042,22 +3037,22 @@ void CharacterApplication::ApplyVoiceModel() noexcept
                 && !std::filesystem::is_regular_file(
                     options.voiceWav)))
         {
-            tuningWindow_.SetTtsValidationError(
-                isBaseVoiceClone
+            controlCenterTuningContext_.voiceDiagnostic = isBaseVoiceClone
                     ? L"基准目录或音色参考 WAV 文件不存在。"
-                    : L"基准目录不存在。");
-            return;
+                    : L"基准目录不存在。";
+            return false;
         }
         if (!ttsCoordinator_.ApplyVoiceModel(options))
         {
-            tuningWindow_.SetTtsValidationError(
-                L"语音模型切换正在进行，或参数无效。");
+            controlCenterTuningContext_.voiceDiagnostic = L"语音模型切换正在进行，或参数无效。";
+            return false;
         }
+        return true;
     }
     catch (...)
     {
-        tuningWindow_.SetTtsValidationError(
-            L"语音模型校验失败。");
+        controlCenterTuningContext_.voiceDiagnostic = L"语音模型校验失败。";
+        return false;
     }
 }
 
@@ -3182,6 +3177,10 @@ CharacterApplication::ResetUserData() noexcept
         return std::nullopt;
     }
 
+    // The response is delivered before quitting. Position/presentation messages
+    // in that short interval must not recreate the configuration just removed.
+    runtimeConfigWritesAllowed_ = false;
+    autoStartupReconciliationAllowed_ = false;
     ++interactionEpoch_;
     proactiveCompanionService_.SetCompletionCallback({});
     proactiveCompanionService_.Shutdown();
@@ -3293,10 +3292,6 @@ bool CharacterApplication::SaveConsumerSettings(
         HandleDialogueChanged(candidate.dialogue);
         HandleProactiveChanged(candidate.proactive);
         HandleVoiceChanged(candidate.voice);
-        if (tuningWindowAvailable_)
-        {
-            tuningWindow_.SetConfig(runtimeConfig_);
-        }
         return true;
     }
     catch (...)
@@ -3309,15 +3304,7 @@ bool CharacterApplication::SaveConsumerSettings(
 
 bool CharacterApplication::SaveCharacterTuning() noexcept
 {
-    const bool saved = SaveRuntimeConfig(runtimeConfig_);
-    if (saved)
-    {
-        if (consumerSettingsWindowAvailable_)
-        {
-            consumerSettingsWindow_.Refresh();
-        }
-    }
-    return saved;
+    return SaveRuntimeConfig(runtimeConfig_);
 }
 
 void CharacterApplication::ReloadCharacterTuning() noexcept
@@ -3351,10 +3338,6 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
     {
         DesktopPresentationDebugLog::Write(
             L"Runtime tuning reload could not apply the Floating z-order.");
-    }
-    if (tuningWindowAvailable_)
-    {
-        tuningWindow_.SetConfig(runtimeConfig_);
     }
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
@@ -3393,10 +3376,6 @@ void CharacterApplication::ResetCharacterTuning() noexcept
     HandleProactiveChanged(defaultProactive);
     presentationController_.SetDesktopTargetMonitorDevice(
         runtimeConfig_.desktop.targetMonitorDevice);
-    if (tuningWindowAvailable_)
-    {
-        tuningWindow_.SetConfig(runtimeConfig_);
-    }
     HandleDialogueChanged(runtimeConfig_.dialogue);
     HandleVoiceChanged(runtimeConfig_.voice);
     RefreshTtsModels();

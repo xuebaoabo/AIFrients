@@ -25,6 +25,10 @@ public:
     void SetMemoryPath(std::filesystem::path path);
     void SetRequestOptions(ChatRequestOptions options);
     void Start() noexcept;
+    [[nodiscard]] StoreLoadStatus GetLastLoadStatus() const noexcept
+    {
+        return store_.GetLastLoadStatus();
+    }
     void Shutdown() noexcept;
     [[nodiscard]] bool Clear() noexcept;
     void EnqueueExtraction(

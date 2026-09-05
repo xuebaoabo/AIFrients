@@ -58,6 +58,7 @@ endfunction()
 
 add_subdirectory(shared/installer)
 add_subdirectory(apps/character-host)
+add_subdirectory(apps/control-center)
 add_subdirectory(apps/native-installer)
 add_subdirectory(apps/native-uninstaller)
 add_subdirectory(apps/native-packager)

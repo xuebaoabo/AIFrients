@@ -1,0 +1,39 @@
+#pragma once
+
+#include "memory/MemoryJson.h"
+#include "tts/TtsCoordinator.h"
+#include "tts/TtsModelRegistry.h"
+#include "tuning/RuntimeTuningConfig.h"
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+struct ControlCenterTuningContext final
+{
+    std::filesystem::path installRoot;
+    std::vector<std::wstring> ollamaModels;
+    std::vector<SupportedTtsModel> ttsModels;
+    std::wstring modelError;
+    bool modelsLoading = false;
+    std::string optionField;
+    std::size_t optionOffset = 0;
+    bool hasDeepSeekKey = false;
+    TtsRuntimeStatus voiceStatus = TtsRuntimeStatus::NotStarted;
+    std::filesystem::path effectiveVoiceModel;
+    std::wstring voiceDiagnostic;
+    PcmPlayer::Capabilities playbackCapabilities;
+};
+
+// Native presentation metadata is deliberately separate from the persisted
+// runtime schema. Both rendering and edit validation use the same field table.
+namespace ControlCenterTuning
+{
+[[nodiscard]] std::string Serialize(
+    std::string_view page, const AIFriendsRuntimeConfig& config,
+    const ControlCenterTuningContext& context);
+void ApplyValues(
+    std::string_view page, const MemoryJson::Value& values,
+    AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context);
+void RestoreVoiceBaseline(VoiceRuntimeConfig& voice) noexcept;
+}

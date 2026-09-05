@@ -9,17 +9,16 @@
 #include "character/CharacterRoamController.h"
 #include "character/CharacterRuntime.h"
 #include "chat/ConversationCoordinator.h"
+#include "controlcenter/ControlCenterIpcServer.h"
+#include "controlcenter/ControlCenterManagement.h"
+#include "controlcenter/ControlCenterTuning.h"
 #include "data/UserDataManager.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/CharacterWindow.h"
-#include "platform/windows/CharacterTuningWindow.h"
-#include "platform/windows/ConsumerSettingsWindow.h"
-#include "platform/windows/DataManagementWindow.h"
 #include "platform/windows/FirstRunWindow.h"
 #include "platform/windows/ReplyBubbleWindow.h"
 #include "platform/windows/TrayIcon.h"
-#include "platform/windows/OnlineApiUsageWindow.h"
 #include "presentation/PresentationController.h"
 #include "proactive/ProactiveCompanionService.h"
 #include "proactive/ProactiveCompanionStateStore.h"
@@ -47,6 +46,17 @@ public:
     int Run(HINSTANCE instance, int showCommand);
 
 private:
+    static LRESULT CALLBACK ControlCenterSubclassProcedure(
+        HWND window, UINT message, WPARAM wParam, LPARAM lParam,
+        UINT_PTR subclassId, DWORD_PTR referenceData);
+    void StartControlCenterIpc() noexcept;
+    void StopControlCenterIpc() noexcept;
+    void OpenControlCenter(std::wstring_view page) noexcept;
+    [[nodiscard]] std::string HandleControlCenterCommand(
+        std::string_view method, const MemoryJson::Value& parameters);
+    void ApplyControlCenterTuning(
+        std::string_view page, const AIFriendsRuntimeConfig& config) noexcept;
+
     struct ReturnProactiveOpportunity final
     {
         RecentReturnSnapshot returnEvent;
@@ -120,7 +130,7 @@ private:
     void ResetProactiveDailyStateIfNeeded() noexcept;
     void RefreshOllamaModels() noexcept;
     void RefreshTtsModels() noexcept;
-    void ApplyVoiceModel() noexcept;
+    [[nodiscard]] bool ApplyVoiceModel() noexcept;
     void ResumeRuntimeExpression() noexcept;
     [[nodiscard]] bool SaveConsumerSettings(
         const ConsumerSettings& settings) noexcept;
@@ -203,11 +213,12 @@ private:
     TrayIcon trayIcon_;
     ChatWindow chatWindow_;
     ReplyBubbleWindow replyBubbleWindow_;
-    ConsumerSettingsWindow consumerSettingsWindow_;
-    DataManagementWindow dataManagementWindow_;
+    ControlCenterIpcServer controlCenterIpcServer_;
+    ControlCenterManagement controlCenterManagement_;
+    ControlCenterTuningContext controlCenterTuningContext_;
+    std::wstring ollamaModelError_;
+    std::wstring ttsModelError_;
     FirstRunWindow firstRunWindow_;
-    CharacterTuningWindow tuningWindow_;
-    OnlineApiUsageWindow onlineApiUsageWindow_;
     CharacterRenderer renderer_;
     SceneRenderer sceneRenderer_;
     ConversationCoordinator conversationCoordinator_;
@@ -229,10 +240,8 @@ private:
     std::uint64_t lastHandledReturnEventId_ = 0;
     std::uint64_t interactionEpoch_ = 1;
     bool rendererInitialized_ = false;
-    bool tuningWindowAvailable_ = false;
-    bool consumerSettingsWindowAvailable_ = false;
-    bool dataManagementWindowAvailable_ = false;
-    bool onlineApiUsageWindowAvailable_ = false;
+    bool ollamaModelsLoading_ = false;
+    bool ttsModelsLoading_ = false;
     bool modelDiscoveryAvailable_ = false;
     bool proactiveCompanionAvailable_ = false;
     bool trayIconAvailable_ = false;

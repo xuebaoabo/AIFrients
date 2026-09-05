@@ -1,0 +1,110 @@
+<UserControl x:Class="AIFriendsControlCenter.UsagePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AIFriendsControlCenter" Loaded="OnLoaded" Unloaded="OnUnloaded">
+    <UserControl.Resources>
+        <DataTemplate x:Key="UsageMetricTemplate">
+            <Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Style="{StaticResource CaptionTextStyle}" Margin="0,0,14,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" MaxWidth="220" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <TextBlock Text="用量与费用" Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="每一次陪伴，用量与费用都清楚。" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,24" />
+            <Border Style="{StaticResource FeedbackCardStyle}" Margin="0,0,0,16" Visibility="{Binding HasError, Converter={StaticResource BooleanVisibilityConverter}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+            </Border>
+            <DockPanel Margin="0,0,0,18">
+                <Button Content="刷新" DockPanel.Dock="Right" Click="OnRefresh" IsEnabled="{Binding CanRefresh}" Style="{StaticResource SecondaryButtonStyle}" />
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource CaptionTextStyle}"><Run Text="{Binding Provider, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Model, Mode=OneWay}" /></TextBlock>
+                    <TextBlock Text="{Binding OnlineStatus}" Style="{StaticResource CaptionTextStyle}" />
+                </StackPanel>
+            </DockPanel>
+            <local:AdaptiveColumns Columns="3" MinimumColumnWidth="190" Margin="0,0,0,20">
+                <Border Style="{StaticResource CardStyle}"><StackPanel>
+                    <TextBlock Text="今日估算费用" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding TodayEstimate}" FontSize="25" FontWeight="SemiBold" Margin="0,12,0,6" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding TodayCaption}" Style="{StaticResource CaptionTextStyle}" />
+                </StackPanel></Border>
+                <Border Style="{StaticResource CardStyle}"><StackPanel>
+                    <TextBlock Text="本月估算费用" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding MonthEstimate}" FontSize="25" FontWeight="SemiBold" Margin="0,12,0,6" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding MonthCaption}" Style="{StaticResource CaptionTextStyle}" />
+                </StackPanel></Border>
+                <Border Style="{StaticResource CardStyle}"><StackPanel>
+                    <TextBlock Text="账户余额" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding BalanceAmount}" FontSize="25" FontWeight="SemiBold" Margin="0,12,0,6" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding BalanceStatus}" Style="{StaticResource CaptionTextStyle}" />
+                    <Button Content="刷新余额" Click="OnRefreshBalance" IsEnabled="{Binding CanRefreshBalance}" Style="{StaticResource LinkButtonStyle}" FontSize="12" />
+                </StackPanel></Border>
+            </local:AdaptiveColumns>
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="本月调用来源" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,16" />
+                    <ItemsControl ItemsSource="{Binding Sources}"><ItemsControl.ItemTemplate><DataTemplate>
+                        <Grid Margin="0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="100" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Label}" FontSize="12" />
+                            <ProgressBar Grid.Column="1" Value="{Binding CallCount}" Maximum="{Binding DataContext.SourceMaximum, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource DiagnosticProgressBarStyle}" VerticalAlignment="Center" Height="7" />
+                            <TextBlock Grid.Column="2" Text="{Binding CallCount, StringFormat={}{0:N0} 次}" TextAlignment="Right" FontSize="12" />
+                        </Grid>
+                    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="最近调用" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock Text="展开单条记录，查看模型、缓存与计费详情。" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,16" />
+                    <Grid Margin="24,0,0,10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.7*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="时间" Style="{StaticResource CaptionTextStyle}" /><TextBlock Grid.Column="1" Text="来源" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Grid.Column="2" Text="Tokens" Style="{StaticResource CaptionTextStyle}" /><TextBlock Grid.Column="3" Text="耗时" Style="{StaticResource CaptionTextStyle}" /><TextBlock Grid.Column="4" Text="状态" Style="{StaticResource CaptionTextStyle}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding RecentCalls}"><ItemsControl.ItemTemplate><DataTemplate>
+                        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+                            <Expander Style="{StaticResource SectionExpanderStyle}" AutomationProperties.Name="{Binding TimeText}">
+                                <Expander.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.7*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding TimeText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding SourceLabel}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding TotalText}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding LatencyText}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Border Grid.Column="4" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding Severity}" HorizontalAlignment="Left"><TextBlock Text="{Binding Status}" Style="{StaticResource StatusBadgeTextStyle}" /></Border>
+                                    </Grid>
+                                </Expander.Header>
+                                <Border Background="{DynamicResource CanvasBrush}" CornerRadius="8" Padding="16" Margin="24,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock TextWrapping="Wrap"><Run Text="模型： " /><Run Text="{Binding Provider, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Model, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,8"><Run Text="输入 " /><Run Text="{Binding PromptText, Mode=OneWay}" /><Run Text=" · 输出 " /><Run Text="{Binding CompletionText, Mode=OneWay}" /><Run Text=" · 缓存 " /><Run Text="{Binding CacheText, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock TextWrapping="Wrap"><Run Text="估算费用： " /><Run Text="{Binding EstimateText, Mode=OneWay}" /><Run Text=" · 计价方案： " /><Run Text="{Binding PricingProfileId, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,8,0,0"><Run Text="HTTP： " /><Run Text="{Binding HttpStatus, Mode=OneWay}" /><Run Text=" · 错误类别： " /><Run Text="{Binding ErrorCategory, Mode=OneWay}" /></TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </Expander>
+                        </Border>
+                    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="上一页" Click="OnPrevious" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="{Binding CanPrevious}" Margin="0,0,8,8" />
+                        <Button Content="下一页" Click="OnNext" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="{Binding CanNext}" Margin="0,0,16,8" />
+                        <TextBlock Text="{Binding PageText}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                    </WrapPanel>
+                    <Expander Header="查看完整统计与余额详情" Style="{StaticResource SectionExpanderStyle}">
+                        <StackPanel>
+                            <local:AdaptiveColumns MinimumColumnWidth="280" Margin="0,12">
+                                <StackPanel><TextBlock Text="今日" FontWeight="SemiBold" Margin="0,0,0,8" /><ItemsControl ItemsSource="{Binding Today}" ItemTemplate="{StaticResource UsageMetricTemplate}" /></StackPanel>
+                                <StackPanel><TextBlock Text="本月" FontWeight="SemiBold" Margin="0,0,0,8" /><ItemsControl ItemsSource="{Binding Month}" ItemTemplate="{StaticResource UsageMetricTemplate}" /></StackPanel>
+                            </local:AdaptiveColumns>
+                            <TextBlock Text="{Binding BalanceDetail}" Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="ⓘ  费用来自本地调用记录估算，不等同于服务商账单。余额仅在手动刷新时查询。" Style="{StaticResource CaptionTextStyle}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

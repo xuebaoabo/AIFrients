@@ -10,6 +10,14 @@
 
 struct DialogueRuntimeConfig;
 
+enum class LocalEndpointStatus
+{
+    Reachable,
+    Unreachable,
+    Unsupported,
+    Invalid,
+};
+
 enum class ChatMessageRole
 {
     User,
@@ -79,6 +87,9 @@ public:
     [[nodiscard]] ChatRequestOptions GetRequestOptions() const;
     [[nodiscard]] static std::vector<std::wstring> DiscoverModels(
         const std::wstring& endpointUrl);
+    // Headers only, loopback only, no credentials, inference or usage recording.
+    [[nodiscard]] static LocalEndpointStatus ProbeLocalEndpoint(
+        const std::wstring& endpointUrl) noexcept;
 
 private:
     [[nodiscard]] ChatResponse SendRequestBody(

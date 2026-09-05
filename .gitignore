@@ -2,6 +2,10 @@
 build/
 out/
 
+# .NET intermediate output (including direct IDE builds)
+apps/control-center/bin/
+apps/control-center/obj/
+
 # Visual Studio
 .vs/
 *.user

@@ -49,7 +49,7 @@ void LogRegistryFailure(std::wstring_view operation, LSTATUS error) noexcept
         + L" failed; Win32 error=" + std::to_wstring(error) + L".");
 }
 
-bool ReadRunCommand(std::optional<std::wstring>& command) noexcept
+bool ReadRunCommand(std::optional<std::wstring>& command, bool logFailures = true)
 {
     command.reset();
     HKEY rawKey = nullptr;
@@ -66,7 +66,7 @@ bool ReadRunCommand(std::optional<std::wstring>& command) noexcept
     }
     if (openResult != ERROR_SUCCESS)
     {
-        LogRegistryFailure(L"registry open", openResult);
+        if (logFailures) LogRegistryFailure(L"registry open", openResult);
         return false;
     }
     RegistryKey key(rawKey);
@@ -86,7 +86,7 @@ bool ReadRunCommand(std::optional<std::wstring>& command) noexcept
     }
     if (queryResult != ERROR_SUCCESS)
     {
-        LogRegistryFailure(L"registry query", queryResult);
+        if (logFailures) LogRegistryFailure(L"registry query", queryResult);
         return false;
     }
     if (type != REG_SZ || byteCount % sizeof(wchar_t) != 0)
@@ -107,7 +107,7 @@ bool ReadRunCommand(std::optional<std::wstring>& command) noexcept
         &byteCount);
     if (queryResult != ERROR_SUCCESS)
     {
-        LogRegistryFailure(L"registry value read", queryResult);
+        if (logFailures) LogRegistryFailure(L"registry value read", queryResult);
         return false;
     }
     command = std::wstring(buffer.data());
@@ -185,11 +185,26 @@ bool RemoveRunCommand() noexcept
 AutoStartupSystemOperations CreateRegistryOperations()
 {
     return {
-        ReadRunCommand,
+        [](std::optional<std::wstring>& command) { return ReadRunCommand(command); },
         WriteRunCommand,
         RemoveRunCommand,
     };
 }
+}
+
+AutoStartupStatus AutoStartup::ReadStatus(
+    const std::filesystem::path& executablePath) noexcept
+{
+    try
+    {
+        std::optional<std::wstring> command;
+        if (!ReadRunCommand(command, false)) return {};
+        return {true, command.has_value(), command == BuildCommandLine(executablePath)};
+    }
+    catch (...)
+    {
+        return {};
+    }
 }
 
 std::wstring AutoStartup::BuildCommandLine(

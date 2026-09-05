@@ -17,8 +17,19 @@ add_executable(AIFriendsCharacterHost WIN32
     src/chat/ConversationHistoryStore.h
     src/chat/ConversationCoordinator.cpp
     src/chat/ConversationCoordinator.h
+    src/controlcenter/ControlCenterIpcServer.cpp
+    src/controlcenter/ControlCenterIpcServer.h
+    src/controlcenter/ControlCenterLauncher.cpp
+    src/controlcenter/ControlCenterLauncher.h
+    src/controlcenter/ControlCenterManagement.cpp
+    src/controlcenter/ControlCenterManagement.h
+    src/controlcenter/ControlCenterTuning.cpp
+    src/controlcenter/ControlCenterTuning.h
     src/data/UserDataManager.cpp
     src/data/UserDataManager.h
+    src/data/StoreLoadStatus.h
+    src/diagnostics/RuntimeDiagnosticsService.cpp
+    src/diagnostics/RuntimeDiagnosticsService.h
     src/context/PresenceTracker.cpp
     src/context/PresenceTracker.h
     src/character/AssistantExpressionInference.cpp
@@ -58,23 +69,11 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/ChatWindow.cpp
     src/platform/windows/ChatWindow.h
     src/platform/windows/CompanionUiPalette.h
-    src/platform/windows/CharacterTuningWindow.cpp
-    src/platform/windows/CharacterTuningWindow.h
     src/platform/windows/AutoStartup.cpp
     src/platform/windows/AutoStartup.h
-    src/platform/windows/ConsumerSettingsWindow.cpp
-    src/platform/windows/ConsumerSettingsWindow.h
-    src/platform/windows/DataManagementWindow.cpp
-    src/platform/windows/DataManagementWindow.h
     src/platform/windows/FirstRunWindow.cpp
     src/platform/windows/FirstRunWindow.h
-    src/platform/windows/CharacterTuningPage.cpp
-    src/platform/windows/CharacterTuningPage.h
-    src/platform/windows/DialogueTuningPage.cpp
-    src/platform/windows/DialogueTuningPage.h
     src/platform/windows/RuntimeUiTheme.h
-    src/platform/windows/TtsTuningPage.cpp
-    src/platform/windows/TtsTuningPage.h
     src/platform/windows/ApplicationPaths.cpp
     src/platform/windows/ApplicationPaths.h
     src/platform/windows/DesktopPresentationDebugLog.cpp
@@ -83,8 +82,6 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/DisplayMonitorInfo.h
     src/platform/windows/LocalAppDataPaths.cpp
     src/platform/windows/LocalAppDataPaths.h
-    src/platform/windows/OnlineApiUsageWindow.cpp
-    src/platform/windows/OnlineApiUsageWindow.h
     src/platform/windows/ReplyBubbleWindow.cpp
     src/platform/windows/ReplyBubbleWindow.h
     src/platform/windows/DesktopShellAdapter.cpp

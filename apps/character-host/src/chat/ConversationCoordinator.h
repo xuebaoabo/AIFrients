@@ -49,6 +49,19 @@ public:
     [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
     void ProcessPendingCompletion() noexcept;
     [[nodiscard]] bool IsSending() const noexcept;
+    [[nodiscard]] StoreLoadStatus GetHistoryLoadStatus() const noexcept
+    {
+        return historyStore_.GetLastLoadStatus();
+    }
+    [[nodiscard]] StoreLoadStatus GetMemoryLoadStatus() const noexcept
+    {
+        return longTermMemoryService_.GetLastLoadStatus();
+    }
+    [[nodiscard]] StoreLoadStatus GetReminderLoadStatus() const
+    {
+        return reminderService_ ? reminderService_->GetLastLoadStatus()
+                                : StoreLoadStatus::NotLoaded;
+    }
     [[nodiscard]] std::vector<ChatMessage> GetRecentHistory(
         std::size_t maximumMessages) const;
     [[nodiscard]] std::vector<LongTermMemoryItem> GetLongTermMemorySnapshot() const noexcept;

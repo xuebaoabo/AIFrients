@@ -889,6 +889,7 @@ void ReminderService::SetStorePath(std::filesystem::path path)
     const std::scoped_lock mutationLock(mutationMutex_);
     const std::scoped_lock remindersLock(remindersMutex_);
     storePath_ = std::move(path);
+    lastLoadStatus_ = StoreLoadStatus::NotLoaded;
     DesktopPresentationDebugLog::Write(
         std::wstring(L"Reminder store path: ") + storePath_.wstring());
 }
@@ -898,13 +899,15 @@ void ReminderService::Load() noexcept
     try
     {
         const std::scoped_lock mutationLock(mutationMutex_);
-        const std::vector<ReminderItem> loaded = ReminderStore::Load(storePath_);
+        StoreLoadStatus loadStatus;
+        const std::vector<ReminderItem> loaded = ReminderStore::Load(storePath_, loadStatus);
         std::uint64_t maximumId = 0;
         for (const ReminderItem& item : loaded)
         {
             maximumId = std::max(maximumId, item.id);
         }
         const std::scoped_lock remindersLock(remindersMutex_);
+        lastLoadStatus_ = loadStatus;
         reminders_ = loaded;
         nextId_ = maximumId < MaximumStoredId ? maximumId + 1 : 0;
 
@@ -915,6 +918,7 @@ void ReminderService::Load() noexcept
     catch (...)
     {
         const std::scoped_lock remindersLock(remindersMutex_);
+        lastLoadStatus_ = StoreLoadStatus::Error;
         reminders_.clear();
         nextId_ = 1;
         DesktopPresentationDebugLog::Write(

@@ -78,6 +78,14 @@ ReminderItem ParseReminderLine(std::string_view line)
 std::vector<ReminderItem> ReminderStore::Load(
     const std::filesystem::path& path) noexcept
 {
+    StoreLoadStatus status;
+    return Load(path, status);
+}
+
+std::vector<ReminderItem> ReminderStore::Load(
+    const std::filesystem::path& path, StoreLoadStatus& status) noexcept
+{
+    status = StoreLoadStatus::Error;
     try
     {
         std::error_code fileError;
@@ -86,6 +94,10 @@ std::vector<ReminderItem> ReminderStore::Load(
             if (fileError)
             {
                 LogFailure(L"load", path);
+            }
+            else
+            {
+                status = StoreLoadStatus::Missing;
             }
             return {};
         }
@@ -108,6 +120,7 @@ std::vector<ReminderItem> ReminderStore::Load(
         const std::string document = content.str();
         if (document.empty() || IsWhitespaceOnly(document))
         {
+            status = StoreLoadStatus::Loaded;
             return {};
         }
 
@@ -154,6 +167,7 @@ std::vector<ReminderItem> ReminderStore::Load(
                 throw std::runtime_error("reminder store exceeds the pending limit");
             }
         }
+        status = StoreLoadStatus::Loaded;
         return reminders;
     }
     catch (const std::exception& exception)

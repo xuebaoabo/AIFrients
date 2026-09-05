@@ -32,6 +32,7 @@ public:
 
     [[nodiscard]] CharacterPresentationMode GetMode() const noexcept;
     [[nodiscard]] bool IsDesktopActive() const noexcept;
+    [[nodiscard]] bool IsEntered() const noexcept { return entered_; }
 
 private:
     [[nodiscard]] bool SwitchToDesktop(CharacterWindow& window) noexcept;

@@ -1,0 +1,102 @@
+<UserControl x:Class="AIFriendsControlCenter.DiagnosticsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="OnPageLoaded">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <TextBlock Text="系统诊断" Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="检查 AI Friends Next 当前运行状态" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,24" />
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel LastChildFill="False" Margin="0,0,0,16">
+                        <TextBlock Text="运行概览" Style="{StaticResource SectionTitleTextStyle}" DockPanel.Dock="Left" />
+                        <Border Style="{StaticResource StatusBadgeStyle}" Tag="{Binding StatusCode}" DockPanel.Dock="Right">
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
+                        </Border>
+                    </DockPanel>
+                    <TextBlock Text="{Binding SummaryTitle}" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Text="{Binding StatisticsText}" Margin="0,12,0,0" FontSize="15" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SummaryDescription}" Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,0" />
+                    <Separator Style="{StaticResource DividerStyle}" Margin="0,20,0,18" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding CurrentItemText}" TextWrapping="Wrap" Margin="0,0,16,0"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Grid>
+                    <ProgressBar Margin="0,12,0,18" Style="{StaticResource DiagnosticProgressBarStyle}"
+                                 Minimum="0" Maximum="{Binding ProgressMaximum, Mode=OneWay}" Value="{Binding CompletedCount, Mode=OneWay}"
+                                 IsIndeterminate="{Binding IsConnecting, Mode=OneWay}" AutomationProperties.Name="诊断完成进度" />
+                    <WrapPanel>
+                        <Button Content="{Binding RunButtonText}" Click="OnRunDiagnosticsClick"
+                                IsEnabled="{Binding CanRun}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,16,0" />
+                        <TextBlock Text="{Binding LastRunText}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}"
+                    BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="{StaticResource CardPadding}"
+                    Margin="0,0,0,16" Visibility="{Binding HasFailure, Converter={StaticResource BooleanVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="这次检查未能完成" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
+                    <TextBlock Text="{Binding FailureMessage}" Margin="0,8,0,0" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Assertive" />
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,12,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="检查项目" Style="{StaticResource SectionTitleTextStyle}" />
+                <TextBlock Grid.Column="1" Text="{Binding ResultCountText}" Style="{StaticResource CaptionTextStyle}" />
+            </Grid>
+            <Border Style="{StaticResource CardStyle}"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibilityConverter}}">
+                <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" Margin="0,12" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding DiagnosticItems}" HorizontalContentAlignment="Stretch">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource StatusMarkerStyle}" Tag="{Binding Severity}" />
+                                <Grid Grid.Column="1" Margin="16,0,0,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" Margin="0,2,16,0" />
+                                    <Border Grid.Column="1" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding Severity}" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
+                                    </Border>
+                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Detail}" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding HostVersionText}" Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,8" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+
+

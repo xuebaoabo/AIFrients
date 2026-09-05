@@ -82,6 +82,11 @@ public:
     void ResetCompositionSurface(unsigned int widthPx, unsigned int heightPx);
     void Resize(unsigned int widthPx, unsigned int heightPx);
     void Shutdown() noexcept;
+    [[nodiscard]] bool IsPresentationReady() const noexcept
+    {
+        return compositionRootAttached_ && characterSurface_.Get() != nullptr
+            && currentCharacterBitmap_.Get() != nullptr;
+    }
     [[nodiscard]] bool IsPointInCharacterBounds(POINT clientPoint) const noexcept;
     [[nodiscard]] RECT GetCharacterClientRectangle() const noexcept;
 

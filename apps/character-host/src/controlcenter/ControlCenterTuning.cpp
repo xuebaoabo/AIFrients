@@ -1,0 +1,573 @@
+#include "controlcenter/ControlCenterTuning.h"
+
+#include "platform/windows/ApplicationPaths.h"
+#include "platform/windows/DisplayMonitorInfo.h"
+
+#include <algorithm>
+#include <charconv>
+#include <cmath>
+#include <cwchar>
+#include <limits>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+
+namespace
+{
+using Option = std::pair<std::wstring, std::wstring>;
+using Options = std::vector<Option>;
+
+std::string Quoted(std::wstring_view value)
+{
+    std::string json;
+    MemoryJson::AppendEscapedString(json, value);
+    return json;
+}
+
+std::string Quoted(std::string_view value)
+{
+    std::string json;
+    MemoryJson::AppendEscapedString(json, value);
+    return json;
+}
+
+std::string Number(double value)
+{
+    if (!std::isfinite(value)) return "null";
+    char buffer[64]{};
+    const auto result = std::to_chars(buffer, buffer + sizeof(buffer), value,
+        std::chars_format::general, 7);
+    if (result.ec != std::errc{}) throw std::runtime_error("参数无法显示。");
+    return std::string(buffer, result.ptr);
+}
+
+std::wstring ReadText(const MemoryJson::Value& value)
+{
+    if (value.type != MemoryJson::ValueType::String || value.stringValue.size() > 16384)
+        throw std::invalid_argument("参数文本格式不正确或过长。");
+    auto text = MemoryJson::Utf8ToWide(value.stringValue);
+    if (text.find(L'\0') != std::wstring::npos)
+        throw std::invalid_argument("参数文本包含无效字符。");
+    return text;
+}
+
+std::filesystem::path StoredModelPath(
+    const std::filesystem::path& installRoot, const std::filesystem::path& model)
+{
+    const auto root = installRoot.lexically_normal();
+    const auto resolved = ResolveInstallRelativePath(root, model);
+    auto rootPart = root.begin();
+    auto modelPart = resolved.begin();
+    while (rootPart != root.end() && modelPart != resolved.end())
+    {
+        if (_wcsicmp(rootPart->c_str(), modelPart->c_str()) != 0) return resolved;
+        ++rootPart;
+        ++modelPart;
+    }
+    if (rootPart != root.end()) return resolved;
+    std::filesystem::path relative;
+    while (modelPart != resolved.end()) relative /= *modelPart++;
+    return relative.empty() ? std::filesystem::path{L"."} : relative;
+}
+
+void AddCurrentOption(Options& options, const std::wstring& current)
+{
+    if (std::none_of(options.begin(), options.end(), [&](const auto& option)
+        { return option.first == current; }))
+        options.emplace_back(current, current);
+}
+
+class Form final
+{
+public:
+    Form(const MemoryJson::Value* values, const ControlCenterTuningContext& context)
+        : values_(values), context_(context) {}
+
+    void Group(std::string_view id, std::wstring_view title, std::wstring_view description = {})
+    {
+        if (hasGroup_) json_ += "]},";
+        json_ += "{\"id\":" + Quoted(id) + ",\"title\":" + Quoted(title)
+            + ",\"description\":" + Quoted(description) + ",\"fields\":[";
+        hasGroup_ = true;
+        firstField_ = true;
+    }
+
+    template<typename T>
+    void Numeric(std::string_view key, std::wstring_view label, T& target,
+        double minimum, double maximum, double step, double multiplier = 1.0,
+        bool enabled = true, std::wstring_view description = {}, bool slider = false,
+        bool normalizeWithRuntime = false)
+    {
+        if (const auto* value = Read(key))
+        {
+            if (value->type != MemoryJson::ValueType::String || value->stringValue.size() > 64)
+                throw std::invalid_argument("数值参数必须是有效数字。");
+            const auto& text = value->stringValue;
+            if constexpr (std::is_integral_v<T>)
+            {
+                std::int64_t parsed = 0;
+                const auto result = std::from_chars(text.data(), text.data() + text.size(), parsed);
+                if (result.ec != std::errc{} || result.ptr != text.data() + text.size()
+                    || parsed < minimum || parsed > maximum
+                    || parsed < std::numeric_limits<T>::lowest()
+                    || parsed > std::numeric_limits<T>::max())
+                    throw std::invalid_argument("整数参数超出允许范围。");
+                target = static_cast<T>(parsed);
+            }
+            else
+            {
+                double parsed = 0;
+                const auto result = std::from_chars(text.data(), text.data() + text.size(), parsed);
+                // Constants are floats; accept the decimal shown by the form at
+                // their exact boundary, then retain the original float value.
+                const double epsilon = std::max(1.0, std::abs(parsed)) * 0.000001;
+                if (result.ec != std::errc{} || result.ptr != text.data() + text.size()
+                    || !std::isfinite(parsed)
+                    || (!normalizeWithRuntime && ((minimum > 0 && parsed <= 0)
+                        || parsed < minimum - epsilon || parsed > maximum + epsilon))
+                    || std::abs(parsed / multiplier) > std::numeric_limits<T>::max())
+                    throw std::invalid_argument("数值参数超出允许范围。");
+                target = static_cast<T>((normalizeWithRuntime
+                    ? parsed : std::clamp(parsed, minimum, maximum)) / multiplier);
+            }
+        }
+        std::string current;
+        if constexpr (std::is_integral_v<T>) current = std::to_string(target);
+        else current = Number(static_cast<double>(target) * multiplier);
+        Field(key, label, std::is_integral_v<T> ? "integer" : "number", Quoted(current),
+            true, enabled, description);
+        // Int64 editing uses exact text end to end. Floating-point metadata
+        // cannot represent its endpoint, so native validation owns that range.
+        if constexpr (!std::is_integral_v<T> || sizeof(T) <= 4)
+            json_ += ",\"min\":" + Number(minimum) + ",\"max\":" + Number(maximum);
+        json_ += ",\"step\":" + Number(step) + ",\"slider\":" + (slider ? "true" : "false")
+            + ",\"exactInteger\":" + (std::is_integral_v<T> && sizeof(T) > 4 ? "true" : "false") + '}';
+    }
+
+    void Boolean(std::string_view key, std::wstring_view label, bool& target,
+        bool enabled = true, std::wstring_view description = {})
+    {
+        if (const auto* value = Read(key))
+        {
+            if (value->type != MemoryJson::ValueType::Boolean)
+                throw std::invalid_argument("开关参数格式不正确。");
+            target = value->booleanValue;
+        }
+        Field(key, label, "boolean", target ? "true" : "false", true, enabled, description);
+        json_ += '}';
+    }
+
+    void Text(std::string_view key, std::wstring_view label, std::wstring& target,
+        bool enabled = true, std::wstring_view description = {}, std::size_t maximum = 2048)
+    {
+        if (const auto* value = Read(key))
+        {
+            const auto text = ReadText(*value);
+            if (text.size() > maximum) throw std::invalid_argument("参数文本超出允许长度。");
+            target = text;
+        }
+        Field(key, label, "text", Quoted(target), true, enabled, description);
+        json_ += ",\"maxLength\":" + std::to_string(maximum) + '}';
+    }
+
+    void Choice(std::string_view key, std::wstring_view label, std::wstring& target,
+        Options options, bool enabled = true, std::wstring_view description = {})
+    {
+        AddCurrentOption(options, target);
+        if (const auto* value = Read(key))
+        {
+            const auto selected = ReadText(*value);
+            if (std::none_of(options.begin(), options.end(), [&](const auto& option)
+                { return option.first == selected; }))
+                throw std::invalid_argument("选项已不可用，请刷新列表后重试。");
+            target = selected;
+        }
+        std::string optionJson;
+        std::size_t budget = 0;
+        bool first = true;
+        bool currentIncluded = false;
+        const auto offset = context_.optionField == key
+            ? std::min(context_.optionOffset, options.size()) : 0;
+        std::size_t nextOffset = options.size();
+        const auto append = [&](const std::string& option)
+        {
+            if (!first) optionJson += ',';
+            first = false;
+            optionJson += option;
+            budget += option.size();
+        };
+        for (std::size_t index = offset; index < options.size(); ++index)
+        {
+            const auto& [value, text] = options[index];
+            const auto option = "{\"value\":" + Quoted(value) + ",\"label\":" + Quoted(text) + '}';
+            if (budget > 0 && budget + option.size() > 12000)
+            {
+                nextOffset = index;
+                break;
+            }
+            append(option);
+            currentIncluded = currentIncluded || value == target;
+        }
+        if (!currentIncluded)
+        {
+            const auto current = std::find_if(options.begin(), options.end(),
+                [&](const auto& option) { return option.first == target; });
+            if (current != options.end())
+                append("{\"value\":" + Quoted(current->first) + ",\"label\":" + Quoted(current->second) + '}');
+        }
+        Field(key, label, "choice", Quoted(target), true, enabled, description);
+        json_ += ",\"options\":[" + optionJson + "],\"optionsOffset\":" + std::to_string(offset)
+            + ",\"nextOptionsOffset\":" + (nextOffset < options.size() ? std::to_string(nextOffset) : "null") + '}';
+    }
+
+    void ReadOnly(std::string_view key, std::wstring_view label, std::wstring_view text,
+        std::wstring_view description = {})
+    {
+        Field(key, label, "readonly", Quoted(text), false, false, description);
+        json_ += '}';
+    }
+
+    void Secret(bool hasValue)
+    {
+        if (const auto* value = Read("dialogue.deepSeek.apiKey"))
+        {
+            if (value->type != MemoryJson::ValueType::String || value->stringValue.size() > 16384
+                || value->stringValue.find('\0') != std::string::npos)
+                throw std::invalid_argument("密钥格式不正确或过长。");
+        }
+        Field("dialogue.deepSeek.apiKey", L"DeepSeek API 密钥", "secret", "\"\"", false, true,
+            L"留空保留已保存密钥；输入新密钥后点击保存。密钥由 Windows 凭据管理器保管。");
+        json_ += std::string(",\"hasValue\":") + (hasValue ? "true" : "false") + '}';
+    }
+
+    std::string Finish()
+    {
+        if (values_ && readCount_ != values_->memberNames.size())
+            throw std::invalid_argument("包含当前页面不支持的参数，请重新打开页面。");
+        return '[' + json_ + (hasGroup_ ? "]}]" : "]");
+    }
+
+private:
+    const MemoryJson::Value* Read(std::string_view key)
+    {
+        if (!values_) return nullptr;
+        const auto* value = values_->FindMember(key);
+        if (value) ++readCount_;
+        return value;
+    }
+
+    void Field(std::string_view key, std::wstring_view label, std::string_view kind,
+        const std::string& value, bool live, bool enabled, std::wstring_view description)
+    {
+        if (!firstField_) json_ += ',';
+        firstField_ = false;
+        json_ += "{\"key\":" + Quoted(key) + ",\"label\":" + Quoted(label)
+            + ",\"kind\":" + Quoted(kind) + ",\"value\":" + value
+            + ",\"description\":" + Quoted(description)
+            + ",\"liveApply\":" + (live ? "true" : "false")
+            + ",\"enabled\":" + (enabled ? "true" : "false");
+    }
+
+    const MemoryJson::Value* values_;
+    const ControlCenterTuningContext& context_;
+    std::size_t readCount_ = 0;
+    std::string json_;
+    bool hasGroup_ = false;
+    bool firstField_ = true;
+};
+
+void DialogueFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
+{
+    form.Group("provider", L"对话服务", L"选择小棉使用的对话服务与模型。新密钥在点击保存后更新。");
+    std::wstring provider = config.dialogue.provider == ChatProvider::DeepSeek ? L"deepseek" : L"ollama";
+    form.Choice("dialogue.provider", L"对话引擎", provider,
+        {{L"ollama", L"本地 Ollama"}, {L"deepseek", L"DeepSeek API"}});
+    config.dialogue.provider = provider == L"deepseek" ? ChatProvider::DeepSeek : ChatProvider::Ollama;
+    form.ReadOnly("dialogue.ollama.endpoint", L"Ollama 服务地址", config.dialogue.ollama.endpoint);
+    Options models;
+    for (const auto& model : context.ollamaModels) models.emplace_back(model, model);
+    form.Choice("dialogue.ollama.model", L"Ollama 模型", config.dialogue.ollama.model,
+        std::move(models), config.dialogue.provider == ChatProvider::Ollama);
+    form.Choice("dialogue.deepSeek.model", L"DeepSeek 模型", config.dialogue.deepSeek.model,
+        {{L"deepseek-v4-flash", L"deepseek-v4-flash"}, {L"deepseek-v4-pro", L"deepseek-v4-pro"}},
+        config.dialogue.provider == ChatProvider::DeepSeek);
+    form.Secret(context.hasDeepSeekKey);
+    form.ReadOnly("dialogue.effectiveModel", L"当前对话模型", config.dialogue.provider == ChatProvider::DeepSeek
+        ? config.dialogue.deepSeek.model : config.dialogue.ollama.model);
+    form.Group("proactive", L"主动陪伴", L"有效修改立即应用，点击保存后在下次启动时保留。");
+    auto& proactive = config.proactive;
+    form.Boolean("proactive.enabled", L"启用主动陪伴", proactive.enabled);
+    form.Boolean("proactive.returnGreetingEnabled", L"回来后主动打招呼", proactive.returnGreetingEnabled, proactive.enabled);
+    form.Boolean("proactive.voiceEnabled", L"主动消息语音", proactive.voiceEnabled, proactive.enabled);
+    form.Numeric("proactive.idleMinutes", L"空闲多久后（分钟）", proactive.idleMinutes,
+        ProactiveRuntimeConfig::MinimumIdleMinutes, ProactiveRuntimeConfig::MaximumIdleMinutes, 1, 1, proactive.enabled);
+    form.Numeric("proactive.cooldownMinutes", L"主动消息冷却（分钟）", proactive.cooldownMinutes,
+        ProactiveRuntimeConfig::MinimumCooldownMinutes, ProactiveRuntimeConfig::MaximumCooldownMinutes, 1, 1, proactive.enabled);
+    form.Numeric("proactive.maxPerDay", L"每日最多（次）", proactive.maxPerDay,
+        ProactiveRuntimeConfig::MinimumMaxPerDay, ProactiveRuntimeConfig::MaximumMaxPerDay, 1, 1, proactive.enabled);
+    form.Boolean("proactive.quietHoursEnabled", L"启用安静时段", proactive.quietHoursEnabled, proactive.enabled);
+    form.Numeric("proactive.quietStartHour", L"安静时段开始（时）", proactive.quietStartHour,
+        ProactiveRuntimeConfig::MinimumQuietHour, ProactiveRuntimeConfig::MaximumQuietHour, 1, 1, proactive.enabled && proactive.quietHoursEnabled);
+    form.Numeric("proactive.quietEndHour", L"安静时段结束（时）", proactive.quietEndHour,
+        ProactiveRuntimeConfig::MinimumQuietHour, ProactiveRuntimeConfig::MaximumQuietHour, 1, 1, proactive.enabled && proactive.quietHoursEnabled);
+    form.Group("reminder", L"提醒", L"在提醒触发时通过语音提示。");
+    form.Boolean("reminder.voiceEnabled", L"提醒语音", config.reminder.voiceEnabled);
+}
+
+void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
+{
+    form.Group("placement", L"位置与显示器", L"调整小棉的位置、大小和桌面模式使用的显示器，修改实时生效。");
+    auto& placement = config.character.placement;
+    form.Numeric("character.placement.x", L"水平位置 X", placement.x,
+        CharacterPlacementTuning::MinimumX, CharacterPlacementTuning::MaximumX, 1, 1, true, {}, true);
+    form.Numeric("character.placement.y", L"垂直位置 Y", placement.y,
+        CharacterPlacementTuning::MinimumY, CharacterPlacementTuning::MaximumY, 1, 1, true, {}, true);
+    form.Numeric("character.placement.scale", L"缩放", placement.scale,
+        CharacterPlacementTuning::MinimumScale, CharacterPlacementTuning::MaximumScale, 0.01, 1, true, {}, true);
+    Options monitors{{L"primary", L"主显示器"}};
+    for (const auto& monitor : EnumerateDisplayMonitorInfo())
+    {
+        const auto width = monitor.monitorRectangle.right - monitor.monitorRectangle.left;
+        const auto height = monitor.monitorRectangle.bottom - monitor.monitorRectangle.top;
+        monitors.emplace_back(monitor.deviceName, monitor.deviceName + L" · " + std::to_wstring(width)
+            + L" × " + std::to_wstring(height) + (monitor.isPrimary ? L" · 主显示器" : L""));
+    }
+    auto monitor = config.desktop.targetMonitorDevice.empty() ? std::wstring(L"primary") : config.desktop.targetMonitorDevice;
+    form.Choice("desktop.targetMonitorDevice", L"桌面模式目标显示器", monitor, std::move(monitors));
+    config.desktop.targetMonitorDevice = monitor;
+
+    form.Group("life", L"生命动画", L"调整呼吸节奏与待机时的细微动作。");
+    auto& life = config.life;
+    form.Boolean("life.enabled", L"启用生命动画", life.enabled);
+    form.Numeric("life.breathStrength", L"呼吸强度", life.breathStrength,
+        CharacterLifeRuntimeConfig::MinimumStrength, CharacterLifeRuntimeConfig::MaximumStrength, 0.01, 1, true, {}, false, true);
+    form.Numeric("life.breathMinPeriodSeconds", L"最短呼吸周期（秒）", life.breathMinPeriodSeconds,
+        CharacterLifeRuntimeConfig::MinimumBreathPeriodSeconds, CharacterLifeRuntimeConfig::MaximumBreathPeriodSeconds, 0.1, 1, true, {}, false, true);
+    form.Numeric("life.breathMaxPeriodSeconds", L"最长呼吸周期（秒）", life.breathMaxPeriodSeconds,
+        CharacterLifeRuntimeConfig::MinimumBreathPeriodSeconds, CharacterLifeRuntimeConfig::MaximumBreathPeriodSeconds, 0.1, 1, true, {}, false, true);
+    form.Numeric("life.idleMicroStrength", L"待机微动作强度", life.idleMicroStrength,
+        CharacterLifeRuntimeConfig::MinimumStrength, CharacterLifeRuntimeConfig::MaximumStrength, 0.01, 1, true, {}, false, true);
+    form.Numeric("life.idleMinIntervalSeconds", L"最短待机间隔（秒）", life.idleMinIntervalSeconds,
+        CharacterLifeRuntimeConfig::MinimumIdleIntervalSeconds, CharacterLifeRuntimeConfig::MaximumIdleIntervalSeconds, 0.1, 1, true, {}, false, true);
+    form.Numeric("life.idleMaxIntervalSeconds", L"最长待机间隔（秒）", life.idleMaxIntervalSeconds,
+        CharacterLifeRuntimeConfig::MinimumIdleIntervalSeconds, CharacterLifeRuntimeConfig::MaximumIdleIntervalSeconds, 0.1, 1, true, {}, false, true);
+
+    form.Group("roam", L"漫游", L"调整行走节奏与漫游速度。最小速度不能大于最大速度。");
+    form.Numeric("roam.walkFrameDurationMs", L"行走帧时长（毫秒）", config.roam.walkFrameDurationMs,
+        1, std::numeric_limits<int>::max(), 1);
+    form.Numeric("roam.speedMinDipPerSecond", L"最小漫游速度（DIP/秒）", config.roam.speedMinDipPerSecond,
+        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1);
+    form.Numeric("roam.speedMaxDipPerSecond", L"最大漫游速度（DIP/秒）", config.roam.speedMaxDipPerSecond,
+        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1);
+
+    auto loop = [&](std::string_view id, std::wstring_view title, LoopMotionRuntimeConfig& motion)
+    {
+        form.Group(id, title);
+        const std::string key = "motion." + std::string(id) + '.';
+        form.Numeric(key + "horizontalAmplitudeRatio", L"水平幅度（%）", motion.horizontalAmplitudeRatio,
+            LoopMotionRuntimeConfig::MinimumHorizontalAmplitudeRatio * 100, LoopMotionRuntimeConfig::MaximumHorizontalAmplitudeRatio * 100, 0.001, 100);
+        form.Numeric(key + "verticalAmplitudeRatio", L"垂直幅度（%）", motion.verticalAmplitudeRatio,
+            LoopMotionRuntimeConfig::MinimumVerticalAmplitudeRatio * 100, LoopMotionRuntimeConfig::MaximumVerticalAmplitudeRatio * 100, 0.001, 100);
+        form.Numeric(key + "scaleAmplitude", L"缩放幅度（%）", motion.scaleAmplitude,
+            LoopMotionRuntimeConfig::MinimumScaleAmplitude * 100, LoopMotionRuntimeConfig::MaximumScaleAmplitude * 100, 0.001, 100);
+        form.Numeric(key + "periodSeconds", L"周期（秒）", motion.periodSeconds,
+            LoopMotionRuntimeConfig::MinimumPeriodSeconds, LoopMotionRuntimeConfig::MaximumPeriodSeconds, 0.01);
+    };
+    loop("idle", L"待机动作", config.motion.idle);
+    loop("thinking", L"思考动作", config.motion.thinking);
+    form.Group("reacting", L"回应动作");
+    form.Numeric("motion.reacting.liftRatio", L"抬升幅度（%）", config.motion.reacting.liftRatio,
+        ReactingMotionRuntimeConfig::MinimumLiftRatio * 100, ReactingMotionRuntimeConfig::MaximumLiftRatio * 100, 0.001, 100);
+    form.Numeric("motion.reacting.scaleAmplitude", L"缩放幅度（%）", config.motion.reacting.scaleAmplitude,
+        ReactingMotionRuntimeConfig::MinimumScaleAmplitude * 100, ReactingMotionRuntimeConfig::MaximumScaleAmplitude * 100, 0.001, 100);
+    form.Numeric("motion.reacting.durationSeconds", L"持续时间（秒）", config.motion.reacting.durationSeconds,
+        ReactingMotionRuntimeConfig::MinimumDurationSeconds, ReactingMotionRuntimeConfig::MaximumDurationSeconds, 0.01);
+}
+
+void VoiceFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
+{
+    auto& voice = config.voice;
+    form.Group("voice", L"语音服务", L"选择模型后点击“应用语音模型”。其余语音设置修改后实时生效。");
+    form.Boolean("voice.enabled", L"启用语音", voice.enabled);
+    form.ReadOnly("voice.engine", L"语音引擎", voice.engine);
+    Options models;
+    for (const auto& model : context.ttsModels)
+        models.emplace_back(StoredModelPath(context.installRoot, model.modelDir).wstring(), model.displayName);
+    auto selectedModel = voice.modelDir.wstring();
+    form.Choice("voice.modelDir", L"语音模型", selectedModel, std::move(models), true,
+        L"从已安装的语音模型中选择，点击“应用语音模型”后切换。");
+    voice.modelDir = selectedModel;
+    const auto kind = TtsModelRegistry::GetModelKind(ResolveInstallRelativePath(context.installRoot, voice.modelDir));
+    form.ReadOnly("voice.effectiveModel", L"当前运行模型", context.effectiveVoiceModel.filename().wstring());
+    form.ReadOnly("voice.voiceProfile", L"克隆音色", voice.voiceProfile.displayName,
+        kind == TtsModelKind::BaseVoiceClone ? L"当前使用已配置的小棉克隆音色。" : L"仅 Base 模型使用克隆音色。");
+    Options speakers;
+    for (const auto* speaker : {L"Vivian", L"Serena", L"Uncle_Fu", L"Dylan", L"Eric", L"Ryan", L"Aiden", L"Ono_Anna", L"Sohee"})
+        speakers.emplace_back(speaker, speaker);
+    form.Choice("voice.customVoiceSpeaker", L"预置声线", voice.customVoiceSpeaker, std::move(speakers), kind == TtsModelKind::CustomVoice);
+    form.Text("voice.customVoiceInstruct", L"风格指令", voice.customVoiceInstruct,
+        kind == TtsModelKind::CustomVoice, L"描述希望听到的语气和风格，仅 CustomVoice 模型支持。", 4096);
+
+    form.Group("playback", L"播放效果", L"调整音量、语速与音高，让小棉的声音更适合你。");
+    form.Numeric("voice.volume", L"音量（%）", voice.volume,
+        VoiceRuntimeConfig::MinimumVolume * 100, VoiceRuntimeConfig::MaximumVolume * 100, 1, 100, true, {}, true);
+    form.Numeric("voice.playbackRate", L"语速", voice.playbackRate,
+        VoiceRuntimeConfig::MinimumPlaybackRate, VoiceRuntimeConfig::MaximumPlaybackRate, 0.01, 1,
+        context.playbackCapabilities.supportsPlaybackRate, L"软件处理", true);
+    form.Numeric("voice.pitchSemitones", L"音高（半音）", voice.pitchSemitones,
+        VoiceRuntimeConfig::MinimumPitchSemitones, VoiceRuntimeConfig::MaximumPitchSemitones, 0.1, 1,
+        context.playbackCapabilities.supportsPitch, L"软件处理", true);
+
+    form.Group("sampling", L"采样与表现力", L"调整语音的变化程度。固定随机种子有助于获得相近的语音效果。");
+    std::wstring seedMode = voice.seedMode == VoiceRuntimeConfig::SeedMode::Random ? L"random" : L"fixed";
+    form.Choice("voice.seedMode", L"随机种子模式", seedMode, {{L"fixed", L"固定"}, {L"random", L"随机"}});
+    voice.seedMode = seedMode == L"random" ? VoiceRuntimeConfig::SeedMode::Random : VoiceRuntimeConfig::SeedMode::Fixed;
+    form.Numeric("voice.seed", L"固定随机种子", voice.seed, 0,
+        static_cast<double>(std::numeric_limits<std::int64_t>::max()), 1, 1, voice.seedMode == VoiceRuntimeConfig::SeedMode::Fixed);
+    form.Numeric("voice.temperature", L"Temperature / 表现力", voice.temperature,
+        VoiceRuntimeConfig::MinimumTemperature, VoiceRuntimeConfig::MaximumTemperature, 0.01, 1, true, {}, true);
+    form.Numeric("voice.topK", L"Top-K", voice.topK,
+        VoiceRuntimeConfig::MinimumTopK, VoiceRuntimeConfig::MaximumTopK, 1);
+    form.Numeric("voice.topP", L"Top-P", voice.topP,
+        VoiceRuntimeConfig::MinimumTopP, VoiceRuntimeConfig::MaximumTopP, 0.01);
+    form.Numeric("voice.repetitionPenalty", L"重复抑制", voice.repetitionPenalty,
+        VoiceRuntimeConfig::MinimumRepetitionPenalty, VoiceRuntimeConfig::MaximumRepetitionPenalty, 0.01);
+    form.Numeric("voice.subtalkerTemperature", L"Subtalker Temperature", voice.subtalkerTemperature,
+        VoiceRuntimeConfig::MinimumSubtalkerTemperature, VoiceRuntimeConfig::MaximumSubtalkerTemperature, 0.01);
+    form.Numeric("voice.subtalkerTopK", L"Subtalker Top-K", voice.subtalkerTopK,
+        VoiceRuntimeConfig::MinimumSubtalkerTopK, VoiceRuntimeConfig::MaximumSubtalkerTopK, 1);
+    form.Numeric("voice.subtalkerTopP", L"Subtalker Top-P", voice.subtalkerTopP,
+        VoiceRuntimeConfig::MinimumSubtalkerTopP, VoiceRuntimeConfig::MaximumSubtalkerTopP, 0.01);
+
+    form.Group("streaming", L"流式播放", L"调整语音分块大小与播放前的缓冲时间。");
+    form.Numeric("voice.codecChunkFrames", L"Codec Chunk Frames", voice.codecChunkFrames,
+        VoiceRuntimeConfig::MinimumCodecChunkFrames, VoiceRuntimeConfig::MaximumCodecChunkFrames, 1);
+    form.Numeric("voice.playbackPrebufferMs", L"播放预缓冲（毫秒）", voice.playbackPrebufferMs,
+        VoiceRuntimeConfig::MinimumPlaybackPrebufferMs, VoiceRuntimeConfig::MaximumPlaybackPrebufferMs, 1);
+    form.Group("segmentation", L"文本分段", L"需满足：最小字数 ≤ 目标字数 ≤ 软最大字数 ≤ 短尾合并最大字数。");
+    form.Numeric("voice.segmentationMinChars", L"最小分段字数", voice.segmentationMinChars,
+        VoiceRuntimeConfig::MinimumSegmentationMinChars, VoiceRuntimeConfig::MaximumSegmentationMinChars, 1);
+    form.Numeric("voice.segmentationTargetChars", L"目标分段字数", voice.segmentationTargetChars,
+        VoiceRuntimeConfig::MinimumSegmentationTargetChars, VoiceRuntimeConfig::MaximumSegmentationTargetChars, 1);
+    form.Numeric("voice.segmentationSoftMaxChars", L"软最大字数", voice.segmentationSoftMaxChars,
+        VoiceRuntimeConfig::MinimumSegmentationSoftMaxChars, VoiceRuntimeConfig::MaximumSegmentationSoftMaxChars, 1);
+    form.Numeric("voice.segmentationTailMergeMaxChars", L"短尾合并最大字数", voice.segmentationTailMergeMaxChars,
+        VoiceRuntimeConfig::MinimumSegmentationTailMergeMaxChars, VoiceRuntimeConfig::MaximumSegmentationTailMergeMaxChars, 1);
+}
+
+std::string Fields(std::string_view page, AIFriendsRuntimeConfig& config,
+    const ControlCenterTuningContext& context, const MemoryJson::Value* values)
+{
+    Form form(values, context);
+    if (page == "ai") DialogueFields(form, config, context);
+    else if (page == "voice") VoiceFields(form, config, context);
+    else if (page == "character") CharacterFields(form, config);
+    else throw std::invalid_argument("未知的调参页面。");
+    return form.Finish();
+}
+
+std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
+    const ControlCenterTuningContext& context)
+{
+    std::string json = "[";
+    auto add = [&](std::string_view id, std::wstring_view label, bool enabled = true, bool confirm = false)
+    {
+        if (json.size() > 1) json += ',';
+        json += "{\"id\":" + Quoted(id) + ",\"label\":" + Quoted(label)
+            + ",\"description\":" + Quoted(id == "clearDeepSeekKey"
+                ? L"将从 Windows 凭据管理器中删除已保存的 DeepSeek 密钥。"
+                : L"")
+            + ",\"enabled\":" + (enabled ? "true" : "false")
+            + ",\"requiresConfirmation\":" + (confirm ? "true" : "false") + '}';
+    };
+    if (page == "ai") add("clearDeepSeekKey", L"清除 DeepSeek 密钥", context.hasDeepSeekKey, true);
+    if (page == "voice")
+    {
+        add("applyModel", L"应用语音模型", context.voiceStatus != TtsRuntimeStatus::Loading);
+        add("previewVoice", L"试听当前设置", context.voiceStatus == TtsRuntimeStatus::Ready && config.voice.enabled);
+        add("restoreBaseline", L"恢复已验收基线");
+    }
+    if (page == "character")
+    {
+        add("idle", L"待机");
+        add("thinking", L"思考");
+        add("smile", L"微笑");
+        add("happy", L"开心");
+        add("shy", L"害羞");
+        add("surprised", L"惊讶");
+        add("resume", L"恢复自动状态");
+    }
+    return json + ']';
+}
+}
+
+std::string ControlCenterTuning::Serialize(std::string_view page,
+    const AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
+{
+    auto copy = config;
+    const auto groups = Fields(page, copy, context, nullptr);
+    const auto* title = page == "ai" ? L"AI" : page == "voice" ? L"声音" : L"角色";
+    std::wstring status = page == "character" ? std::wstring{} : context.modelError;
+    bool loading = page != "character" && context.modelsLoading;
+    if (page == "voice")
+    {
+        if (!status.empty()) status += L" · ";
+        switch (context.voiceStatus)
+        {
+        case TtsRuntimeStatus::NotStarted: status += L"语音服务尚未启动"; break;
+        case TtsRuntimeStatus::Loading: status += L"正在加载语音模型"; loading = true; break;
+        case TtsRuntimeStatus::Ready: status += L"语音服务已就绪"; break;
+        case TtsRuntimeStatus::Error: status += L"语音服务需要处理"; break;
+        }
+        if (!context.voiceDiagnostic.empty()) status += L" · " + context.voiceDiagnostic;
+    }
+    else if (page == "ai" && status.empty())
+        status = context.modelsLoading ? L"正在发现本地模型" : L"配置由小棉管理";
+    std::string json = "{\"page\":" + Quoted(page) + ",\"title\":" + Quoted(title)
+        + ",\"description\":" + Quoted(L"修改后可实时体验效果。保存、重新加载和恢复默认会一并处理 AI、声音与角色参数。")
+        + ",\"groups\":" + groups + ",\"actions\":" + Actions(page, config, context)
+        + ",\"modelsLoading\":" + (loading ? "true" : "false")
+        + ",\"status\":" + Quoted(status.substr(0, 2048)) + '}';
+    return json;
+}
+
+void ControlCenterTuning::ApplyValues(std::string_view page, const MemoryJson::Value& values,
+    AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
+{
+    if (values.type != MemoryJson::ValueType::Object || values.memberNames.size() > 96)
+        throw std::invalid_argument("调参内容格式不正确。");
+    auto candidate = config;
+    (void)Fields(page, candidate, context, &values);
+    if (page == "voice" && !VoiceRuntimeConfig::AreSegmentationSettingsValid(
+        candidate.voice.segmentationMinChars, candidate.voice.segmentationTargetChars,
+        candidate.voice.segmentationSoftMaxChars, candidate.voice.segmentationTailMergeMaxChars))
+        throw std::invalid_argument("分段参数需满足：最小字数 ≤ 目标字数 ≤ 软最大字数 ≤ 短尾合并最大字数。");
+    if (page == "character" && (candidate.roam.speedMinDipPerSecond <= 0
+        || candidate.roam.speedMaxDipPerSecond <= 0
+        || candidate.roam.speedMinDipPerSecond > candidate.roam.speedMaxDipPerSecond))
+        throw std::invalid_argument("漫游速度必须大于零，且最小速度不能大于最大速度。");
+    candidate.Validate();
+    config = std::move(candidate);
+}
+
+void ControlCenterTuning::RestoreVoiceBaseline(VoiceRuntimeConfig& voice) noexcept
+{
+    voice.volume = VoiceRuntimeConfig::DefaultVolume;
+    voice.playbackRate = VoiceRuntimeConfig::DefaultPlaybackRate;
+    voice.pitchSemitones = VoiceRuntimeConfig::DefaultPitchSemitones;
+    voice.temperature = VoiceRuntimeConfig::DefaultTemperature;
+    voice.topK = VoiceRuntimeConfig::DefaultTopK;
+    voice.topP = VoiceRuntimeConfig::DefaultTopP;
+    voice.repetitionPenalty = VoiceRuntimeConfig::DefaultRepetitionPenalty;
+    voice.subtalkerTemperature = VoiceRuntimeConfig::DefaultSubtalkerTemperature;
+    voice.subtalkerTopK = VoiceRuntimeConfig::DefaultSubtalkerTopK;
+    voice.subtalkerTopP = VoiceRuntimeConfig::DefaultSubtalkerTopP;
+    voice.codecChunkFrames = VoiceRuntimeConfig::DefaultCodecChunkFrames;
+    voice.playbackPrebufferMs = VoiceRuntimeConfig::DefaultPlaybackPrebufferMs;
+    voice.segmentationMinChars = VoiceRuntimeConfig::DefaultSegmentationMinChars;
+    voice.segmentationTargetChars = VoiceRuntimeConfig::DefaultSegmentationTargetChars;
+    voice.segmentationSoftMaxChars = VoiceRuntimeConfig::DefaultSegmentationSoftMaxChars;
+    voice.segmentationTailMergeMaxChars = VoiceRuntimeConfig::DefaultSegmentationTailMergeMaxChars;
+    voice.seedMode = VoiceRuntimeConfig::SeedMode::Fixed;
+    voice.seed = VoiceRuntimeConfig::DefaultSeed;
+}

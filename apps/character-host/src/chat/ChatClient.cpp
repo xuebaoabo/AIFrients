@@ -1292,3 +1292,68 @@ std::vector<std::wstring> ChatClient::DiscoverModels(
     }
     return ExtractOllamaModelNames(response);
 }
+
+LocalEndpointStatus ChatClient::ProbeLocalEndpoint(
+    const std::wstring& endpointUrl) noexcept
+{
+    try
+    {
+        URL_COMPONENTSW url{};
+        url.dwStructSize = sizeof(url);
+        url.dwSchemeLength = static_cast<DWORD>(-1);
+        url.dwHostNameLength = static_cast<DWORD>(-1);
+        url.dwUserNameLength = static_cast<DWORD>(-1);
+        url.dwPasswordLength = static_cast<DWORD>(-1);
+        url.dwUrlPathLength = static_cast<DWORD>(-1);
+        url.dwExtraInfoLength = static_cast<DWORD>(-1);
+        if (endpointUrl.empty() || endpointUrl.size() > 8192
+            || !WinHttpCrackUrl(endpointUrl.c_str(), static_cast<DWORD>(endpointUrl.size()), 0, &url)
+            || (url.nScheme != INTERNET_SCHEME_HTTP && url.nScheme != INTERNET_SCHEME_HTTPS)
+            || url.dwUserNameLength != 0 || url.dwPasswordLength != 0
+            || url.dwExtraInfoLength != 0)
+        {
+            return LocalEndpointStatus::Invalid;
+        }
+        const std::wstring_view path(url.lpszUrlPath, url.dwUrlPathLength);
+        if (!path.empty() && path != L"/" && path != L"/api/chat")
+            return LocalEndpointStatus::Unsupported;
+        std::wstring host(url.lpszHostName, url.dwHostNameLength);
+        // Do not resolve arbitrary hostnames or follow redirects off this computer.
+        if (_wcsicmp(host.c_str(), L"localhost") == 0) host = L"127.0.0.1";
+        if (host != L"127.0.0.1" && host != L"[::1]" && host != L"::1")
+            return LocalEndpointStatus::Unsupported;
+        if (host == L"[::1]") host = L"::1";
+        WinHttpHandle session(WinHttpOpen(L"AIFriendsNext/Diagnostics",
+            WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_NO_PROXY_NAME,
+            WINHTTP_NO_PROXY_BYPASS, 0));
+        if (!session || !WinHttpSetTimeouts(session.Get(), 500, 500, 500, 500))
+            return LocalEndpointStatus::Unreachable;
+        DWORD retries = 0;
+        if (!WinHttpSetOption(session.Get(), WINHTTP_OPTION_CONNECT_RETRIES, &retries, sizeof(retries)))
+            return LocalEndpointStatus::Unreachable;
+        WinHttpHandle connection(WinHttpConnect(session.Get(), host.c_str(), url.nPort, 0));
+        if (!connection) return LocalEndpointStatus::Unreachable;
+        WinHttpHandle request(WinHttpOpenRequest(connection.Get(), L"GET", L"/api/tags",
+            nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES,
+            url.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0));
+        if (!request) return LocalEndpointStatus::Unreachable;
+        DWORD disabled = WINHTTP_DISABLE_REDIRECTS | WINHTTP_DISABLE_COOKIES | WINHTTP_DISABLE_AUTHENTICATION;
+        if (!WinHttpSetOption(request.Get(), WINHTTP_OPTION_DISABLE_FEATURE, &disabled, sizeof(disabled)))
+            return LocalEndpointStatus::Unreachable;
+        if (!WinHttpSendRequest(request.Get(), WINHTTP_NO_ADDITIONAL_HEADERS, 0,
+                WINHTTP_NO_REQUEST_DATA, 0, 0, 0)
+            || !WinHttpReceiveResponse(request.Get(), nullptr))
+            return LocalEndpointStatus::Unreachable;
+        DWORD status = 0;
+        DWORD size = sizeof(status);
+        if (!WinHttpQueryHeaders(request.Get(), WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+                WINHTTP_HEADER_NAME_BY_INDEX, &status, &size, WINHTTP_NO_HEADER_INDEX))
+            return LocalEndpointStatus::Unreachable;
+        // Only reachability is established; no body is read and no model is executed.
+        return status == 200 ? LocalEndpointStatus::Reachable : LocalEndpointStatus::Unreachable;
+    }
+    catch (...)
+    {
+        return LocalEndpointStatus::Unreachable;
+    }
+}

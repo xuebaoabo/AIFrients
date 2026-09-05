@@ -53,6 +53,12 @@ public:
     void SetStatusChangedCallback(StatusChangedCallback callback) noexcept;
     [[nodiscard]] bool IsMuted() const noexcept;
     [[nodiscard]] bool IsReady() const noexcept;
+    // Read on the UI thread, like statusChangedCallback_.
+    [[nodiscard]] TtsRuntimeStatus GetRuntimeStatus() const noexcept { return status_; }
+    [[nodiscard]] std::wstring_view GetRuntimeDiagnostic() const noexcept
+    {
+        return statusDiagnostic_;
+    }
     [[nodiscard]] PcmPlayer::Capabilities GetPlaybackCapabilities() const noexcept;
     [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
 

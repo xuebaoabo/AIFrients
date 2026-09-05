@@ -115,6 +115,18 @@ public:
     [[nodiscard]] bool IsManagedRecoveryPath(
         const std::filesystem::path& path) const noexcept;
     [[nodiscard]] bool AreRecoveryPathsControlled() const noexcept;
+    [[nodiscard]] const StartupBeginResult& GetBeginResult() const noexcept
+    {
+        return beginResult_;
+    }
+    [[nodiscard]] const StartupState& GetCurrentState() const noexcept
+    {
+        return currentState_;
+    }
+    [[nodiscard]] bool IsTrackingEnabled() const noexcept
+    {
+        return trackingEnabled_;
+    }
 
     [[nodiscard]] static AIFriendsRuntimeConfig
         MakeSafeRecoveryConfig() noexcept;

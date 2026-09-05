@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AIFriendsControlCenter</AssemblyName>
+    <RootNamespace>AIFriendsControlCenter</RootNamespace>
+    <Product>AI Friends Next</Product>
+    <Title>AI Friends Next Control Center</Title>
+    <Description>AI Friends Next management interface</Description>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseAppHost>true</UseAppHost>
+    <SelfContained Condition="'$(Configuration)' == 'Debug'">false</SelfContained>
+    <SelfContained Condition="'$(Configuration)' != 'Debug'">true</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishAot>false</PublishAot>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
+    <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">$(MSBuildThisFileDirectory)..\..\build\managed\control-center\</BaseOutputPath>
+    <OutputPath Condition="'$(Configuration)' == 'Debug'">$(MSBuildThisFileDirectory)..\..\build\bin\Debug\control-center\</OutputPath>
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\build\bin\$(Configuration)\control-center\</PublishDir>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <!-- CMake's PROJECT_VERSION is the only product version source. -->
+  <PropertyGroup>
+    <_AIFriendsTopLevelCMakePath>$(MSBuildThisFileDirectory)..\..\CMakeLists.txt</_AIFriendsTopLevelCMakePath>
+  </PropertyGroup>
+
+  <!-- Resolve during project evaluation so Visual Studio and generated assembly
+       metadata see the same version, even without a preceding CMake build. -->
+  <PropertyGroup Condition="'$(AIFriendsProductVersion)' == '' and Exists('$(_AIFriendsTopLevelCMakePath)')">
+    <_AIFriendsCMakeProjectDeclaration>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_AIFriendsTopLevelCMakePath)')), '(?m)^[ \t]*project\s*\(\s*AIFriendsNext\s+VERSION\s+[0-9]+\.[0-9]+\.[0-9]+\s+LANGUAGES\s+CXX\s*\)').Value)</_AIFriendsCMakeProjectDeclaration>
+    <AIFriendsProductVersion>$([System.Text.RegularExpressions.Regex]::Match('$(_AIFriendsCMakeProjectDeclaration)', '[0-9]+\.[0-9]+\.[0-9]+').Value)</AIFriendsProductVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(AIFriendsProductVersion)' != ''">
+    <Version>$(AIFriendsProductVersion)</Version>
+    <AssemblyVersion>$(AIFriendsProductVersion).0</AssemblyVersion>
+    <FileVersion>$(AIFriendsProductVersion).0</FileVersion>
+    <InformationalVersion>$(AIFriendsProductVersion)</InformationalVersion>
+  </PropertyGroup>
+
+  <Target Name="RequireProductVersion" BeforeTargets="PrepareForBuild;Publish"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(AIFriendsProductVersion)' == ''"
+           Text="Cannot resolve the product version from '$(_AIFriendsTopLevelCMakePath)'. Expected project(AIFriendsNext VERSION major.minor.patch LANGUAGES CXX), or pass AIFriendsProductVersion from CMake." />
+  </Target>
+</Project>

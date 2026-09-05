@@ -343,7 +343,8 @@ function Test-InstallerStagingTree {
 
     $requiredDirectories = @(
         'assets',
-        'workers\tts'
+        'workers\tts',
+        'control-center'
     )
 
     foreach ($relativeDirectory in $requiredDirectories) {
@@ -356,11 +357,48 @@ function Test-InstallerStagingTree {
     $requiredRelativeFiles = @(
         'AIFriendsCharacterHost.exe',
         'AIFriendsNextUninstaller.exe',
-        'workers\tts\worker_main.py'
+        'workers\tts\worker_main.py',
+        'control-center\AIFriendsControlCenter.exe',
+        'control-center\AIFriendsControlCenter.dll',
+        'control-center\AIFriendsControlCenter.deps.json',
+        'control-center\AIFriendsControlCenter.runtimeconfig.json',
+        'control-center\Wpf.Ui.dll',
+        'control-center\Wpf.Ui.Abstractions.dll',
+        'control-center\coreclr.dll',
+        'control-center\hostfxr.dll',
+        'control-center\hostpolicy.dll',
+        'control-center\System.Private.CoreLib.dll',
+        'control-center\PresentationFramework.dll',
+        'control-center\PresentationCore.dll',
+        'control-center\WindowsBase.dll'
     )
 
     foreach ($requiredRelativeFile in $requiredRelativeFiles) {
         Assert-RequiredStagingFile -StagingRoot $StagingRoot -RelativePath $requiredRelativeFile
+    }
+
+    $runtimeConfigPath = Join-Path $StagingRoot 'control-center\AIFriendsControlCenter.runtimeconfig.json'
+    $runtimeConfig = Get-Content -LiteralPath $runtimeConfigPath -Raw | ConvertFrom-Json -ErrorAction Stop
+    $runtimeOptionsProperty = $runtimeConfig.PSObject.Properties['runtimeOptions']
+    if ($null -eq $runtimeOptionsProperty) {
+        throw 'Control Center runtime configuration has no runtimeOptions.'
+    }
+
+    $runtimeOptions = $runtimeOptionsProperty.Value
+    if ($null -ne $runtimeOptions.PSObject.Properties['framework'] -or
+        $null -ne $runtimeOptions.PSObject.Properties['frameworks']) {
+        throw 'Control Center staging requires a self-contained publish, not an installed Desktop Runtime.'
+    }
+
+    $includedFrameworksProperty = $runtimeOptions.PSObject.Properties['includedFrameworks']
+    if ($null -eq $includedFrameworksProperty) {
+        throw 'Control Center staging does not declare its bundled .NET frameworks.'
+    }
+
+    $includedFrameworkNames = @($includedFrameworksProperty.Value | ForEach-Object { $_.name })
+    if ($includedFrameworkNames -notcontains 'Microsoft.NETCore.App' -or
+        $includedFrameworkNames -notcontains 'Microsoft.WindowsDesktop.App') {
+        throw 'Control Center staging must include both .NET and Windows Desktop frameworks.'
     }
 
     $forbiddenRelativeFiles = @(
@@ -431,6 +469,7 @@ function Invoke-InstallerBuild {
 
     $productVersion = Get-ProductVersion -TopLevelCMakePath $topLevelCMakePath
     $cmakePath = Get-RequiredApplicationPath -Name 'cmake.exe'
+    $dotnetPath = Get-RequiredApplicationPath -Name 'dotnet.exe'
     $installerFileName = "AIFriendsNext-Setup-$productVersion.exe"
     $installerPath = [System.IO.Path]::GetFullPath(
         (Join-Path $installerOutputDirectory $installerFileName))
@@ -448,12 +487,15 @@ function Invoke-InstallerBuild {
     Invoke-CheckedNativeCommand -FilePath $cmakePath -Description 'CMake configure' -ArgumentList @(
         '-S', $repositoryRoot,
         '-B', $buildRoot,
-        '-A', 'x64'
+        '-A', 'x64',
+        "-DAIFRIENDS_DOTNET_EXECUTABLE=$dotnetPath"
     )
 
     Invoke-CheckedNativeCommand -FilePath $cmakePath -Description 'Release build' -ArgumentList @(
         '--build', $buildRoot,
-        '--config', 'Release'
+        '--config', 'Release',
+        '--target', 'AIFriendsCharacterHost', 'AIFriendsControlCenter',
+        'AIFriendsNextSetupStub', 'AIFriendsNextUninstaller', 'AIFriendsNextPackager'
     )
 
     Remove-KnownBuildDirectory -RepositoryRoot $repositoryRoot -BuildRoot $buildRoot -TargetPath $stagingRoot -ExpectedPath $expectedStagingRoot

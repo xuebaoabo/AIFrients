@@ -504,10 +504,12 @@ void LogFailure(
 void ConversationHistoryStore::SetPath(std::filesystem::path path)
 {
     path_ = std::move(path);
+    lastLoadStatus_ = StoreLoadStatus::NotLoaded;
 }
 
 std::vector<ChatMessage> ConversationHistoryStore::Load() const noexcept
 {
+    lastLoadStatus_ = StoreLoadStatus::Error;
     if (path_.empty())
     {
         return {};
@@ -522,6 +524,7 @@ std::vector<ChatMessage> ConversationHistoryStore::Load() const noexcept
             {
                 throw std::system_error(fileError, "history file lookup failed");
             }
+            lastLoadStatus_ = StoreLoadStatus::Missing;
             LogCount(L"loaded", 0);
             return {};
         }
@@ -533,6 +536,7 @@ std::vector<ChatMessage> ConversationHistoryStore::Load() const noexcept
         }
         if (fileSize == 0)
         {
+            lastLoadStatus_ = StoreLoadStatus::Loaded;
             LogCount(L"loaded", 0);
             return {};
         }
@@ -588,6 +592,7 @@ std::vector<ChatMessage> ConversationHistoryStore::Load() const noexcept
                 messages.end() - static_cast<std::ptrdiff_t>(MaximumMessages));
         }
         LogCount(L"loaded", messages.size());
+        lastLoadStatus_ = StoreLoadStatus::Loaded;
         return messages;
     }
     catch (const std::exception& exception)

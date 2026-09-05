@@ -30,6 +30,14 @@ public:
     void Render();
     void Render(const CharacterMotionTransform& motionTransform);
     void Shutdown() noexcept;
+    [[nodiscard]] bool IsBackgroundLoaded() const noexcept
+    {
+        return backgroundBitmap_.Get() != nullptr;
+    }
+    [[nodiscard]] bool IsForegroundLoaded() const noexcept
+    {
+        return foregroundBitmap_.Get() != nullptr;
+    }
 
 private:
     [[nodiscard]] SceneTransform CalculateSceneTransform() const;

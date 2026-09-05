@@ -1,6 +1,7 @@
 #pragma once
 
 #include "chat/ChatClient.h"
+#include "data/StoreLoadStatus.h"
 #include "reminder/ReminderItem.h"
 
 #include <cstddef>
@@ -59,6 +60,11 @@ class ReminderService final
 public:
     void SetStorePath(std::filesystem::path path);
     void Load() noexcept;
+    [[nodiscard]] StoreLoadStatus GetLastLoadStatus() const
+    {
+        const std::scoped_lock lock(remindersMutex_);
+        return lastLoadStatus_;
+    }
 
     [[nodiscard]] static bool IsCandidate(std::wstring_view userMessage) noexcept;
     [[nodiscard]] static bool IsExtractorProtocolResponse(
@@ -79,6 +85,7 @@ private:
         std::optional<std::uint64_t> committedNextId = std::nullopt);
 
     std::filesystem::path storePath_;
+    StoreLoadStatus lastLoadStatus_ = StoreLoadStatus::NotLoaded;
     std::vector<ReminderItem> reminders_;
     std::uint64_t nextId_ = 1;
     mutable std::mutex remindersMutex_;

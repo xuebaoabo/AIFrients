@@ -13,9 +13,18 @@ struct AutoStartupSystemOperations final
     std::function<bool()> removeCommand;
 };
 
+struct AutoStartupStatus final
+{
+    bool readable = false;
+    bool entryExists = false;
+    bool matchesExecutable = false;
+};
+
 class AutoStartup final
 {
 public:
+    [[nodiscard]] static AutoStartupStatus ReadStatus(
+        const std::filesystem::path& executablePath) noexcept;
     [[nodiscard]] static std::wstring BuildCommandLine(
         const std::filesystem::path& executablePath);
     [[nodiscard]] static bool Apply(

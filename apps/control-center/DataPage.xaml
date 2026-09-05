@@ -1,0 +1,53 @@
+<UserControl x:Class="AIFriendsControlCenter.DataPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Loaded="OnLoaded">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <TextBlock Text="数据与备份" Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="查看本地数据，保存一份备份，或重新开始。" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,24" />
+            <Border Style="{StaticResource FeedbackCardStyle}" Margin="0,0,0,16" Visibility="{Binding HasError, Converter={StaticResource BooleanVisibilityConverter}}"><TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" /></Border>
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="用户数据位置" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBox Text="{Binding RootDirectory, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Margin="0,16,0,16" />
+                    <WrapPanel>
+                        <Button Content="打开文件夹" Click="OnOpenFolder" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="{Binding CanEdit}" Margin="0,0,12,8" />
+                        <Button Content="重新加载" Click="OnRefresh" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="{Binding CanRefresh}" Margin="0,0,0,8" />
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Files}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" ToolTip="{Binding Path}" Margin="0,0,16,0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Status}" Style="{StaticResource CaptionTextStyle}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="导出一份备份" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock Text="选择保存位置，小棉会创建独立的导出文件夹。API Key、其他凭据和恢复数据不会导出。" Style="{StaticResource SubtitleTextStyle}" Margin="0,10,0,16" />
+                    <Button Content="选择位置并导出…" Click="OnExport" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Expander Header="清理与重置" Style="{StaticResource SectionExpanderStyle}"><StackPanel>
+                    <TextBlock Text="清除操作无法撤销。建议先导出需要保留的数据。" Style="{StaticResource SubtitleTextStyle}" Margin="0,10,0,16" />
+                    <WrapPanel>
+                        <Button Content="清除最近对话…" Click="OnClearConversation" Style="{StaticResource DangerButtonStyle}" IsEnabled="{Binding CanChangeData}" Margin="0,0,12,12" />
+                        <Button Content="清除长期记忆…" Click="OnClearMemory" Style="{StaticResource DangerButtonStyle}" IsEnabled="{Binding CanChangeData}" Margin="0,0,0,12" />
+                    </WrapPanel>
+                    <Separator Style="{StaticResource DividerStyle}" Margin="0,8,0,20" />
+                    <TextBlock Text="重置会清除设置、对话、长期记忆、提醒、主动陪伴状态与本地用量记录，并关闭小棉。下次启动会重新进入首次设置。API Key 会保留。" Style="{StaticResource SubtitleTextStyle}" Margin="0,0,0,16" />
+                    <Button Content="重置 AI Friends…" Click="OnReset" Style="{StaticResource DangerButtonStyle}" HorizontalAlignment="Left" IsEnabled="{Binding CanChangeData}" /></StackPanel></Expander>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding LastOperation}" Style="{StaticResource SubtitleTextStyle}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+
