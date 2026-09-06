@@ -46,6 +46,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         else if (serviceType == typeof(VoicePage)) page = new VoicePage(_settings.Voice);
         else if (serviceType == typeof(CharacterPage)) page = new CharacterPage(_settings.Character);
         else if (serviceType == typeof(DataPage)) page = new DataPage(_client, this, token);
+        else if (serviceType == typeof(PrivacyPage)) page = new PrivacyPage(_client, this, token);
         else if (serviceType == typeof(UsagePage)) page = new UsagePage(_client, this, token);
         else if (serviceType == typeof(DiagnosticsPage)) page = new DiagnosticsPage(_client, token);
         else return null;
@@ -64,10 +65,11 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         {
             "ai" => typeof(AiPage), "voice" => typeof(VoicePage), "character" => typeof(CharacterPage),
             "data" => typeof(DataPage), "usage" => typeof(UsagePage), "diagnostics" => typeof(DiagnosticsPage),
+            "privacy" => typeof(PrivacyPage),
             _ => typeof(GeneralPage)
         };
         PageHost.Content = GetService(pageType);
-        SaveBar.Visibility = targetPage is "data" or "usage" or "diagnostics" ? Visibility.Collapsed : Visibility.Visible;
+        SaveBar.Visibility = targetPage is "data" or "privacy" or "usage" or "diagnostics" ? Visibility.Collapsed : Visibility.Visible;
         foreach (System.Windows.Controls.RadioButton button in MenuPanel.Children.OfType<System.Windows.Controls.RadioButton>().Append(DiagnosticsNavigation))
             button.IsChecked = (string)button.Tag == targetPage;
     }

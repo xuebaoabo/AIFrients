@@ -1,6 +1,6 @@
 # AI Friends Next — Project Status & Roadmap
 
-> Updated: 2026-09-02
+> Updated: 2026-09-06
 >
 > This document records the current agreed development state of **AI Friends Next / 赛博女友系统** and should be treated as the project continuation baseline.
 
@@ -10,7 +10,7 @@ AI Friends Next is a native Windows desktop companion focused on making **小棉
 
 Current technical baseline:
 
-- C++20 / Win32 native application
+- C++20 / Win32 Native CharacterHost with an on-demand .NET 10 / WPF Control Center
 - D3D11 / D2D / WIC / DirectComposition rendering
 - Floating and Desktop presentation modes
 - Three-layer scene composition: `Background → Character → Foreground`
@@ -23,15 +23,18 @@ Current technical baseline:
 - Proactive companion behavior
 - Local time and presence / return awareness
 - Online API usage monitoring with token, cache, latency, source and estimated-cost statistics
-- Runtime Tuning V4 native Win32 control center
+- Independent WPF Control Center (UI-C2), retaining Native ownership of all runtime business logic
+- P0-S1 Privacy & Companion Boundaries V1: Implemented / Pending Runtime Acceptance
 
 Current GitHub stable baseline at the time of this update:
 
-`de0528ec04fa09232b1241d7960aeda069601567`
+`7b26a5a2dcb73d501fa893babf141eb5ae39f55e`
 
 Commit:
 
-`完成 Runtime UI V4 重构与视觉统一`
+`feat: 新增 WPF 控制中心 / Add WPF control center`
+
+The current working-tree WPF startup, compatibility, cached-page and refresh/flicker fixes are part of the accepted baseline. Preserve them when continuing development. Current source and `docs/UI_C2_CONTROL_CENTER.md` supersede historical Win32 management-UI descriptions.
 
 ## 2. Stable / frozen foundations
 
@@ -78,7 +81,7 @@ Current baseline includes:
 - PCM playback pipeline
 - Runtime seed / sampling / playback / segmentation tuning
 - Existing public `Speak()` integration for normal replies, proactive messages and reminders
-- TTS runtime controls integrated into Runtime Tuning V4
+- TTS runtime controls available on the WPF Control Center 声音 page, using the existing Native operations
 
 Known long-text throughput limitations are accepted for now. Do not restart TTS tuning as part of unrelated feature work.
 
@@ -134,7 +137,7 @@ Current default compatibility behavior keeps existing Ollama configuration seman
 
 Implemented and runtime-accepted:
 
-- Separate native `在线 API 用量` window
+- WPF Control Center `用量与费用` page (the former native usage window has been removed)
 - DeepSeek usage parsed from actual API response fields
 - Prompt / cache hit / cache miss / completion / total token tracking
 - Source classification: Conversation / LongTermMemory / Reminder / Proactive / Other
@@ -149,47 +152,53 @@ Implemented and runtime-accepted:
 - Ollama calls do not create Online API usage records
 - Usage storage contains metadata only and does not persist prompt / reply / memory / reminder text, API keys, authorization headers or raw request / response bodies
 
-## 5. Runtime Tuning V4 UI
+## 5. WPF Control Center and companion boundaries
 
-### UI-V4 — Runtime control center
+### UI-C2 — Full WPF Control Center Migration
 
-**PASS / Frozen**
+**Completed / Runtime Accepted**
 
-The previous monolithic tuning UI was reworked into independent pages:
+`AIFriendsCharacterHost.exe` owns Character, Presentation, Chat, TTS, Memory, Reminder, Proactive and the Control Center Named Pipe server. `AIFriendsControlCenter.exe` owns only the management UI, starts on demand and exits when closed. Character rendering, Composer, Reply Bubble, Tray and FirstRun remain Native.
 
-- `DialogueTuningPage`
-- `CharacterTuningPage`
-- `TtsTuningPage`
+The seven accepted management pages are:
 
-`CharacterTuningWindow` now owns the shared shell, navigation, page header and common Save / Reload / Restore actions.
+| Page | Current capabilities |
+| --- | --- |
+| 常规 | AI/voice/proactive presets, presentation, topmost and startup |
+| 对话与陪伴 | Provider/models/credential management, existing Proactive and Reminder settings |
+| 声音 | Existing Native voice tuning, model apply and preview |
+| 角色与外观 | Placement, display, life/motion/roam and expression preview |
+| 数据与备份 | Existing export, clear, reset and local-data management |
+| 用量与费用 | Local usage summaries, five sources, recent calls and manual balance lookup |
+| 系统诊断 | Existing Native diagnostics and progress |
 
-Current V4 visual baseline includes:
+WPF uses .NET 10, C# 14, WPF UI 4.3.0 and AIFriendsTheme. Preserve page-instance caching, responsive cards/scrolling, accepted startup/refresh behavior and the shared SettingsSession/global Save, Undo, Reload and Defaults semantics. The former native management windows are removed; do not restore them. IPC remains Named Pipe protocolVersion 1 with 64 KiB frames. See `docs/UI_C2_CONTROL_CENTER.md` for the accepted migration baseline.
 
-- Left-side navigation
-- Card-based layout
-- Shared teal visual language
-- Reusable `RuntimeUiTheme`
-- Styled Button / Edit / ComboBox / Checkbox / Toggle / Slider controls
-- DPI-aware layout
-- Dialogue page aligned to its accepted V4 design
-- Character page aligned to its accepted V4 design
-- TTS page aligned to its accepted V4 design
-- Online API Usage window aligned to its accepted V4 design
+### P0-S1 — Privacy & Companion Boundaries V1
 
-Important regressions fixed during the V4 work:
+**Implemented / Pending Runtime Acceptance**
 
-- Cross-page control overlap caused by the old page-switching approach
-- Runtime page ownership / switching rewritten around independent page objects
-- Trackbar rendering issues
-- Excess page-wide repaint / flicker during slider drag and edit focus changes
-- Default focus rectangles on styled buttons
-- TTS help-text clipping and layout crowding
+- Added an eighth page, `隐私与边界` (`--page privacy`), next to data management. It shows local data categories, current Native provider, online context/credential boundaries and current non-upload behavior. Navigation reuses the existing `data` and `ai` pages. Existing Proactive fields and general presets stay in place.
+- This page is outside SettingsSession and hides SaveBar. Pause 1 hour, 2 hours, today, tonight and resume are immediate commands. Visible-page queries refresh Native state; WPF only formats the returned UTC timestamp for display.
+- `boundaries.get`, `boundaries.pause` and `boundaries.resume` use the existing pipe and UI-thread command dispatch. Pause accepts only `oneHour|twoHours|today|tonight`. Responses contain provider, pauseActive, pauseUntil (UTC ISO timestamp, empty when cleared), proactiveEnabled, returnGreetingEnabled and persisted; no credentials or conversation/memory/reminder text.
+- `ProactiveCompanionState` now contains `companionPauseUntilFileTime`. State-store v1 strictly accepts the original version/localDate/dailyCount/lastShownAt fields and loads with no pause. v2 strictly adds companionPauseUntil; saves write v2 with the existing UTC ISO/FILETIME conversion and atomic replacement. RuntimeTuningConfig and Online API Usage schemas are unchanged.
+- Native computes duration from the application time, today to the next local midnight and tonight to the next local date at 08:00. Local-calendar conversion preserves wall-clock semantics across DST. Duration is limited to 1–1440 minutes; an unspecified temporary pause means 120 minutes.
+- Common direct requests are parsed locally: `先别打扰我`, `我想安静一下`, `晚点再聊`, `先让我自己待会儿`, `今天别找我`, `今天想一个人待着`, `今晚别找我`, `今晚让我安静一下`, `一个小时别找我`, `接下来三小时别主动找我`, `先别打扰我两个小时`, `半小时别找我`, `30 分钟别找我`, and explicit resume phrases. Whole-message matching avoids locally executing quoted, negated or mixed requests.
+- Only request-like boundary candidates that cannot be resolved locally call existing `CompleteAuxiliary` with `Other` usage source. Exact members, allowed actions/kinds, integer limits and bounded output are validated. Invalid JSON, unknown/extra fields, out-of-range durations or parser failure leave pause unchanged. Ordinary non-candidate chat adds no boundary API request.
+- Parsing runs inside the existing ConversationCoordinator request worker before chat configuration validation. Completion carries the optional operation back to a small CharacterApplication callback on the existing UI completion path, before the normal-chat success check. A reliably parsed pause therefore still applies when the main chat fails. A short transient fact block lets successful normal chat acknowledge the accepted boundary naturally. No new worker owns or writes proactive state.
+- CharacterApplication applies pause/resume in memory before saving. Persistence failure keeps the in-process boundary, logs locally and reports persisted=false to WPF. Applying a command also advances the existing interaction epoch, invalidating older proactive generations.
+- The shared `IsProactiveEligible` has one high-priority pause gate for Idle, Return Greeting and final generation display. Expired timestamps are treated as inactive without a new Native timer or repeated writes. Reminder delivery/bubble/voice, user chat, normal reply TTS and character behavior retain their existing paths.
+- Xiaomian's normal prompt adds concise rules for respecting quiet, no blame/pressure/guilt/exclusivity and truthful capability claims. Proactive-specific instructions remain unchanged. M2 adds only a transient-boundary exclusion while retaining durable-preference extraction and the existing extraction path. Native FirstRun reuses the AI page body for the short DeepSeek/context/Credential Manager notice.
 
-Current decision:
+Source inspection only; no configure, build, run, test, benchmark, GUI automation, commit or push was performed for P0-S1. Do not mark this stage PASS / Frozen before user runtime acceptance.
 
-- Keep the native C++ / Win32 Runtime UI.
-- WPF was evaluated as a future Control Center option but is **not planned for migration now**.
-- Reconsider WPF only if the management UI grows substantially in page count or complexity and native UI maintenance becomes a real development bottleneck.
+User Debug Build command (from the existing configured project root):
+
+```powershell
+cmake --build build --config Debug --target AIFriendsCharacterHost AIFriendsControlCenter
+```
+
+One runtime acceptance pass should cover all eight pages and `--page privacy`/single-instance activation; resize/DPI/scrolling/cache and unchanged settings drafts; both provider notices; all four manual pause modes/resume; v1 preservation/v2 restart persistence; local phrases and ambiguous candidates/Other usage; failed main chat and failed state persistence; expiry and local-date boundaries; Idle/Return/in-flight stale suppression; unaffected Reminder bubble/voice and normal chat/TTS; no transient-boundary M2 memory; FirstRun notice and disconnected-host recovery.
 
 ## 6. Memory system
 
@@ -900,12 +909,11 @@ Deferred for now:
 - Audio-driven lip sync
 - Live2D-style full rigging
 - R3 recurring reminders / reminder management window
-- Full WPF Control Center migration
 
 ## 15. Next-session starting point
 
 Unless priorities change, the next implementation discussion should start from:
 
-> **I1-B / Repeated Head Touch Continuity runtime acceptance or targeted fixes**
+> **P0-S1 / Privacy & Companion Boundaries V1 runtime acceptance or targeted fixes**
 >
-> Let the user Build and Run the repeated Floating Head Touch implementation. Verify Smile for Touch 1–2, immediate Shy escalation at Touch 3+, the 8-second streak reset, lifecycle refresh while an override is still active, Double Click rollback, Drag exclusion, semantic priority, Blink recovery and Auto Roam restoration after the final Touch. Address only concrete I1-B acceptance findings; do not continue to another stage automatically.
+> Let the user perform the Debug Build and the single runtime acceptance pass in section 5. Preserve the accepted UI-C2 startup, compatibility, caching and refresh fixes. Address concrete P0-S1 findings without moving existing Proactive controls or starting E1/E2/M4 or other deferred work. P0-S1 remains Implemented / Pending Runtime Acceptance until the user accepts it.

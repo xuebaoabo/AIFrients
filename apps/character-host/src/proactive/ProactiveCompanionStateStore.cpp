@@ -15,14 +15,15 @@
 
 namespace
 {
-constexpr std::int64_t StateFormatVersion = 1;
+constexpr std::int64_t StateFormatVersion = 2;
 constexpr std::uintmax_t MaximumStateBytes = 16 * 1024;
 
 void LogFailure(std::wstring_view operation, const std::filesystem::path& path) noexcept
 {
     DesktopPresentationDebugLog::Write(
         std::wstring(L"Proactive state ") + std::wstring(operation)
-        + L" failed for " + path.wstring() + L"; safe defaults remain active.");
+        + L" failed for " + path.wstring()
+        + (operation == L"save" ? L"; in-process state remains active." : L"; safe defaults remain active."));
 }
 
 bool IsLocalDate(std::string_view value) noexcept
@@ -179,17 +180,20 @@ ProactiveCompanionState ProactiveCompanionStateStore::Load(
         }
 
         const MemoryJson::Value root = MemoryJson::Parse(content.str());
-        if (!root.HasExactlyMembers(
-                {"version", "localDate", "dailyCount", "lastShownAt"}))
+        const MemoryJson::Value* version = root.FindMember("version");
+        if (version == nullptr || version->type != MemoryJson::ValueType::Integer
+            || !((version->integerValue == 1 && root.HasExactlyMembers(
+                    {"version", "localDate", "dailyCount", "lastShownAt"}))
+                || (version->integerValue == StateFormatVersion && root.HasExactlyMembers(
+                    {"version", "localDate", "dailyCount", "lastShownAt", "companionPauseUntil"}))))
         {
             throw std::runtime_error("proactive state schema is invalid");
         }
-        const MemoryJson::Value* version = root.FindMember("version");
         const MemoryJson::Value* localDate = root.FindMember("localDate");
         const MemoryJson::Value* dailyCount = root.FindMember("dailyCount");
         const MemoryJson::Value* lastShownAt = root.FindMember("lastShownAt");
-        if (version == nullptr || version->type != MemoryJson::ValueType::Integer
-            || version->integerValue != StateFormatVersion
+        const MemoryJson::Value* pauseUntil = root.FindMember("companionPauseUntil");
+        if ((pauseUntil != nullptr && pauseUntil->type != MemoryJson::ValueType::String)
             || localDate == nullptr || localDate->type != MemoryJson::ValueType::String
             || !IsLocalDate(localDate->stringValue)
             || dailyCount == nullptr || dailyCount->type != MemoryJson::ValueType::Integer
@@ -203,7 +207,8 @@ ProactiveCompanionState ProactiveCompanionStateStore::Load(
         return ProactiveCompanionState{
             localDate->stringValue,
             static_cast<int>(dailyCount->integerValue),
-            ParseUtcTimestamp(lastShownAt->stringValue)};
+            ParseUtcTimestamp(lastShownAt->stringValue),
+            pauseUntil != nullptr ? ParseUtcTimestamp(pauseUntil->stringValue) : 0};
     }
     catch (const std::exception& exception)
     {
@@ -234,12 +239,14 @@ bool ProactiveCompanionStateStore::Save(
             throw std::system_error(directoryError, "proactive state directory creation failed");
         }
 
-        std::string json = "{\n  \"version\": 1,\n  \"localDate\": ";
+        std::string json = "{\n  \"version\": 2,\n  \"localDate\": ";
         MemoryJson::AppendEscapedString(json, state.localDate);
         json += ",\n  \"dailyCount\": ";
         json += std::to_string(state.dailyCount);
         json += ",\n  \"lastShownAt\": ";
         MemoryJson::AppendEscapedString(json, FormatUtcTimestamp(state.lastShownFileTime));
+        json += ",\n  \"companionPauseUntil\": ";
+        MemoryJson::AppendEscapedString(json, FormatUtcTimestamp(state.companionPauseUntilFileTime));
         json += "\n}\n";
 
         std::ofstream output(temporaryPath, std::ios::binary | std::ios::trunc);
@@ -277,4 +284,9 @@ bool ProactiveCompanionStateStore::Save(
         std::filesystem::remove(temporaryPath, cleanupError);
         return false;
     }
+}
+
+std::string ProactiveCompanionStateStore::FormatUtcTimestamp(std::uint64_t value)
+{
+    return ::FormatUtcTimestamp(value);
 }

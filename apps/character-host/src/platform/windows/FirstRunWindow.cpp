@@ -696,6 +696,7 @@ void FirstRunWindow::UpdatePage()
         SetControlsVisible(aiRadioButtons_, true);
         if (flow_.GetDraft().settings.aiMode == ConsumerAiMode::Byok)
         {
+            body = L"使用 DeepSeek 时，对话及生成回复所需的必要上下文会发送给在线模型。API Key 保存在 Windows Credential Manager。";
             ShowWindow(apiKeyLabel_, SW_SHOW);
             ShowWindow(apiKeyEdit_, SW_SHOW);
         }

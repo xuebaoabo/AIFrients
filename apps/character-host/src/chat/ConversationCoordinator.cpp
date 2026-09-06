@@ -156,6 +156,7 @@ void LogWorkerFailure(const char* message) noexcept
 
 struct ConversationCoordinator::Completion final
 {
+    std::optional<CompanionBoundaryOperation> companionBoundary;
     std::optional<ChatResponse> normalAssistantResponse;
     std::wstring userMessage;
     std::wstring failureMessage;
@@ -237,6 +238,11 @@ void ConversationCoordinator::SetHistoryPath(std::filesystem::path path)
     historyStore_.SetPath(std::move(path));
 }
 
+void ConversationCoordinator::SetCompanionBoundaryCallback(CompanionBoundaryCallback callback) noexcept
+{
+    companionBoundaryCallback_ = std::move(callback);
+}
+
 void ConversationCoordinator::SetLongTermMemoryPath(std::filesystem::path path)
 {
     longTermMemoryService_.SetMemoryPath(std::move(path));
@@ -296,6 +302,8 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                 Completion completion;
                 try
                 {
+                    // Local control requests must survive missing credentials or chat failure.
+                    completion.companionBoundary = CompanionBoundaryService::Parse(message, requestOptions);
                     const ChatClient chatClient(requestOptions);
                     chatClient.ValidateConfiguration();
                     std::wstring reminderRequestContext;
@@ -346,6 +354,11 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                             BuildPresenceContext(presenceSnapshot));
                         AppendContextBlock(
                             requestContext, reminderRequestContext);
+                        if (completion.companionBoundary)
+                        {
+                            AppendContextBlock(requestContext,
+                                CompanionBoundaryService::BuildTransientContext(*completion.companionBoundary));
+                        }
                         ChatResponse normalAssistantResponse =
                             chatClient.SendChatMessage(
                                 message,
@@ -560,6 +573,19 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
 
     isSending_ = false;
     chatWindow_.SetSending(false);
+
+    // This is the existing UI completion boundary, before any chat-success gate.
+    if (completion.companionBoundary && companionBoundaryCallback_)
+    {
+        try
+        {
+            companionBoundaryCallback_(*completion.companionBoundary);
+        }
+        catch (...)
+        {
+            DesktopPresentationDebugLog::Write(L"Companion boundary application failed at UI completion.");
+        }
+    }
 
     if (!completion.normalAssistantResponse)
     {

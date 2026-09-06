@@ -562,6 +562,7 @@ struct ControlCenterIpcServer::State final
         const auto& method = request.FindMember("method")->stringValue;
         static constexpr std::string_view methods[]{
             "settings.get", "settings.save",
+            "boundaries.get", "boundaries.pause", "boundaries.resume",
             "tuning.get", "tuning.preview", "tuning.save", "tuning.reload", "tuning.defaults",
             "tuning.models", "tuning.action", "data.get", "data.export", "data.reset",
             "data.open-folder", "data.clear", "usage.get", "usage.balance-refresh", "diagnostics.run"};

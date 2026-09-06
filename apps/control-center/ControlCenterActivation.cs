@@ -18,7 +18,7 @@ internal sealed class ControlCenterActivation(string instanceKey) : IDisposable
 
     public static string NormalizePage(string? page) => page switch
     {
-        "ai" or "voice" or "character" or "data" or "usage" or "diagnostics" => page,
+        "ai" or "voice" or "character" or "data" or "privacy" or "usage" or "diagnostics" => page,
         _ => "general"
     };
 

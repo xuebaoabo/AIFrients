@@ -4,6 +4,7 @@
 #include "chat/ConversationHistoryStore.h"
 #include "context/PresenceTracker.h"
 #include "memory/LongTermMemoryService.h"
+#include "proactive/CompanionBoundaryService.h"
 #include "reminder/ReminderItem.h"
 #include "reminder/ReminderService.h"
 
@@ -25,6 +26,7 @@ class ConversationCoordinator final
 {
 public:
     using AssistantReplyCompletedCallback = std::function<void(std::wstring_view)>;
+    using CompanionBoundaryCallback = std::function<void(const CompanionBoundaryOperation&)>;
 
     static constexpr UINT CompletionMessage = WM_APP + 0x120;
 
@@ -40,6 +42,7 @@ public:
     void Shutdown() noexcept;
     void SetAssistantReplyCompletedCallback(
         AssistantReplyCompletedCallback callback) noexcept;
+    void SetCompanionBoundaryCallback(CompanionBoundaryCallback callback) noexcept;
     void SetHistoryPath(std::filesystem::path path);
     void SetLongTermMemoryPath(std::filesystem::path path);
     void SetReminderPath(std::filesystem::path path);
@@ -99,4 +102,5 @@ private:
     bool isSending_ = false;
     bool started_ = false;
     AssistantReplyCompletedCallback assistantReplyCompletedCallback_;
+    CompanionBoundaryCallback companionBoundaryCallback_;
 };

@@ -41,6 +41,7 @@
                             <RadioButton Tag="character" GroupName="Navigation" Style="{StaticResource NavigationButtonStyle}" Checked="OnNavigate" ToolTip="角色与外观"><StackPanel Orientation="Horizontal"><ui:SymbolIcon FontSize="18" Symbol="Person24" /><TextBlock Text="角色与外观" Style="{StaticResource NavigationLabelStyle}" /></StackPanel></RadioButton>
                             <Separator Style="{StaticResource DividerStyle}" Margin="12,22,12,18" />
                             <RadioButton Tag="data" GroupName="Navigation" Style="{StaticResource NavigationButtonStyle}" Checked="OnNavigate" ToolTip="数据与备份"><StackPanel Orientation="Horizontal"><ui:SymbolIcon FontSize="18" Symbol="Folder24" /><TextBlock Text="数据与备份" Style="{StaticResource NavigationLabelStyle}" /></StackPanel></RadioButton>
+                            <RadioButton Tag="privacy" GroupName="Navigation" Style="{StaticResource NavigationButtonStyle}" Checked="OnNavigate" ToolTip="隐私与边界"><StackPanel Orientation="Horizontal"><ui:SymbolIcon FontSize="18" Symbol="Shield24" /><TextBlock Text="隐私与边界" Style="{StaticResource NavigationLabelStyle}" /></StackPanel></RadioButton>
                             <RadioButton Tag="usage" GroupName="Navigation" Style="{StaticResource NavigationButtonStyle}" Checked="OnNavigate" ToolTip="用量与费用"><StackPanel Orientation="Horizontal"><ui:SymbolIcon FontSize="18" Symbol="DataUsage24" /><TextBlock Text="用量与费用" Style="{StaticResource NavigationLabelStyle}" /></StackPanel></RadioButton>
                         </StackPanel>
                     </ScrollViewer>

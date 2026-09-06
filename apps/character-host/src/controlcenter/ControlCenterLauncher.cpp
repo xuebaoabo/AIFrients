@@ -13,7 +13,7 @@ bool ControlCenterLauncher::Open(const ApplicationPaths& paths, std::wstring_vie
     {
         if (page != L"general" && page != L"ai" && page != L"voice"
             && page != L"character" && page != L"data" && page != L"usage"
-            && page != L"diagnostics") return false;
+            && page != L"privacy" && page != L"diagnostics") return false;
         if (paths.installRoot.empty() || !paths.installRoot.is_absolute())
         {
             DesktopPresentationDebugLog::WriteWin32Failure(

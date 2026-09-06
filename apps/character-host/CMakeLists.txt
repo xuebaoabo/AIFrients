@@ -97,6 +97,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/presentation/PresentationController.cpp
     src/presentation/PresentationController.h
     src/proactive/ProactiveCompanionService.cpp
+    src/proactive/CompanionBoundaryService.cpp
+    src/proactive/CompanionBoundaryService.h
     src/proactive/ProactiveCompanionService.h
     src/proactive/ProactiveCompanionStateStore.cpp
     src/proactive/ProactiveCompanionStateStore.h

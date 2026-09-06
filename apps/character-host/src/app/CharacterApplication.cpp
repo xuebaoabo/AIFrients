@@ -721,6 +721,7 @@ CharacterApplication::~CharacterApplication()
     proactiveCompanionAvailable_ = false;
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
+    conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
     firstRunWindow_.SetAiValidationCallback({});
@@ -1044,6 +1045,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 characterWindow_.Close();
             });
     }
+    conversationCoordinator_.SetCompanionBoundaryCallback(
+        [this](const CompanionBoundaryOperation& operation) { ApplyCompanionBoundary(operation); });
     conversationCoordinator_.SetAssistantReplyCompletedCallback(
         [this](std::wstring_view completeReply)
         {
@@ -1341,6 +1344,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     proactiveCompanionAvailable_ = false;
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.Shutdown();
+    conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
     firstRunWindow_.SetAiValidationCallback({});
@@ -1434,6 +1438,8 @@ std::string CharacterApplication::HandleControlCenterCommand(
         && runtimeConfig_.schemaVersion == AIFriendsRuntimeConfig::CurrentSchemaVersion;
     if (firstRunActive_ && !method.ends_with(".get"))
         throw std::runtime_error("请先完成小棉的首次设置。");
+    if (method.starts_with("boundaries."))
+        return HandleCompanionBoundaryCommand(method, parameters);
     if (!method.starts_with("tuning."))
     {
         const ControlCenterManagementCallbacks callbacks{
@@ -2550,6 +2556,74 @@ void CharacterApplication::HandleReminderChanged(
     runtimeConfig_.reminder = reminder;
 }
 
+void CharacterApplication::ApplyCompanionBoundary(const CompanionBoundaryOperation& operation)
+{
+    const std::uint64_t until = CompanionBoundaryService::CalculatePauseUntil(operation, GetCurrentUtcFileTime());
+    // Apply before any persistence work. A disk failure must never undo a pause.
+    proactiveState_.companionPauseUntilFileTime = until;
+    NotifyMeaningfulInteraction();
+    companionBoundaryPersisted_ = false;
+    try
+    {
+        const std::string today = GetCurrentLocalDate();
+        if (!today.empty() && proactiveState_.localDate != today)
+        {
+            proactiveState_.localDate = today;
+            proactiveState_.dailyCount = 0;
+        }
+        companionBoundaryPersisted_ = ProactiveCompanionStateStore::Save(proactiveStatePath_, proactiveState_);
+    }
+    catch (...)
+    {
+        DesktopPresentationDebugLog::Write(L"Companion boundary persistence failed; in-process state remains active.");
+    }
+}
+
+std::string CharacterApplication::HandleCompanionBoundaryCommand(
+    std::string_view method, const MemoryJson::Value& parameters)
+{
+    if (method == "boundaries.pause")
+    {
+        if (!parameters.HasExactlyMembers({"mode"}))
+            throw std::invalid_argument("暂停操作只接受 mode 参数。");
+        const auto* mode = parameters.FindMember("mode");
+        if (mode->type != MemoryJson::ValueType::String)
+            throw std::invalid_argument("暂停模式必须是字符串。");
+        CompanionBoundaryOperation operation;
+        if (mode->stringValue == "oneHour") operation = {CompanionBoundaryKind::Duration, 60};
+        else if (mode->stringValue == "twoHours") operation = {CompanionBoundaryKind::Duration, 120};
+        else if (mode->stringValue == "today") operation = {CompanionBoundaryKind::Today};
+        else if (mode->stringValue == "tonight") operation = {CompanionBoundaryKind::Tonight};
+        else throw std::invalid_argument("不支持此暂停模式。");
+        ApplyCompanionBoundary(operation);
+    }
+    else if (method == "boundaries.resume" || method == "boundaries.get")
+    {
+        if (!parameters.HasExactlyMembers({}))
+            throw std::invalid_argument("此边界操作不接受额外参数。");
+        if (method == "boundaries.resume") ApplyCompanionBoundary({CompanionBoundaryKind::Resume});
+    }
+    else throw std::invalid_argument("不支持此陪伴边界操作。");
+
+    const bool active = proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime();
+    std::string result = "{\"provider\":";
+    MemoryJson::AppendEscapedString(result,
+        runtimeConfig_.dialogue.provider == ChatProvider::DeepSeek ? "deepseek" : "ollama");
+    result += ",\"pauseActive\":";
+    result += active ? "true" : "false";
+    result += ",\"pauseUntil\":";
+    MemoryJson::AppendEscapedString(result, ProactiveCompanionStateStore::FormatUtcTimestamp(
+        proactiveState_.companionPauseUntilFileTime));
+    result += ",\"proactiveEnabled\":";
+    result += runtimeConfig_.proactive.enabled ? "true" : "false";
+    result += ",\"returnGreetingEnabled\":";
+    result += runtimeConfig_.proactive.returnGreetingEnabled ? "true" : "false";
+    result += ",\"persisted\":";
+    result += companionBoundaryPersisted_ ? "true" : "false";
+    result += '}';
+    return result;
+}
+
 void CharacterApplication::NotifyMeaningfulInteraction() noexcept
 {
     static_cast<void>(conversationCoordinator_.RefreshPresenceNow());
@@ -2882,6 +2956,12 @@ bool CharacterApplication::IsProactiveEligible(
     ProactiveTriggerType triggerType,
     bool includeAttemptBackoff) noexcept
 {
+    // Shared by Idle, Return Greeting and the final generation display check.
+    // Expiry is inactive naturally; no timer or periodic writes are needed.
+    if (proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime())
+    {
+        return false;
+    }
     if (!proactiveCompanionAvailable_)
     {
         return false;
@@ -3185,6 +3265,7 @@ CharacterApplication::ResetUserData() noexcept
     proactiveCompanionService_.SetCompletionCallback({});
     proactiveCompanionService_.Shutdown();
     proactiveCompanionAvailable_ = false;
+    conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
     conversationCoordinator_.Shutdown();
     try

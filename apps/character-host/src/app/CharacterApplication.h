@@ -54,6 +54,9 @@ private:
     void OpenControlCenter(std::wstring_view page) noexcept;
     [[nodiscard]] std::string HandleControlCenterCommand(
         std::string_view method, const MemoryJson::Value& parameters);
+    [[nodiscard]] std::string HandleCompanionBoundaryCommand(
+        std::string_view method, const MemoryJson::Value& parameters);
+    void ApplyCompanionBoundary(const CompanionBoundaryOperation& operation);
     void ApplyControlCenterTuning(
         std::string_view page, const AIFriendsRuntimeConfig& config) noexcept;
 
@@ -224,6 +227,7 @@ private:
     ConversationCoordinator conversationCoordinator_;
     ProactiveCompanionService proactiveCompanionService_;
     ProactiveCompanionState proactiveState_;
+    bool companionBoundaryPersisted_ = true;
     std::filesystem::path proactiveStatePath_;
     AIFriendsAppDataLayout appDataLayout_;
     std::optional<StartupRecoveryManager> startupRecoveryManager_;
