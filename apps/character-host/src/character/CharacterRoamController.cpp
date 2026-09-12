@@ -1,7 +1,9 @@
 #include "character/CharacterRoamController.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
 
 namespace
 {
@@ -14,7 +16,7 @@ constexpr double NextRoamMinimumDelaySeconds = 12.0;
 constexpr double NextRoamMaximumDelaySeconds = 28.0;
 constexpr double ManualMoveMinimumDelaySeconds = 10.0;
 constexpr double ManualMoveMaximumDelaySeconds = 20.0;
-constexpr double HorizontalMarginDip = 24.0;
+constexpr double WorkAreaMarginDip = 24.0;
 constexpr double MinimumRoamDistanceDip = 180.0;
 constexpr double MinimumUsefulRoamDistanceDip = 64.0;
 constexpr double PreferredRoamDistanceMinimumDip = 220.0;
@@ -235,13 +237,14 @@ bool CharacterRoamController::IsAutoRoamDue(
 }
 
 std::optional<CharacterAutoRoamPlan>
-CharacterRoamController::TryCreateHorizontalAutoRoamPlan(
+CharacterRoamController::TryCreateAutoRoamPlan(
     CharacterRootPosition currentPosition,
     CharacterRootSize windowSize,
     CharacterRootWorkArea workArea,
     unsigned int windowDpi,
     double speedMinDipPerSecond,
-    double speedMaxDipPerSecond) noexcept
+    double speedMaxDipPerSecond,
+    std::span<const CharacterWalkDirection> availableDirections) noexcept
 {
     if (!IsFinitePosition(currentPosition)
         || !IsValidSize(windowSize)
@@ -250,65 +253,86 @@ CharacterRoamController::TryCreateHorizontalAutoRoamPlan(
         || !std::isfinite(speedMinDipPerSecond)
         || !std::isfinite(speedMaxDipPerSecond)
         || speedMinDipPerSecond <= 0.0
-        || speedMinDipPerSecond > speedMaxDipPerSecond)
+        || speedMinDipPerSecond > speedMaxDipPerSecond
+        || availableDirections.empty())
     {
         return std::nullopt;
     }
 
     const double pixelsPerDip = static_cast<double>(windowDpi) / DefaultDpi;
-    const double workHeight = workArea.bottomPx - workArea.topPx;
+    const double maximumX = workArea.rightPx - windowSize.widthPx;
     const double maximumY = workArea.bottomPx - windowSize.heightPx;
-    if (windowSize.heightPx > workHeight
+    const double minimumSpeed = speedMinDipPerSecond * pixelsPerDip;
+    const double maximumSpeed = speedMaxDipPerSecond * pixelsPerDip;
+    if (!std::isfinite(maximumX)
+        || !std::isfinite(maximumY)
+        || !std::isfinite(minimumSpeed)
+        || !std::isfinite(maximumSpeed)
+        || maximumX < workArea.leftPx
+        || maximumY < workArea.topPx
+        || currentPosition.xPx < workArea.leftPx
+        || currentPosition.xPx > maximumX
         || currentPosition.yPx < workArea.topPx
         || currentPosition.yPx > maximumY)
     {
         return std::nullopt;
     }
 
-    const double horizontalMarginPx = HorizontalMarginDip * pixelsPerDip;
-    const double minimumX = workArea.leftPx + horizontalMarginPx;
-    const double maximumX =
-        workArea.rightPx - windowSize.widthPx - horizontalMarginPx;
-    if (maximumX < minimumX)
-    {
-        return std::nullopt;
-    }
-
-    const double availableLeft = std::max(
-        0.0,
-        currentPosition.xPx - minimumX);
-    const double availableRight = std::max(
-        0.0,
-        maximumX - currentPosition.xPx);
-    const double maximumAvailableDistance = std::max(
-        availableLeft,
-        availableRight);
+    const double marginPx = WorkAreaMarginDip * pixelsPerDip;
+    // A manually placed character may already be inside the preferred margin.
+    // Include its current position, while still preventing travel farther out.
+    const double marginX = maximumX - workArea.leftPx >= 2.0 * marginPx ? marginPx : 0.0;
+    const double marginY = maximumY - workArea.topPx >= 2.0 * marginPx ? marginPx : 0.0;
+    const double minimumTargetX = std::min(workArea.leftPx + marginX, currentPosition.xPx);
+    const double maximumTargetX = std::max(maximumX - marginX, currentPosition.xPx);
+    const double minimumTargetY = std::min(workArea.topPx + marginY, currentPosition.yPx);
+    const double maximumTargetY = std::max(maximumY - marginY, currentPosition.yPx);
     const double minimumUsefulDistance =
         MinimumUsefulRoamDistanceDip * pixelsPerDip;
-    if (maximumAvailableDistance < minimumUsefulDistance)
+
+    struct Candidate final
+    {
+        CharacterWalkDirection direction;
+        double availableDistance;
+    };
+    std::array<Candidate, CharacterWalkDirections.size()> candidates{};
+    std::size_t candidateCount = 0;
+    for (const auto direction : CharacterWalkDirections)
+    {
+        if (std::find(availableDirections.begin(), availableDirections.end(), direction)
+            == availableDirections.end())
+        {
+            continue;
+        }
+        const auto unit = GetCharacterWalkUnitVector(direction);
+        double availableDistance = std::numeric_limits<double>::infinity();
+        if (unit.x > 0.0)
+            availableDistance = std::min(availableDistance, (maximumTargetX - currentPosition.xPx) / unit.x);
+        else if (unit.x < 0.0)
+            availableDistance = std::min(availableDistance, (minimumTargetX - currentPosition.xPx) / unit.x);
+        if (unit.y > 0.0)
+            availableDistance = std::min(availableDistance, (maximumTargetY - currentPosition.yPx) / unit.y);
+        else if (unit.y < 0.0)
+            availableDistance = std::min(availableDistance, (minimumTargetY - currentPosition.yPx) / unit.y);
+
+        if (std::isfinite(availableDistance) && availableDistance >= minimumUsefulDistance)
+        {
+            candidates[candidateCount++] = {direction, availableDistance};
+        }
+    }
+    if (candidateCount == 0)
     {
         return std::nullopt;
     }
 
+    const auto& candidate = candidates[
+        std::uniform_int_distribution<std::size_t>(0, candidateCount - 1)(randomEngine_)];
     const double requiredDistance = std::min(
         MinimumRoamDistanceDip * pixelsPerDip,
-        maximumAvailableDistance);
-    const bool leftEligible = availableLeft >= requiredDistance;
-    const bool rightEligible = availableRight >= requiredDistance;
-    if (!leftEligible && !rightEligible)
-    {
-        return std::nullopt;
-    }
-
-    const int direction = leftEligible && rightEligible
-        ? (std::bernoulli_distribution(0.5)(randomEngine_) ? -1 : 1)
-        : (leftEligible ? -1 : 1);
-    const double availableDistance = direction < 0
-        ? availableLeft
-        : availableRight;
+        candidate.availableDistance);
     const double maximumDistance = std::min(
         PreferredRoamDistanceMaximumDip * pixelsPerDip,
-        availableDistance);
+        candidate.availableDistance);
     const double minimumDistance = std::max(
         requiredDistance,
         std::min(
@@ -318,16 +342,31 @@ CharacterRoamController::TryCreateHorizontalAutoRoamPlan(
         minimumDistance,
         maximumDistance)(randomEngine_);
     const double speed = std::uniform_real_distribution<double>(
-        speedMinDipPerSecond * pixelsPerDip,
-        speedMaxDipPerSecond * pixelsPerDip)(randomEngine_);
+        minimumSpeed,
+        maximumSpeed)(randomEngine_);
+    const auto unit = GetCharacterWalkUnitVector(candidate.direction);
     return CharacterAutoRoamPlan{
         CharacterRootPosition{
-            std::clamp(
-                currentPosition.xPx + (static_cast<double>(direction) * distance),
-                minimumX,
-                maximumX),
-            currentPosition.yPx},
-        speed};
+            currentPosition.xPx + (unit.x * distance),
+            currentPosition.yPx + (unit.y * distance)},
+        speed,
+        candidate.direction};
+}
+
+std::optional<CharacterAutoRoamPlan>
+CharacterRoamController::TryCreateHorizontalAutoRoamPlan(
+    CharacterRootPosition currentPosition,
+    CharacterRootSize windowSize,
+    CharacterRootWorkArea workArea,
+    unsigned int windowDpi,
+    double speedMinDipPerSecond,
+    double speedMaxDipPerSecond) noexcept
+{
+    constexpr std::array horizontalDirections{
+        CharacterWalkDirection::Left, CharacterWalkDirection::Right};
+    return TryCreateAutoRoamPlan(
+        currentPosition, windowSize, workArea, windowDpi,
+        speedMinDipPerSecond, speedMaxDipPerSecond, horizontalDirections);
 }
 
 void CharacterRoamController::ScheduleAutoRoam(

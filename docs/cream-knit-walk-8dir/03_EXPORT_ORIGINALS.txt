@@ -1,0 +1,40 @@
+请整理并打包本次奶油针织八方向行走的真实生成原图，不进行任何新的图片生成或编辑。
+
+任务 ID：cream_knit_walk_8dir_v1。
+每个 W 批次生成顺序都严格是 01→02→03→04→05→06→07→08，不是以前的 01/05 优先顺序。
+W01=front（面向观众、屏幕向下）
+W02=front_right（屏幕右下）
+W03=right（屏幕向右）
+W04=back_right（屏幕右上）
+W05=back（背向观众、屏幕向上）
+W06=back_left（屏幕左上）
+W07=left（屏幕向左）
+W08=front_left（屏幕左下）
+
+目标文件名为 walk_{方向}_01.png 至 walk_{方向}_08.png，例如 W02 第 3 个已记录的目标是 walk_front_right_03.png。以逐张生成时记录的目标和真实出图顺序为准；若有失败、重试或多个候选，应先核对采用的实际原件，不把重试计为下一个编号，不按缩略图显示顺序或字典排序猜测。
+
+只打包当前确实可以访问并下载的原始文件。图片字节原样保留，不裁切、不改尺寸、不重压缩、不加水印、不改变透明通道，不用聊天预览截图、拼图裁片、缩略图或其它旧图代替。不能访问其它对话里的文件时明确说明，不能声称已经跨对话收齐。
+
+按以下目录放置已确认的原件：
+cream_knit_v1/walk_8dir_v1/walk_front_01.png ... walk_front_08.png
+cream_knit_v1/walk_8dir_v1/walk_front_right_01.png ... walk_front_right_08.png
+cream_knit_v1/walk_8dir_v1/walk_right_01.png ... walk_right_08.png
+cream_knit_v1/walk_8dir_v1/walk_back_right_01.png ... walk_back_right_08.png
+cream_knit_v1/walk_8dir_v1/walk_back_01.png ... walk_back_08.png
+cream_knit_v1/walk_8dir_v1/walk_back_left_01.png ... walk_back_left_08.png
+cream_knit_v1/walk_8dir_v1/walk_left_01.png ... walk_left_08.png
+cream_knit_v1/walk_8dir_v1/walk_front_left_01.png ... walk_front_left_08.png
+
+另附 manifest.json 和 README_zh.txt，记录：
+- 任务 ID、实际文件总数、每批实际数量；
+- 每张的批号、目标编号、目标文件名、真实原件/下载标识、原出图序号；若能读取文件，再记录尺寸、模式与 SHA-256；
+- 采用的重复候选和其原件来源；
+- 明确缺少的目标、来源不确定项、已知需要检查项。
+不要捏造读不到的尺寸、哈希或文件标识。数量齐全不等于动画已经验收，不宣称精确对齐或步态合格。
+
+完整且 64 个目标均有可访问的真实原件时，打包为 cream_knit_walk_8dir_v1_originals_64.zip。
+若只完成部分或只有当前批可访问，就打包真实已有内容，文件名用 cream_knit_walk_8dir_v1_partial_实际张数.zip，并明确列出缺项；不要复制凑数，不创建空白占位 PNG，不把参考母图算入 64 张结果。
+若目标与原件的对应关系不确定，保留其原下载名放到 unassigned_originals/ 并说明，不能猜测后假装正确命名。
+
+最后提供实际可下载的 ZIP，说明实际 PNG 数量及缺项。若当前工具无法访问原件或不能创建 ZIP，请直说能力限制，输出可核对的命名清单和真实下载入口，不编造下载链接或已完成打包结果。
+

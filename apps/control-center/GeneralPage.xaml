@@ -15,15 +15,26 @@
                 <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
             </Border>
             <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="24" Margin="0,0,0,20">
+                <Grid>
+                    <Border Width="180" HorizontalAlignment="Right" Opacity="0.18" IsHitTestVisible="False">
+                        <Border.Background>
+                            <ImageBrush Viewbox="0.60,0,0.40,1" ViewboxUnits="RelativeToBoundingBox" Stretch="UniformToFill">
+                                <ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/Resources/CharacterPack/banner.png" DecodePixelWidth="840" /></ImageBrush.ImageSource>
+                            </ImageBrush>
+                        </Border.Background>
+                    </Border>
                 <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="60" Height="60" Background="{DynamicResource SurfaceBrush}" CornerRadius="21" Margin="20,0,0,0">
-                        <Grid><Ellipse Width="31" Height="31" Fill="{DynamicResource AccentBrush}" /><Ellipse Width="5" Height="5" Fill="White" Margin="11,-10,0,0" /></Grid>
+                    <Border DockPanel.Dock="Right" Width="76" Height="76" Background="{DynamicResource SurfaceBrush}" CornerRadius="24" Margin="20,0,0,0">
+                        <Image Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="小棉头像">
+                            <Image.Source><BitmapImage UriSource="pack://application:,,,/Resources/CharacterPack/avatar.png" DecodePixelWidth="228" /></Image.Source>
+                        </Image>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="小棉，与你相伴" FontSize="21" FontWeight="SemiBold" />
                         <TextBlock Text="日常偏好，在这里刚刚好。" Style="{StaticResource SubtitleTextStyle}" Margin="0,6,0,0" />
                     </StackPanel>
                 </DockPanel>
+                </Grid>
             </Border>
             <local:AdaptiveColumns Margin="0,0,0,24">
                 <Border Style="{StaticResource CardStyle}" Padding="20">

@@ -5,10 +5,13 @@
 #include <Windows.h>
 
 #include <array>
+#include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <thread>
 
 enum class FirstRunCompletionResult
 {
@@ -17,6 +20,24 @@ enum class FirstRunCompletionResult
     CredentialSaveFailed,
     StartupUpdateFailed,
     DisplayUpdateFailed,
+    VoiceNotConfirmed,
+    VoiceUnavailable,
+};
+
+enum class FirstRunVoicePreparationState
+{
+    NotStarted,
+    Loading,
+    Ready,
+    Error,
+};
+
+enum class FirstRunVoicePreviewEvent
+{
+    PlaybackStarted,
+    PlaybackCompleted,
+    Failed,
+    Cancelled,
 };
 
 class FirstRunWindow final
@@ -29,6 +50,10 @@ public:
         const FirstRunDraft&,
         std::wstring_view)>;
     using CancelCallback = std::function<void()>;
+    using VoicePreviewCallback = std::function<std::uint64_t()>;
+    using VoiceRetryCallback = std::function<bool()>;
+    using VoiceCancelCallback = std::function<void()>;
+    using ModelSelectedCallback = std::function<void(const std::filesystem::path&)>;
 
     FirstRunWindow() = default;
     ~FirstRunWindow();
@@ -46,6 +71,19 @@ public:
     void SetAiValidationCallback(AiValidationCallback callback) noexcept;
     void SetCompleteCallback(CompleteCallback callback) noexcept;
     void SetCancelCallback(CancelCallback callback) noexcept;
+    void SetVoicePreviewCallback(VoicePreviewCallback callback) noexcept;
+    void SetVoiceRetryCallback(VoiceRetryCallback callback) noexcept;
+    void SetVoiceCancelCallback(VoiceCancelCallback callback) noexcept;
+    void SetModelSelectedCallback(ModelSelectedCallback callback) noexcept;
+    void SetModelDirectory(const std::filesystem::path& modelDir);
+    void SetIllustrationAssetsDirectory(std::filesystem::path assetsDirectory);
+    void UpdateVoicePreparationState(
+        FirstRunVoicePreparationState state,
+        std::wstring_view diagnostic);
+    void UpdateVoicePreviewEvent(
+        std::uint64_t requestId,
+        FirstRunVoicePreviewEvent event,
+        std::wstring_view diagnostic);
 
 private:
     static LRESULT CALLBACK WindowProcedure(
@@ -54,6 +92,8 @@ private:
     void CreateControls();
     void LayoutControls(int width, int height) noexcept;
     void Paint(HDC deviceContext) noexcept;
+    void StartIllustrationLoading() noexcept;
+    void PaintIllustration(HDC deviceContext) noexcept;
     void RecreateFonts(unsigned int dpi) noexcept;
     void PositionInitialWindow();
     void UpdatePage();
@@ -61,6 +101,14 @@ private:
     void UpdateControlsFromDraft() noexcept;
     void HandleNext();
     void HandleBack();
+    void HandleVoicePreview();
+    void HandleModelFolder();
+    void HandleModelLoad();
+    void ShowModelDownloadInstructions();
+    void HandleVoiceHeard();
+    void HandleVoiceNotHeard();
+    void CancelVoicePreview() noexcept;
+    void UpdateVoiceControls();
     void Cancel() noexcept;
     void ClearApiKey() noexcept;
     [[nodiscard]] std::wstring BuildSummary() const;
@@ -73,6 +121,15 @@ private:
     HWND apiKeyLabel_ = nullptr;
     HWND apiKeyEdit_ = nullptr;
     std::array<HWND, 2> voiceRadioButtons_{};
+    HWND voiceStatus_ = nullptr;
+    HWND modelPath_ = nullptr;
+    HWND modelDownloadButton_ = nullptr;
+    HWND modelFolderButton_ = nullptr;
+    HWND modelLoadButton_ = nullptr;
+    HWND voicePreviewButton_ = nullptr;
+    HWND voiceStopButton_ = nullptr;
+    HWND voiceHeardButton_ = nullptr;
+    HWND voiceNotHeardButton_ = nullptr;
     std::array<HWND, 2> displayRadioButtons_{};
     std::array<HWND, 3> proactiveRadioButtons_{};
     HWND startupCheckBox_ = nullptr;
@@ -86,11 +143,26 @@ private:
     HFONT titleFont_ = nullptr;
     HFONT bodyFont_ = nullptr;
     RECT cardRectangle_{};
+    struct IllustrationState;
+    std::filesystem::path illustrationAssetsDirectory_;
+    std::shared_ptr<IllustrationState> illustrationState_;
+    std::jthread illustrationLoader_;
     FirstRunFlow flow_;
     std::wstring stagedApiKey_;
     AiValidationCallback aiValidationCallback_;
     CompleteCallback completeCallback_;
     CancelCallback cancelCallback_;
+    VoicePreviewCallback voicePreviewCallback_;
+    VoiceRetryCallback voiceRetryCallback_;
+    VoiceCancelCallback voiceCancelCallback_;
+    ModelSelectedCallback modelSelectedCallback_;
+    FirstRunVoicePreparationState voicePreparationState_ =
+        FirstRunVoicePreparationState::NotStarted;
+    FirstRunVoicePreviewEvent lastVoicePreviewEvent_ =
+        FirstRunVoicePreviewEvent::Cancelled;
+    std::wstring voiceDiagnostic_;
+    std::uint64_t activeVoicePreviewRequestId_ = 0;
+    bool voicePlaybackStarted_ = false;
     unsigned int layoutDpi_ = USER_DEFAULT_SCREEN_DPI;
     bool windowClassRegistered_ = false;
 };

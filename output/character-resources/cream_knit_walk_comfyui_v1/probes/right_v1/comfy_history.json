@@ -1,0 +1,467 @@
+{
+  "prompt": [
+    1,
+    "4f7d4818-749d-485b-9949-0bc274193709",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "cream_walk_right_contact_rgb.png"
+        }
+      },
+      "2": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "wan2.2_ti2v_5B_fp16.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "3": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "type": "wan",
+          "device": "default"
+        }
+      },
+      "4": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "wan2.2_vae.safetensors"
+        }
+      },
+      "5": {
+        "class_type": "ModelSamplingSD3",
+        "inputs": {
+          "model": [
+            "2",
+            0
+          ],
+          "shift": 8.0
+        }
+      },
+      "6": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "3",
+            0
+          ],
+          "text": "A clean 2D anime game character walk-cycle animation. The same adult woman as the first image, with long brown hair, cream long-sleeved cable-knit dress, white socks and cream bow shoes. Full body seen in a strict right-facing side profile throughout. She continuously walks in place toward screen right at a relaxed regular pace, alternating left and right steps with natural opposite arm swing. Her shoes roll from heel contact to toe-off; the free foot lifts and passes the planted foot. Two complete repeated natural strides. Her torso stays centered in exactly the same position and at the same scale; only the natural small vertical body bob is visible. Her neutral face and clothing remain consistent. Her hair sways gently with the gait. Locked orthographic camera, fixed framing, head and shoes always fully visible with margins. Uniform plain light neutral background, stable soft illumination, crisp character outlines."
+        }
+      },
+      "7": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "3",
+            0
+          ],
+          "text": "camera movement, zoom, pan, dolly, moving across the canvas, turning around, front view, changing direction, running, jumping, dancing, waving, standing still, sliding feet, floating feet, skating, legs fused together, extra arms, extra legs, deformed hands, deformed feet, duplicated character, changing face, changing clothes, flickering, morphing, cut off head, cut off feet, scenery, objects, floor texture, cast shadow, text, watermark, logo, motion blur"
+        }
+      },
+      "8": {
+        "class_type": "Wan22ImageToVideoLatent",
+        "inputs": {
+          "vae": [
+            "4",
+            0
+          ],
+          "width": 512,
+          "height": 768,
+          "length": 49,
+          "batch_size": 1,
+          "start_image": [
+            "1",
+            0
+          ]
+        }
+      },
+      "9": {
+        "class_type": "KSampler",
+        "inputs": {
+          "model": [
+            "5",
+            0
+          ],
+          "seed": 392806051,
+          "steps": 20,
+          "cfg": 5.0,
+          "sampler_name": "uni_pc",
+          "scheduler": "simple",
+          "positive": [
+            "6",
+            0
+          ],
+          "negative": [
+            "7",
+            0
+          ],
+          "latent_image": [
+            "8",
+            0
+          ],
+          "denoise": 1.0
+        }
+      },
+      "10": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "9",
+            0
+          ],
+          "vae": [
+            "4",
+            0
+          ]
+        }
+      },
+      "11": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "10",
+            0
+          ],
+          "filename_prefix": "walk_probes/wan22_right/raw/frame"
+        }
+      },
+      "12": {
+        "class_type": "CreateVideo",
+        "inputs": {
+          "images": [
+            "10",
+            0
+          ],
+          "fps": 24.0
+        }
+      },
+      "13": {
+        "class_type": "SaveVideo",
+        "inputs": {
+          "video": [
+            "12",
+            0
+          ],
+          "filename_prefix": "walk_probes/wan22_right/preview",
+          "format": "mp4",
+          "codec": "auto"
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-walk-production",
+      "create_time": 1789175774397
+    },
+    [
+      "13",
+      "11"
+    ]
+  ],
+  "outputs": {
+    "11": {
+      "images": [
+        {
+          "filename": "frame_00001_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00002_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00003_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00004_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00005_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00006_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00007_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00008_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00009_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00010_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00011_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00012_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00013_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00014_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00015_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00016_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00017_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00018_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00019_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00020_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00021_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00022_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00023_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00024_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00025_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00026_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00027_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00028_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00029_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00030_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00031_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00032_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00033_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00034_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00035_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00036_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00037_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00038_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00039_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00040_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00041_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00042_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00043_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00044_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00045_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00046_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00047_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00048_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        },
+        {
+          "filename": "frame_00049_.png",
+          "subfolder": "walk_probes\\wan22_right\\raw",
+          "type": "output"
+        }
+      ]
+    },
+    "13": {
+      "images": [
+        {
+          "filename": "preview_00001_.mp4",
+          "subfolder": "walk_probes\\wan22_right",
+          "type": "output"
+        }
+      ],
+      "animated": [
+        true
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "4f7d4818-749d-485b-9949-0bc274193709",
+          "timestamp": 1789175810632
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "4f7d4818-749d-485b-9949-0bc274193709",
+          "timestamp": 1789175810673
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "4f7d4818-749d-485b-9949-0bc274193709",
+          "timestamp": 1789175977603
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "11": {
+      "node_id": "11",
+      "display_node": "11",
+      "parent_node": null,
+      "real_node_id": "11"
+    },
+    "13": {
+      "node_id": "13",
+      "display_node": "13",
+      "parent_node": null,
+      "real_node_id": "13"
+    }
+  }
+}

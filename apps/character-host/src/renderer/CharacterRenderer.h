@@ -3,6 +3,7 @@
 #include "character/CharacterDefinition.h"
 #include "character/CharacterExpression.h"
 #include "character/CharacterMotion.h"
+#include "character/CharacterVisualState.h"
 
 #include <Windows.h>
 
@@ -13,6 +14,7 @@
 #include <wincodec.h>
 #include <wrl/client.h>
 
+#include <cstdint>
 #include <filesystem>
 #include <functional>
 #include <optional>
@@ -63,6 +65,9 @@ public:
         const CharacterDefinition& characterDefinition,
         const std::filesystem::path& assetRoot);
     void SetExpression(CharacterExpression expression);
+    void SetVisualState(const CharacterVisualState& state) noexcept;
+    [[nodiscard]] bool IsPoseAvailable(CharacterPose pose) const noexcept;
+    [[nodiscard]] bool IsEffectAvailable(CharacterEffect effect) const noexcept;
     [[nodiscard]] bool IsAnimationClipAvailable(
         CharacterAnimationKind kind,
         CharacterExpression baseExpression) const noexcept;
@@ -100,6 +105,25 @@ private:
         std::vector<Microsoft::WRL::ComPtr<ID2D1Bitmap1>> frames;
     };
 
+    struct RegisteredPose final
+    {
+        CharacterPose pose = CharacterPose::None;
+        std::filesystem::path imagePath;
+        Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
+        std::uint64_t lastUsed = 0;
+        bool unavailable = false;
+    };
+
+    struct LoadedEffect final
+    {
+        CharacterEffect effect = CharacterEffect::None;
+        Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
+        float left = 0.0f;
+        float top = 0.0f;
+        float width = 0.0f;
+        float height = 0.0f;
+    };
+
     friend class SceneRenderer;
 
     void CreateGraphicsDevices();
@@ -132,9 +156,15 @@ private:
     std::unordered_map<CharacterExpression, Microsoft::WRL::ComPtr<ID2D1Bitmap1>>
         characterBitmaps_;
     std::vector<LoadedAnimationClip> animationClips_;
+    std::vector<RegisteredPose> poseAssets_;
+    std::vector<LoadedEffect> effectAssets_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentCharacterBitmap_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentAnimationBitmap_;
+    Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentPoseBitmap_;
     std::optional<CharacterExpression> currentExpression_;
+    CharacterVisualState visualState_;
+    std::uint64_t poseUseSequence_ = 0;
+    std::optional<HRESULT> deferredGraphicsFailure_;
     CharacterImageGeometry characterImageGeometry_;
     D2D1_RECT_F lastCharacterBounds_{};
     bool compositionRootAttached_ = false;

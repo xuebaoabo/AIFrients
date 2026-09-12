@@ -1,0 +1,119 @@
+{
+  "prompt": [
+    13,
+    "d6fd146c-324b-4f64-a39d-469f0b1beeec",
+    {
+      "1": {
+        "class_type": "LoadBackgroundRemovalModel",
+        "inputs": {
+          "bg_removal_name": "birefnet.safetensors"
+        }
+      },
+      "2": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "walk_cutouts/hair_gap_v1/0000_near_arm_hair_fill_00001_.png"
+        }
+      },
+      "3": {
+        "class_type": "RemoveBackground",
+        "inputs": {
+          "bg_removal_model": [
+            "1",
+            0
+          ],
+          "image": [
+            "2",
+            0
+          ]
+        }
+      },
+      "4": {
+        "class_type": "InvertMask",
+        "inputs": {
+          "mask": [
+            "3",
+            0
+          ]
+        }
+      },
+      "5": {
+        "class_type": "JoinImageWithAlpha",
+        "inputs": {
+          "image": [
+            "2",
+            0
+          ],
+          "alpha": [
+            "4",
+            0
+          ]
+        }
+      },
+      "6": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "5",
+            0
+          ],
+          "filename_prefix": "walk_cutouts/hair_gap_v1/frame"
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-walk-production",
+      "create_time": 1789179010049
+    },
+    [
+      "6"
+    ]
+  ],
+  "outputs": {
+    "6": {
+      "images": [
+        {
+          "filename": "frame_00001_.png",
+          "subfolder": "walk_cutouts\\hair_gap_v1",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "d6fd146c-324b-4f64-a39d-469f0b1beeec",
+          "timestamp": 1789179013079
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "d6fd146c-324b-4f64-a39d-469f0b1beeec",
+          "timestamp": 1789179013092
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "d6fd146c-324b-4f64-a39d-469f0b1beeec",
+          "timestamp": 1789179014957
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "6": {
+      "node_id": "6",
+      "display_node": "6",
+      "parent_node": null,
+      "real_node_id": "6"
+    }
+  }
+}

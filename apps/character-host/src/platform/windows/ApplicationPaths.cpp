@@ -8,9 +8,6 @@
 
 namespace
 {
-constexpr wchar_t LegacyPythonExecutable[] =
-    LR"(C:\AI\Qwen3-TTS\.venv\Scripts\python.exe)";
-
 bool IsDirectory(const std::filesystem::path& path) noexcept
 {
     std::error_code error;
@@ -118,8 +115,7 @@ std::filesystem::path ResolveTtsPythonExecutable(
             return paths.packagedPythonExecutable;
         }
 
-        const std::filesystem::path legacyPython(LegacyPythonExecutable);
-        return IsRegularFile(legacyPython) ? legacyPython : std::filesystem::path{};
+        return {};
     }
     catch (...)
     {

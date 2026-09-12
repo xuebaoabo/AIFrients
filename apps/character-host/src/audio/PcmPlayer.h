@@ -14,6 +14,9 @@ class PcmPlayer final
 public:
     static constexpr UINT CompletionMessage = WM_APP + 0x131;
     using CompletionCallback = std::function<void(std::uint64_t)>;
+    using PlaybackStartedCallback = std::function<void(std::uint64_t)>;
+    using FailureCallback =
+        std::function<void(std::uint64_t, std::wstring_view)>;
     using DiagnosticCallback =
         std::function<void(std::wstring_view, std::uint64_t)>;
 
@@ -38,6 +41,8 @@ public:
     PcmPlayer& operator=(const PcmPlayer&) = delete;
 
     void SetCompletionCallback(CompletionCallback callback) noexcept;
+    void SetPlaybackStartedCallback(PlaybackStartedCallback callback) noexcept;
+    void SetFailureCallback(FailureCallback callback) noexcept;
     void SetDiagnosticCallback(DiagnosticCallback callback) noexcept;
     void Start(DWORD uiThreadId) noexcept;
     void BeginStream(
@@ -49,6 +54,11 @@ public:
     void Shutdown() noexcept;
     [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
     [[nodiscard]] Capabilities GetCapabilities() const noexcept;
+    [[nodiscard]] bool IsStarted() const noexcept;
+    // Thread-safe device-cursor telemetry. Unsubmitted, stale or stopped streams
+    // report zero/false; the level is normalized post-DSP, post-volume PCM RMS.
+    [[nodiscard]] float GetPlaybackLevel(std::uint64_t requestId) const noexcept;
+    [[nodiscard]] bool IsPlaying(std::uint64_t requestId) const noexcept;
 
 private:
     struct State;
@@ -58,6 +68,8 @@ private:
     std::shared_ptr<State> state_;
     std::thread audioThread_;
     CompletionCallback completionCallback_;
+    PlaybackStartedCallback playbackStartedCallback_;
+    FailureCallback failureCallback_;
     Capabilities capabilities_;
     bool started_ = false;
 };

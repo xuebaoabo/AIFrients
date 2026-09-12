@@ -257,8 +257,8 @@ struct VoiceRuntimeConfig final
     bool enabled = true;
     std::wstring engine = DefaultEngine;
     std::filesystem::path modelsRoot = LR"(runtime\tts\models)";
-    std::filesystem::path modelDir =
-        LR"(runtime\tts\models\Qwen3-TTS-12Hz-1.7B-Base)";
+    // Empty on new installs; the user selects a complete, externally owned model.
+    std::filesystem::path modelDir;
     std::filesystem::path benchmarkDir = LR"(runtime\tts\benchmark)";
     VoiceProfile voiceProfile;
     std::wstring customVoiceSpeaker = DefaultCustomVoiceSpeaker;

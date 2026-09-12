@@ -7,5 +7,10 @@ enum class CharacterExpression
     Happy,
     Shy,
     Thinking,
-    Surprised
+    Surprised,
+    Sad,
+    Sleepy,
+    Wink,
+    Starry,
+    Curious
 };

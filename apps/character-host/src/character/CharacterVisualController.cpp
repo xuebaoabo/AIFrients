@@ -1,0 +1,405 @@
+#include "character/CharacterVisualController.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <utility>
+
+namespace
+{
+constexpr double FullTurn = 6.28318530717958647692;
+constexpr auto WakeDuration = std::chrono::milliseconds(1500);
+constexpr auto ExpressionEffectDuration = std::chrono::milliseconds(1800);
+
+constexpr std::array PoseActions{
+    std::pair{"pose.none", CharacterPose::None},
+    std::pair{"pose.welcome", CharacterPose::Welcome},
+    std::pair{"pose.listening", CharacterPose::Listening},
+    std::pair{"pose.speaking", CharacterPose::Speaking},
+    std::pair{"pose.waiting", CharacterPose::Waiting},
+    std::pair{"pose.sleep", CharacterPose::Sleep},
+    std::pair{"pose.sleepy", CharacterPose::Sleepy},
+    std::pair{"pose.wake", CharacterPose::Wake},
+    std::pair{"pose.present", CharacterPose::Present},
+    std::pair{"pose.point", CharacterPose::Point},
+    std::pair{"pose.remind", CharacterPose::Remind},
+    std::pair{"pose.heart", CharacterPose::Heart},
+    std::pair{"pose.ok", CharacterPose::Ok},
+    std::pair{"pose.cheer", CharacterPose::Cheer},
+    std::pair{"pose.success", CharacterPose::Success},
+    std::pair{"pose.read", CharacterPose::Read},
+    std::pair{"pose.drink", CharacterPose::Drink},
+    std::pair{"pose.teddy", CharacterPose::Teddy},
+    std::pair{"pose.hug", CharacterPose::Hug},
+    std::pair{"pose.reach", CharacterPose::Reach},
+    std::pair{"pose.note", CharacterPose::Note},
+    std::pair{"pose.question", CharacterPose::Question},
+    std::pair{"pose.privacy", CharacterPose::Privacy},
+    std::pair{"pose.offline", CharacterPose::Offline},
+    std::pair{"pose.update", CharacterPose::Update},
+    std::pair{"pose.search", CharacterPose::Search},
+    std::pair{"pose.gift", CharacterPose::Gift},
+    std::pair{"pose.eyesClosed", CharacterPose::EyesClosed},
+    std::pair{"pose.eyesHalf", CharacterPose::EyesHalf},
+    std::pair{"pose.wink", CharacterPose::Wink},
+    std::pair{"pose.starry", CharacterPose::Starry},
+    std::pair{"pose.sad", CharacterPose::Sad}
+};
+
+constexpr std::array EffectActions{
+    std::pair{"effect.none", CharacterEffect::None},
+    std::pair{"effect.blush", CharacterEffect::Blush},
+    std::pair{"effect.sweat", CharacterEffect::Sweat},
+    std::pair{"effect.hearts", CharacterEffect::Hearts},
+    std::pair{"effect.anger", CharacterEffect::Anger},
+    std::pair{"effect.sleep", CharacterEffect::Sleep},
+    std::pair{"effect.sparkle", CharacterEffect::Sparkle},
+    std::pair{"effect.thought", CharacterEffect::Thought},
+    std::pair{"effect.tears", CharacterEffect::Tears}
+};
+
+constexpr std::array InteractionRequests{
+    std::pair{L"抱抱", CharacterPose::Hug},
+    std::pair{L"抱抱我", CharacterPose::Hug},
+    std::pair{L"给我一个拥抱", CharacterPose::Hug},
+    std::pair{L"拥抱我", CharacterPose::Hug},
+    std::pair{L"比心", CharacterPose::Heart},
+    std::pair{L"给我比个心", CharacterPose::Heart},
+    std::pair{L"挥挥手", CharacterPose::Welcome},
+    std::pair{L"打个招呼", CharacterPose::Welcome},
+    std::pair{L"给我加油", CharacterPose::Cheer},
+    std::pair{L"加油", CharacterPose::Cheer},
+    std::pair{L"读书", CharacterPose::Read},
+    std::pair{L"陪我读书", CharacterPose::Read},
+    std::pair{L"喝杯热茶", CharacterPose::Drink},
+    std::pair{L"喝杯热饮", CharacterPose::Drink},
+    std::pair{L"晚安", CharacterPose::Sleep},
+    std::pair{L"睡觉吧", CharacterPose::Sleep},
+    std::pair{L"醒醒", CharacterPose::Wake},
+    std::pair{L"起床啦", CharacterPose::Wake},
+    std::pair{L"送我礼物", CharacterPose::Gift},
+    std::pair{L"眨个眼", CharacterPose::Wink},
+    std::pair{L"眨眨眼", CharacterPose::Wink},
+    std::pair{L"俏皮一点", CharacterPose::Wink},
+    std::pair{L"星星眼", CharacterPose::Starry},
+    std::pair{L"露出星星眼", CharacterPose::Starry},
+    std::pair{L"困一点的表情", CharacterPose::Sleepy},
+    std::pair{L"疑惑的表情", CharacterPose::Question},
+    std::pair{L"难过的表情", CharacterPose::Sad}
+};
+
+bool IsInteractionDelimiter(wchar_t value) noexcept
+{
+    constexpr std::wstring_view delimiters = L" \t\r\n\v\f\u3000.,!?;:，。！？；：、~～…\"'“”‘’「」『』()（）[]【】";
+    return delimiters.find(value) != std::wstring_view::npos;
+}
+
+long double ElapsedSeconds(
+    CharacterVisualController::Clock::time_point now,
+    CharacterVisualController::Clock::time_point startedAt) noexcept
+{
+    // Subtract floating-point tick counts so extreme time points cannot overflow
+    // the clock's signed integral duration representation.
+    using Clock = CharacterVisualController::Clock;
+    using FloatingTicks = std::chrono::duration<long double, Clock::period>;
+    const long double ticks = static_cast<long double>(now.time_since_epoch().count())
+        - static_cast<long double>(startedAt.time_since_epoch().count());
+    return std::chrono::duration<long double>(FloatingTicks(ticks)).count();
+}
+
+bool HasExpired(CharacterVisualController::Clock::time_point now,
+    CharacterVisualController::Clock::time_point startedAt,
+    std::chrono::milliseconds duration) noexcept
+{
+    return now >= startedAt
+        && ElapsedSeconds(now, startedAt) >= std::chrono::duration<long double>(duration).count();
+}
+
+void AnimateTransientEffect(CharacterVisualState& state, long double elapsed,
+    std::chrono::milliseconds duration) noexcept
+{
+    const long double total = std::chrono::duration<long double>(duration).count();
+    const double progress = total > 0.0L
+        ? std::clamp(static_cast<double>(elapsed / total), 0.0, 1.0) : 1.0;
+    const double fade = std::min({1.0, progress / 0.15, (1.0 - progress) / 0.30});
+    state.effectOpacity = static_cast<float>(std::clamp(fade, 0.0, 1.0));
+    state.effectOffsetY = static_cast<float>(-18.0 * progress);
+    state.effectScale = static_cast<float>(1.0 + (0.06 * std::sin(FullTurn * progress)));
+}
+
+void AnimateSleepEffect(CharacterVisualState& state, long double elapsed) noexcept
+{
+    const double phase = std::fmod(static_cast<double>(std::max(0.0L, elapsed)), 4.0)
+        * (FullTurn / 4.0);
+    const double wave = std::sin(phase);
+    state.effectOpacity = static_cast<float>(0.72 + (0.18 * wave));
+    state.effectOffsetY = static_cast<float>(-4.0 + (4.0 * wave));
+    state.effectScale = static_cast<float>(1.0 + (0.035 * wave));
+}
+}
+
+CharacterVisualState CharacterVisualController::Sample(
+    Clock::time_point now, const Inputs& inputs) noexcept
+{
+    if (transientPose_ != CharacterPose::None && HasExpired(now, poseStartedAt_, poseDuration_))
+    {
+        transientPose_ = CharacterPose::None;
+        poseIsPreview_ = false;
+    }
+    if (transientEffect_ != CharacterEffect::None
+        && HasExpired(now, effectStartedAt_, effectDuration_))
+    {
+        transientEffect_ = CharacterEffect::None;
+    }
+
+    const bool hasPose = transientPose_ != CharacterPose::None && now >= poseStartedAt_;
+    CharacterVisualState state;
+    wasResting_ = false;
+    if (hasPose && poseIsPreview_)
+    {
+        state.pose = transientPose_;
+    }
+    else if (IsSpeaking())
+    {
+        state.pose = CharacterPose::Speaking;
+    }
+    else if (inputs.activity == CharacterActivityState::Thinking)
+    {
+        // Keep the runtime's thinking expression rather than replacing it with
+        // an idle UI pose or a background model-loading illustration.
+    }
+    else if (hasPose)
+    {
+        state.pose = transientPose_;
+    }
+    else if (inputs.activity == CharacterActivityState::Reacting)
+    {
+        // The reply's expression keeps precedence over passive UI state.
+    }
+    else if (inputs.composerVisible)
+    {
+        state.pose = CharacterPose::Listening;
+    }
+    else if (inputs.modelLoading)
+    {
+        state.pose = CharacterPose::Waiting;
+    }
+    else if (inputs.resting)
+    {
+        state.pose = CharacterPose::Sleep;
+        wasResting_ = true;
+    }
+
+    if (state.pose == CharacterPose::Sleep)
+    {
+        if (!sleepEffectActive_)
+        {
+            sleepEffectStartedAt_ = now;
+            sleepEffectActive_ = true;
+        }
+    }
+    else
+    {
+        sleepEffectActive_ = false;
+    }
+
+    if (inputs.effectsEnabled)
+    {
+        if (transientEffect_ != CharacterEffect::None && now >= effectStartedAt_)
+        {
+            state.effect = transientEffect_;
+            AnimateTransientEffect(state, ElapsedSeconds(now, effectStartedAt_), effectDuration_);
+        }
+        else if (sleepEffectActive_)
+        {
+            state.effect = CharacterEffect::Sleep;
+            AnimateSleepEffect(state, ElapsedSeconds(now, sleepEffectStartedAt_));
+        }
+    }
+    if (!inputs.posesEnabled)
+    {
+        state.pose = CharacterPose::None;
+    }
+    else if (inputs.expressionFirst && !(hasPose && poseIsPreview_))
+    {
+        state.expressionOverride = ExpressionForPose(state.pose);
+        state.pose = CharacterPose::None;
+    }
+    return state;
+}
+
+std::optional<CharacterExpression> CharacterVisualController::ExpressionForPose(CharacterPose pose) noexcept
+{
+    using E = CharacterExpression;
+    switch (pose)
+    {
+    case CharacterPose::Welcome: case CharacterPose::Wake: case CharacterPose::Present:
+    case CharacterPose::Drink: case CharacterPose::Teddy: case CharacterPose::Hug:
+    case CharacterPose::Reach: case CharacterPose::Ok: return E::Smile;
+    case CharacterPose::Heart: return E::Shy;
+    case CharacterPose::Cheer: case CharacterPose::EyesClosed: return E::Happy;
+    case CharacterPose::Success: case CharacterPose::Gift: case CharacterPose::Starry: return E::Starry;
+    case CharacterPose::Sleep: case CharacterPose::Sleepy: case CharacterPose::EyesHalf: return E::Sleepy;
+    case CharacterPose::Question: case CharacterPose::Remind: case CharacterPose::Point:
+    case CharacterPose::Privacy: return E::Curious;
+    case CharacterPose::Read: case CharacterPose::Note: case CharacterPose::Search:
+    case CharacterPose::Update: return E::Thinking;
+    case CharacterPose::Wink: return E::Wink;
+    case CharacterPose::Sad: case CharacterPose::Offline: return E::Sad;
+    default: return std::nullopt; // Listening/waiting/speech keep the current emotion.
+    }
+}
+
+void CharacterVisualController::TriggerPose(CharacterPose pose,
+    std::chrono::milliseconds duration, Clock::time_point now, bool preview) noexcept
+{
+    const bool knownPose = std::any_of(PoseActions.begin(), PoseActions.end(),
+        [pose](const auto& action) { return action.second == pose; });
+    transientPose_ = knownPose && duration > std::chrono::milliseconds::zero()
+        ? pose : CharacterPose::None;
+    poseDuration_ = duration;
+    poseStartedAt_ = now;
+    poseIsPreview_ = preview && transientPose_ != CharacterPose::None;
+}
+
+void CharacterVisualController::TriggerEffect(CharacterEffect effect,
+    std::chrono::milliseconds duration, Clock::time_point now) noexcept
+{
+    const bool knownEffect = std::any_of(EffectActions.begin(), EffectActions.end(),
+        [effect](const auto& action) { return action.second == effect; });
+    transientEffect_ = knownEffect && duration > std::chrono::milliseconds::zero()
+        ? effect : CharacterEffect::None;
+    effectDuration_ = duration;
+    effectStartedAt_ = now;
+}
+
+void CharacterVisualController::BeginSpeech(std::uint64_t id) noexcept
+{
+    if (id == 0 || id <= latestSpeechRequestId_)
+    {
+        return;
+    }
+    latestSpeechRequestId_ = id;
+    speechRequestId_ = id;
+}
+
+void CharacterVisualController::EndSpeech(std::uint64_t id) noexcept
+{
+    if (id == 0)
+    {
+        return;
+    }
+    latestSpeechRequestId_ = std::max(latestSpeechRequestId_, id);
+    if (speechRequestId_ == id)
+    {
+        speechRequestId_ = 0;
+    }
+}
+
+bool CharacterVisualController::IsSpeaking() const noexcept
+{
+    return speechRequestId_ != 0;
+}
+
+void CharacterVisualController::NotifyInteraction(Clock::time_point now) noexcept
+{
+    if (!wasResting_)
+    {
+        return;
+    }
+    wasResting_ = false;
+    TriggerPose(CharacterPose::Wake, WakeDuration, now);
+}
+
+void CharacterVisualController::ClearTransient() noexcept
+{
+    transientPose_ = CharacterPose::None;
+    poseDuration_ = {};
+    poseStartedAt_ = {};
+    poseIsPreview_ = false;
+    transientEffect_ = CharacterEffect::None;
+    effectDuration_ = {};
+    effectStartedAt_ = {};
+    sleepEffectActive_ = false;
+    sleepEffectStartedAt_ = {};
+}
+
+void CharacterVisualController::Reset() noexcept
+{
+    ClearTransient();
+    speechRequestId_ = 0;
+    latestSpeechRequestId_ = 0;
+    lastExpression_.reset();
+    wasResting_ = false;
+}
+
+void CharacterVisualController::OnExpression(
+    CharacterExpression expression, Clock::time_point now) noexcept
+{
+    if (lastExpression_ == expression)
+    {
+        return;
+    }
+    lastExpression_ = expression;
+    switch (expression)
+    {
+    case CharacterExpression::Happy:
+        TriggerEffect(CharacterEffect::Sparkle, ExpressionEffectDuration, now);
+        break;
+    case CharacterExpression::Shy:
+        TriggerEffect(CharacterEffect::Blush, ExpressionEffectDuration, now);
+        break;
+    case CharacterExpression::Surprised:
+        TriggerEffect(CharacterEffect::Sweat, ExpressionEffectDuration, now);
+        break;
+    default:
+        break;
+    }
+}
+
+std::optional<CharacterPose> CharacterVisualController::ParsePoseAction(
+    std::string_view fullAction) noexcept
+{
+    for (const auto& [action, pose] : PoseActions)
+    {
+        if (fullAction == action)
+        {
+            return pose;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<CharacterEffect> CharacterVisualController::ParseEffectAction(
+    std::string_view fullAction) noexcept
+{
+    for (const auto& [action, effect] : EffectActions)
+    {
+        if (fullAction == action)
+        {
+            return effect;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<CharacterPose> CharacterVisualController::ParseInteractionRequest(
+    std::wstring_view message) noexcept
+{
+    while (!message.empty() && IsInteractionDelimiter(message.front()))
+    {
+        message.remove_prefix(1);
+    }
+    while (!message.empty() && IsInteractionDelimiter(message.back()))
+    {
+        message.remove_suffix(1);
+    }
+    for (const auto& [request, pose] : InteractionRequests)
+    {
+        if (message == request)
+        {
+            return pose;
+        }
+    }
+    return std::nullopt;
+}

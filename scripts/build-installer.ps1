@@ -325,6 +325,114 @@ function Assert-RequiredStagingFile {
     }
 }
 
+function Test-TtsPayloadTree {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $RepositoryRoot,
+
+        [Parameter(Mandatory = $true)]
+        [string] $PayloadRoot
+    )
+
+    if (-not (Test-Path -LiteralPath $PayloadRoot -PathType Container)) {
+        throw "Prepared External Alpha TTS payload is missing: '$PayloadRoot'. Run scripts\prepare-tts-payload.ps1 first."
+    }
+    Assert-NoReparsePointInPath -RepositoryRoot $RepositoryRoot -TargetPath $PayloadRoot
+    Assert-NoReparsePointInDirectoryTree -RootPath $PayloadRoot
+
+    $requiredRelativeFiles = @(
+        'runtime\python\python.exe',
+        'runtime\python\python312.dll',
+        'runtime\python\Lib\site-packages\qwen_tts-0.1.1.dist-info\METADATA',
+        'runtime\python\Lib\site-packages\qwen_tts-0.1.1.dist-info\licenses\LICENSE',
+        'runtime\python\Lib\site-packages\transformers-4.57.3.dist-info\METADATA',
+        'runtime\python\Lib\site-packages\torch-2.12.0+rocm7.14.0.dist-info\METADATA',
+        'runtime\tts\benchmark\fast_talker.py',
+        'runtime\tts\benchmark\fast_code_predictor.py',
+        'runtime\tts\benchmark\streaming_codec.py',
+        'runtime\tts\voices\xiaomian\clone_2.wav',
+        'runtime\tts\voices\xiaomian\reference.txt',
+        'licenses\Python-3.12.10-LICENSE.txt',
+        'licenses\Parity-Algorithms-LICENSE.txt',
+        'licenses\Xiaomian-Voice-LICENSE.txt',
+        'payload-manifest.json'
+    )
+    foreach ($relativeFile in $requiredRelativeFiles) {
+        Assert-RequiredStagingFile -StagingRoot $PayloadRoot -RelativePath $relativeFile
+    }
+    $forbiddenPyvenv = Join-Path $PayloadRoot 'runtime\python\pyvenv.cfg'
+    if (Test-Path -LiteralPath $forbiddenPyvenv) {
+        throw "Prepared private Python must not retain a source-machine pyvenv.cfg: '$forbiddenPyvenv'."
+    }
+
+    $manifestPath = Join-Path $PayloadRoot 'payload-manifest.json'
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -ErrorAction Stop
+    if (Test-Path -LiteralPath (Join-Path $PayloadRoot 'runtime\tts\models')) {
+        throw 'Old bundled-model staging detected. Re-run prepare-tts-payload.ps1; external model directories are never packaging inputs.'
+    }
+    if ($manifest.formatVersion -ne 2 -or
+        $manifest.pythonVersion -ne '3.12.10' -or
+        $manifest.modelDistribution -ne 'external-user-owned' -or
+        $manifest.recommendedModel -ne 'Qwen/Qwen3-TTS-12Hz-1.7B-Base' -or
+        $manifest.fileCountExcludingManifest -le 0 -or
+        $manifest.totalBytesExcludingManifest -le 0) {
+        throw "Prepared TTS payload manifest is incomplete or incompatible: '$manifestPath'."
+    }
+
+    $manifestFiles = @($manifest.files)
+    if ($manifestFiles.Count -ne $manifest.fileCountExcludingManifest) {
+        throw "Prepared TTS payload manifest file count does not match its file records: '$manifestPath'."
+    }
+    $actualPayloadFiles = @(
+        Get-ChildItem -LiteralPath (Join-Path $PayloadRoot 'runtime') -Recurse -Force -File
+        Get-ChildItem -LiteralPath (Join-Path $PayloadRoot 'licenses') -Recurse -Force -File
+    )
+    if ($actualPayloadFiles.Count -ne $manifestFiles.Count) {
+        throw "Prepared TTS payload contains unrecorded or missing runtime/license files: '$PayloadRoot'."
+    }
+    $payloadPrefix = (Get-NormalizedDirectoryPath -Path $PayloadRoot) + [System.IO.Path]::DirectorySeparatorChar
+    $recordedBytes = 0L
+    $recordedPaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($fileRecord in $manifestFiles) {
+        if ([string]::IsNullOrWhiteSpace($fileRecord.path) -or
+            [string]::IsNullOrWhiteSpace($fileRecord.sha256) -or
+            $fileRecord.length -lt 0) {
+            throw "Prepared TTS payload manifest contains an invalid file record: '$manifestPath'."
+        }
+        if (-not $fileRecord.path.StartsWith('runtime/', [System.StringComparison]::OrdinalIgnoreCase) -and
+            -not $fileRecord.path.StartsWith('licenses/', [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Prepared TTS payload manifest contains a file outside runtime/licenses: '$($fileRecord.path)'."
+        }
+        $candidatePath = [System.IO.Path]::GetFullPath(
+            (Join-Path $PayloadRoot ($fileRecord.path.Replace('/', '\'))))
+        if (-not $candidatePath.StartsWith($payloadPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Prepared TTS payload manifest escapes its root: '$($fileRecord.path)'."
+        }
+        if (-not $recordedPaths.Add($candidatePath)) {
+            throw "Duplicate payload manifest path: '$candidatePath'."
+        }
+        $relative = $candidatePath.Substring($payloadPrefix.Length).Replace('\', '/')
+        if ($relative -notmatch '^(runtime/python/|runtime/tts/benchmark/|runtime/tts/voices/|licenses/)') {
+            throw "Unexpected resource in external-model payload: '$relative'."
+        }
+        if (-not (Test-Path -LiteralPath $candidatePath -PathType Leaf)) {
+            throw "Prepared TTS payload file is missing: '$candidatePath'."
+        }
+        $candidate = Get-Item -LiteralPath $candidatePath -Force
+        if ($candidate.Length -ne $fileRecord.length) {
+            throw "Prepared TTS payload file length differs from its manifest: '$candidatePath'."
+        }
+        $actualHash = (Get-FileHash -LiteralPath $candidatePath -Algorithm SHA256).Hash
+        if (-not $actualHash.Equals([string] $fileRecord.sha256, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Prepared TTS payload file hash differs from its manifest: '$candidatePath'."
+        }
+        $recordedBytes += $candidate.Length
+    }
+    if ($recordedBytes -ne $manifest.totalBytesExcludingManifest) {
+        throw "Prepared TTS payload manifest byte total does not match its file records: '$manifestPath'."
+    }
+}
+
 function Test-InstallerStagingTree {
     param(
         [Parameter(Mandatory = $true)]
@@ -340,11 +448,16 @@ function Test-InstallerStagingTree {
 
     Assert-NoReparsePointInPath -RepositoryRoot $RepositoryRoot -TargetPath $StagingRoot
     Assert-NoReparsePointInDirectoryTree -RootPath $StagingRoot
+    Test-TtsPayloadTree -RepositoryRoot $RepositoryRoot -PayloadRoot $StagingRoot
 
     $requiredDirectories = @(
         'assets',
         'workers\tts',
-        'control-center'
+        'control-center',
+        'runtime\python',
+        'runtime\tts\benchmark',
+        'runtime\tts\voices\xiaomian',
+        'licenses'
     )
 
     foreach ($relativeDirectory in $requiredDirectories) {
@@ -370,7 +483,16 @@ function Test-InstallerStagingTree {
         'control-center\System.Private.CoreLib.dll',
         'control-center\PresentationFramework.dll',
         'control-center\PresentationCore.dll',
-        'control-center\WindowsBase.dll'
+        'control-center\WindowsBase.dll',
+        'runtime\python\python.exe',
+        'runtime\python\python312.dll',
+        'runtime\tts\benchmark\fast_talker.py',
+        'runtime\tts\benchmark\fast_code_predictor.py',
+        'runtime\tts\benchmark\streaming_codec.py',
+        'runtime\tts\voices\xiaomian\clone_2.wav',
+        'licenses\Parity-Algorithms-LICENSE.txt',
+        'licenses\Xiaomian-Voice-LICENSE.txt',
+        'payload-manifest.json'
     )
 
     foreach ($requiredRelativeFile in $requiredRelativeFiles) {
@@ -423,7 +545,18 @@ function Test-InstallerStagingTree {
         throw "CMake install staging contains too few files: '$StagingRoot'."
     }
 
-    Write-Host ("Validated CMake install staging: {0} files." -f $stagedFiles.Count)
+    $maximumPackageEntryCount = 65536
+    if ($stagedFiles.Count -gt $maximumPackageEntryCount) {
+        throw "CMake install staging has $($stagedFiles.Count) files and exceeds the package limit of $maximumPackageEntryCount entries."
+    }
+    $stagedBytes = ($stagedFiles | Measure-Object -Property Length -Sum).Sum
+
+    Write-Host ("Validated CMake install staging: {0} files, {1} bytes." -f $stagedFiles.Count, $stagedBytes)
+    foreach ($component in @('runtime\python', 'runtime\tts', 'workers\tts', 'control-center', 'assets', 'licenses')) {
+        $componentFiles = @(Get-ChildItem -LiteralPath (Join-Path $StagingRoot $component) -Recurse -Force -File)
+        Write-Host ("{0}: {1} files, {2} bytes" -f $component, $componentFiles.Count,
+            ($componentFiles | Measure-Object -Property Length -Sum).Sum)
+    }
 }
 
 function Get-BuiltExecutablePath {
@@ -466,6 +599,12 @@ function Invoke-InstallerBuild {
     $expectedStagingRoot = Join-Path $repositoryRoot 'build\dist\Release\AIFriendsNext'
     $installerOutputDirectory = Get-NormalizedDirectoryPath -Path (Join-Path $buildRoot 'installer')
     $expectedInstallerOutputDirectory = Join-Path $repositoryRoot 'build\installer'
+    $ttsPayloadRoot = Get-NormalizedDirectoryPath -Path (Join-Path $buildRoot 'external-alpha\tts-payload')
+    $expectedTtsPayloadRoot = [System.IO.Path]::GetFullPath(
+        (Join-Path $repositoryRoot 'build\external-alpha\tts-payload'))
+    if (-not $ttsPayloadRoot.Equals($expectedTtsPayloadRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Refusing to package an unexpected TTS payload path: '$ttsPayloadRoot'."
+    }
 
     $productVersion = Get-ProductVersion -TopLevelCMakePath $topLevelCMakePath
     $cmakePath = Get-RequiredApplicationPath -Name 'cmake.exe'
@@ -477,18 +616,30 @@ function Invoke-InstallerBuild {
     Write-Host "Repository root: $repositoryRoot"
     Write-Host "Product version: $productVersion"
     Write-Host "Release staging: $stagingRoot"
+    Write-Host "Prepared TTS payload: $ttsPayloadRoot"
 
     Assert-NoReparsePointInPath -RepositoryRoot $repositoryRoot -TargetPath $buildRoot
     if ((Test-Path -LiteralPath $buildRoot) -and
         -not (Test-Path -LiteralPath $buildRoot -PathType Container)) {
         throw "Expected a build directory at '$buildRoot'."
     }
+    Test-TtsPayloadTree -RepositoryRoot $repositoryRoot -PayloadRoot $ttsPayloadRoot
+    $ttsPayloadManifest = Get-Content -LiteralPath (Join-Path $ttsPayloadRoot 'payload-manifest.json') -Raw |
+        ConvertFrom-Json -ErrorAction Stop
+    $requiredPackagingFreeBytes =
+        ([int64] $ttsPayloadManifest.totalBytesExcludingManifest * 2L) + 2GB
+    $buildDrive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($buildRoot))
+    if ($buildDrive.AvailableFreeSpace -lt $requiredPackagingFreeBytes) {
+        throw "Insufficient free space for Release staging and the installer. Required at least $requiredPackagingFreeBytes bytes on '$($buildDrive.Name)'."
+    }
+    $cmakeTtsPayloadRoot = $ttsPayloadRoot.Replace('\', '/')
 
     Invoke-CheckedNativeCommand -FilePath $cmakePath -Description 'CMake configure' -ArgumentList @(
         '-S', $repositoryRoot,
         '-B', $buildRoot,
         '-A', 'x64',
-        "-DAIFRIENDS_DOTNET_EXECUTABLE=$dotnetPath"
+        "-DAIFRIENDS_DOTNET_EXECUTABLE=$dotnetPath",
+        "-DAIFRIENDS_TTS_PAYLOAD_ROOT=$cmakeTtsPayloadRoot"
     )
 
     Invoke-CheckedNativeCommand -FilePath $cmakePath -Description 'Release build' -ArgumentList @(

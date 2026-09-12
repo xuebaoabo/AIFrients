@@ -1,0 +1,606 @@
+{
+  "schema_version": 1,
+  "pack_id": "cream_knit_walk_8dir_v1",
+  "status": "prompts_prepared_images_not_generated",
+  "total_frames": 64,
+  "batch_count": 8,
+  "frames_per_batch": 8,
+  "generation_order": "01..08",
+  "playback_order": "01..08 then 01",
+  "target_asset_root": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk_8dir_v1",
+  "export_root": "cream_knit_v1/walk_8dir_v1",
+  "canvas": {
+    "width": 1024,
+    "height": 1536,
+    "format": "PNG",
+    "background": "true_alpha"
+  },
+  "anchor_px": [
+    512,
+    1510
+  ],
+  "direction_coordinates": "screen_x_right_positive_y_down_positive",
+  "anatomical_phase_sides": "character_anatomical_left_right",
+  "image_generation_alignment_guaranteed": false,
+  "primary_reference": "references/R01_cream_knit_idle.png",
+  "prohibited_normative_reference": "turn_yaw_180.png (incorrect shoe facing)",
+  "batches": [
+    {
+      "batch_id": "W01",
+      "direction": "front",
+      "direction_zh": "正面向下",
+      "yaw_degrees": 0,
+      "screen_direction_vector": [
+        0,
+        1
+      ],
+      "prompt_file": "batches/W01_front.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": null,
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_front_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_front_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_front_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_front_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_front_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_front_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_front_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_front_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    },
+    {
+      "batch_id": "W02",
+      "direction": "front_right",
+      "direction_zh": "右下斜向",
+      "yaw_degrees": 45,
+      "screen_direction_vector": [
+        1,
+        1
+      ],
+      "prompt_file": "batches/W02_front_right.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": "references/R02_direction_only_045.png",
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_front_right_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_front_right_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_front_right_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_front_right_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_front_right_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_front_right_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_front_right_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_front_right_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_right_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    },
+    {
+      "batch_id": "W03",
+      "direction": "right",
+      "direction_zh": "正右方向",
+      "yaw_degrees": 90,
+      "screen_direction_vector": [
+        1,
+        0
+      ],
+      "prompt_file": "batches/W03_right.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": "references/R03_direction_only_090.png",
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_right_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_right_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_right_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_right_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_right_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_right_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_right_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_right_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_right_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    },
+    {
+      "batch_id": "W04",
+      "direction": "back_right",
+      "direction_zh": "右上斜向",
+      "yaw_degrees": 135,
+      "screen_direction_vector": [
+        1,
+        -1
+      ],
+      "prompt_file": "batches/W04_back_right.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": "references/R04_direction_only_135.png",
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_back_right_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_back_right_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_back_right_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_back_right_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_back_right_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_back_right_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_back_right_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_back_right_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_right_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    },
+    {
+      "batch_id": "W05",
+      "direction": "back",
+      "direction_zh": "背面向上",
+      "yaw_degrees": 180,
+      "screen_direction_vector": [
+        0,
+        -1
+      ],
+      "prompt_file": "batches/W05_back.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": null,
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_back_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_back_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_back_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_back_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_back_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_back_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_back_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_back_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    },
+    {
+      "batch_id": "W06",
+      "direction": "back_left",
+      "direction_zh": "左上斜向",
+      "yaw_degrees": 225,
+      "screen_direction_vector": [
+        -1,
+        -1
+      ],
+      "prompt_file": "batches/W06_back_left.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": "references/R05_direction_only_225.png",
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_back_left_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_back_left_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_back_left_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_back_left_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_back_left_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_back_left_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_back_left_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_back_left_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_back_left_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    },
+    {
+      "batch_id": "W07",
+      "direction": "left",
+      "direction_zh": "正左方向",
+      "yaw_degrees": 270,
+      "screen_direction_vector": [
+        -1,
+        0
+      ],
+      "prompt_file": "batches/W07_left.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": "references/R06_direction_only_270.png",
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_left_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_left_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_left_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_left_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_left_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_left_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_left_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_left_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_left_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    },
+    {
+      "batch_id": "W08",
+      "direction": "front_left",
+      "direction_zh": "左下斜向",
+      "yaw_degrees": 315,
+      "screen_direction_vector": [
+        -1,
+        1
+      ],
+      "prompt_file": "batches/W08_front_left.txt",
+      "primary_reference": "references/R01_cream_knit_idle.png",
+      "optional_direction_reference": "references/R07_direction_only_315.png",
+      "direction_reference_is_not_geometry_or_pose_standard": true,
+      "targets": [
+        {
+          "generation_index": 1,
+          "filename": "walk_front_left_01.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_01.png",
+          "phase": "left_contact",
+          "phase_zh": "左脚向前，以脚跟开始接地；右脚在后以前掌接地。右臂略向前、左臂略向后。身体处于中间高度。这是左腿在前的接触相位。"
+        },
+        {
+          "generation_index": 2,
+          "filename": "walk_front_left_02.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_02.png",
+          "phase": "left_down",
+          "phase_zh": "重心落到左腿，左脚逐渐全掌承重、左膝微屈；后方右脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 3,
+          "filename": "walk_front_left_03.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_03.png",
+          "phase": "right_passing",
+          "phase_zh": "左腿支撑，右腿屈膝向前摆，右脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 4,
+          "filename": "walk_front_left_04.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_04.png",
+          "phase": "left_up_right_forward",
+          "phase_zh": "左腿向后支撑，左脚跟抬起以前掌推地；右腿已越过支撑腿并向前伸展，右脚尚未接地。身体轻微抬起，左臂向前、右臂向后，准备进入右脚接地的 05。"
+        },
+        {
+          "generation_index": 5,
+          "filename": "walk_front_left_05.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_05.png",
+          "phase": "right_contact",
+          "phase_zh": "右脚向前，以脚跟开始接地；左脚在后以前掌接地。左臂略向前、右臂略向后。与 01 真正交换前后腿和摆臂相位，不能只是把 01 平移或镜像。"
+        },
+        {
+          "generation_index": 6,
+          "filename": "walk_front_left_06.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_06.png",
+          "phase": "right_down",
+          "phase_zh": "重心落到右腿，右脚逐渐全掌承重、右膝微屈；后方左脚脚跟抬起，准备离地。身体轻微下压，手臂从上一帧连续摆动。"
+        },
+        {
+          "generation_index": 7,
+          "filename": "walk_front_left_07.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_07.png",
+          "phase": "left_passing",
+          "phase_zh": "右腿支撑，左腿屈膝向前摆，左脚离地并经过支撑腿旁、髋部下方。两腿接近而不是仍保持大跨步，手臂接近自然下垂的经过位置。"
+        },
+        {
+          "generation_index": 8,
+          "filename": "walk_front_left_08.png",
+          "target_path": "cream_knit_v1/walk_8dir_v1/walk_front_left_08.png",
+          "phase": "right_up_left_forward",
+          "phase_zh": "右腿向后支撑，右脚跟抬起以前掌推地；左腿已越过支撑腿并向前伸展，左脚尚未接地。身体轻微抬起，右臂向前、左臂向后，下一步自然衔接 01 的左脚接地；不能复制 01 充当 08。"
+        }
+      ]
+    }
+  ]
+}
+

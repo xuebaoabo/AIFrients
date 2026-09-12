@@ -42,7 +42,7 @@ void CharacterRuntime::OnAssistantReplyCompleted(CharacterExpression expression)
     if (!IsAssistantReactionExpression(expression))
     {
         throw std::invalid_argument(
-            "Assistant reactions support Idle, Smile, Happy, Shy, or Surprised.");
+            "Assistant reactions require a known expression other than Thinking.");
     }
 
     const Clock::time_point now = Clock::now();
@@ -126,6 +126,11 @@ bool CharacterRuntime::IsKnownExpression(CharacterExpression expression) noexcep
     case CharacterExpression::Shy:
     case CharacterExpression::Thinking:
     case CharacterExpression::Surprised:
+    case CharacterExpression::Sad:
+    case CharacterExpression::Sleepy:
+    case CharacterExpression::Wink:
+    case CharacterExpression::Starry:
+    case CharacterExpression::Curious:
         return true;
     }
 
@@ -141,6 +146,11 @@ bool CharacterRuntime::IsAssistantReactionExpression(CharacterExpression express
     case CharacterExpression::Happy:
     case CharacterExpression::Shy:
     case CharacterExpression::Surprised:
+    case CharacterExpression::Sad:
+    case CharacterExpression::Sleepy:
+    case CharacterExpression::Wink:
+    case CharacterExpression::Starry:
+    case CharacterExpression::Curious:
         return true;
     case CharacterExpression::Thinking:
         return false;

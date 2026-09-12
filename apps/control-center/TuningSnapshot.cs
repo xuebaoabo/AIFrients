@@ -21,6 +21,9 @@ internal sealed class TuningSnapshot
     [JsonPropertyName("modelsLoading")]
     public bool IsLoadingModels { get; init; }
 
+    [JsonPropertyName("voicePreviewRunning")]
+    public bool IsVoicePreviewRunning { get; init; }
+
     [JsonPropertyName("resetDrafts")]
     public bool ShouldResetDrafts { get; init; }
 

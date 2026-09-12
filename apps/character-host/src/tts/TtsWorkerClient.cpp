@@ -2,6 +2,7 @@
 
 #include "TtsIpcProtocol.h"
 #include "tts/TtsModelRegistry.h"
+#include "memory/MemoryJson.h"
 
 #include <Windows.h>
 
@@ -1477,6 +1478,13 @@ void TtsWorkerClient::WorkerThreadMain(
         failBeforeProcess(
             GetTtsRuntimePathDiagnosticUtf8(runtimePathCheck.status),
             diagnostic);
+        return;
+    }
+
+    const auto modelValidation = TtsModelRegistry::ValidateDirectory(options.modelDir);
+    if (!modelValidation.valid)
+    {
+        failBeforeProcess(MemoryJson::WideToUtf8(modelValidation.diagnostic), modelValidation.diagnostic.c_str());
         return;
     }
 

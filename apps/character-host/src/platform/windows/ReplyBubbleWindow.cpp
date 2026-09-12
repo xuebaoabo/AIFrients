@@ -4,6 +4,7 @@
 #include "platform/windows/DisplayMonitorInfo.h"
 
 #include <d2d1helper.h>
+#include <wincodec.h>
 
 #include <algorithm>
 #include <cmath>
@@ -23,6 +24,8 @@ constexpr float MaximumTextHeightDip = 132.0f;
 constexpr float FontSizeDip = 16.0f;
 constexpr float HorizontalPaddingDip = 12.0f;
 constexpr float VerticalPaddingDip = 14.0f;
+constexpr float AvatarSizeDip = 32.0f;
+constexpr float AvatarGapDip = 10.0f;
 constexpr float TailWidthDip = 16.0f;
 constexpr float TailHalfHeightDip = 10.0f;
 constexpr float CornerRadiusDip = 15.0f;
@@ -153,11 +156,69 @@ void ReplyBubbleWindow::Create(HINSTANCE instance)
         "DirectWrite ellipsis creation for ReplyBubbleWindow");
 }
 
+void ReplyBubbleWindow::SetAvatarAsset(const std::filesystem::path& path) noexcept
+{
+    avatarPixels_.clear();
+    avatarWidth_ = avatarHeight_ = 0;
+    avatarBitmap_.Reset();
+    try
+    {
+        ComPtr<IWICImagingFactory> factory;
+        CheckHResult(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
+            IID_PPV_ARGS(factory.GetAddressOf())), "Reply bubble avatar WIC factory");
+        ComPtr<IWICBitmapDecoder> decoder;
+        CheckHResult(factory->CreateDecoderFromFilename(path.c_str(), nullptr, GENERIC_READ,
+            WICDecodeMetadataCacheOnLoad, decoder.GetAddressOf()), "Reply bubble avatar decoder");
+        ComPtr<IWICBitmapFrameDecode> frame;
+        CheckHResult(decoder->GetFrame(0, frame.GetAddressOf()), "Reply bubble avatar frame");
+        UINT width = 0, height = 0;
+        CheckHResult(frame->GetSize(&width, &height), "Reply bubble avatar dimensions");
+        if (width == 0 || height == 0 || width > 8192 || height > 8192)
+            throw std::runtime_error("Reply bubble avatar dimensions are invalid.");
+        const double scale = 96.0 / std::max(width, height);
+        const UINT targetWidth = std::max(1u, static_cast<UINT>(width * scale));
+        const UINT targetHeight = std::max(1u, static_cast<UINT>(height * scale));
+        ComPtr<IWICBitmapScaler> scaler;
+        CheckHResult(factory->CreateBitmapScaler(scaler.GetAddressOf()), "Reply bubble avatar scaler");
+        CheckHResult(scaler->Initialize(frame.Get(), targetWidth, targetHeight,
+            WICBitmapInterpolationModeFant), "Reply bubble avatar scaling");
+        ComPtr<IWICFormatConverter> converter;
+        CheckHResult(factory->CreateFormatConverter(converter.GetAddressOf()), "Reply bubble avatar converter");
+        CheckHResult(converter->Initialize(scaler.Get(), GUID_WICPixelFormat32bppPBGRA,
+            WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom),
+            "Reply bubble avatar pixel format");
+        std::vector<std::uint8_t> pixels(targetWidth * targetHeight * 4);
+        CheckHResult(converter->CopyPixels(nullptr, targetWidth * 4,
+            static_cast<UINT>(pixels.size()), pixels.data()), "Reply bubble avatar pixels");
+        avatarPixels_ = std::move(pixels);
+        avatarWidth_ = targetWidth;
+        avatarHeight_ = targetHeight;
+    }
+    catch (...)
+    {
+        // Optional decoration. Keep normal text and do not retry decoding in Paint.
+        OutputDebugStringW(L"ReplyBubbleWindow avatar is unavailable; text-only layout retained.\n");
+    }
+    if (windowHandle_ != nullptr && !text_.empty())
+    {
+        try
+        {
+            MeasureContent();
+            PlaceWindow();
+            ApplyWindowRegion();
+            InvalidateRect(windowHandle_, nullptr, FALSE);
+        }
+        catch (...) { Hide(); }
+    }
+}
+
 void ReplyBubbleWindow::Destroy() noexcept
 {
     clickCallback_ = {};
     Hide();
     DiscardDeviceResources();
+    avatarPixels_.clear();
+    avatarWidth_ = avatarHeight_ = 0;
     ellipsisSign_.Reset();
     textLayout_.Reset();
     textFormat_.Reset();
@@ -380,10 +441,19 @@ void ReplyBubbleWindow::CreateGraphicsResources()
             ToD2DColor(CompanionUiPalette::Text),
             textBrush_.GetAddressOf()),
         "ReplyBubbleWindow text brush creation");
+    if (!avatarPixels_.empty())
+    {
+        const auto properties = D2D1::BitmapProperties(
+            D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED), 96.0f, 96.0f);
+        // CPU pixels survive target recreation; an optional bitmap failure never hides text.
+        static_cast<void>(renderTarget_->CreateBitmap(D2D1::SizeU(avatarWidth_, avatarHeight_),
+            avatarPixels_.data(), avatarWidth_ * 4, properties, avatarBitmap_.GetAddressOf()));
+    }
 }
 
 void ReplyBubbleWindow::DiscardDeviceResources() noexcept
 {
+    avatarBitmap_.Reset();
     textBrush_.Reset();
     borderBrush_.Reset();
     backgroundBrush_.Reset();
@@ -425,10 +495,12 @@ void ReplyBubbleWindow::MeasureContent()
         textLayout_->SetMaxWidth(textWidth),
         "DirectWrite final text width for ReplyBubbleWindow");
 
+    const float avatarColumn = avatarPixels_.empty() ? 0.0f : AvatarSizeDip + AvatarGapDip;
     const float widthDip = std::max(
         MinimumWindowWidthDip,
-        textWidth + (HorizontalPaddingDip * 2.0f) + TailWidthDip);
-    const float heightDip = textHeight + (VerticalPaddingDip * 2.0f);
+        textWidth + avatarColumn + (HorizontalPaddingDip * 2.0f) + TailWidthDip);
+    const float heightDip = std::max(textHeight, avatarPixels_.empty() ? 0.0f : AvatarSizeDip)
+        + (VerticalPaddingDip * 2.0f);
     windowSizePx_ = SIZE{
         DipToPx(widthDip, layoutDpi_),
         DipToPx(heightDip, layoutDpi_)};
@@ -628,8 +700,20 @@ void ReplyBubbleWindow::Paint() noexcept
                 1.0f);
         }
 
+        if (avatarBitmap_)
+        {
+            const float avatarScale = AvatarSizeDip / static_cast<float>(std::max(avatarWidth_, avatarHeight_));
+            const float avatarWidth = static_cast<float>(avatarWidth_) * avatarScale;
+            const float avatarHeight = static_cast<float>(avatarHeight_) * avatarScale;
+            const float left = bodyLeft + HorizontalPaddingDip + (AvatarSizeDip - avatarWidth) * 0.5f;
+            const float top = VerticalPaddingDip + (AvatarSizeDip - avatarHeight) * 0.5f;
+            renderTarget_->DrawBitmap(avatarBitmap_.Get(),
+                D2D1::RectF(left, top, left + avatarWidth, top + avatarHeight),
+                1.0f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+        }
+        const float avatarColumn = avatarPixels_.empty() ? 0.0f : AvatarSizeDip + AvatarGapDip;
         const D2D1_POINT_2F textOrigin = D2D1::Point2F(
-            bodyLeft + HorizontalPaddingDip,
+            bodyLeft + HorizontalPaddingDip + avatarColumn,
             VerticalPaddingDip);
         renderTarget_->DrawTextLayout(
             textOrigin,

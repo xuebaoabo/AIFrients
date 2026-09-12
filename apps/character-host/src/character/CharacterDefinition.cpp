@@ -1,13 +1,240 @@
 #include "character/CharacterDefinition.h"
+#include "character/CharacterAppearanceCatalog.h"
+#include "character/CharacterWalkDirection.h"
 
 #include <chrono>
 #include <optional>
 #include <stdexcept>
 #include <utility>
 
-CharacterDefinition CharacterDefinition::CreateXiaomian()
+namespace
 {
-    return CharacterDefinition(
+    const std::filesystem::path PackRoot = L"assets/characters/xiaomian/character_pack_v03";
+
+    struct AppearanceGeometry final
+    {
+        float anchorX = 512.0f;
+        float anchorY = 1510.0f;
+        float faceX = 512.0f;
+        float faceY = 274.0f;
+    };
+
+    AppearanceGeometry GetAppearanceGeometry(std::wstring_view appearanceId)
+    {
+        if (appearanceId == L"winter_v1") return {512.0f, 1518.0f, 515.0f, 270.0f};
+        if (appearanceId == L"pajamas_v1") return {512.0f, 1510.0f, 514.0f, 267.0f};
+        if (appearanceId == L"academy_v1") return {512.0f, 1510.0f, 520.0f, 265.0f};
+        if (appearanceId == L"christmas_v1") return {512.0f, 1510.0f, 518.0f, 263.0f};
+        if (appearanceId == L"future_v1") return {500.0f, 1520.0f, 512.0f, 245.0f};
+        if (appearanceId == L"chibi_v1") return {522.0f, 1510.0f, 515.0f, 275.0f};
+        return {};
+    }
+
+    std::vector<CharacterEffectAsset> CreateEffectAssets(std::wstring_view appearanceId)
+    {
+        const auto geometry = GetAppearanceGeometry(appearanceId);
+        const float x = geometry.faceX;
+        const float y = geometry.faceY;
+        const auto root = PackRoot / L"effects";
+        // Keep the source stickers intact. Their internal transparent margins are
+        // included in these destinations; cheek effects sit on the face, symbols beside it.
+        return {
+            {CharacterEffect::Blush, root / L"blush.png", x - 125.0f, y - 130.0f, 250.0f, 250.0f},
+            {CharacterEffect::Sweat, root / L"sweat.png", x + 85.0f, y - 145.0f, 155.0f, 155.0f},
+            {CharacterEffect::Hearts, root / L"hearts.png", x - 405.0f, y - 155.0f, 300.0f, 300.0f},
+            {CharacterEffect::Anger, root / L"anger.png", x + 100.0f, y - 205.0f, 140.0f, 140.0f},
+            {CharacterEffect::Sleep, root / L"sleep.png", x + 130.0f, y - 230.0f, 245.0f, 245.0f},
+            {CharacterEffect::Sparkle, root / L"sparkle.png", x - 400.0f, y - 30.0f, 800.0f, 800.0f},
+            {CharacterEffect::Thought, root / L"thought.png", x + 145.0f, y - 180.0f, 265.0f, 265.0f},
+            {CharacterEffect::Tears, root / L"tears.png", x - 112.0f, y - 100.0f, 225.0f, 225.0f}
+        };
+    }
+
+    std::vector<CharacterPoseAsset> CreateCreamPoseAssets()
+    {
+        const auto root = PackRoot / L"cream_knit_v1";
+        return {
+            {CharacterPose::Welcome, root / L"welcome.png"},
+            {CharacterPose::Listening, root / L"listening.png"},
+            {CharacterPose::Speaking, root / L"speaking.png"},
+            {CharacterPose::Waiting, root / L"waiting.png"},
+            {CharacterPose::Sleep, root / L"sleep.png"},
+            {CharacterPose::Sleepy, root / L"sleepy.png"},
+            {CharacterPose::Wake, root / L"wake.png"},
+            {CharacterPose::Present, root / L"present.png"},
+            {CharacterPose::Point, root / L"point.png"},
+            {CharacterPose::Remind, root / L"remind.png"},
+            {CharacterPose::Heart, root / L"heart.png"},
+            {CharacterPose::Ok, root / L"ok.png"},
+            {CharacterPose::Cheer, root / L"cheer.png"},
+            {CharacterPose::Success, root / L"success.png"},
+            {CharacterPose::Read, root / L"read.png"},
+            {CharacterPose::Drink, root / L"drink.png"},
+            {CharacterPose::Teddy, root / L"teddy.png"},
+            {CharacterPose::Hug, root / L"hug.png"},
+            {CharacterPose::Reach, root / L"reach.png"},
+            {CharacterPose::Note, root / L"note.png"},
+            {CharacterPose::Question, root / L"question.png"},
+            {CharacterPose::Privacy, root / L"privacy.png"},
+            {CharacterPose::Offline, root / L"offline.png"},
+            {CharacterPose::Update, root / L"update.png"},
+            {CharacterPose::Search, root / L"search.png"},
+            {CharacterPose::Gift, root / L"gift.png"},
+            {CharacterPose::EyesClosed, root / L"happy.png"},
+            {CharacterPose::EyesHalf, root / L"eyes_half.png"},
+            {CharacterPose::Wink, root / L"wink.png"},
+            {CharacterPose::Starry, root / L"starry.png"},
+            {CharacterPose::Sad, root / L"sad.png"}
+        };
+    }
+
+    CharacterAnimationClip CreateCreamTurnClip(
+        CharacterAnimationKind kind, int firstYaw, int lastYaw, int step)
+    {
+        const auto root = PackRoot / L"cream_knit_v1/turn";
+        std::vector<CharacterAnimationFrame> frames;
+        for (int yaw = firstYaw; step > 0 ? yaw <= lastYaw : yaw >= lastYaw; yaw += step)
+        {
+            if (yaw == 0 || yaw == 360)
+            {
+                frames.push_back({std::nullopt, std::chrono::milliseconds(55)});
+            }
+            else
+            {
+                auto number = std::to_wstring(yaw);
+                number.insert(0, 3 - number.size(), L'0');
+                frames.push_back({root / (L"turn_yaw_" + number + L".png"),
+                    std::chrono::milliseconds(55)});
+            }
+        }
+        return {kind, CharacterExpression::Idle, std::move(frames)};
+    }
+
+    std::vector<CharacterAnimationClip> CreateCreamAnimationClips()
+    {
+        const auto root = PackRoot / L"cream_knit_v1";
+        std::vector<CharacterAnimationClip> clips;
+        clips.emplace_back(CharacterAnimationKind::Blink, CharacterExpression::Idle,
+            std::vector<CharacterAnimationFrame>{
+                {std::nullopt, std::chrono::milliseconds(25)},
+                {root / L"blink/idle_blink_half.png", std::chrono::milliseconds(35)},
+                {root / L"blink/idle_blink_closed.png", std::chrono::milliseconds(80)},
+                {root / L"blink/idle_blink_half.png", std::chrono::milliseconds(35)},
+                {std::nullopt, std::chrono::milliseconds(25)}});
+
+        for (const auto kind : {CharacterAnimationKind::WalkLeft, CharacterAnimationKind::WalkRight})
+        {
+            const auto prefix = kind == CharacterAnimationKind::WalkLeft
+                ? L"walk_left_0" : L"walk_right_0";
+            std::vector<CharacterAnimationFrame> frames;
+            // Batches were generated in key-pose order; playback is always 01..08.
+            for (int frame = 1; frame <= 8; ++frame)
+            {
+                frames.push_back({root / L"walk" / (prefix + std::to_wstring(frame) + L".png"),
+                    std::chrono::milliseconds(120)});
+            }
+            clips.emplace_back(kind, CharacterExpression::Idle, std::move(frames));
+        }
+
+        // Full turns omit a repeated idle endpoint; the playback loop supplies it.
+        clips.push_back(CreateCreamTurnClip(CharacterAnimationKind::TurnClockwise, 0, 345, 15));
+        clips.push_back(CreateCreamTurnClip(CharacterAnimationKind::TurnCounterclockwise, 360, 15, -15));
+        clips.push_back(CreateCreamTurnClip(CharacterAnimationKind::TurnToRight, 0, 90, 15));
+        clips.push_back(CreateCreamTurnClip(CharacterAnimationKind::TurnToLeft, 360, 270, -15));
+        clips.push_back(CreateCreamTurnClip(CharacterAnimationKind::TurnFromRight, 90, 0, -15));
+        clips.push_back(CreateCreamTurnClip(CharacterAnimationKind::TurnFromLeft, 270, 360, 15));
+
+        // Stable mouth-bank indices for speech playback and the manual preview.
+        std::vector<CharacterAnimationFrame> mouthFrames;
+        for (const auto name : {L"mbp", L"aa", L"e", L"i", L"o", L"u", L"fv", L"sz", L"sh", L"l"})
+        {
+            mouthFrames.push_back({root / L"mouth" / (std::wstring(L"mouth_") + name + L".png"),
+                std::chrono::milliseconds(200)});
+        }
+        clips.emplace_back(CharacterAnimationKind::Speaking, CharacterExpression::Idle, std::move(mouthFrames));
+        return clips;
+    }
+
+    void RegisterCreamDirectionalWalkingClips(std::vector<CharacterAnimationClip>& clips)
+    {
+        const auto root = PackRoot / L"cream_knit_v1/walk_8dir_v1";
+        for (const auto direction : CharacterWalkDirections)
+        {
+            const auto kind = GetCharacterWalkAnimationKind(direction);
+            const auto prefix = L"walk_" + std::wstring(GetCharacterWalkFileToken(direction)) + L"_0";
+            std::vector<CharacterAnimationFrame> frames;
+            for (int frame = 1; frame <= 8; ++frame)
+            {
+                frames.push_back({root / (prefix + std::to_wstring(frame) + L".png"),
+                    std::chrono::milliseconds(120)});
+            }
+            // The new pack owns each walking direction even when old experimental
+            // clips are requested too. Missing frames must not fall back to B01-B06.
+            std::erase_if(clips, [kind](const CharacterAnimationClip& clip)
+            {
+                return clip.GetKind() == kind;
+            });
+            clips.emplace_back(kind, CharacterExpression::Idle, std::move(frames));
+        }
+    }
+}
+
+CharacterDefinition CharacterDefinition::CreateXiaomian(
+    std::wstring_view appearanceId,
+    bool includeExperimentalAnimations,
+    bool includeDirectionalWalking)
+{
+    if (!IsKnownCharacterAppearance(appearanceId))
+    {
+        throw std::invalid_argument("Unknown character appearance.");
+    }
+
+    if (appearanceId != L"chibi_v1")
+    {
+        const auto geometry = GetAppearanceGeometry(appearanceId);
+        const auto root = PackRoot / appearanceId;
+        const bool hasExpressions = appearanceId == L"cream_knit_v1";
+        const auto expressionRoot = hasExpressions
+            ? std::filesystem::path(L"assets/characters/xiaomian/cream_knit_comfyui_v1")
+            : root;
+        CharacterDefinition definition(
+            "xiaomian", CharacterExpression::Idle, 344, 416,
+            CharacterImageGeometry{1024, 1536, geometry.anchorX, geometry.anchorY},
+            CharacterInteractionRegion{0.28f, 0.02f, 0.71f, 0.28f},
+            {
+                {CharacterExpression::Idle, root / L"idle.png"},
+                {CharacterExpression::Smile, expressionRoot / (hasExpressions ? L"smile.png" : L"idle.png")},
+                {CharacterExpression::Happy, expressionRoot / (hasExpressions ? L"happy.png" : L"idle.png")},
+                {CharacterExpression::Shy, expressionRoot / (hasExpressions ? L"shy.png" : L"idle.png")},
+                {CharacterExpression::Thinking, expressionRoot / (hasExpressions ? L"thinking.png" : L"idle.png")},
+                {CharacterExpression::Surprised, expressionRoot / (hasExpressions ? L"surprised.png" : L"idle.png")},
+                {CharacterExpression::Sad, expressionRoot / (hasExpressions ? L"sad.png" : L"idle.png")},
+                {CharacterExpression::Sleepy, expressionRoot / (hasExpressions ? L"sleepy.png" : L"idle.png")},
+                {CharacterExpression::Wink, expressionRoot / (hasExpressions ? L"wink.png" : L"idle.png")},
+                {CharacterExpression::Starry, expressionRoot / (hasExpressions ? L"starry.png" : L"idle.png")},
+                {CharacterExpression::Curious, expressionRoot / (hasExpressions ? L"question.png" : L"idle.png")}
+            },
+            {});
+        definition.appearanceId_ = appearanceId;
+        if (hasExpressions)
+        {
+            definition.poseAssets_ = CreateCreamPoseAssets();
+            // The supplied full-frame animations remain available for offline
+            // asset checks. Everyday interaction uses the existing expressions.
+            if (includeExperimentalAnimations)
+            {
+                definition.animationClips_ = CreateCreamAnimationClips();
+            }
+            if (includeDirectionalWalking)
+            {
+                RegisterCreamDirectionalWalkingClips(definition.animationClips_);
+            }
+        }
+        definition.effectAssets_ = CreateEffectAssets(appearanceId);
+        return definition;
+    }
+
+    auto definition = CharacterDefinition(
         "xiaomian",
         CharacterExpression::Idle,
         344,
@@ -32,7 +259,22 @@ CharacterDefinition CharacterDefinition::CreateXiaomian()
                 L"assets/characters/xiaomian/chibi_v1/thinking.png"},
             {
                 CharacterExpression::Surprised,
-                L"assets/characters/xiaomian/chibi_v1/surprised.png"}
+                L"assets/characters/xiaomian/chibi_v1/surprised.png"},
+            {
+                CharacterExpression::Sad,
+                L"assets/characters/xiaomian/chibi_v1/thinking.png"},
+            {
+                CharacterExpression::Sleepy,
+                L"assets/characters/xiaomian/chibi_v1/idle.png"},
+            {
+                CharacterExpression::Wink,
+                L"assets/characters/xiaomian/chibi_v1/smile.png"},
+            {
+                CharacterExpression::Starry,
+                L"assets/characters/xiaomian/chibi_v1/happy.png"},
+            {
+                CharacterExpression::Curious,
+                L"assets/characters/xiaomian/chibi_v1/thinking.png"}
         },
         {
             CharacterAnimationClip(
@@ -79,11 +321,18 @@ CharacterDefinition CharacterDefinition::CreateXiaomian()
                     {std::filesystem::path{L"assets/characters/xiaomian/chibi_v1/xiaomian_walk_left_08.png"}, std::chrono::milliseconds(120)}
                 })
         });
+    definition.effectAssets_ = CreateEffectAssets(appearanceId);
+    return definition;
 }
 
 const std::string& CharacterDefinition::GetCharacterId() const noexcept
 {
     return characterId_;
+}
+
+const std::wstring& CharacterDefinition::GetAppearanceId() const noexcept
+{
+    return appearanceId_;
 }
 
 CharacterExpression CharacterDefinition::GetDefaultExpression() const noexcept
@@ -115,6 +364,16 @@ CharacterDefinition::GetHeadInteractionRegion() const noexcept
 const std::vector<CharacterExpressionAsset>& CharacterDefinition::GetExpressionAssets() const noexcept
 {
     return expressionAssets_;
+}
+
+const std::vector<CharacterPoseAsset>& CharacterDefinition::GetPoseAssets() const noexcept
+{
+    return poseAssets_;
+}
+
+const std::vector<CharacterEffectAsset>& CharacterDefinition::GetEffectAssets() const noexcept
+{
+    return effectAssets_;
 }
 
 const std::vector<CharacterAnimationClip>& CharacterDefinition::GetAnimationClips() const noexcept

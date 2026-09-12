@@ -18,9 +18,21 @@ struct SupportedTtsModel final
     TtsModelKind kind = TtsModelKind::Unsupported;
 };
 
+struct TtsModelValidation final
+{
+    bool valid = false;
+    TtsModelKind kind = TtsModelKind::Unsupported;
+    std::wstring diagnostic;
+    bool isRecommendedBase = false;
+};
+
 class TtsModelRegistry final
 {
 public:
+    // Reads only bounded metadata/weight headers in this exact folder. No discovery.
+    [[nodiscard]] static TtsModelValidation ValidateDirectory(
+        const std::filesystem::path& modelDir,
+        const std::vector<std::filesystem::path>& ownedRoots = {}) noexcept;
     [[nodiscard]] static std::vector<SupportedTtsModel> Discover(
         const std::filesystem::path& modelsRoot);
     [[nodiscard]] static bool IsSupported(

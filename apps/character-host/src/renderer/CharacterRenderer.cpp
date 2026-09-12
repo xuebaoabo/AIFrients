@@ -11,6 +11,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <unordered_set>
 #include <utility>
 
@@ -19,6 +20,7 @@ using Microsoft::WRL::ComPtr;
 namespace
 {
 constexpr float FloatingMotionScaleHeadroom = 0.96f;
+constexpr std::size_t MaximumCachedPoseBitmaps = 6;
 
 bool IsGraphicsDeviceLost(HRESULT result) noexcept
 {
@@ -86,7 +88,7 @@ void LogExpressionAssetFallback(
     const std::filesystem::path& imagePath,
     const char* diagnostic) noexcept
 {
-    OutputDebugStringW(L"Character expression asset unavailable; using chibi_v1/idle.png: ");
+    OutputDebugStringW(L"Character expression asset unavailable; using the current appearance's default expression: ");
     OutputDebugStringW(imagePath.c_str());
     OutputDebugStringW(L"\n");
     if (diagnostic != nullptr)
@@ -101,6 +103,23 @@ void LogAnimationClipIgnored(
     const char* diagnostic) noexcept
 {
     OutputDebugStringW(L"Character animation clip unavailable; using base expression: ");
+    OutputDebugStringW(imagePath.c_str());
+    OutputDebugStringW(L"\n");
+    if (diagnostic != nullptr)
+    {
+        OutputDebugStringA(diagnostic);
+        OutputDebugStringA("\n");
+    }
+}
+
+void LogOptionalAssetIgnored(
+    const wchar_t* assetKind,
+    const std::filesystem::path& imagePath,
+    const char* diagnostic) noexcept
+{
+    OutputDebugStringW(L"Optional character ");
+    OutputDebugStringW(assetKind);
+    OutputDebugStringW(L" unavailable for this appearance: ");
     OutputDebugStringW(imagePath.c_str());
     OutputDebugStringW(L"\n");
     if (diagnostic != nullptr)
@@ -308,12 +327,102 @@ void CharacterRenderer::LoadCharacterAssets(
         }
     }
 
+    // Only register the large pose images here. Decode them on selection and keep
+    // a small cache, instead of retaining every full-size pose on the GPU.
+    std::vector<RegisteredPose> registeredPoses;
+    registeredPoses.reserve(characterDefinition.GetPoseAssets().size());
+    for (const CharacterPoseAsset& asset : characterDefinition.GetPoseAssets())
+    {
+        if (asset.pose == CharacterPose::None)
+        {
+            continue;
+        }
+        const std::filesystem::path imagePath = assetRoot / asset.relativePath;
+        if (std::any_of(registeredPoses.begin(), registeredPoses.end(),
+                [&asset](const RegisteredPose& pose) { return pose.pose == asset.pose; }))
+        {
+            LogOptionalAssetIgnored(L"pose", imagePath, "Duplicate pose registration ignored.");
+            continue;
+        }
+
+        std::error_code error;
+        const bool available = !asset.relativePath.empty()
+            && std::filesystem::is_regular_file(imagePath, error);
+        registeredPoses.push_back(RegisteredPose{asset.pose, imagePath, {}, 0, !available});
+        if (!available)
+        {
+            LogOptionalAssetIgnored(L"pose", imagePath, "The pose image file is missing or inaccessible.");
+        }
+    }
+
+    std::vector<LoadedEffect> loadedEffects;
+    loadedEffects.reserve(characterDefinition.GetEffectAssets().size());
+    for (const CharacterEffectAsset& asset : characterDefinition.GetEffectAssets())
+    {
+        if (asset.effect == CharacterEffect::None)
+        {
+            continue;
+        }
+        const std::filesystem::path imagePath = assetRoot / asset.relativePath;
+        if (std::any_of(loadedEffects.begin(), loadedEffects.end(),
+                [&asset](const LoadedEffect& effect) { return effect.effect == asset.effect; }))
+        {
+            LogOptionalAssetIgnored(L"effect", imagePath, "Duplicate effect registration ignored.");
+            continue;
+        }
+        try
+        {
+            if (asset.relativePath.empty()
+                || !std::isfinite(asset.left) || !std::isfinite(asset.top)
+                || !std::isfinite(asset.width) || !std::isfinite(asset.height)
+                || asset.width <= 0.0f || asset.height <= 0.0f
+                || !std::isfinite(asset.left + asset.width)
+                || !std::isfinite(asset.top + asset.height))
+            {
+                throw std::invalid_argument("The effect requires a valid destination rectangle and image path.");
+            }
+            ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(imagePath);
+            const D2D1_SIZE_U size = bitmap->GetPixelSize();
+            if (size.width == 0 || size.height == 0)
+            {
+                throw std::invalid_argument("The effect image must not be empty.");
+            }
+            loadedEffects.push_back(LoadedEffect{
+                asset.effect, std::move(bitmap), asset.left, asset.top, asset.width, asset.height});
+        }
+        catch (const GraphicsDeviceLostError&)
+        {
+            throw;
+        }
+        catch (const std::bad_alloc&)
+        {
+            throw;
+        }
+        catch (const std::exception& exception)
+        {
+            LogOptionalAssetIgnored(L"effect", imagePath, exception.what());
+        }
+        catch (...)
+        {
+            LogOptionalAssetIgnored(L"effect", imagePath, "Unknown effect image load failure.");
+        }
+    }
+
+    // All potentially failing work precedes this commit. A failed new default
+    // image therefore leaves the old appearance, selection and cache intact.
     currentCharacterBitmap_.Reset();
     currentAnimationBitmap_.Reset();
+    currentPoseBitmap_.Reset();
     currentExpression_.reset();
-    characterBitmaps_ = std::move(loadedBitmaps);
-    animationClips_ = std::move(loadedAnimationClips);
+    characterBitmaps_.swap(loadedBitmaps);
+    animationClips_.swap(loadedAnimationClips);
+    poseAssets_.swap(registeredPoses);
+    effectAssets_.swap(loadedEffects);
+    visualState_ = {};
+    poseUseSequence_ = 0;
+    deferredGraphicsFailure_.reset();
     characterImageGeometry_ = imageGeometry;
+    lastCharacterBounds_ = {};
 }
 
 void CharacterRenderer::SetExpression(CharacterExpression expression)
@@ -327,6 +436,100 @@ void CharacterRenderer::SetExpression(CharacterExpression expression)
     currentCharacterBitmap_ = bitmap->second;
     currentExpression_ = expression;
     ClearAnimationFrame();
+}
+
+void CharacterRenderer::SetVisualState(const CharacterVisualState& state) noexcept
+{
+    const bool poseChanged = visualState_.pose != state.pose;
+    visualState_ = state;
+    visualState_.effectOpacity = std::isfinite(state.effectOpacity)
+        ? std::clamp(state.effectOpacity, 0.0f, 1.0f) : 1.0f;
+    visualState_.effectScale = std::isfinite(state.effectScale)
+        ? std::clamp(state.effectScale, 0.0f, 4.0f) : 1.0f;
+    visualState_.effectOffsetY = std::isfinite(state.effectOffsetY)
+        ? std::clamp(state.effectOffsetY,
+            -static_cast<float>(characterImageGeometry_.canvasHeightPx),
+            static_cast<float>(characterImageGeometry_.canvasHeightPx)) : 0.0f;
+    if (!poseChanged)
+    {
+        return;
+    }
+
+    currentPoseBitmap_.Reset();
+    for (RegisteredPose& pose : poseAssets_)
+    {
+        if (pose.pose != state.pose || pose.unavailable)
+        {
+            continue;
+        }
+        if (pose.bitmap != nullptr)
+        {
+            pose.lastUsed = ++poseUseSequence_;
+            currentPoseBitmap_ = pose.bitmap;
+            return;
+        }
+
+        try
+        {
+            // Evict before decoding, so selecting another pose does not briefly
+            // retain a seventh full-size image in addition to the six cached ones.
+            std::size_t cachedCount = 0;
+            RegisteredPose* leastRecentlyUsed = nullptr;
+            for (RegisteredPose& cached : poseAssets_)
+            {
+                if (cached.bitmap == nullptr)
+                {
+                    continue;
+                }
+                ++cachedCount;
+                if (leastRecentlyUsed == nullptr || cached.lastUsed < leastRecentlyUsed->lastUsed)
+                {
+                    leastRecentlyUsed = &cached;
+                }
+            }
+            if (cachedCount >= MaximumCachedPoseBitmaps && leastRecentlyUsed != nullptr)
+            {
+                leastRecentlyUsed->bitmap.Reset();
+            }
+
+            ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(pose.imagePath);
+            ValidateBitmapGeometry(*bitmap.Get(), characterImageGeometry_, pose.imagePath);
+            pose.bitmap = std::move(bitmap);
+            pose.lastUsed = ++poseUseSequence_;
+            currentPoseBitmap_ = pose.bitmap;
+        }
+        catch (const GraphicsDeviceLostError& exception)
+        {
+            pose.unavailable = true;
+            deferredGraphicsFailure_ = exception.GetResult();
+            LogOptionalAssetIgnored(L"pose", pose.imagePath, exception.what());
+        }
+        catch (const std::exception& exception)
+        {
+            pose.unavailable = true;
+            LogOptionalAssetIgnored(L"pose", pose.imagePath, exception.what());
+        }
+        catch (...)
+        {
+            pose.unavailable = true;
+            LogOptionalAssetIgnored(L"pose", pose.imagePath, "Unknown pose image load failure.");
+        }
+        return;
+    }
+}
+
+bool CharacterRenderer::IsPoseAvailable(CharacterPose pose) const noexcept
+{
+    return pose != CharacterPose::None
+        && std::any_of(poseAssets_.begin(), poseAssets_.end(),
+            [pose](const RegisteredPose& asset) { return asset.pose == pose && !asset.unavailable; });
+}
+
+bool CharacterRenderer::IsEffectAvailable(CharacterEffect effect) const noexcept
+{
+    return effect != CharacterEffect::None
+        && std::any_of(effectAssets_.begin(), effectAssets_.end(),
+            [effect](const LoadedEffect& asset) { return asset.effect == effect; });
 }
 
 bool CharacterRenderer::IsAnimationClipAvailable(
@@ -435,6 +638,12 @@ void CharacterRenderer::Render(
 
 void CharacterRenderer::RenderContent(const DrawContentCallback& drawContent)
 {
+    if (deferredGraphicsFailure_.has_value())
+    {
+        // SetVisualState is noexcept; surface the device loss here so the app's
+        // existing renderer recovery path can recreate all appearance resources.
+        ThrowHResult("Deferred character pose image load", *deferredGraphicsFailure_);
+    }
     if (characterSurface_ == nullptr || currentCharacterBitmap_ == nullptr)
     {
         throw std::logic_error("CharacterRenderer needs a surface and character image before rendering.");
@@ -622,9 +831,15 @@ void CharacterRenderer::Shutdown() noexcept
 
     currentCharacterBitmap_.Reset();
     currentAnimationBitmap_.Reset();
+    currentPoseBitmap_.Reset();
     currentExpression_.reset();
     characterBitmaps_.clear();
     animationClips_.clear();
+    poseAssets_.clear();
+    effectAssets_.clear();
+    visualState_ = {};
+    poseUseSequence_ = 0;
+    deferredGraphicsFailure_.reset();
     characterImageGeometry_ = {};
     lastCharacterBounds_ = {};
     characterSurface_.Reset();
@@ -803,9 +1018,11 @@ void CharacterRenderer::DrawCharacter(
 {
     const CharacterMotionTransform sanitizedMotion =
         CharacterMotion::Sanitize(motionTransform);
-    ID2D1Bitmap1* const activeBitmap = currentAnimationBitmap_ != nullptr
-        ? currentAnimationBitmap_.Get()
-        : currentCharacterBitmap_.Get();
+    ID2D1Bitmap1* const activeBitmap = currentPoseBitmap_ != nullptr
+        ? currentPoseBitmap_.Get()
+        : (currentAnimationBitmap_ != nullptr
+            ? currentAnimationBitmap_.Get()
+            : currentCharacterBitmap_.Get());
     const D2D1_SIZE_U imageSize = currentCharacterBitmap_->GetPixelSize();
     const float baseWidth = static_cast<float>(imageSize.width) * placement.scale;
     const float baseHeight = static_cast<float>(imageSize.height) * placement.scale;
@@ -830,4 +1047,38 @@ void CharacterRenderer::DrawCharacter(
         destination,
         1.0f,
         D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+
+    if (visualState_.effect == CharacterEffect::None
+        || visualState_.effectOpacity <= 0.0f || visualState_.effectScale <= 0.0f)
+    {
+        return;
+    }
+    for (const LoadedEffect& effect : effectAssets_)
+    {
+        if (effect.effect != visualState_.effect)
+        {
+            continue;
+        }
+        // Scale the sprite around its configured center, then transform it with
+        // the same source-canvas origin as the body. Decorations never alter
+        // lastCharacterBounds_, which remains the body's interaction rectangle.
+        const float effectWidth = effect.width * visualState_.effectScale;
+        const float effectHeight = effect.height * visualState_.effectScale;
+        const float effectLeft = effect.left + ((effect.width - effectWidth) * 0.5f);
+        const float effectTop = effect.top + ((effect.height - effectHeight) * 0.5f)
+            + visualState_.effectOffsetY;
+        const D2D1_RECT_F effectDestination = D2D1::RectF(
+            left + (effectLeft * renderedScale),
+            top + (effectTop * renderedScale),
+            left + ((effectLeft + effectWidth) * renderedScale),
+            top + ((effectTop + effectHeight) * renderedScale));
+        if (std::isfinite(effectDestination.left) && std::isfinite(effectDestination.top)
+            && std::isfinite(effectDestination.right) && std::isfinite(effectDestination.bottom))
+        {
+            deviceContext.DrawBitmap(
+                effect.bitmap.Get(), effectDestination, visualState_.effectOpacity,
+                D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+        }
+        return;
+    }
 }

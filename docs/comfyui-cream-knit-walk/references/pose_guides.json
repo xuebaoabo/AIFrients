@@ -1,0 +1,337 @@
+{
+  "canvas": [
+    832,
+    1248
+  ],
+  "ground_y": 1220,
+  "head_top_y": 12,
+  "shoulder": [
+    435,
+    340
+  ],
+  "hip": [
+    440,
+    720
+  ],
+  "leg_segment_length": 235.0,
+  "passing_clearance_px": 80,
+  "note": "Ground and clearance measurements use the foot centerline landmarks. Colored stroke width is diagram notation. All points are fixed-camera image coordinates, not final sprite art.",
+  "poses": {
+    "contact_a": {
+      "near": {
+        "hip": [
+          440,
+          720
+        ],
+        "knee": [
+          528.85,
+          937.56
+        ],
+        "ankle": [
+          545,
+          1172
+        ],
+        "heel": [
+          529,
+          1220
+        ],
+        "ball": [
+          628,
+          1211
+        ],
+        "toe": [
+          661,
+          1192
+        ],
+        "shoulder": [
+          430,
+          340
+        ],
+        "elbow": [
+          376,
+          529
+        ],
+        "wrist": [
+          333,
+          686
+        ]
+      },
+      "far": {
+        "hip": [
+          446,
+          720
+        ],
+        "knee": [
+          395.96,
+          949.61
+        ],
+        "ankle": [
+          270,
+          1148
+        ],
+        "heel": [
+          256,
+          1175
+        ],
+        "ball": [
+          338,
+          1211
+        ],
+        "toe": [
+          360,
+          1220
+        ],
+        "shoulder": [
+          446,
+          340
+        ],
+        "elbow": [
+          493,
+          529
+        ],
+        "wrist": [
+          540,
+          685
+        ]
+      },
+      "description": "Orange near leg forward in heel contact; orange near arm backward. Blue far leg trails with heel lifted and toe contacting the ground; blue far arm forward."
+    },
+    "passing_a": {
+      "near": {
+        "hip": [
+          440,
+          720
+        ],
+        "knee": [
+          488.22,
+          950.0
+        ],
+        "ankle": [
+          440,
+          1180
+        ],
+        "heel": [
+          424,
+          1220
+        ],
+        "ball": [
+          524,
+          1220
+        ],
+        "toe": [
+          552,
+          1220
+        ],
+        "shoulder": [
+          430,
+          340
+        ],
+        "elbow": [
+          443,
+          538
+        ],
+        "wrist": [
+          453,
+          700
+        ]
+      },
+      "far": {
+        "hip": [
+          446,
+          720
+        ],
+        "knee": [
+          573.73,
+          917.26
+        ],
+        "ankle": [
+          420,
+          1095
+        ],
+        "heel": [
+          404,
+          1140
+        ],
+        "ball": [
+          494,
+          1140
+        ],
+        "toe": [
+          522,
+          1140
+        ],
+        "shoulder": [
+          446,
+          340
+        ],
+        "elbow": [
+          432,
+          538
+        ],
+        "wrist": [
+          420,
+          700
+        ]
+      },
+      "description": "Orange near leg bears weight with its foot planted. Blue far knee passes forward while its foot clears the ground by 80 pixels. Arms pass naturally near the torso."
+    },
+    "contact_b": {
+      "near": {
+        "hip": [
+          440,
+          720
+        ],
+        "knee": [
+          398.63,
+          951.33
+        ],
+        "ankle": [
+          270,
+          1148
+        ],
+        "heel": [
+          256,
+          1175
+        ],
+        "ball": [
+          338,
+          1211
+        ],
+        "toe": [
+          360,
+          1220
+        ],
+        "shoulder": [
+          430,
+          340
+        ],
+        "elbow": [
+          493,
+          529
+        ],
+        "wrist": [
+          540,
+          685
+        ]
+      },
+      "far": {
+        "hip": [
+          446,
+          720
+        ],
+        "knee": [
+          535.76,
+          937.18
+        ],
+        "ankle": [
+          545,
+          1172
+        ],
+        "heel": [
+          529,
+          1220
+        ],
+        "ball": [
+          628,
+          1211
+        ],
+        "toe": [
+          661,
+          1192
+        ],
+        "shoulder": [
+          446,
+          340
+        ],
+        "elbow": [
+          376,
+          529
+        ],
+        "wrist": [
+          333,
+          686
+        ]
+      },
+      "description": "Orange near leg trails with heel lifted and toe contacting the ground; orange near arm swings forward IN FRONT OF the torso. Blue far leg leads in heel contact; blue far arm backward behind the torso."
+    },
+    "passing_b": {
+      "near": {
+        "hip": [
+          440,
+          720
+        ],
+        "knee": [
+          571.11,
+          915.03
+        ],
+        "ankle": [
+          420,
+          1095
+        ],
+        "heel": [
+          404,
+          1140
+        ],
+        "ball": [
+          494,
+          1140
+        ],
+        "toe": [
+          522,
+          1140
+        ],
+        "shoulder": [
+          430,
+          340
+        ],
+        "elbow": [
+          432,
+          538
+        ],
+        "wrist": [
+          420,
+          700
+        ]
+      },
+      "far": {
+        "hip": [
+          446,
+          720
+        ],
+        "knee": [
+          491.12,
+          950.63
+        ],
+        "ankle": [
+          440,
+          1180
+        ],
+        "heel": [
+          424,
+          1220
+        ],
+        "ball": [
+          524,
+          1220
+        ],
+        "toe": [
+          552,
+          1220
+        ],
+        "shoulder": [
+          446,
+          340
+        ],
+        "elbow": [
+          443,
+          538
+        ],
+        "wrist": [
+          453,
+          700
+        ]
+      },
+      "description": "Blue far leg bears weight with its foot planted. Orange near knee passes forward while its foot clears the ground by 80 pixels. The orange passing leg remains in front of the blue support leg."
+    }
+  }
+}

@@ -15,6 +15,8 @@ class RuntimeModelDiscovery final
 public:
     static constexpr UINT OllamaCompletionMessage = WM_APP + 0x140;
     static constexpr UINT TtsCompletionMessage = WM_APP + 0x141;
+    static constexpr UINT TtsValidationMessage = WM_APP + 0x142;
+    using ValidationCallback = std::function<void(TtsModelValidation)>;
 
     using OllamaCallback =
         std::function<void(std::vector<std::wstring> models, std::wstring error)>;
@@ -33,6 +35,9 @@ public:
     void RefreshTts(
         std::filesystem::path modelsRoot,
         TtsCallback callback) noexcept;
+    void ValidateTts(std::filesystem::path modelDir,
+        std::vector<std::filesystem::path> ownedRoots, ValidationCallback callback);
+    void CancelTtsValidation() noexcept;
     [[nodiscard]] bool HandleThreadMessage(const MSG& message) noexcept;
 
 private:
@@ -41,4 +46,5 @@ private:
     DWORD uiThreadId_ = 0;
     OllamaCallback ollamaCallback_;
     TtsCallback ttsCallback_;
+    ValidationCallback validationCallback_;
 };

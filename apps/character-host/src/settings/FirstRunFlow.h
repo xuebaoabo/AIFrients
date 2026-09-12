@@ -18,6 +18,8 @@ struct FirstRunDraft final
 {
     ConsumerSettings settings;
     bool privacyAccepted = false;
+    bool voicePreviewConfirmed = false;
+    std::filesystem::path modelDir;
 };
 
 class FirstRunFlow final

@@ -28,6 +28,7 @@
 #include <cstdlib>
 #include <cwctype>
 #include <filesystem>
+#include <new>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -64,6 +65,42 @@ constexpr UINT ForceRestoreFloatingVirtualKey = 'F';
 constexpr UINT DefaultChatToggleVirtualKey = 'X';
 constexpr UINT TuningToggleVirtualKey = 'P';
 constexpr wchar_t ChatHotKeyEnvironmentVariable[] = L"AI_FRIENDS_CHAT_HOTKEY";
+constexpr wchar_t FirstRunVoicePreviewText[] =
+    L"你好，我是小棉。以后就在这里陪着你啦。";
+
+FirstRunVoicePreparationState ToFirstRunVoicePreparationState(
+    TtsRuntimeStatus status) noexcept
+{
+    switch (status)
+    {
+    case TtsRuntimeStatus::Loading:
+        return FirstRunVoicePreparationState::Loading;
+    case TtsRuntimeStatus::Ready:
+        return FirstRunVoicePreparationState::Ready;
+    case TtsRuntimeStatus::Error:
+        return FirstRunVoicePreparationState::Error;
+    case TtsRuntimeStatus::NotStarted:
+    default:
+        return FirstRunVoicePreparationState::NotStarted;
+    }
+}
+
+FirstRunVoicePreviewEvent ToFirstRunVoicePreviewEvent(
+    TtsSpeechEventType type) noexcept
+{
+    switch (type)
+    {
+    case TtsSpeechEventType::PlaybackStarted:
+        return FirstRunVoicePreviewEvent::PlaybackStarted;
+    case TtsSpeechEventType::PlaybackCompleted:
+        return FirstRunVoicePreviewEvent::PlaybackCompleted;
+    case TtsSpeechEventType::Cancelled:
+        return FirstRunVoicePreviewEvent::Cancelled;
+    case TtsSpeechEventType::Failed:
+    default:
+        return FirstRunVoicePreviewEvent::Failed;
+    }
+}
 
 bool IsPointInNormalizedCharacterRegion(
     POINT clientPosition,
@@ -530,6 +567,11 @@ const wchar_t* GetExpressionName(CharacterExpression expression)
         return L"Thinking";
     case CharacterExpression::Surprised:
         return L"Surprised";
+    case CharacterExpression::Sad: return L"Sad";
+    case CharacterExpression::Sleepy: return L"Sleepy";
+    case CharacterExpression::Wink: return L"Wink";
+    case CharacterExpression::Starry: return L"Starry";
+    case CharacterExpression::Curious: return L"Curious";
     }
 
     return L"Unknown";
@@ -844,6 +886,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                     primaryLoad,
                     useSafeRecoverySettings);
             runtimeConfig_ = runtimeConfigRecoveryResult_.config;
+            savedVoiceModel_ = runtimeConfig_.voice.modelDir;
             runtimeConfigWritesAllowed_ =
                 runtimeConfigRecoveryResult_.persistentConfigWritesAllowed;
             autoStartupReconciliationAllowed_ =
@@ -902,6 +945,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this, instance]
         {
             replyBubbleWindow_.Create(instance);
+            replyBubbleWindow_.SetAvatarAsset(applicationPaths_.assetsDirectory / L"ui/character_pack_v03/avatar.png");
         });
     if (firstRunActive_)
     {
@@ -910,6 +954,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             [this, instance]
             {
                 firstRunWindow_.Create(instance);
+                firstRunWindow_.SetIllustrationAssetsDirectory(applicationPaths_.assetsDirectory);
             });
     }
 
@@ -927,15 +972,31 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "Character asset load",
         [this]
         {
-            renderer_.LoadCharacterAssets(
-                characterDefinition_,
-                applicationPaths_.installRoot);
+            try
+            {
+                auto selected = CharacterDefinition::CreateXiaomian(
+                    runtimeConfig_.character.appearanceId, false, true);
+                renderer_.LoadCharacterAssets(selected, applicationPaths_.installRoot);
+                characterDefinition_ = std::move(selected);
+            }
+            catch (const GraphicsDeviceLostError&) { throw; }
+            catch (const std::bad_alloc&) { throw; }
+            catch (const std::exception&)
+            {
+                if (runtimeConfig_.character.appearanceId == L"chibi_v1") throw;
+                DesktopPresentationDebugLog::Write(L"Selected appearance unavailable; starting the classic appearance.");
+                renderer_.LoadCharacterAssets(characterDefinition_, applicationPaths_.installRoot);
+                runtimeConfig_.character.appearanceId = characterDefinition_.GetAppearanceId();
+            }
             renderer_.SetExpression(characterRuntime_.GetExpression());
             sceneRenderer_.LoadAssets(applicationPaths_.installRoot);
             RenderCurrentPresentation();
         });
     DebugExpressionChanged(characterRuntime_.GetExpression());
     rendererInitialized_ = true;
+    if (!firstRunActive_)
+        characterVisualController_.TriggerPose(CharacterPose::Welcome, std::chrono::seconds(3),
+            CharacterRuntime::Clock::now());
 
     characterRuntime_.SetExpressionChangedCallback(
         [this](CharacterExpression expression)
@@ -1003,10 +1064,16 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     chatWindow_.SetSubmitCallback(
         [this](std::wstring message)
         {
+            const auto requestedPose = CharacterVisualController::ParseInteractionRequest(message);
             const bool submitted =
                 conversationCoordinator_.SubmitUserMessage(std::move(message));
             if (submitted)
             {
+                characterVisualController_.ClearTransient();
+                speechReplyPose_.reset();
+                speechReplyPoseRequestId_ = 0;
+                pendingReplyPose_ = requestedPose;
+                previewExpressionOverride_.reset();
                 NotifyMeaningfulInteraction();
                 replyBubbleWindow_.Hide();
                 ttsCoordinator_.Interrupt();
@@ -1035,7 +1102,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 if (result == FirstRunCompletionResult::Success)
                 {
                     firstRunActive_ = false;
+                    characterVisualController_.TriggerPose(CharacterPose::Welcome, std::chrono::seconds(3),
+                        CharacterRuntime::Clock::now());
                     characterWindow_.Show(showCommand);
+                    ShowChatComposerForInteraction();
                 }
                 return result;
             });
@@ -1044,6 +1114,34 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             {
                 characterWindow_.Close();
             });
+        firstRunWindow_.SetVoicePreviewCallback(
+            [this]
+            {
+                if (!IsSelectedVoiceModelReady()) return std::uint64_t{0};
+                ttsCoordinator_.SetMuted(false);
+                return SpeakWithExpression(FirstRunVoicePreviewText);
+            });
+        firstRunWindow_.SetVoiceRetryCallback(
+            [this]
+            {
+                ttsCoordinator_.SetMuted(false);
+                return ApplyVoiceModel();
+            });
+        firstRunWindow_.SetVoiceCancelCallback(
+            [this]
+            {
+                CancelVoiceModelCheck();
+                ttsCoordinator_.Interrupt();
+            });
+        firstRunWindow_.SetModelDirectory(runtimeConfig_.voice.modelDir);
+        firstRunWindow_.SetModelSelectedCallback([this](const std::filesystem::path& directory)
+        {
+            auto voice = runtimeConfig_.voice;
+            voice.modelDir = directory.lexically_normal();
+            HandleVoiceChanged(voice);
+            // Selecting the same path also invalidates the previous preview.
+            firstRunWindow_.SetModelDirectory(voice.modelDir);
+        });
     }
     conversationCoordinator_.SetCompanionBoundaryCallback(
         [this](const CompanionBoundaryOperation& operation) { ApplyCompanionBoundary(operation); });
@@ -1051,6 +1149,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this](std::wstring_view completeReply)
         {
             NotifyMeaningfulInteraction();
+            const auto requestedPose = std::exchange(pendingReplyPose_, std::nullopt);
             if (!presentationController_.IsDesktopActive())
             {
                 CancelFloatingRoam(true);
@@ -1060,7 +1159,29 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                     characterWindow_.GetHwnd(),
                     renderer_.GetCharacterClientRectangle());
             }
-            ttsCoordinator_.Speak(completeReply);
+            const auto requestedExpression = requestedPose
+                && characterDefinition_.GetAppearanceId() == L"cream_knit_v1"
+                && runtimeConfig_.character.posesEnabled
+                ? CharacterVisualController::ExpressionForPose(*requestedPose) : std::nullopt;
+            if (requestedExpression && *requestedExpression != CharacterExpression::Thinking)
+                characterRuntime_.OnAssistantReplyCompleted(*requestedExpression);
+            else if (requestedExpression)
+                // A reading/thoughtful illustration is visual feedback, not a
+                // new pending model request. Runtime reserves Thinking for that.
+                characterVisualController_.TriggerPose(*requestedPose, std::chrono::seconds(6),
+                    CharacterRuntime::Clock::now());
+            const auto speechId = SpeakWithExpression(completeReply, requestedExpression);
+            if (requestedPose && !requestedExpression)
+            {
+                if (speechId != 0)
+                {
+                    speechReplyPose_ = requestedPose;
+                    speechReplyPoseRequestId_ = speechId;
+                }
+                else
+                    characterVisualController_.TriggerPose(*requestedPose, std::chrono::seconds(5),
+                        CharacterRuntime::Clock::now());
+            }
         });
     RunRequiredStartupStage(
         "ConversationCoordinator::Start",
@@ -1109,6 +1230,70 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             controlCenterTuningContext_.voiceStatus = status;
             controlCenterTuningContext_.effectiveVoiceModel = effectiveModel;
             controlCenterTuningContext_.voiceDiagnostic = diagnostic;
+            if (status == TtsRuntimeStatus::Error && !applyingVoiceModel_.empty())
+            {
+                voiceModelSelectionFailed_ = true;
+                controlCenterTuningContext_.voiceSelectionDiagnostic = L"所选模型加载失败，已保存路径未更改；如恢复旧模型仍需重新选择并试听。";
+            }
+            if (status == TtsRuntimeStatus::Ready && !voiceModelSelectionFailed_)
+                controlCenterTuningContext_.voiceSelectionDiagnostic = IsSelectedVoiceModelReady()
+                    ? L"模型加载成功；实际试听尚未确认。" : L"请检查并加载当前选择的模型，再进行试听。";
+            if (firstRunActive_)
+            {
+                firstRunWindow_.UpdateVoicePreparationState(
+                    status == TtsRuntimeStatus::Ready && !IsSelectedVoiceModelReady()
+                        ? FirstRunVoicePreparationState::Error : ToFirstRunVoicePreparationState(status),
+                    diagnostic);
+            }
+        });
+    ttsCoordinator_.SetSpeechEventCallback(
+        [this](const TtsSpeechEvent& event)
+        {
+            if (event.type == TtsSpeechEventType::PlaybackStarted)
+            {
+                characterVisualController_.BeginSpeech(event.requestId);
+                characterSpeechExpression_.Begin(event.requestId);
+            }
+            else
+            {
+                characterVisualController_.EndSpeech(event.requestId);
+                characterSpeechExpression_.End(event.requestId);
+                if (event.requestId != 0 && event.requestId == speechReplyPoseRequestId_)
+                {
+                    if (speechReplyPose_ && event.type != TtsSpeechEventType::Cancelled)
+                        characterVisualController_.TriggerPose(*speechReplyPose_, std::chrono::seconds(5),
+                            CharacterRuntime::Clock::now());
+                    speechReplyPose_.reset();
+                    speechReplyPoseRequestId_ = 0;
+                }
+            }
+            if (!firstRunActive_)
+            {
+                if (event.requestId == controlCenterVoicePreviewRequestId_ && event.requestId != 0)
+                {
+                    switch (event.type)
+                    {
+                    case TtsSpeechEventType::PlaybackStarted:
+                        controlCenterTuningContext_.voiceSelectionDiagnostic = L"真实试听正在播放（已提交有效 PCM），请确认实际输出设备有声。";
+                        break;
+                    case TtsSpeechEventType::PlaybackCompleted:
+                        controlCenterTuningContext_.voiceSelectionDiagnostic = L"真实试听 PCM 播放完成；是否听到请以实际输出为准。";
+                        controlCenterVoicePreviewRequestId_ = 0;
+                        break;
+                    case TtsSpeechEventType::Failed:
+                    case TtsSpeechEventType::Cancelled:
+                        controlCenterTuningContext_.voiceSelectionDiagnostic = event.diagnostic.empty()
+                            ? L"试听已取消，可以重试。" : event.diagnostic;
+                        controlCenterVoicePreviewRequestId_ = 0;
+                        break;
+                    }
+                }
+                return;
+            }
+            firstRunWindow_.UpdateVoicePreviewEvent(
+                event.requestId,
+                ToFirstRunVoicePreviewEvent(event.type),
+                event.diagnostic);
         });
     ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
@@ -1343,6 +1528,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     proactiveCompanionService_.Shutdown();
     proactiveCompanionAvailable_ = false;
     ttsCoordinator_.SetStatusChangedCallback({});
+    ttsCoordinator_.SetSpeechEventCallback({});
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
@@ -1350,6 +1536,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     firstRunWindow_.SetAiValidationCallback({});
     firstRunWindow_.SetCompleteCallback({});
     firstRunWindow_.SetCancelCallback({});
+    firstRunWindow_.SetVoicePreviewCallback({});
+    firstRunWindow_.SetVoiceRetryCallback({});
+    firstRunWindow_.SetVoiceCancelCallback({});
+    firstRunWindow_.SetModelSelectedCallback({});
     firstRunWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
     replyBubbleWindow_.SetClickCallback({});
@@ -1484,6 +1674,10 @@ std::string CharacterApplication::HandleControlCenterCommand(
         controlCenterTuningContext_.playbackCapabilities = ttsCoordinator_.GetPlaybackCapabilities();
         controlCenterTuningContext_.modelError = page == "ai" ? ollamaModelError_ : ttsModelError_;
         controlCenterTuningContext_.modelsLoading = page == "ai" ? ollamaModelsLoading_ : ttsModelsLoading_;
+        controlCenterTuningContext_.savedVoiceModel = savedVoiceModel_;
+        controlCenterTuningContext_.voiceModelChecking = voiceModelChecking_;
+        controlCenterTuningContext_.selectedVoiceModelReady = IsSelectedVoiceModelReady();
+        controlCenterTuningContext_.voicePreviewRunning = controlCenterVoicePreviewRequestId_ != 0;
     };
     updateContext();
     bool resetDrafts = false;
@@ -1504,6 +1698,9 @@ std::string CharacterApplication::HandleControlCenterCommand(
     {
         if (!canSave) throw std::runtime_error("当前设置受到恢复保护，暂时无法保存。");
         applyValues();
+        if (!runtimeConfig_.voice.modelDir.empty() && runtimeConfig_.voice.modelDir != savedVoiceModel_
+            && !IsSelectedVoiceModelReady())
+            throw std::runtime_error("新模型路径尚未成功加载，未保存；请在声音页检查并加载，或撤销更改。");
         const auto* values = parameters.FindMember("values");
         const auto* key = values ? values->FindMember("dialogue.deepSeek.apiKey") : nullptr;
         DeepSeekCredentialBackup credentialBackup;
@@ -1568,7 +1765,11 @@ std::string CharacterApplication::HandleControlCenterCommand(
             HandleVoiceChanged(voice);
             resetDrafts = true;
         }
-        else if (page == "voice" && (action == "applyModel" || action == "previewVoice"))
+        else if (page == "voice" && action == "stopPreview")
+        {
+            if (controlCenterVoicePreviewRequestId_ != 0) ttsCoordinator_.Interrupt();
+        }
+        else if (page == "voice" && (action == "applyModel" || action == "previewVoice" || action == "selectModelFolder"))
         {
             applyValues();
             if (action == "applyModel")
@@ -1576,10 +1777,15 @@ std::string CharacterApplication::HandleControlCenterCommand(
                 if (!ApplyVoiceModel())
                     throw std::runtime_error(MemoryJson::WideToUtf8(controlCenterTuningContext_.voiceDiagnostic));
             }
-            else
+            else if (action == "previewVoice")
             {
+                if (!IsSelectedVoiceModelReady())
+                    throw std::runtime_error("请先检查并加载当前草稿中的模型，再进行真实试听。");
                 ttsCoordinator_.Interrupt();
-                ttsCoordinator_.Speak(L"晚上好呀，今天过得怎么样？");
+                controlCenterVoicePreviewRequestId_ = SpeakWithExpression(L"晚上好呀，今天过得怎么样？");
+                if (controlCenterVoicePreviewRequestId_ == 0)
+                    throw std::runtime_error("试听未能开始，请检查声音状态与输出设备。");
+                controlCenterTuningContext_.voiceSelectionDiagnostic = L"正在生成真实试听语音…";
             }
         }
         else if (page == "character")
@@ -1592,6 +1798,14 @@ std::string CharacterApplication::HandleControlCenterCommand(
             else if (action == "happy") HandlePreviewExpression(CharacterExpression::Happy);
             else if (action == "shy") HandlePreviewExpression(CharacterExpression::Shy);
             else if (action == "surprised") HandlePreviewExpression(CharacterExpression::Surprised);
+            else if (action == "sad") HandlePreviewExpression(CharacterExpression::Sad);
+            else if (action == "sleepy") HandlePreviewExpression(CharacterExpression::Sleepy);
+            else if (action == "wink") HandlePreviewExpression(CharacterExpression::Wink);
+            else if (action == "starry") HandlePreviewExpression(CharacterExpression::Starry);
+            else if (action == "curious") HandlePreviewExpression(CharacterExpression::Curious);
+            else if (action.starts_with("pose.") || action.starts_with("effect.")
+                || action.starts_with("animation:") || action.starts_with("mouth:"))
+                HandleCharacterVisualAction(action);
             else throw std::invalid_argument("Unsupported character action.");
         }
         else throw std::invalid_argument("Unsupported tuning action.");
@@ -1613,7 +1827,7 @@ std::string CharacterApplication::HandleControlCenterCommand(
 }
 
 void CharacterApplication::ApplyControlCenterTuning(
-    std::string_view page, const AIFriendsRuntimeConfig& config) noexcept
+    std::string_view page, const AIFriendsRuntimeConfig& config)
 {
     if (page == "ai")
     {
@@ -1631,6 +1845,10 @@ void CharacterApplication::ApplyControlCenterTuning(
     }
     else if (page == "character")
     {
+        ApplyCharacterAppearance(config.character.appearanceId);
+        runtimeConfig_.character.posesEnabled = config.character.posesEnabled;
+        runtimeConfig_.character.effectsEnabled = config.character.effectsEnabled;
+        runtimeConfig_.character.ambientMotionEnabled = config.character.ambientMotionEnabled;
         HandleTuningPlacementChanged(config.character.placement);
         if (runtimeConfig_.desktop.targetMonitorDevice != config.desktop.targetMonitorDevice)
             HandleDesktopChanged(config.desktop);
@@ -2098,7 +2316,15 @@ bool CharacterApplication::SaveRuntimeConfig(
             L"Runtime config save was blocked to preserve an unreadable or unsupported source file.");
         return false;
     }
-    return RuntimeTuningStore::Save(runtimeConfigPath_, config);
+    if (!config.voice.modelDir.empty() && config.voice.modelDir != savedVoiceModel_
+        && (config.voice.modelDir != runtimeConfig_.voice.modelDir || !IsSelectedVoiceModelReady()))
+    {
+        controlCenterTuningContext_.voiceSelectionDiagnostic = L"新模型路径尚未成功加载，未保存；请检查并加载，或撤销更改。";
+        return false;
+    }
+    const bool saved = RuntimeTuningStore::Save(runtimeConfigPath_, config);
+    if (saved) savedVoiceModel_ = config.voice.modelDir;
+    return saved;
 }
 
 void CharacterApplication::ReconcileAutoStartup() noexcept
@@ -2173,6 +2399,14 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
             != AIFriendsRuntimeConfig::CurrentSchemaVersion)
     {
         return FirstRunCompletionResult::ConfigSaveFailed;
+    }
+    if (!draft.voicePreviewConfirmed)
+    {
+        return FirstRunCompletionResult::VoiceNotConfirmed;
+    }
+    if (!IsSelectedVoiceModelReady() || draft.modelDir != runtimeConfig_.voice.modelDir)
+    {
+        return FirstRunCompletionResult::VoiceUnavailable;
     }
 
     try
@@ -2313,6 +2547,7 @@ void CharacterApplication::HandleDebugExpressionRequest(
 
 void CharacterApplication::HandleUserMessageStarted() noexcept
 {
+    characterAssetAnimator_.StopPreview();
     if (!rendererInitialized_)
     {
         return;
@@ -2402,8 +2637,96 @@ void CharacterApplication::HandleAnimationTick() noexcept
     }
 }
 
+void CharacterApplication::ApplyCharacterAppearance(std::wstring_view appearanceId)
+{
+    if (appearanceId == characterDefinition_.GetAppearanceId())
+    {
+        runtimeConfig_.character.appearanceId = appearanceId;
+        return;
+    }
+    auto candidate = CharacterDefinition::CreateXiaomian(appearanceId, false, true);
+    // Loading is transactional: a missing default image leaves the current theme intact.
+    if (rendererInitialized_)
+        renderer_.LoadCharacterAssets(candidate, applicationPaths_.installRoot);
+    CancelFloatingRoam(true);
+    characterActionController_.Reset();
+    activeRoamWalkClip_.reset();
+    characterInteractionController_.Reset();
+    characterBlinkAnimator_ = CharacterBlinkAnimator{};
+    characterLifeAnimator_.Reset();
+    characterVisualController_.ClearTransient();
+    previewExpressionOverride_.reset();
+    characterAssetAnimator_.Reset();
+    characterDefinition_ = std::move(candidate);
+    runtimeConfig_.character.appearanceId = characterDefinition_.GetAppearanceId();
+    if (rendererInitialized_)
+        renderer_.SetExpression(characterRuntime_.GetExpression());
+}
+
+void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
+{
+    if (!rendererInitialized_) throw std::runtime_error("角色正在准备，请稍后重试。");
+    const auto now = CharacterRuntime::Clock::now();
+    if (action == "animation:stop")
+    {
+        ResumeRuntimeExpression();
+        return;
+    }
+    const auto animation = CharacterAssetAnimator::ParseAnimation(action);
+    const auto mouth = CharacterAssetAnimator::ParseMouth(action);
+    if (animation || mouth)
+    {
+        const auto kind = animation.value_or(CharacterAnimationKind::Speaking);
+        if (!renderer_.IsAnimationClipAvailable(kind, CharacterExpression::Idle))
+            throw std::runtime_error("当前外观没有这组动画，请选择日常针织并检查图片资源。");
+        CancelFloatingRoam(true);
+        characterInteractionController_.Cancel();
+        characterVisualController_.ClearTransient();
+        previewExpressionOverride_.reset();
+        characterAssetAnimator_.StartPreview(kind, now, mouth);
+        RenderCurrentPresentation(now);
+        return;
+    }
+    if (const auto pose = CharacterVisualController::ParsePoseAction(action))
+    {
+        if (!runtimeConfig_.character.posesEnabled)
+            throw std::runtime_error("请先开启状态与交互姿势。");
+        if (!renderer_.IsPoseAvailable(*pose))
+            throw std::runtime_error("当前外观没有这个姿势。日常针织支持完整姿势预览，其他服装保持自己的立绘。");
+        CancelFloatingRoam(true);
+        characterAssetAnimator_.StopPreview();
+        previewExpressionOverride_.reset();
+        characterVisualController_.TriggerPose(*pose, std::chrono::seconds(5), now, true);
+    }
+    else if (const auto effect = CharacterVisualController::ParseEffectAction(action))
+    {
+        if (!runtimeConfig_.character.effectsEnabled)
+            throw std::runtime_error("请先开启装饰特效。");
+        if (!renderer_.IsEffectAvailable(*effect))
+            throw std::runtime_error("这个特效资源暂时不可用，请检查安装资源。");
+        characterVisualController_.TriggerEffect(*effect, std::chrono::seconds(4), now);
+    }
+    else throw std::invalid_argument("Unsupported character visual action.");
+    RenderCurrentPresentation(now);
+    if (const auto pose = CharacterVisualController::ParsePoseAction(action);
+        pose && !renderer_.IsPoseAvailable(*pose))
+        throw std::runtime_error("姿势图片无法读取，当前外观已保持原状。请检查安装资源后重试。");
+}
+
+std::uint64_t CharacterApplication::SpeakWithExpression(std::wstring_view text,
+    std::optional<CharacterExpression> expression) noexcept
+{
+    const auto id = ttsCoordinator_.Speak(text);
+    characterSpeechExpression_.Prepare(id, expression.value_or(InferAssistantExpression(text)));
+    return id;
+}
+
 void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression expression)
 {
+    const auto now = CharacterRuntime::Clock::now();
+    characterVisualController_.OnExpression(expression, now);
+    if (characterRuntime_.GetActivityState() == CharacterActivityState::Idle)
+        pendingReplyPose_.reset();
     if (characterRuntime_.GetActivityState() != CharacterActivityState::Idle)
     {
         characterInteractionController_.Cancel();
@@ -2628,6 +2951,7 @@ void CharacterApplication::NotifyMeaningfulInteraction() noexcept
 {
     static_cast<void>(conversationCoordinator_.RefreshPresenceNow());
     lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
+    characterVisualController_.NotifyInteraction(lastMeaningfulInteraction_);
     ++interactionEpoch_;
 }
 
@@ -2857,7 +3181,7 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
         proactiveCompanionService_.RecordShownMessage(*result.text);
         if (runtimeConfig_.proactive.voiceEnabled)
         {
-            ttsCoordinator_.Speak(*result.text);
+            static_cast<void>(SpeakWithExpression(*result.text));
         }
         ResetProactiveDailyStateIfNeeded();
         ++proactiveState_.dailyCount;
@@ -2872,6 +3196,8 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
         DesktopPresentationDebugLog::Write(message.str());
         if (result.triggerType == ProactiveTriggerType::ReturnedRecently)
         {
+            characterVisualController_.TriggerPose(CharacterPose::Welcome, std::chrono::seconds(4),
+                CharacterRuntime::Clock::now());
             DesktopPresentationDebugLog::Write(
                 L"Return proactive displayed.");
         }
@@ -2938,11 +3264,13 @@ void CharacterApplication::HandleReminderTick() noexcept
         {
             return;
         }
+        characterVisualController_.TriggerPose(CharacterPose::Remind, std::chrono::seconds(5),
+            CharacterRuntime::Clock::now());
         static_cast<void>(
             conversationCoordinator_.RecordLocalAssistantMessage(deliveryText));
         if (runtimeConfig_.reminder.voiceEnabled)
         {
-            ttsCoordinator_.Speak(deliveryText);
+            static_cast<void>(SpeakWithExpression(deliveryText));
         }
     }
     catch (...)
@@ -3044,6 +3372,17 @@ void CharacterApplication::ResetProactiveDailyStateIfNeeded() noexcept
 void CharacterApplication::HandleVoiceChanged(
     const VoiceRuntimeConfig& voice) noexcept
 {
+    if (runtimeConfig_.voice.modelDir != voice.modelDir)
+    {
+        CancelVoiceModelCheck();
+        controlCenterVoicePreviewRequestId_ = 0;
+        ttsCoordinator_.Interrupt();
+        voiceModelSelectionFailed_ = false;
+        firstRunModelValidated_ = false;
+        applyingVoiceModel_.clear();
+        controlCenterTuningContext_.voiceSelectionDiagnostic = L"模型目录已选择，尚未检查和加载。";
+        if (firstRunActive_) firstRunWindow_.SetModelDirectory(voice.modelDir);
+    }
     runtimeConfig_.voice = voice;
     runtimeConfig_.Validate();
     ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
@@ -3101,39 +3440,88 @@ bool CharacterApplication::ApplyVoiceModel() noexcept
 {
     try
     {
-        const VoiceRuntimeConfig& voice = runtimeConfig_.voice;
-        const TtsWorkerStartOptions options = CreateTtsStartOptions(voice);
-        if (!TtsModelRegistry::IsSupported(options.modelDir))
+        if (!modelDiscoveryAvailable_ || voiceModelChecking_
+            || ttsCoordinator_.GetRuntimeStatus() == TtsRuntimeStatus::Loading
+            || runtimeConfig_.voice.modelDir.empty())
         {
-            controlCenterTuningContext_.voiceDiagnostic = L"所选模型不在支持列表中。";
+            controlCenterTuningContext_.voiceDiagnostic = L"请先选择模型文件夹，或等待当前加载结束。";
             return false;
         }
-        const TtsModelKind modelKind =
-            TtsModelRegistry::GetModelKind(options.modelDir);
-        const bool isBaseVoiceClone =
-            modelKind == TtsModelKind::BaseVoiceClone;
-        if (!std::filesystem::is_directory(options.benchmarkDir)
-            || (isBaseVoiceClone
-                && !std::filesystem::is_regular_file(
-                    options.voiceWav)))
+        controlCenterVoicePreviewRequestId_ = 0;
+        ttsCoordinator_.Interrupt();
+        voiceModelChecking_ = true;
+        voiceModelSelectionFailed_ = false;
+        firstRunModelValidated_ = false;
+        const auto selected = runtimeConfig_.voice.modelDir;
+        applyingVoiceModel_ = ResolveInstallRelativePath(applicationPaths_.installRoot, selected);
+        controlCenterTuningContext_.voiceSelectionDiagnostic = L"正在检查所选模型文件结构…";
+        if (firstRunActive_)
+            firstRunWindow_.UpdateVoicePreparationState(FirstRunVoicePreparationState::Loading,
+                controlCenterTuningContext_.voiceSelectionDiagnostic);
+        // Previously saved installed paths remain compatible. New external choices
+        // must be outside product-owned trees; this check runs on the background thread.
+        const bool isPreviouslySaved = applyingVoiceModel_.lexically_normal()
+            == ResolveInstallRelativePath(applicationPaths_.installRoot, savedVoiceModel_).lexically_normal();
+        const auto ownedRoots = isPreviouslySaved
+            ? std::vector<std::filesystem::path>{}
+            : std::vector<std::filesystem::path>{applicationPaths_.installRoot, appDataLayout_.rootDirectory};
+        modelDiscovery_.ValidateTts(applyingVoiceModel_, ownedRoots, [this, selected](TtsModelValidation result)
         {
-            controlCenterTuningContext_.voiceDiagnostic = isBaseVoiceClone
-                    ? L"基准目录或音色参考 WAV 文件不存在。"
-                    : L"基准目录不存在。";
-            return false;
-        }
-        if (!ttsCoordinator_.ApplyVoiceModel(options))
-        {
-            controlCenterTuningContext_.voiceDiagnostic = L"语音模型切换正在进行，或参数无效。";
-            return false;
-        }
+            voiceModelChecking_ = false;
+            if (runtimeConfig_.voice.modelDir != selected) return;
+            if (firstRunActive_ && result.valid && !result.isRecommendedBase)
+            {
+                result.valid = false;
+                result.diagnostic = L"首次设置请使用推荐的 Qwen3-TTS-12Hz-1.7B-Base，以生成小棉默认声线；高级模型能力仍保留在声音页。";
+            }
+            controlCenterTuningContext_.voiceSelectionDiagnostic = result.diagnostic;
+            if (result.valid)
+            {
+                firstRunModelValidated_ = result.isRecommendedBase;
+                const auto options = CreateTtsStartOptions(runtimeConfig_.voice);
+                if (ttsCoordinator_.ApplyVoiceModel(options))
+                {
+                    controlCenterTuningContext_.voiceSelectionDiagnostic = result.diagnostic + L" 模型正在加载…";
+                    return;
+                }
+                controlCenterTuningContext_.voiceSelectionDiagnostic = L"文件结构检查通过，但加载未能开始，请稍后重试。";
+            }
+            voiceModelSelectionFailed_ = true;
+            if (firstRunActive_)
+                firstRunWindow_.UpdateVoicePreparationState(FirstRunVoicePreparationState::Error,
+                    controlCenterTuningContext_.voiceSelectionDiagnostic);
+        });
         return true;
     }
     catch (...)
     {
+        voiceModelChecking_ = false;
+        voiceModelSelectionFailed_ = true;
         controlCenterTuningContext_.voiceDiagnostic = L"语音模型校验失败。";
         return false;
     }
+}
+
+bool CharacterApplication::IsSelectedVoiceModelReady() const noexcept
+{
+    return (!firstRunActive_ || firstRunModelValidated_)
+        && !voiceModelChecking_ && !voiceModelSelectionFailed_ && ttsCoordinator_.IsReady()
+        && !runtimeConfig_.voice.modelDir.empty()
+        && ResolveInstallRelativePath(applicationPaths_.installRoot, runtimeConfig_.voice.modelDir).lexically_normal()
+            == controlCenterTuningContext_.effectiveVoiceModel.lexically_normal();
+}
+
+void CharacterApplication::CancelVoiceModelCheck() noexcept
+{
+    modelDiscovery_.CancelTtsValidation();
+    if (voiceModelChecking_)
+    {
+        controlCenterTuningContext_.voiceSelectionDiagnostic = L"模型目录检查已取消，请重新检查并加载。";
+        if (firstRunActive_)
+            firstRunWindow_.UpdateVoicePreparationState(FirstRunVoicePreparationState::NotStarted,
+                controlCenterTuningContext_.voiceSelectionDiagnostic);
+    }
+    voiceModelChecking_ = false;
 }
 
 void CharacterApplication::HandlePreviewExpression(
@@ -3146,6 +3534,10 @@ void CharacterApplication::HandlePreviewExpression(
 
     try
     {
+        characterAssetAnimator_.StopPreview();
+        CancelFloatingRoam(true);
+        characterInteractionController_.Cancel();
+        characterVisualController_.ClearTransient();
         previewExpressionOverride_ = expression;
         renderer_.SetExpression(expression);
         RenderCurrentPresentation();
@@ -3161,6 +3553,8 @@ void CharacterApplication::HandlePreviewExpression(
 
 void CharacterApplication::ResumeRuntimeExpression() noexcept
 {
+    characterAssetAnimator_.StopPreview();
+    characterVisualController_.ClearTransient();
     if (!rendererInitialized_)
     {
         previewExpressionOverride_.reset();
@@ -3390,6 +3784,7 @@ bool CharacterApplication::SaveCharacterTuning() noexcept
 
 void CharacterApplication::ReloadCharacterTuning() noexcept
 {
+    CancelVoiceModelCheck();
     const ProactiveRuntimeConfig previousProactive = runtimeConfig_.proactive;
     const RuntimeTuningLoadResult primaryLoad =
         RuntimeTuningStore::LoadWithStatus(
@@ -3399,6 +3794,16 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
     runtimeConfigRecoveryResult_ =
         startupRecoveryManager_->ResolveRuntimeConfig(primaryLoad, false);
     runtimeConfig_ = runtimeConfigRecoveryResult_.config;
+    try { ApplyCharacterAppearance(runtimeConfig_.character.appearanceId); }
+    catch (...)
+    {
+        runtimeConfig_.character.appearanceId = characterDefinition_.GetAppearanceId();
+        DesktopPresentationDebugLog::Write(L"Reload retained the current appearance because selected resources could not load.");
+    }
+    characterVisualController_.ClearTransient();
+    previewExpressionOverride_.reset();
+    savedVoiceModel_ = runtimeConfig_.voice.modelDir;
+    voiceModelSelectionFailed_ = false;
     runtimeConfigWritesAllowed_ =
         runtimeConfigRecoveryResult_.persistentConfigWritesAllowed;
     autoStartupReconciliationAllowed_ =
@@ -3443,12 +3848,21 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
 
 void CharacterApplication::ResetCharacterTuning() noexcept
 {
+    CancelVoiceModelCheck();
     const bool previousOnboardingCompleted =
         runtimeConfig_.onboardingCompleted;
     const ProactiveRuntimeConfig previousProactive = runtimeConfig_.proactive;
     const DisplayRuntimeConfig previousDisplay = runtimeConfig_.display;
     const StartupRuntimeConfig previousStartup = runtimeConfig_.startup;
     runtimeConfig_ = AIFriendsRuntimeConfig::BuiltInDefaults();
+    try { ApplyCharacterAppearance(runtimeConfig_.character.appearanceId); }
+    catch (...)
+    {
+        runtimeConfig_.character.appearanceId = characterDefinition_.GetAppearanceId();
+        DesktopPresentationDebugLog::Write(L"Defaults retained the current appearance because classic resources could not load.");
+    }
+    characterVisualController_.ClearTransient();
+    previewExpressionOverride_.reset();
     runtimeConfig_.onboardingCompleted = previousOnboardingCompleted;
     const ProactiveRuntimeConfig defaultProactive = runtimeConfig_.proactive;
     runtimeConfig_.proactive = previousProactive;
@@ -3615,6 +4029,8 @@ void CharacterApplication::HandlePointerSequenceCompleted(
     CancelFloatingRoam(true);
     characterRoamController_.CancelAutoRoamSchedule();
     characterInteractionController_.BeginHeadTouch(now);
+    NotifyMeaningfulInteraction();
+    characterVisualController_.TriggerEffect(CharacterEffect::Hearts, std::chrono::seconds(2), now);
     try
     {
         RenderCurrentPresentation(now);
@@ -3808,8 +4224,12 @@ void CharacterApplication::RenderCurrentPresentationCore(
         interactionSample.has_value()
             ? interactionSample->motionTransform
             : CharacterMotionTransform{};
-    const CharacterExpression runtimeVisualExpression =
-        previewExpressionOverride_.value_or(characterRuntime_.GetExpression());
+    auto visualState = SampleCharacterVisualState(now);
+    const CharacterExpression runtimeVisualExpression = previewExpressionOverride_.value_or(
+        visualState.expressionOverride.value_or(
+            characterDefinition_.GetAppearanceId() == L"cream_knit_v1"
+                ? characterSpeechExpression_.Resolve(characterRuntime_.GetExpression())
+                : characterRuntime_.GetExpression()));
     const CharacterVisualFrameSelection visualSelection =
         ResolveCharacterVisual(
             now,
@@ -3817,9 +4237,14 @@ void CharacterApplication::RenderCurrentPresentationCore(
             activityElapsed,
             isDesktopActive,
             runtimeVisualExpression,
+            visualState.pose,
             interactionSample.has_value()
                 ? interactionSample->expressionOverride
                 : std::nullopt);
+    // The imported assets are complete character images, not face overlays.
+    // Do not let the static Speaking/Welcome pose cover a selected frame.
+    if (visualSelection.clip != nullptr) visualState.pose = CharacterPose::None;
+    renderer_.SetVisualState(visualState);
     renderer_.SetExpression(visualSelection.expression);
     if (visualSelection.clip != nullptr)
     {
@@ -3862,6 +4287,24 @@ void CharacterApplication::RenderCurrentPresentationCore(
     renderer_.Render(motionTransform);
 }
 
+CharacterVisualState CharacterApplication::SampleCharacterVisualState(
+    CharacterRuntime::Clock::time_point now) noexcept
+{
+    const bool quietRest = IsQuietHour(runtimeConfig_.proactive)
+        || proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime()
+        || !IsUserRecentlyPresent();
+    CharacterVisualController::Inputs inputs;
+    inputs.activity = characterRuntime_.GetActivityState();
+    inputs.composerVisible = chatWindow_.IsVisible();
+    inputs.modelLoading = ttsCoordinator_.GetRuntimeStatus() == TtsRuntimeStatus::Loading;
+    inputs.resting = quietRest && now - lastMeaningfulInteraction_ >= std::chrono::minutes(5)
+        && !replyBubbleWindow_.IsVisible();
+    inputs.posesEnabled = runtimeConfig_.character.posesEnabled && !previewExpressionOverride_;
+    inputs.effectsEnabled = runtimeConfig_.character.effectsEnabled;
+    inputs.expressionFirst = characterDefinition_.GetAppearanceId() == L"cream_knit_v1";
+    return characterVisualController_.Sample(now, inputs);
+}
+
 CharacterApplication::CharacterVisualFrameSelection
 CharacterApplication::ResolveCharacterVisual(
     CharacterRuntime::Clock::time_point now,
@@ -3869,9 +4312,29 @@ CharacterApplication::ResolveCharacterVisual(
     CharacterRuntime::Clock::duration activityElapsed,
     bool isDesktopActive,
     CharacterExpression runtimeVisualExpression,
+    CharacterPose visiblePose,
     std::optional<CharacterExpression> interactionExpressionOverride) noexcept
 {
     UpdateFloatingActionPolicy(isDesktopActive, activityState);
+
+    if (const auto preview = characterAssetAnimator_.SamplePreview(characterDefinition_, now);
+        preview && renderer_.IsAnimationClipAvailable(preview->clip->GetKind(), CharacterExpression::Idle))
+    {
+        return {CharacterExpression::Idle, preview->clip, preview->index};
+    }
+    const bool speaking = characterVisualController_.IsSpeaking()
+        && !characterVisualController_.IsPosePreviewActive(now)
+        && visiblePose == CharacterPose::Speaking && !previewExpressionOverride_;
+    const auto speech = characterAssetAnimator_.SampleSpeech(characterDefinition_, now, speaking,
+        ttsCoordinator_.GetSpeechLevel());
+    if (speech && renderer_.IsAnimationClipAvailable(CharacterAnimationKind::Speaking,
+        CharacterExpression::Idle))
+    {
+        return {CharacterExpression::Idle, speech->clip, speech->index};
+    }
+
+    if (visiblePose != CharacterPose::None)
+        return {runtimeVisualExpression, nullptr, 0};
 
     std::optional<CharacterActionVisualFrame> actionFrame;
     if (!isDesktopActive && activityState == CharacterActivityState::Idle)
@@ -3899,7 +4362,7 @@ CharacterApplication::ResolveCharacterVisual(
         }
     }
 
-    const CharacterExpression resolvedExpression = actionFrame.has_value()
+    const CharacterExpression resolvedExpression = actionFrame.has_value() || previewExpressionOverride_.has_value()
         ? runtimeVisualExpression
         : interactionExpressionOverride.value_or(runtimeVisualExpression);
 
@@ -3916,6 +4379,7 @@ CharacterApplication::ResolveCharacterVisual(
         : CharacterAnimationClip::Duration::zero();
     const bool blinkAllowed = !actionFrame.has_value()
         && !interactionExpressionOverride.has_value()
+        && visiblePose == CharacterPose::None
         && blinkClipAvailable;
     const std::optional<CharacterRuntime::Clock::time_point> blinkClipStartedAt =
         characterBlinkAnimator_.Sample(
@@ -3960,6 +4424,7 @@ void CharacterApplication::UpdateInteractionLifecycle(
 {
     if (isDesktopActive
         || activityState != CharacterActivityState::Idle
+        || characterAssetAnimator_.IsPreviewActive()
         || characterActionController_.HasActiveAction())
     {
         characterInteractionController_.Cancel();
@@ -4039,32 +4504,27 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
         return;
     }
 
-    const CharacterAnimationClip* const walkRightClip =
-        characterDefinition_.FindAnimationClip(
-            CharacterAnimationKind::WalkRight,
-            CharacterExpression::Idle);
-    const CharacterAnimationClip* const walkLeftClip =
-        characterDefinition_.FindAnimationClip(
-            CharacterAnimationKind::WalkLeft,
-            CharacterExpression::Idle);
-    const bool walkRightAvailable = walkRightClip != nullptr
-        && renderer_.IsAnimationClipAvailable(
-            CharacterAnimationKind::WalkRight,
-            CharacterExpression::Idle);
-    const bool walkLeftAvailable = walkLeftClip != nullptr
-        && renderer_.IsAnimationClipAvailable(
-            CharacterAnimationKind::WalkLeft,
-            CharacterExpression::Idle);
-    const bool walkAvailable = walkRightAvailable || walkLeftAvailable;
+    const bool walkAvailable = std::any_of(CharacterWalkDirections.begin(), CharacterWalkDirections.end(),
+        [this](CharacterWalkDirection direction)
+        {
+            return renderer_.IsAnimationClipAvailable(
+                GetCharacterWalkAnimationKind(direction), CharacterExpression::Idle);
+        });
     const CharacterExpression visualExpression =
         previewExpressionOverride_.value_or(characterRuntime_.GetExpression());
+    const auto visualState = SampleCharacterVisualState(now);
     const bool semanticRoamAllowed =
         characterRuntime_.GetActivityState() == CharacterActivityState::Idle
-        && visualExpression == CharacterExpression::Idle;
+        && !previewExpressionOverride_.has_value()
+        && visualExpression == CharacterExpression::Idle
+        && visualState.pose == CharacterPose::None
+        && !visualState.expressionOverride.has_value()
+        && !characterVisualController_.IsPosePreviewActive(now);
     const bool interactionSuppressesRoam =
         characterInteractionController_.IsActive(now);
     const bool uiSuppressesRoam = replyBubbleWindow_.IsVisible()
-        || chatWindow_.IsVisible();
+        || chatWindow_.IsVisible() || characterVisualController_.IsSpeaking()
+        || characterAssetAnimator_.IsPreviewActive();
 
     if (characterRoamController_.IsMoving())
     {
@@ -4240,6 +4700,10 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
         || characterRuntime_.GetActivityState() != CharacterActivityState::Idle
         || characterInteractionController_.IsActive(now)
         || characterActionController_.HasActiveAction()
+        || characterAssetAnimator_.IsPreviewActive()
+        || previewExpressionOverride_.has_value()
+        || characterVisualController_.IsSpeaking()
+        || characterVisualController_.IsPosePreviewActive(now)
         || replyBubbleWindow_.IsVisible()
         || chatWindow_.IsVisible())
     {
@@ -4272,8 +4736,16 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
             static_cast<double>(monitorInfo.rcWork.right),
             static_cast<double>(monitorInfo.rcWork.bottom)};
         const UINT windowDpi = GetDpiForWindow(characterWindow_.GetHwnd());
+        std::array<CharacterWalkDirection, CharacterWalkDirections.size()> availableDirections{};
+        std::size_t directionCount = 0;
+        for (const auto direction : CharacterWalkDirections)
+        {
+            if (renderer_.IsAnimationClipAvailable(
+                    GetCharacterWalkAnimationKind(direction), CharacterExpression::Idle))
+                availableDirections[directionCount++] = direction;
+        }
         const std::optional<CharacterAutoRoamPlan> plan =
-            characterRoamController_.TryCreateHorizontalAutoRoamPlan(
+            characterRoamController_.TryCreateAutoRoamPlan(
                 startPosition,
                 windowSize,
                 workArea,
@@ -4281,24 +4753,14 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
                 static_cast<double>(
                     runtimeConfig_.roam.speedMinDipPerSecond),
                 static_cast<double>(
-                    runtimeConfig_.roam.speedMaxDipPerSecond));
+                    runtimeConfig_.roam.speedMaxDipPerSecond),
+                std::span<const CharacterWalkDirection>(availableDirections.data(), directionCount));
         if (!plan.has_value())
         {
             return false;
         }
 
-        constexpr double MinimumDirectionalDistancePixels = 1.0;
-        const double horizontalDistance =
-            plan->targetPosition.xPx - startPosition.xPx;
-        if (!std::isfinite(horizontalDistance)
-            || std::abs(horizontalDistance) < MinimumDirectionalDistancePixels)
-        {
-            return false;
-        }
-
-        const CharacterAnimationKind walkKind = horizontalDistance > 0.0
-            ? CharacterAnimationKind::WalkRight
-            : CharacterAnimationKind::WalkLeft;
+        const CharacterAnimationKind walkKind = GetCharacterWalkAnimationKind(plan->direction);
         const CharacterAnimationClip* const walkAssetClip =
             characterDefinition_.FindAnimationClip(
                 walkKind,
@@ -4379,7 +4841,8 @@ CharacterMotionTransform CharacterApplication::ResolveLifeMotionForPresentation(
     CharacterRuntime::Clock::duration activityElapsed,
     bool isDesktopActive) noexcept
 {
-    if (!isDesktopActive)
+    if (!runtimeConfig_.character.ambientMotionEnabled
+        || (!isDesktopActive && characterRoamController_.IsMoving()))
     {
         if (desktopAmbientLifeActive_)
         {

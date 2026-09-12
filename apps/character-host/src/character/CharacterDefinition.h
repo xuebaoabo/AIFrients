@@ -2,9 +2,11 @@
 
 #include "character/CharacterAnimationClip.h"
 #include "character/CharacterExpression.h"
+#include "character/CharacterVisualState.h"
 
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <vector>
 
 struct CharacterExpressionAsset final
@@ -32,15 +34,21 @@ struct CharacterInteractionRegion final
 class CharacterDefinition final
 {
 public:
-    static CharacterDefinition CreateXiaomian();
+    static CharacterDefinition CreateXiaomian(
+        std::wstring_view appearanceId = L"chibi_v1",
+        bool includeExperimentalAnimations = false,
+        bool includeDirectionalWalking = false);
 
     [[nodiscard]] const std::string& GetCharacterId() const noexcept;
+    [[nodiscard]] const std::wstring& GetAppearanceId() const noexcept;
     [[nodiscard]] CharacterExpression GetDefaultExpression() const noexcept;
     [[nodiscard]] unsigned int GetViewportWidthDip() const noexcept;
     [[nodiscard]] unsigned int GetViewportHeightDip() const noexcept;
     [[nodiscard]] const CharacterImageGeometry& GetImageGeometry() const noexcept;
     [[nodiscard]] const CharacterInteractionRegion& GetHeadInteractionRegion() const noexcept;
     [[nodiscard]] const std::vector<CharacterExpressionAsset>& GetExpressionAssets() const noexcept;
+    [[nodiscard]] const std::vector<CharacterPoseAsset>& GetPoseAssets() const noexcept;
+    [[nodiscard]] const std::vector<CharacterEffectAsset>& GetEffectAssets() const noexcept;
     [[nodiscard]] const std::vector<CharacterAnimationClip>& GetAnimationClips() const noexcept;
     [[nodiscard]] const CharacterAnimationClip* FindAnimationClip(
         CharacterAnimationKind kind,
@@ -60,11 +68,14 @@ private:
         std::vector<CharacterAnimationClip> animationClips);
 
     std::string characterId_;
+    std::wstring appearanceId_ = L"chibi_v1";
     CharacterExpression defaultExpression_ = CharacterExpression::Idle;
     unsigned int viewportWidthDip_ = 0;
     unsigned int viewportHeightDip_ = 0;
     CharacterImageGeometry imageGeometry_;
     CharacterInteractionRegion headInteractionRegion_;
     std::vector<CharacterExpressionAsset> expressionAssets_;
+    std::vector<CharacterPoseAsset> poseAssets_;
+    std::vector<CharacterEffectAsset> effectAssets_;
     std::vector<CharacterAnimationClip> animationClips_;
 };

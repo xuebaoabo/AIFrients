@@ -1,0 +1,705 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "cream_walk_right_contact_A.png"
+    }
+  },
+  "2": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "wan2.2_ti2v_5B_fp16.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "wan2.2_vae.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "shift": 8.0
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "3",
+        0
+      ],
+      "text": "A clean 2D anime game character continuously walks in place toward screen right, completing two complete repeated left-and-right strides. Her feet alternate in a regular natural walking rhythm: a left-foot-forward contact, the right leg passes the planted left leg, a right-foot-forward contact, then the left leg passes the planted right leg and returns to the original contact pose. The arms swing naturally in opposition to the legs and reverse their front/back roles on each step. The same adult woman with long brown hair, cream long-sleeved knit dress, white socks and cream bow shoes stays in a consistent right-facing view. Same face, body proportions, outfit and outline style. Fixed camera, fixed framing and body position, no travel across the canvas. Hair sways gently, small natural vertical body bob, shoes lift and roll between heel strike and toe-off. Uniform plain light neutral background. The entire head and both shoes remain fully within the frame with margins."
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "3",
+        0
+      ],
+      "text": "camera movement, zoom, pan, dolly, moving across the canvas, turning around, changing direction, running, jumping, dancing, waving, standing still, sliding feet, floating feet, skating, legs fused together, extra arms, extra legs, deformed hands, deformed feet, duplicated character, changing face, changing clothes, flickering, morphing, cut off head, cut off feet, scenery, objects, floor texture, cast shadow, text, watermark, logo, motion blur"
+    }
+  },
+  "8": {
+    "class_type": "Wan22ImageToVideoLatent",
+    "inputs": {
+      "vae": [
+        "4",
+        0
+      ],
+      "width": 512,
+      "height": 768,
+      "length": 97,
+      "batch_size": 1,
+      "start_image": [
+        "1",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "seed": 392806051,
+      "steps": 20,
+      "cfg": 5.0,
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "59",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "walk_probes/wan22_keyposes_97_two_cycles/raw/frame"
+    }
+  },
+  "12": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "fps": 24.0
+    }
+  },
+  "13": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "12",
+        0
+      ],
+      "filename_prefix": "walk_probes/wan22_keyposes_97_two_cycles/preview",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "cream_walk_right_contact_B.png"
+    }
+  },
+  "15": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "cream_walk_right_passing_C.png"
+    }
+  },
+  "16": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "cream_walk_right_passing_D.png"
+    }
+  },
+  "17": {
+    "class_type": "Wan22ImageToVideoLatent",
+    "inputs": {
+      "vae": [
+        "4",
+        0
+      ],
+      "width": 512,
+      "height": 768,
+      "length": 1,
+      "batch_size": 1,
+      "start_image": [
+        "1",
+        0
+      ]
+    }
+  },
+  "18": {
+    "class_type": "Wan22ImageToVideoLatent",
+    "inputs": {
+      "vae": [
+        "4",
+        0
+      ],
+      "width": 512,
+      "height": 768,
+      "length": 1,
+      "batch_size": 1,
+      "start_image": [
+        "14",
+        0
+      ]
+    }
+  },
+  "19": {
+    "class_type": "Wan22ImageToVideoLatent",
+    "inputs": {
+      "vae": [
+        "4",
+        0
+      ],
+      "width": 512,
+      "height": 768,
+      "length": 1,
+      "batch_size": 1,
+      "start_image": [
+        "15",
+        0
+      ]
+    }
+  },
+  "20": {
+    "class_type": "Wan22ImageToVideoLatent",
+    "inputs": {
+      "vae": [
+        "4",
+        0
+      ],
+      "width": 512,
+      "height": 768,
+      "length": 1,
+      "batch_size": 1,
+      "start_image": [
+        "16",
+        0
+      ]
+    }
+  },
+  "21": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "8",
+        0
+      ],
+      "source": [
+        "17",
+        0
+      ],
+      "index": 0
+    }
+  },
+  "22": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "21",
+        0
+      ],
+      "source": [
+        "19",
+        0
+      ],
+      "index": 3
+    }
+  },
+  "23": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "22",
+        0
+      ],
+      "source": [
+        "18",
+        0
+      ],
+      "index": 6
+    }
+  },
+  "24": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "23",
+        0
+      ],
+      "source": [
+        "20",
+        0
+      ],
+      "index": 9
+    }
+  },
+  "25": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "24",
+        0
+      ],
+      "source": [
+        "17",
+        0
+      ],
+      "index": 12
+    }
+  },
+  "26": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "25",
+        0
+      ],
+      "source": [
+        "19",
+        0
+      ],
+      "index": 15
+    }
+  },
+  "27": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "26",
+        0
+      ],
+      "source": [
+        "18",
+        0
+      ],
+      "index": 18
+    }
+  },
+  "28": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "27",
+        0
+      ],
+      "source": [
+        "20",
+        0
+      ],
+      "index": 21
+    }
+  },
+  "29": {
+    "class_type": "ReplaceVideoLatentFrames",
+    "inputs": {
+      "destination": [
+        "28",
+        0
+      ],
+      "source": [
+        "17",
+        0
+      ],
+      "index": 24
+    }
+  },
+  "30": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 0.0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "31": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "32": {
+    "class_type": "MaskToImage",
+    "inputs": {
+      "mask": [
+        "30",
+        0
+      ]
+    }
+  },
+  "33": {
+    "class_type": "MaskToImage",
+    "inputs": {
+      "mask": [
+        "31",
+        0
+      ]
+    }
+  },
+  "34": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "35": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "32",
+        0
+      ],
+      "image2": [
+        "34",
+        0
+      ]
+    }
+  },
+  "36": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "35",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "37": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "38": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "36",
+        0
+      ],
+      "image2": [
+        "37",
+        0
+      ]
+    }
+  },
+  "39": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "38",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "40": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "41": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "39",
+        0
+      ],
+      "image2": [
+        "40",
+        0
+      ]
+    }
+  },
+  "42": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "41",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "43": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "44": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "42",
+        0
+      ],
+      "image2": [
+        "43",
+        0
+      ]
+    }
+  },
+  "45": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "44",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "46": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "47": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "45",
+        0
+      ],
+      "image2": [
+        "46",
+        0
+      ]
+    }
+  },
+  "48": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "47",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "49": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "50": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "48",
+        0
+      ],
+      "image2": [
+        "49",
+        0
+      ]
+    }
+  },
+  "51": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "50",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "52": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "53": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "51",
+        0
+      ],
+      "image2": [
+        "52",
+        0
+      ]
+    }
+  },
+  "54": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "53",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "55": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "image": [
+        "33",
+        0
+      ],
+      "amount": 2
+    }
+  },
+  "56": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "54",
+        0
+      ],
+      "image2": [
+        "55",
+        0
+      ]
+    }
+  },
+  "57": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "56",
+        0
+      ],
+      "image2": [
+        "32",
+        0
+      ]
+    }
+  },
+  "58": {
+    "class_type": "ImageToMask",
+    "inputs": {
+      "image": [
+        "57",
+        0
+      ],
+      "channel": "red"
+    }
+  },
+  "59": {
+    "class_type": "SetLatentNoiseMask",
+    "inputs": {
+      "samples": [
+        "29",
+        0
+      ],
+      "mask": [
+        "58",
+        0
+      ]
+    }
+  }
+}

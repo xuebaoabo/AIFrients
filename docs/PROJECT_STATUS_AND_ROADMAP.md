@@ -24,7 +24,8 @@ Current technical baseline:
 - Local time and presence / return awareness
 - Online API usage monitoring with token, cache, latency, source and estimated-cost statistics
 - Independent WPF Control Center (UI-C2), retaining Native ownership of all runtime business logic
-- P0-S1 Privacy & Companion Boundaries V1: Implemented / Pending Runtime Acceptance
+- P0-S1 Privacy & Companion Boundaries V1: PASS / Frozen (user Build / Run / runtime accepted)
+- External Alpha external-model integration: Source modified / awaiting user Build, runtime payload preparation, Release installation and hardware acceptance
 
 Current GitHub stable baseline at the time of this update:
 
@@ -176,7 +177,7 @@ WPF uses .NET 10, C# 14, WPF UI 4.3.0 and AIFriendsTheme. Preserve page-instance
 
 ### P0-S1 — Privacy & Companion Boundaries V1
 
-**Implemented / Pending Runtime Acceptance**
+**PASS / Frozen**
 
 - Added an eighth page, `隐私与边界` (`--page privacy`), next to data management. It shows local data categories, current Native provider, online context/credential boundaries and current non-upload behavior. Navigation reuses the existing `data` and `ai` pages. Existing Proactive fields and general presets stay in place.
 - This page is outside SettingsSession and hides SaveBar. Pause 1 hour, 2 hours, today, tonight and resume are immediate commands. Visible-page queries refresh Native state; WPF only formats the returned UTC timestamp for display.
@@ -190,7 +191,7 @@ WPF uses .NET 10, C# 14, WPF UI 4.3.0 and AIFriendsTheme. Preserve page-instance
 - The shared `IsProactiveEligible` has one high-priority pause gate for Idle, Return Greeting and final generation display. Expired timestamps are treated as inactive without a new Native timer or repeated writes. Reminder delivery/bubble/voice, user chat, normal reply TTS and character behavior retain their existing paths.
 - Xiaomian's normal prompt adds concise rules for respecting quiet, no blame/pressure/guilt/exclusivity and truthful capability claims. Proactive-specific instructions remain unchanged. M2 adds only a transient-boundary exclusion while retaining durable-preference extraction and the existing extraction path. Native FirstRun reuses the AI page body for the short DeepSeek/context/Credential Manager notice.
 
-Source inspection only; no configure, build, run, test, benchmark, GUI automation, commit or push was performed for P0-S1. Do not mark this stage PASS / Frozen before user runtime acceptance.
+The user subsequently completed Build / Run / runtime acceptance and explicitly froze P0-S1. Preserve its Companion Pause, Reminder and normal chat/TTS boundaries unless a genuine regression appears.
 
 User Debug Build command (from the existing configured project root):
 
@@ -198,7 +199,19 @@ User Debug Build command (from the existing configured project root):
 cmake --build build --config Debug --target AIFriendsCharacterHost AIFriendsControlCenter
 ```
 
-One runtime acceptance pass should cover all eight pages and `--page privacy`/single-instance activation; resize/DPI/scrolling/cache and unchanged settings drafts; both provider notices; all four manual pause modes/resume; v1 preservation/v2 restart persistence; local phrases and ambiguous candidates/Other usage; failed main chat and failed state persistence; expiry and local-date boundaries; Idle/Return/in-flight stale suppression; unaffected Reminder bubble/voice and normal chat/TTS; no transient-boundary M2 memory; FirstRun notice and disconnected-host recovery.
+The accepted P0-S1 runtime pass covered the boundary implementation represented by the local `487860b` commit. The observed remote `origin/main` remains `7b26a5a`; do not infer that the remote already contains P0-S1.
+
+### External Alpha Readiness — complete local voice delivery
+
+**模型外置接入源码修改完成，等待用户 Build / 载荷准备 / Release 安装与实机验收**
+
+The Release path requires a prepared application-private Python 3.12 runtime, the frozen Qwen3-TTS dependency snapshot, three dynamically imported parity algorithms, Xiaomian reference audio/text and distributable license/provenance files. The universal model, its tokenizer and configuration files are external and user-owned. Users download the complete official Qwen/Qwen3-TTS-12Hz-1.7B-Base directory and select it in First Run or WPF. Native checks the exact folder asynchronously, loads local resources, retains draft/effective/saved distinctions and persists the existing voice.modelDir only after a new selection loads successfully. Preparation rebuilds only its owned staging, writes a v2 SHA-256 manifest and rejects old bundled-model residue. Package format, Packager, rollback, uninstall and user-data architecture remain unchanged.
+
+Native FirstRun now uses the existing coordinator/worker/player chain for a fixed real-TTS preview. Worker Ready is not treated as audible success: a request-scoped playback-start event backed by a successful WinMM PCM submission is required before user confirmation. Cancellation, retry, late-event suppression and playback failure remain inside the existing Native ownership boundary. Normal reply, Reminder and Proactive speech retain the same public `Speak()` path; Companion Pause semantics are unchanged.
+
+See [External Alpha Readiness](EXTERNAL_ALPHA_READINESS.md) for sources, commands, blockers and the ordered manual acceptance route. This source state is not an External Alpha PASS.
+
+用户已明确希望解决语音生成延迟、停顿和卡顿；本轮不实施，待模型外置接入验收后定向处理。No E1 entry is implied.
 
 ## 6. Memory system
 
@@ -914,6 +927,6 @@ Deferred for now:
 
 Unless priorities change, the next implementation discussion should start from:
 
-> **P0-S1 / Privacy & Companion Boundaries V1 runtime acceptance or targeted fixes**
+> **External Alpha local voice payload preparation and Release acceptance**
 >
-> Let the user perform the Debug Build and the single runtime acceptance pass in section 5. Preserve the accepted UI-C2 startup, compatibility, caching and refresh fixes. Address concrete P0-S1 findings without moving existing Proactive controls or starting E1/E2/M4 or other deferred work. P0-S1 remains Implemented / Pending Runtime Acceptance until the user accepts it.
+> First provide the missing parity-algorithm and Xiaomian voice distribution/provenance files, then let the user run the documented preparation and installer commands. Validate the resulting package on a clean target environment through FirstRun real TTS, normal chat speech, restart, failure/retry, mute, Companion Pause/Reminder preservation and update/uninstall boundaries. Do not start E1/E2/M4 before this phase is accepted.

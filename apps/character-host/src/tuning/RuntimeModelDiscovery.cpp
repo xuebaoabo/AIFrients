@@ -56,9 +56,11 @@ struct RuntimeModelDiscovery::State final
     std::atomic_bool acceptsResults = false;
     std::atomic_uint64_t ollamaSerial = 0;
     std::atomic_uint64_t ttsSerial = 0;
+    std::atomic_uint64_t validationSerial = 0;
     std::mutex mutex;
     std::optional<OllamaResult> ollamaResult;
     std::optional<TtsResult> ttsResult;
+    std::optional<std::pair<std::uint64_t, TtsModelValidation>> validationResult;
     DWORD uiThreadId = 0;
 };
 
@@ -85,6 +87,7 @@ void RuntimeModelDiscovery::Start(DWORD uiThreadId)
 
 void RuntimeModelDiscovery::Shutdown() noexcept
 {
+    CancelTtsValidation();
     state_->acceptsResults.store(false, std::memory_order_release);
     {
         const std::scoped_lock lock(state_->mutex);
@@ -172,11 +175,53 @@ void RuntimeModelDiscovery::RefreshTts(
         }).detach();
 }
 
+void RuntimeModelDiscovery::CancelTtsValidation() noexcept
+{
+    ++state_->validationSerial;
+    validationCallback_ = {};
+    const std::scoped_lock lock(state_->mutex);
+    state_->validationResult.reset();
+}
+
+void RuntimeModelDiscovery::ValidateTts(
+    std::filesystem::path modelDir, std::vector<std::filesystem::path> ownedRoots,
+    ValidationCallback callback)
+{
+    if (uiThreadId_ == 0) throw std::runtime_error("模型检查服务尚未启动。");
+    CancelTtsValidation();
+    validationCallback_ = std::move(callback);
+    const auto state = state_;
+    const auto serial = state->validationSerial.load();
+    std::thread([state, serial, modelDir = std::move(modelDir), ownedRoots = std::move(ownedRoots)]
+    {
+        auto result = TtsModelRegistry::ValidateDirectory(modelDir, ownedRoots);
+        const std::scoped_lock lock(state->mutex);
+        if (!state->acceptsResults.load() || state->validationSerial.load() != serial) return;
+        state->validationResult = std::make_pair(serial, std::move(result));
+        static_cast<void>(PostThreadMessageW(state->uiThreadId, TtsValidationMessage, 0, 0));
+    }).detach();
+}
+
 bool RuntimeModelDiscovery::HandleThreadMessage(const MSG& message) noexcept
 {
     if (message.hwnd != nullptr)
     {
         return false;
+    }
+    if (message.message == TtsValidationMessage)
+    {
+        std::optional<std::pair<std::uint64_t, TtsModelValidation>> result;
+        {
+            const std::scoped_lock lock(state_->mutex);
+            result = std::move(state_->validationResult);
+            state_->validationResult.reset();
+        }
+        if (result && result->first == state_->validationSerial.load() && validationCallback_)
+        {
+            auto callback = std::move(validationCallback_);
+            callback(std::move(result->second));
+        }
+        return true;
     }
     if (message.message == OllamaCompletionMessage)
     {

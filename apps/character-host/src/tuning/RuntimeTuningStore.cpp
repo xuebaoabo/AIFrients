@@ -596,6 +596,7 @@ bool ValidationLeftParsedValuesUnchanged(
             && left.periodSeconds == right.periodSeconds;
     };
     return before.display.mode == after.display.mode
+        && before.character.appearanceId == after.character.appearanceId
         && before.character.placement.x == after.character.placement.x
         && before.character.placement.y == after.character.placement.y
         && before.character.placement.scale == after.character.placement.scale
@@ -721,6 +722,10 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
     if (const JsonValue* character = RequireObject(
             Find(root, "character"), "character"))
     {
+        AssignString(Find(*character, "appearanceId"), config.character.appearanceId);
+        AssignBool(Find(*character, "posesEnabled"), config.character.posesEnabled);
+        AssignBool(Find(*character, "effectsEnabled"), config.character.effectsEnabled);
+        AssignBool(Find(*character, "ambientMotionEnabled"), config.character.ambientMotionEnabled);
         if (const JsonValue* placement = RequireObject(
                 Find(*character, "placement"), "character.placement"))
         {
@@ -1582,7 +1587,12 @@ bool RuntimeTuningStore::Save(
                << (config.display.floatingAlwaysOnTop ? "true" : "false")
                << "\n  },\n  \"startup\": {\n    \"enabled\": "
                << (config.startup.enabled ? "true" : "false")
-               << "\n  },\n  \"character\": {\n    \"placement\": {\n"
+               << "\n  },\n  \"character\": {\n    \"appearanceId\": ";
+        WriteJsonString(output, config.character.appearanceId);
+        output << ",\n    \"posesEnabled\": " << (config.character.posesEnabled ? "true" : "false")
+               << ",\n    \"effectsEnabled\": " << (config.character.effectsEnabled ? "true" : "false")
+               << ",\n    \"ambientMotionEnabled\": " << (config.character.ambientMotionEnabled ? "true" : "false")
+               << ",\n    \"placement\": {\n"
                << "      \"x\": " << config.character.placement.x << ",\n"
                << "      \"y\": " << config.character.placement.y << ",\n"
                << "      \"scale\": " << config.character.placement.scale << "\n"

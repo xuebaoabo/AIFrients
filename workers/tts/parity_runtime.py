@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import json
 import sys
 import threading
 import time
@@ -49,6 +50,32 @@ class ParityRuntime:
         )
         if not MODEL_DIR.is_dir():
             raise FileNotFoundError(f"TTS model directory does not exist: {MODEL_DIR}")
+        # Frozen qwen_tts has nested processor/feature-extractor calls that do
+        # not forward trust_remote_code. Reject dynamic-code maps before any
+        # loader sees them, including JSON-escaped keys. Never import this folder.
+        for relative_path in (
+            "config.json", "tokenizer_config.json", "preprocessor_config.json",
+            "processor_config.json", "speech_tokenizer/config.json",
+            "speech_tokenizer/preprocessor_config.json",
+            "speech_tokenizer/processor_config.json",
+            "speech_tokenizer/tokenizer_config.json",
+        ):
+            metadata_path = MODEL_DIR / relative_path
+            if not metadata_path.is_file():
+                continue
+            if metadata_path.stat().st_size > 4 * 1024 * 1024:
+                raise ValueError(f"Model loader metadata is too large: {metadata_path}")
+            with metadata_path.open("r", encoding="utf-8") as metadata_file:
+                metadata = json.load(metadata_file)
+            pending = [metadata]
+            while pending:
+                value = pending.pop()
+                if isinstance(value, dict):
+                    if "auto_map" in value:
+                        raise ValueError(f"Remote/custom model code is not allowed: {metadata_path}")
+                    pending.extend(value.values())
+                elif isinstance(value, list):
+                    pending.extend(value)
         import torch
         from qwen_tts import Qwen3TTSModel
 
@@ -58,6 +85,9 @@ class ParityRuntime:
             device_map=DEVICE,
             dtype=torch.bfloat16,
             attn_implementation="sdpa",
+            local_files_only=True,
+            trust_remote_code=False,
+            use_safetensors=True,
         )
         self._model.model.eval()
         self._root = self._model.model

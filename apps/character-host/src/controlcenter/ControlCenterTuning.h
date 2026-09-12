@@ -21,6 +21,11 @@ struct ControlCenterTuningContext final
     bool hasDeepSeekKey = false;
     TtsRuntimeStatus voiceStatus = TtsRuntimeStatus::NotStarted;
     std::filesystem::path effectiveVoiceModel;
+    std::filesystem::path savedVoiceModel;
+    bool voiceModelChecking = false;
+    bool selectedVoiceModelReady = false;
+    bool voicePreviewRunning = false;
+    std::wstring voiceSelectionDiagnostic;
     std::wstring voiceDiagnostic;
     PcmPlayer::Capabilities playbackCapabilities;
 };

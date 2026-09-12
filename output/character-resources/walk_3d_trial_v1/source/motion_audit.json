@@ -1,0 +1,590 @@
+[
+  {
+    "file": "C:\\Projects\\Personal\\AIFriendsNext\\build\\walk-3d-research\\quaternius_standard\\Universal Animation Library[Standard]\\Unreal-Godot\\UAL1_Standard.glb",
+    "animation": "Walk_Loop",
+    "duration_seconds": 1.3333333730697632,
+    "forward_axis": [
+      3.7202811927960264e-09,
+      0.0,
+      1.0
+    ],
+    "rest_ground_y": 0.0004614409990608692,
+    "root_delta": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_distance_m": 0.0,
+    "root_mean_speed_m_s": 0.0,
+    "pelvis_height_range_m": [
+      0.8651379347513217,
+      0.9177761075269296
+    ],
+    "root_linearity_max_error_m": 0.0,
+    "root_corrected_loop_position_error_m": 0.0,
+    "feet": {
+      "l": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.0019076595600195953,
+          0.36224124166105437
+        ],
+        "toe_height_range_m": [
+          -0.013702176937914999,
+          0.12507485033320417
+        ],
+        "whole_foot_clearance_max_m": 0.12507485033320417,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.56876354537287,
+          25.060799954264144
+        ],
+        "knee_flex_range_degrees": [
+          13.916693838089145,
+          88.00557709924341
+        ],
+        "heel_contact_intervals_s": [],
+        "heel_near_ground_fraction": 0.3029045643153527,
+        "heel_near_ground_speed_median_m_s": 0.9926841301135537,
+        "toe_contact_intervals_s": [],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.9805719961756627,
+        "flat_sole_intervals_s": [
+          [
+            0.1333,
+            0.3444
+          ]
+        ]
+      },
+      "r": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.0017690241495735652,
+          0.36224483921110684
+        ],
+        "toe_height_range_m": [
+          -0.013203230739616247,
+          0.12507492939738654
+        ],
+        "whole_foot_clearance_max_m": 0.12507492939738654,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.56528819073226,
+          25.055825868583273
+        ],
+        "knee_flex_range_degrees": [
+          9.222419913011322,
+          87.9415537747135
+        ],
+        "heel_contact_intervals_s": [],
+        "heel_near_ground_fraction": 0.17427385892116182,
+        "heel_near_ground_speed_median_m_s": 1.1898862449787082,
+        "toe_contact_intervals_s": [],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.9800277952610859,
+        "flat_sole_intervals_s": [
+          [
+            0.8,
+            0.8444
+          ]
+        ]
+      }
+    },
+    "loop_global_rotation_error_degrees": 2.4148365394514667e-06,
+    "left_minus_right_ankle_forward_range_m": [
+      -0.6008150495914926,
+      0.6212812737383658
+    ],
+    "forward_order_swaps": 2,
+    "arms": {
+      "l": {
+        "elbow_flex_range_degrees": [
+          31.70029831149168,
+          41.03726605331019
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.05662706031848853,
+          0.3081988767795315
+        ],
+        "wrist_vertical_span_m": 0.09973925791159766
+      },
+      "r": {
+        "elbow_flex_range_degrees": [
+          31.700296315044966,
+          41.03727174363058
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.07239978785024216,
+          0.309841392735825
+        ],
+        "wrist_vertical_span_m": 0.09168025064559593
+      }
+    },
+    "notes": [
+      "Skeleton and actual skinned foot-sole vertex patches sampled at 241 instants per cycle; no alpha bounding-box measurements.",
+      "Contact heuristic: sole patch centroid within 18mm of rest ground and horizontal speed below 0.12m/s. No-root-motion in-place clips are expected to move their planted foot backward relative to the camera; use RM clips for ground-fixed contact intervals.",
+      "Toe/heel patches are selected from the lowest 15mm of the rest mesh with over 65 percent foot/ball weight and front/back projection quartiles; this is a proxy for surface contact, not a physics solver.",
+      "glTF unit scale is interpreted as meters; review imported scene scale and rendered model before setting desktop speed."
+    ]
+  },
+  {
+    "file": "C:\\Projects\\Personal\\AIFriendsNext\\build\\walk-3d-research\\quaternius_standard\\Universal Animation Library[Standard]\\Unreal-Godot\\UAL1_Standard.glb",
+    "animation": "Walk_Formal_Loop",
+    "duration_seconds": 1.3333333730697632,
+    "forward_axis": [
+      3.7202811927960264e-09,
+      0.0,
+      1.0
+    ],
+    "rest_ground_y": 0.0004614409990608692,
+    "root_delta": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_distance_m": 0.0,
+    "root_mean_speed_m_s": 0.0,
+    "pelvis_height_range_m": [
+      0.8742468953132632,
+      0.9086684584617617
+    ],
+    "root_linearity_max_error_m": 0.0,
+    "root_corrected_loop_position_error_m": 0.008348511782022158,
+    "feet": {
+      "l": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.0019361575686436764,
+          0.36237239578912583
+        ],
+        "toe_height_range_m": [
+          -0.013700912945794756,
+          0.12507065349413216
+        ],
+        "whole_foot_clearance_max_m": 0.12507065349413216,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.58766129024556,
+          25.177316932405283
+        ],
+        "knee_flex_range_degrees": [
+          9.42699383952683,
+          89.79834210648723
+        ],
+        "heel_contact_intervals_s": [],
+        "heel_near_ground_fraction": 0.3029045643153527,
+        "heel_near_ground_speed_median_m_s": 0.9975793719491182,
+        "toe_contact_intervals_s": [],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.9804156583144005,
+        "flat_sole_intervals_s": [
+          [
+            0.1333,
+            0.3444
+          ]
+        ]
+      },
+      "r": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.001806326060548055,
+          0.36238692321096255
+        ],
+        "toe_height_range_m": [
+          -0.013262168949134097,
+          0.12507044991971591
+        ],
+        "whole_foot_clearance_max_m": 0.12507044991971591,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.58090392571438,
+          25.17457732547607
+        ],
+        "knee_flex_range_degrees": [
+          0.30248043392438717,
+          89.76802370830451
+        ],
+        "heel_contact_intervals_s": [],
+        "heel_near_ground_fraction": 0.17842323651452283,
+        "heel_near_ground_speed_median_m_s": 1.1802015733265794,
+        "toe_contact_intervals_s": [],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.9799479885041945,
+        "flat_sole_intervals_s": [
+          [
+            0.8,
+            0.85
+          ]
+        ]
+      }
+    },
+    "loop_global_rotation_error_degrees": 1.1997278953152257,
+    "left_minus_right_ankle_forward_range_m": [
+      -0.6008161457222592,
+      0.6210528948577224
+    ],
+    "forward_order_swaps": 2,
+    "arms": {
+      "l": {
+        "elbow_flex_range_degrees": [
+          23.003562621773114,
+          32.28775961914636
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.006235924426575266,
+          0.07498743746893768
+        ],
+        "wrist_vertical_span_m": 0.0403735944434378
+      },
+      "r": {
+        "elbow_flex_range_degrees": [
+          15.436215272421009,
+          31.416415547290995
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.06205416922175822,
+          0.06832859225847834
+        ],
+        "wrist_vertical_span_m": 0.04544407718927923
+      }
+    },
+    "notes": [
+      "Skeleton and actual skinned foot-sole vertex patches sampled at 241 instants per cycle; no alpha bounding-box measurements.",
+      "Contact heuristic: sole patch centroid within 18mm of rest ground and horizontal speed below 0.12m/s. No-root-motion in-place clips are expected to move their planted foot backward relative to the camera; use RM clips for ground-fixed contact intervals.",
+      "Toe/heel patches are selected from the lowest 15mm of the rest mesh with over 65 percent foot/ball weight and front/back projection quartiles; this is a proxy for surface contact, not a physics solver.",
+      "glTF unit scale is interpreted as meters; review imported scene scale and rendered model before setting desktop speed."
+    ]
+  },
+  {
+    "file": "C:\\Projects\\Personal\\AIFriendsNext\\build\\walk-3d-research\\quaternius_standard\\Universal Animation Library[Standard]\\Unreal-Godot\\UAL1_Standard_RM.glb",
+    "animation": "Walk_Loop",
+    "duration_seconds": 1.3333333730697632,
+    "forward_axis": [
+      3.7202811927960264e-09,
+      0.0,
+      1.0
+    ],
+    "rest_ground_y": 0.0004614409990608692,
+    "root_delta": [
+      0.0,
+      0.0,
+      1.2999999523162842
+    ],
+    "root_distance_m": 1.2999999523162842,
+    "root_mean_speed_m_s": 0.9749999351799508,
+    "pelvis_height_range_m": [
+      0.8651379347513217,
+      0.9177761075269296
+    ],
+    "root_linearity_max_error_m": 1.5042666823283923e-07,
+    "root_corrected_loop_position_error_m": 5.68071611998361e-07,
+    "feet": {
+      "l": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.0019077302785252557,
+          0.3622413543547315
+        ],
+        "toe_height_range_m": [
+          -0.013702252891895242,
+          0.12507498418145288
+        ],
+        "whole_foot_clearance_max_m": 0.12507498418145288,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.56873636780487,
+          25.060804046748803
+        ],
+        "knee_flex_range_degrees": [
+          13.916693838089174,
+          88.00561249696794
+        ],
+        "heel_contact_intervals_s": [
+          [
+            0.1667,
+            0.3444
+          ]
+        ],
+        "heel_near_ground_fraction": 0.3029045643153527,
+        "heel_near_ground_speed_median_m_s": 0.1361117556685816,
+        "toe_contact_intervals_s": [
+          [
+            0.1667,
+            0.6611
+          ],
+          [
+            0.7389,
+            0.7611
+          ]
+        ],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.006960582347101022,
+        "flat_sole_intervals_s": [
+          [
+            0.1333,
+            0.3444
+          ]
+        ]
+      },
+      "r": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.0017690678753995571,
+          0.3622452594254246
+        ],
+        "toe_height_range_m": [
+          -0.01320336017942523,
+          0.12507526080189088
+        ],
+        "whole_foot_clearance_max_m": 0.12507526080189088,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.56533373787157,
+          25.055809864723706
+        ],
+        "knee_flex_range_degrees": [
+          9.222419913011322,
+          87.9415811040043
+        ],
+        "heel_contact_intervals_s": [
+          [
+            0.8333,
+            0.8444
+          ]
+        ],
+        "heel_near_ground_fraction": 0.17427385892116182,
+        "heel_near_ground_speed_median_m_s": 0.33434233303962607,
+        "toe_contact_intervals_s": [
+          [
+            0.0722,
+            0.0944
+          ],
+          [
+            0.8333,
+            1.3333
+          ]
+        ],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.006760232582706472,
+        "flat_sole_intervals_s": [
+          [
+            0.8,
+            0.8444
+          ]
+        ]
+      }
+    },
+    "loop_global_rotation_error_degrees": 8.621000267015644e-05,
+    "left_minus_right_ankle_forward_range_m": [
+      -0.600815080030362,
+      0.6212817811113
+    ],
+    "forward_order_swaps": 2,
+    "arms": {
+      "l": {
+        "elbow_flex_range_degrees": [
+          31.70030602133923,
+          41.037287873615696
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.056627090474468365,
+          0.3081987721034645
+        ],
+        "wrist_vertical_span_m": 0.09973903770572656
+      },
+      "r": {
+        "elbow_flex_range_degrees": [
+          31.70031860715966,
+          41.03729451797105
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.07240004350039467,
+          0.30984140585814385
+        ],
+        "wrist_vertical_span_m": 0.09167998283462331
+      }
+    },
+    "notes": [
+      "Skeleton and actual skinned foot-sole vertex patches sampled at 241 instants per cycle; no alpha bounding-box measurements.",
+      "Contact heuristic: sole patch centroid within 18mm of rest ground and horizontal speed below 0.12m/s. No-root-motion in-place clips are expected to move their planted foot backward relative to the camera; use RM clips for ground-fixed contact intervals.",
+      "Toe/heel patches are selected from the lowest 15mm of the rest mesh with over 65 percent foot/ball weight and front/back projection quartiles; this is a proxy for surface contact, not a physics solver.",
+      "glTF unit scale is interpreted as meters; review imported scene scale and rendered model before setting desktop speed."
+    ]
+  },
+  {
+    "file": "C:\\Projects\\Personal\\AIFriendsNext\\build\\walk-3d-research\\quaternius_standard\\Universal Animation Library[Standard]\\Unreal-Godot\\UAL1_Standard_RM.glb",
+    "animation": "Walk_Formal_Loop",
+    "duration_seconds": 1.3333333730697632,
+    "forward_axis": [
+      3.7202811927960264e-09,
+      0.0,
+      1.0
+    ],
+    "rest_ground_y": 0.0004614409990608692,
+    "root_delta": [
+      0.0,
+      0.0,
+      1.2999999523162842
+    ],
+    "root_distance_m": 1.2999999523162842,
+    "root_mean_speed_m_s": 0.9749999351799508,
+    "pelvis_height_range_m": [
+      0.8742468953132632,
+      0.9086684584617617
+    ],
+    "root_linearity_max_error_m": 1.5042666823283923e-07,
+    "root_corrected_loop_position_error_m": 0.008348320654397346,
+    "feet": {
+      "l": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.0019360960683497998,
+          0.36237242173290124
+        ],
+        "toe_height_range_m": [
+          -0.013700996837527945,
+          0.1250706296256029
+        ],
+        "whole_foot_clearance_max_m": 0.1250706296256029,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.58767752997538,
+          25.177316932405283
+        ],
+        "knee_flex_range_degrees": [
+          9.426705599677234,
+          89.79827720027004
+        ],
+        "heel_contact_intervals_s": [
+          [
+            0.1667,
+            0.3444
+          ]
+        ],
+        "heel_near_ground_fraction": 0.3029045643153527,
+        "heel_near_ground_speed_median_m_s": 0.13743180324021786,
+        "toe_contact_intervals_s": [
+          [
+            0.1667,
+            0.6611
+          ],
+          [
+            0.7389,
+            0.7611
+          ],
+          [
+            0.8389,
+            0.8444
+          ]
+        ],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.006356017398151289,
+        "flat_sole_intervals_s": [
+          [
+            0.1333,
+            0.3444
+          ]
+        ]
+      },
+      "r": {
+        "sole_patch_vertex_count": {
+          "heel": 9,
+          "toe": 9
+        },
+        "heel_height_range_m": [
+          -0.001806190090494494,
+          0.362387016175598
+        ],
+        "toe_height_range_m": [
+          -0.013262043150349408,
+          0.12507060375234916
+        ],
+        "whole_foot_clearance_max_m": 0.12507060375234916,
+        "heel_to_toe_pitch_range_degrees": [
+          -83.58090560621154,
+          25.174591831840957
+        ],
+        "knee_flex_range_degrees": [
+          0.30248043392319346,
+          89.76806016883754
+        ],
+        "heel_contact_intervals_s": [
+          [
+            0.8333,
+            0.85
+          ]
+        ],
+        "heel_near_ground_fraction": 0.17842323651452283,
+        "heel_near_ground_speed_median_m_s": 0.3253972332776846,
+        "toe_contact_intervals_s": [
+          [
+            0.0722,
+            0.0944
+          ],
+          [
+            0.8333,
+            1.3278
+          ]
+        ],
+        "toe_near_ground_fraction": 0.5352697095435685,
+        "toe_near_ground_speed_median_m_s": 0.006116968073162865,
+        "flat_sole_intervals_s": [
+          [
+            0.8,
+            0.85
+          ]
+        ]
+      }
+    },
+    "loop_global_rotation_error_degrees": 1.1997524707293654,
+    "left_minus_right_ankle_forward_range_m": [
+      -0.6008159993972298,
+      0.6210528948577224
+    ],
+    "forward_order_swaps": 2,
+    "arms": {
+      "l": {
+        "elbow_flex_range_degrees": [
+          23.00356709496876,
+          32.28773283171037
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.00623600576169002,
+          0.07498716385314846
+        ],
+        "wrist_vertical_span_m": 0.04037345890624955
+      },
+      "r": {
+        "elbow_flex_range_degrees": [
+          15.436211026490582,
+          31.41643484607326
+        ],
+        "wrist_forward_relative_pelvis_range_m": [
+          -0.062054179621969026,
+          0.06832852978659079
+        ],
+        "wrist_vertical_span_m": 0.04544361903927008
+      }
+    },
+    "notes": [
+      "Skeleton and actual skinned foot-sole vertex patches sampled at 241 instants per cycle; no alpha bounding-box measurements.",
+      "Contact heuristic: sole patch centroid within 18mm of rest ground and horizontal speed below 0.12m/s. No-root-motion in-place clips are expected to move their planted foot backward relative to the camera; use RM clips for ground-fixed contact intervals.",
+      "Toe/heel patches are selected from the lowest 15mm of the rest mesh with over 65 percent foot/ball weight and front/back projection quartiles; this is a proxy for surface contact, not a physics solver.",
+      "glTF unit scale is interpreted as meters; review imported scene scale and rendered model before setting desktop speed."
+    ]
+  }
+]

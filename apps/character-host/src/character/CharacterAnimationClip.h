@@ -12,7 +12,20 @@ enum class CharacterAnimationKind
 {
     Blink,
     WalkLeft,
-    WalkRight
+    WalkRight,
+    TurnClockwise,
+    TurnCounterclockwise,
+    TurnToLeft,
+    TurnToRight,
+    TurnFromLeft,
+    TurnFromRight,
+    Speaking,
+    WalkFront,
+    WalkBack,
+    WalkFrontLeft,
+    WalkFrontRight,
+    WalkBackLeft,
+    WalkBackRight
 };
 
 enum class CharacterAnimationPlayback

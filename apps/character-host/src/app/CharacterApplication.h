@@ -1,6 +1,7 @@
 #pragma once
 
 #include "character/CharacterActionController.h"
+#include "character/CharacterAssetAnimator.h"
 #include "character/CharacterBlinkAnimator.h"
 #include "character/CharacterDefinition.h"
 #include "character/CharacterExpression.h"
@@ -8,6 +9,8 @@
 #include "character/CharacterLifeAnimator.h"
 #include "character/CharacterRoamController.h"
 #include "character/CharacterRuntime.h"
+#include "character/CharacterSpeechExpression.h"
+#include "character/CharacterVisualController.h"
 #include "chat/ConversationCoordinator.h"
 #include "controlcenter/ControlCenterIpcServer.h"
 #include "controlcenter/ControlCenterManagement.h"
@@ -58,7 +61,7 @@ private:
         std::string_view method, const MemoryJson::Value& parameters);
     void ApplyCompanionBoundary(const CompanionBoundaryOperation& operation);
     void ApplyControlCenterTuning(
-        std::string_view page, const AIFriendsRuntimeConfig& config) noexcept;
+        std::string_view page, const AIFriendsRuntimeConfig& config);
 
     struct ReturnProactiveOpportunity final
     {
@@ -106,6 +109,10 @@ private:
     void HandleRuntimeTick() noexcept;
     void HandleAnimationTick() noexcept;
     void HandleRuntimeExpressionChanged(CharacterExpression expression);
+    void ApplyCharacterAppearance(std::wstring_view appearanceId);
+    void HandleCharacterVisualAction(std::string_view action);
+    [[nodiscard]] std::uint64_t SpeakWithExpression(std::wstring_view text,
+        std::optional<CharacterExpression> expression = std::nullopt) noexcept;
     void HandleTuningPlacementChanged(
         const CharacterPlacementTuning& placement) noexcept;
     void HandleDesktopChanged(const DesktopRuntimeConfig& desktop) noexcept;
@@ -134,6 +141,8 @@ private:
     void RefreshOllamaModels() noexcept;
     void RefreshTtsModels() noexcept;
     [[nodiscard]] bool ApplyVoiceModel() noexcept;
+    [[nodiscard]] bool IsSelectedVoiceModelReady() const noexcept;
+    void CancelVoiceModelCheck() noexcept;
     void ResumeRuntimeExpression() noexcept;
     [[nodiscard]] bool SaveConsumerSettings(
         const ConsumerSettings& settings) noexcept;
@@ -160,12 +169,14 @@ private:
     void RenderCurrentPresentation();
     void RenderCurrentPresentation(CharacterRuntime::Clock::time_point now);
     void RenderCurrentPresentationCore(CharacterRuntime::Clock::time_point now);
+    [[nodiscard]] CharacterVisualState SampleCharacterVisualState(CharacterRuntime::Clock::time_point now) noexcept;
     [[nodiscard]] CharacterVisualFrameSelection ResolveCharacterVisual(
              CharacterRuntime::Clock::time_point now,
              CharacterActivityState activityState,
              CharacterRuntime::Clock::duration activityElapsed,
              bool isDesktopActive,
              CharacterExpression runtimeVisualExpression,
+             CharacterPose visiblePose,
              std::optional<CharacterExpression> interactionExpressionOverride) noexcept;
     void UpdateInteractionLifecycle(
         bool isDesktopActive,
@@ -201,6 +212,12 @@ private:
 
     CharacterDefinition characterDefinition_;
     CharacterRuntime characterRuntime_;
+    CharacterVisualController characterVisualController_;
+    CharacterAssetAnimator characterAssetAnimator_;
+    CharacterSpeechExpression characterSpeechExpression_;
+    std::optional<CharacterPose> pendingReplyPose_;
+    std::optional<CharacterPose> speechReplyPose_;
+    std::uint64_t speechReplyPoseRequestId_ = 0;
     CharacterLifeAnimator characterLifeAnimator_;
     CharacterBlinkAnimator characterBlinkAnimator_;
     CharacterInteractionController characterInteractionController_;
@@ -233,6 +250,12 @@ private:
     std::optional<StartupRecoveryManager> startupRecoveryManager_;
     RuntimeConfigRecoveryResult runtimeConfigRecoveryResult_;
     TtsCoordinator ttsCoordinator_;
+    std::filesystem::path savedVoiceModel_;
+    std::filesystem::path applyingVoiceModel_;
+    bool voiceModelChecking_ = false;
+    bool voiceModelSelectionFailed_ = false;
+    bool firstRunModelValidated_ = false;
+    std::uint64_t controlCenterVoicePreviewRequestId_ = 0;
     RuntimeModelDiscovery modelDiscovery_;
     std::exception_ptr pendingException_;
     std::optional<CharacterExpression> previewExpressionOverride_;

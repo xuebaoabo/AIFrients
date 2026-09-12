@@ -267,10 +267,6 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     {
         voice.modelsRoot = LR"(runtime\tts\models)";
     }
-    if (voice.modelDir.empty())
-    {
-        voice.modelDir = voice.modelsRoot / L"Qwen3-TTS-12Hz-1.7B-Base";
-    }
     if (voice.benchmarkDir.empty())
     {
         voice.benchmarkDir = LR"(runtime\tts\benchmark)";

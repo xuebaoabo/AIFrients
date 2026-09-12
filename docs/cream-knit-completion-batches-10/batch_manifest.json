@@ -1,0 +1,206 @@
+{
+  "theme": "cream_knit_v1",
+  "planned_generation_targets": 43,
+  "retained_pending_review": [
+    {
+      "target": "cream_knit_v1/blink/idle_blink_half.png",
+      "source_id": "img_01",
+      "sha256": "12b1da2b6b469c4fc86c59b53daf23b65975ddbe4866b6d65521a95c56fc7076",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/blink/idle_blink_half.png"
+    },
+    {
+      "target": "cream_knit_v1/blink/idle_blink_closed.png",
+      "source_id": "img_02",
+      "sha256": "7d3ffcb5f7f774c2c0fb8e463b8b36b38a2d73afc0362c44cb3dd7662de48264",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/blink/idle_blink_closed.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_mbp.png",
+      "source_id": "img_03",
+      "sha256": "4e96b5786f062a2cc68dd0c786d8c188ad9ff3422644671a60a9857ebb42bdbf",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_mbp.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_aa.png",
+      "source_id": "img_04",
+      "sha256": "c9256e39a897729efc8d26a7e7115a93c5e119900559be83e64784cb946ca1f4",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_aa.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_e.png",
+      "source_id": "img_05",
+      "sha256": "755a4636474ff6077f217722541eab6f684f50f788812b2893bbc1f3ed2e0e4d",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_e.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_i.png",
+      "source_id": "img_06",
+      "sha256": "8aafc1a92d6d9ed32185006d0aef6696e0ba38aa4381a9e6df4c88139451bf51",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_i.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_o.png",
+      "source_id": "img_07",
+      "sha256": "2b7d6495deb572a9f12a0a74ed664380f60107bc4d270b4922ece8e367e5fcdd",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_o.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_sz.png",
+      "source_id": "img_10",
+      "sha256": "57974eabbf8fa29c66b8e552c158ec91cb879308ef05bfeee7335537fbc0b03b",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_sz.png"
+    }
+  ],
+  "final_animation_target_count": 51,
+  "per_response_generation_limit": 10,
+  "limit_basis": "user_observed_in_current_workflow_not_an_official_universal_model_limit",
+  "execution_mode": "one_batch_per_user_message",
+  "stop_at_batch_boundary": true,
+  "count_failed_outputs_and_retries": true,
+  "generation_batches": [
+    {
+      "id": "B01",
+      "title": "四张口型、三个方向关键图、三张转身",
+      "target_count": 10,
+      "targets": [
+        "cream_knit_v1/mouth/mouth_u.png",
+        "cream_knit_v1/mouth/mouth_fv.png",
+        "cream_knit_v1/mouth/mouth_sh.png",
+        "cream_knit_v1/mouth/mouth_l.png",
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_180.png",
+        "cream_knit_v1/turn/turn_yaw_270.png",
+        "cream_knit_v1/turn/turn_yaw_015.png",
+        "cream_knit_v1/turn/turn_yaw_030.png",
+        "cream_knit_v1/turn/turn_yaw_045.png"
+      ],
+      "required_reference_files": [
+        "references/R01_cream_knit_idle.png"
+      ],
+      "optional_reference_files": [
+        "references/R02_right_profile_shape_only.png"
+      ],
+      "dependencies": [],
+      "next_batch": "B02",
+      "completion_status": "unknown_since_user_has_unreviewed_new_outputs"
+    },
+    {
+      "id": "B02",
+      "title": "十张转身中间帧",
+      "target_count": 10,
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_060.png",
+        "cream_knit_v1/turn/turn_yaw_075.png",
+        "cream_knit_v1/turn/turn_yaw_105.png",
+        "cream_knit_v1/turn/turn_yaw_120.png",
+        "cream_knit_v1/turn/turn_yaw_135.png",
+        "cream_knit_v1/turn/turn_yaw_150.png",
+        "cream_knit_v1/turn/turn_yaw_165.png",
+        "cream_knit_v1/turn/turn_yaw_195.png",
+        "cream_knit_v1/turn/turn_yaw_210.png",
+        "cream_knit_v1/turn/turn_yaw_225.png"
+      ],
+      "required_reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_180.png",
+        "cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "optional_reference_files": [],
+      "dependencies": [
+        "B01"
+      ],
+      "next_batch": "B03",
+      "completion_status": "unknown_since_user_has_unreviewed_new_outputs"
+    },
+    {
+      "id": "B03",
+      "title": "七张转身中间帧",
+      "target_count": 7,
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_240.png",
+        "cream_knit_v1/turn/turn_yaw_255.png",
+        "cream_knit_v1/turn/turn_yaw_285.png",
+        "cream_knit_v1/turn/turn_yaw_300.png",
+        "cream_knit_v1/turn/turn_yaw_315.png",
+        "cream_knit_v1/turn/turn_yaw_330.png",
+        "cream_knit_v1/turn/turn_yaw_345.png"
+      ],
+      "required_reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_180.png",
+        "cream_knit_v1/turn/turn_yaw_270.png",
+        "cream_knit_v1/turn/turn_yaw_225.png"
+      ],
+      "optional_reference_files": [],
+      "dependencies": [
+        "B01",
+        "B02"
+      ],
+      "next_batch": "B04",
+      "completion_status": "unknown_since_user_has_unreviewed_new_outputs"
+    },
+    {
+      "id": "B04",
+      "title": "向画面右侧步行完整八帧",
+      "target_count": 8,
+      "targets": [
+        "cream_knit_v1/walk/walk_right_01.png",
+        "cream_knit_v1/walk/walk_right_05.png",
+        "cream_knit_v1/walk/walk_right_02.png",
+        "cream_knit_v1/walk/walk_right_03.png",
+        "cream_knit_v1/walk/walk_right_04.png",
+        "cream_knit_v1/walk/walk_right_06.png",
+        "cream_knit_v1/walk/walk_right_07.png",
+        "cream_knit_v1/walk/walk_right_08.png"
+      ],
+      "required_reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "cream_knit_v1/turn/turn_yaw_090.png"
+      ],
+      "optional_reference_files": [],
+      "dependencies": [
+        "B01"
+      ],
+      "next_batch": "B05",
+      "completion_status": "unknown_since_user_has_unreviewed_new_outputs"
+    },
+    {
+      "id": "B05",
+      "title": "向画面左侧步行完整八帧",
+      "target_count": 8,
+      "targets": [
+        "cream_knit_v1/walk/walk_left_01.png",
+        "cream_knit_v1/walk/walk_left_05.png",
+        "cream_knit_v1/walk/walk_left_02.png",
+        "cream_knit_v1/walk/walk_left_03.png",
+        "cream_knit_v1/walk/walk_left_04.png",
+        "cream_knit_v1/walk/walk_left_06.png",
+        "cream_knit_v1/walk/walk_left_07.png",
+        "cream_knit_v1/walk/walk_left_08.png"
+      ],
+      "required_reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "optional_reference_files": [],
+      "dependencies": [
+        "B01"
+      ],
+      "next_batch": null,
+      "completion_status": "unknown_since_user_has_unreviewed_new_outputs"
+    }
+  ],
+  "previous_target_order_preserved": true,
+  "progress_note": "New outputs after the original 26-file audit were not supplied for verification; no new completion inferred.",
+  "turn_pose_revision": "All turn images retain original hands clasped in front; walking uses separate natural arm swing."
+}

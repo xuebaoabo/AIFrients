@@ -4,6 +4,7 @@ add_executable(AIFriendsCharacterHost WIN32
     src/audio/PcmAudioProcessor.h
     src/audio/PcmPlayer.cpp
     src/audio/PcmPlayer.h
+    src/audio/PcmSpeechEnvelope.h
     src/app/CharacterApplication.cpp
     src/app/CharacterApplication.h
     src/chat/ChatClient.cpp
@@ -37,12 +38,17 @@ add_executable(AIFriendsCharacterHost WIN32
     src/character/CharacterActivityState.h
     src/character/CharacterActionController.cpp
     src/character/CharacterActionController.h
+    src/character/CharacterAssetAnimator.h
     src/character/CharacterAnimationClip.cpp
     src/character/CharacterAnimationClip.h
     src/character/CharacterBlinkAnimator.cpp
     src/character/CharacterBlinkAnimator.h
     src/character/CharacterDefinition.cpp
     src/character/CharacterDefinition.h
+    src/character/CharacterAppearanceCatalog.h
+    src/character/CharacterVisualState.h
+    src/character/CharacterVisualController.cpp
+    src/character/CharacterVisualController.h
     src/character/CharacterExpression.h
     src/character/CharacterInteractionController.cpp
     src/character/CharacterInteractionController.h
@@ -54,6 +60,7 @@ add_executable(AIFriendsCharacterHost WIN32
     src/character/CharacterRoamController.h
     src/character/CharacterRuntime.cpp
     src/character/CharacterRuntime.h
+    src/character/CharacterSpeechExpression.h
     src/character/XiaomianPrompt.cpp
     src/character/XiaomianPrompt.h
     src/memory/LongTermMemoryItem.cpp
@@ -207,6 +214,7 @@ install(DIRECTORY "${PROJECT_SOURCE_DIR}/assets/"
     DESTINATION "assets"
     FILES_MATCHING
         PATTERN "*.png"
+        PATTERN "manifest.json"
 )
 
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/workers/tts/"
@@ -457,4 +465,55 @@ target_link_libraries(AIFriendsDistributionTests PRIVATE
     ole32
     shell32
     user32
+)
+
+# Character-pack behavior and real Direct2D/DirectComposition resource smoke tests.
+add_executable(AIFriendsCharacterVisualTests
+    tests/CharacterVisualTests.cpp
+    src/character/CharacterVisualController.cpp
+)
+add_executable(AIFriendsCharacterPackRenderTests
+    tests/CharacterPackRenderTests.cpp
+    src/renderer/CharacterRenderer.cpp
+    src/renderer/SceneRenderer.cpp
+    src/character/CharacterDefinition.cpp
+    src/character/CharacterAnimationClip.cpp
+    src/character/CharacterMotion.cpp
+    src/tuning/RuntimeTuningConfig.cpp
+    src/tuning/CharacterTuningConfig.cpp
+)
+add_executable(AIFriendsCharacterAssetAnimatorTests
+    tests/CharacterAssetAnimatorTests.cpp
+    src/character/CharacterDefinition.cpp
+    src/character/CharacterAnimationClip.cpp
+    src/character/CharacterRoamController.cpp
+)
+add_executable(AIFriendsPcmSpeechEnvelopeTests tests/PcmSpeechEnvelopeTests.cpp)
+add_executable(AIFriendsAssistantExpressionInferenceTests
+    tests/AssistantExpressionInferenceTests.cpp
+    src/character/AssistantExpressionInference.cpp
+    src/character/CharacterRuntime.cpp
+)
+add_executable(AIFriendsCharacterExpressionPresentationTests
+    tests/CharacterExpressionPresentationTests.cpp
+    src/character/CharacterVisualController.cpp
+    src/character/CharacterRuntime.cpp
+)
+add_executable(AIFriendsCharacterDirectionalWalkTests
+    tests/CharacterDirectionalWalkTests.cpp
+    src/character/CharacterRoamController.cpp
+)
+foreach(character_test IN ITEMS AIFriendsCharacterVisualTests AIFriendsCharacterPackRenderTests
+    AIFriendsCharacterAssetAnimatorTests AIFriendsPcmSpeechEnvelopeTests
+    AIFriendsAssistantExpressionInferenceTests AIFriendsCharacterExpressionPresentationTests
+    AIFriendsCharacterDirectionalWalkTests)
+    target_compile_features(${character_test} PRIVATE cxx_std_20)
+    target_include_directories(${character_test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_compile_definitions(${character_test} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+    if(MSVC)
+        target_compile_options(${character_test} PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+    endif()
+endforeach()
+target_link_libraries(AIFriendsCharacterPackRenderTests PRIVATE
+    d3d11 dxgi d2d1 dcomp windowscodecs ole32 user32 uuid dwrite
 )

@@ -1,5 +1,6 @@
 #include "controlcenter/ControlCenterTuning.h"
 
+#include "character/CharacterAppearanceCatalog.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/DisplayMonitorInfo.h"
 
@@ -177,10 +178,18 @@ public:
         if (const auto* value = Read(key))
         {
             const auto selected = ReadText(*value);
-            if (std::none_of(options.begin(), options.end(), [&](const auto& option)
+            if (key != "voice.modelDir" && std::none_of(options.begin(), options.end(), [&](const auto& option)
                 { return option.first == selected; }))
                 throw std::invalid_argument("选项已不可用，请刷新列表后重试。");
             target = selected;
+            // An explicitly selected folder is a draft, not a discovery root.
+            if (key == "voice.modelDir")
+            {
+                if (selected.size() > 32767 || selected.find_first_of(L"\r\n") != std::wstring::npos)
+                    throw std::invalid_argument("模型路径格式不正确。");
+                target = ResolveInstallRelativePath(context_.installRoot, selected).lexically_normal().wstring();
+                AddCurrentOption(options, target);
+            }
         }
         std::string optionJson;
         std::size_t budget = 0;
@@ -316,6 +325,18 @@ void DialogueFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCen
 
 void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
 {
+    form.Group("appearance", L"外观与表情", L"用静态表情回应聊天和互动，语音朗读沿用原有设置。奶油针织提供更多表情，其它外观按已有素材显示。修改实时生效，保存后下次启动仍会保留。");
+    Options appearances;
+    for (const auto& appearance : GetCharacterAppearances())
+        appearances.emplace_back(appearance.id, appearance.label);
+    form.Choice("character.appearanceId", L"角色外观", config.character.appearanceId, std::move(appearances));
+    form.Boolean("character.posesEnabled", L"互动表情反馈", config.character.posesEnabled,
+        config.character.appearanceId == L"cream_knit_v1", L"欢迎、休息和互动请求显示相应表情；聊天回复的表情不受此开关影响。");
+    form.Boolean("character.effectsEnabled", L"启用情绪特效", config.character.effectsEnabled,
+        true, L"显示爱心、闪光等短暂的情绪点缀。");
+    form.Boolean("character.ambientMotionEnabled", L"启用轻量动态", config.character.ambientMotionEnabled,
+        true, L"呼吸起伏和轻微摇摆，具体强度可在生命动画中调整。");
+
     form.Group("placement", L"位置与显示器", L"调整小棉的位置、大小和桌面模式使用的显示器，修改实时生效。");
     auto& placement = config.character.placement;
     form.Numeric("character.placement.x", L"水平位置 X", placement.x,
@@ -387,18 +408,21 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
 void VoiceFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
 {
     auto& voice = config.voice;
-    form.Group("voice", L"语音服务", L"选择模型后点击“应用语音模型”。其余语音设置修改后实时生效。");
+    form.Group("voice", L"语音服务", L"选择完整模型文件夹 → 检查并加载 → 真实试听 → 保存。模型路径是草稿，成功加载后才可保存新路径。");
     form.Boolean("voice.enabled", L"启用语音", voice.enabled);
     form.ReadOnly("voice.engine", L"语音引擎", voice.engine);
     Options models;
     for (const auto& model : context.ttsModels)
         models.emplace_back(StoredModelPath(context.installRoot, model.modelDir).wstring(), model.displayName);
     auto selectedModel = voice.modelDir.wstring();
-    form.Choice("voice.modelDir", L"语音模型", selectedModel, std::move(models), true,
-        L"从已安装的语音模型中选择，点击“应用语音模型”后切换。");
+    form.Choice("voice.modelDir", L"模型路径（草稿）", selectedModel, std::move(models), true,
+        L"可选择任意位置的完整模型目录；不会复制或删除外部模型。点击“检查并加载”应用，保存后重启沿用。");
     voice.modelDir = selectedModel;
     const auto kind = TtsModelRegistry::GetModelKind(ResolveInstallRelativePath(context.installRoot, voice.modelDir));
-    form.ReadOnly("voice.effectiveModel", L"当前运行模型", context.effectiveVoiceModel.filename().wstring());
+    form.ReadOnly("voice.effectiveModel", L"当前运行模型", context.effectiveVoiceModel.empty()
+        ? L"尚未加载" : context.effectiveVoiceModel.wstring());
+    form.ReadOnly("voice.savedModel", L"已保存模型路径", context.savedVoiceModel.empty()
+        ? L"尚未配置语音模型" : context.savedVoiceModel.wstring());
     form.ReadOnly("voice.voiceProfile", L"克隆音色", voice.voiceProfile.displayName,
         kind == TtsModelKind::BaseVoiceClone ? L"当前使用已配置的小棉克隆音色。" : L"仅 Base 模型使用克隆音色。");
     Options speakers;
@@ -483,18 +507,66 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
     if (page == "ai") add("clearDeepSeekKey", L"清除 DeepSeek 密钥", context.hasDeepSeekKey, true);
     if (page == "voice")
     {
-        add("applyModel", L"应用语音模型", context.voiceStatus != TtsRuntimeStatus::Loading);
-        add("previewVoice", L"试听当前设置", context.voiceStatus == TtsRuntimeStatus::Ready && config.voice.enabled);
+        add("applyModel", L"检查并加载", !context.voiceModelChecking && context.voiceStatus != TtsRuntimeStatus::Loading);
+        add("previewVoice", L"试听当前设置", context.selectedVoiceModelReady && config.voice.enabled);
+        add("stopPreview", L"停止试听", context.voicePreviewRunning);
         add("restoreBaseline", L"恢复已验收基线");
     }
     if (page == "character")
     {
-        add("idle", L"待机");
-        add("thinking", L"思考");
+        add("idle", L"自然");
         add("smile", L"微笑");
         add("happy", L"开心");
         add("shy", L"害羞");
+        add("thinking", L"思考");
         add("surprised", L"惊讶");
+        if (config.character.appearanceId == L"cream_knit_v1")
+        {
+            add("sad", L"难过");
+            add("sleepy", L"困倦");
+            add("wink", L"俏皮眨眼");
+            add("starry", L"期待星星眼");
+            add("curious", L"疑惑");
+            add("pose.welcome", L"姿势 · 挥手欢迎");
+            add("pose.listening", L"姿势 · 等你输入");
+            add("pose.speaking", L"姿势 · 说话示意");
+            add("pose.waiting", L"姿势 · 安静等待");
+            add("pose.sleep", L"姿势 · 休息");
+            add("pose.sleepy", L"姿势 · 困倦");
+            add("pose.wake", L"姿势 · 醒来");
+            add("pose.present", L"姿势 · 展示");
+            add("pose.point", L"姿势 · 指引");
+            add("pose.remind", L"姿势 · 提醒");
+            add("pose.heart", L"姿势 · 比心");
+            add("pose.ok", L"姿势 · OK");
+            add("pose.cheer", L"姿势 · 加油");
+            add("pose.success", L"姿势 · 庆祝");
+            add("pose.read", L"姿势 · 读书");
+            add("pose.drink", L"姿势 · 捧杯");
+            add("pose.teddy", L"姿势 · 抱玩偶");
+            add("pose.hug", L"姿势 · 拥抱");
+            add("pose.reach", L"姿势 · 伸手");
+            add("pose.note", L"姿势 · 记笔记");
+            add("pose.question", L"姿势 · 疑问");
+            add("pose.eyesClosed", L"姿势 · 闭眼");
+            add("pose.eyesHalf", L"姿势 · 半闭眼");
+            add("pose.wink", L"姿势 · 眨眼");
+            add("pose.starry", L"姿势 · 星星眼");
+            add("pose.sad", L"姿势 · 难过");
+            add("pose.privacy", L"插画预览 · 隐私说明");
+            add("pose.offline", L"插画预览 · 服务离线");
+            add("pose.update", L"插画预览 · 更新");
+            add("pose.search", L"姿势 · 查找");
+            add("pose.gift", L"姿势 · 礼物");
+        }
+        add("effect.blush", L"特效 · 脸红");
+        add("effect.sweat", L"特效 · 汗滴");
+        add("effect.hearts", L"特效 · 爱心");
+        add("effect.anger", L"特效 · 生气");
+        add("effect.sleep", L"特效 · 困意");
+        add("effect.sparkle", L"特效 · 闪光");
+        add("effect.thought", L"特效 · 思绪");
+        add("effect.tears", L"特效 · 泪花");
         add("resume", L"恢复自动状态");
     }
     return json + ']';
@@ -514,12 +586,17 @@ std::string ControlCenterTuning::Serialize(std::string_view page,
         if (!status.empty()) status += L" · ";
         switch (context.voiceStatus)
         {
-        case TtsRuntimeStatus::NotStarted: status += L"语音服务尚未启动"; break;
+        case TtsRuntimeStatus::NotStarted: status += config.voice.modelDir.empty()
+            ? L"尚未配置语音模型" : L"语音服务尚未启动"; break;
         case TtsRuntimeStatus::Loading: status += L"正在加载语音模型"; loading = true; break;
-        case TtsRuntimeStatus::Ready: status += L"语音服务已就绪"; break;
+        case TtsRuntimeStatus::Ready: status += context.selectedVoiceModelReady
+            ? L"语音服务已就绪 · 模型加载成功，尚需实际试听"
+            : L"当前运行模型与草稿未确认一致，请检查并加载"; break;
         case TtsRuntimeStatus::Error: status += L"语音服务需要处理"; break;
         }
         if (!context.voiceDiagnostic.empty()) status += L" · " + context.voiceDiagnostic;
+        if (!context.voiceSelectionDiagnostic.empty()) status += L" · " + context.voiceSelectionDiagnostic;
+        loading = loading || context.voiceModelChecking;
     }
     else if (page == "ai" && status.empty())
         status = context.modelsLoading ? L"正在发现本地模型" : L"配置由小棉管理";
@@ -527,6 +604,7 @@ std::string ControlCenterTuning::Serialize(std::string_view page,
         + ",\"description\":" + Quoted(L"修改后可实时体验效果。保存、重新加载和恢复默认会一并处理 AI、声音与角色参数。")
         + ",\"groups\":" + groups + ",\"actions\":" + Actions(page, config, context)
         + ",\"modelsLoading\":" + (loading ? "true" : "false")
+        + ",\"voicePreviewRunning\":" + (context.voicePreviewRunning ? "true" : "false")
         + ",\"status\":" + Quoted(status.substr(0, 2048)) + '}';
     return json;
 }

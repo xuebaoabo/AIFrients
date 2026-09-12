@@ -1,6 +1,7 @@
 #include "tts/TtsCoordinator.h"
 
 #include "tts/TtsModelRegistry.h"
+#include "memory/MemoryJson.h"
 
 #include <Windows.h>
 
@@ -30,6 +31,12 @@ void LogWorkerDiagnostic(const std::string& diagnostic) noexcept
     OutputDebugStringA("\n");
 }
 
+std::wstring ReadWorkerDiagnostic(const std::string& diagnostic) noexcept
+{
+    try { return MemoryJson::Utf8ToWide(diagnostic); }
+    catch (...) { return L"语音服务失败，请查看诊断并重试。"; }
+}
+
 }
 
 TtsCoordinator::TtsCoordinator()
@@ -50,6 +57,16 @@ TtsCoordinator::TtsCoordinator()
         [this](std::uint64_t requestId)
         {
             HandlePlaybackCompleted(requestId);
+        });
+    pcmPlayer_.SetPlaybackStartedCallback(
+        [this](std::uint64_t requestId)
+        {
+            HandlePlaybackStarted(requestId);
+        });
+    pcmPlayer_.SetFailureCallback(
+        [this](std::uint64_t requestId, std::wstring_view diagnostic)
+        {
+            HandlePlaybackFailed(requestId, diagnostic);
         });
     pcmPlayer_.SetDiagnosticCallback(
         [this](std::wstring_view stage, std::uint64_t requestId)
@@ -75,6 +92,11 @@ void TtsCoordinator::Start(
     started_ = true;
     uiThreadId_ = uiThreadId;
     applicationPaths_ = applicationPaths;
+    if (options.modelDir.empty())
+    {
+        SetStatus(TtsRuntimeStatus::NotStarted, L"尚未配置语音模型，请下载完整模型并选择文件夹。");
+        return;
+    }
     pendingOptions_ = options;
     SetStatus(TtsRuntimeStatus::Loading);
     pcmPlayer_.Start(uiThreadId);
@@ -107,7 +129,8 @@ void TtsCoordinator::Shutdown() noexcept
     rollbackAttempt_ = false;
 }
 
-void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
+std::uint64_t TtsCoordinator::Speak(
+    std::wstring_view completeAssistantReply) noexcept
 {
     const ULONGLONG startedAtTick = GetTickCount64();
     std::uint64_t requestId = nextRequestId_ + 1;
@@ -135,7 +158,7 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
             L"TTS Speak skipped: shutting_down",
             requestId,
             startedAtTick);
-        return;
+        return 0;
     }
     if (completeAssistantReply.empty())
     {
@@ -143,7 +166,7 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
             L"TTS Speak skipped: empty_text",
             requestId,
             startedAtTick);
-        return;
+        return 0;
     }
     if (muted_)
     {
@@ -151,7 +174,7 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
             L"TTS Speak skipped: muted",
             requestId,
             startedAtTick);
-        return;
+        return 0;
     }
     if (!ready_)
     {
@@ -159,7 +182,20 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
             L"TTS Speak skipped: worker_not_ready",
             requestId,
             startedAtTick);
-        return;
+        return 0;
+    }
+
+    if (!pcmPlayer_.IsStarted())
+    {
+        pcmPlayer_.Start(uiThreadId_);
+        if (!pcmPlayer_.IsStarted())
+        {
+            workerClient_.LogTiming(
+                L"TTS Speak skipped: playback_unavailable",
+                requestId,
+                startedAtTick);
+            return 0;
+        }
     }
 
     workerClient_.LogTiming(
@@ -282,7 +318,7 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
             currentRequestStartedAtTick_);
         pcmPlayer_.Stop();
         ClearCurrentRequest();
-        return;
+        return 0;
     }
     workerClient_.LogTiming(
         L"TtsCoordinator Speak queued",
@@ -292,6 +328,7 @@ void TtsCoordinator::Speak(std::wstring_view completeAssistantReply) noexcept
         L"TtsCoordinator Speak returned",
         currentRequestId_,
         currentRequestStartedAtTick_);
+    return currentRequestId_;
 }
 
 void TtsCoordinator::Interrupt() noexcept
@@ -305,6 +342,7 @@ void TtsCoordinator::Interrupt() noexcept
     ClearCurrentRequest();
     workerClient_.Cancel(requestId);
     pcmPlayer_.Stop();
+    NotifySpeechEvent(TtsSpeechEventType::Cancelled, requestId);
     LogRequest(L"Cancel requested", requestId);
 }
 
@@ -380,6 +418,12 @@ void TtsCoordinator::SetStatusChangedCallback(
     }
 }
 
+void TtsCoordinator::SetSpeechEventCallback(
+    SpeechEventCallback callback) noexcept
+{
+    speechEventCallback_ = std::move(callback);
+}
+
 bool TtsCoordinator::IsMuted() const noexcept
 {
     return muted_;
@@ -388,6 +432,16 @@ bool TtsCoordinator::IsMuted() const noexcept
 bool TtsCoordinator::IsReady() const noexcept
 {
     return ready_;
+}
+
+float TtsCoordinator::GetSpeechLevel() const noexcept
+{
+    return muted_ ? 0.0f : pcmPlayer_.GetPlaybackLevel(currentRequestId_);
+}
+
+bool TtsCoordinator::IsSpeechPlaying() const noexcept
+{
+    return !muted_ && pcmPlayer_.IsPlaying(currentRequestId_);
 }
 
 PcmPlayer::Capabilities TtsCoordinator::GetPlaybackCapabilities() const noexcept
@@ -440,8 +494,13 @@ void TtsCoordinator::HandleWorkerEvent(TtsWorkerClient::Event event) noexcept
         ready_ = false;
         if (currentRequestId_ != 0)
         {
+            const std::uint64_t requestId = currentRequestId_;
             pcmPlayer_.Stop();
             ClearCurrentRequest();
+            NotifySpeechEvent(
+                TtsSpeechEventType::Failed,
+                requestId,
+                L"本地语音进程已退出，请重新准备声音后重试。");
         }
         Log(L"Worker stopped.");
         if (!pendingOptions_)
@@ -456,7 +515,7 @@ void TtsCoordinator::HandleWorkerEvent(TtsWorkerClient::Event event) noexcept
             ready_ = false;
             SetStatus(
                 TtsRuntimeStatus::Error,
-                std::wstring(event.diagnostic.begin(), event.diagnostic.end()));
+                ReadWorkerDiagnostic(event.diagnostic));
             if (rollbackOptions_ && !rollbackAttempt_)
             {
                 if (lifecycleInProgress_.load(std::memory_order_acquire))
@@ -471,8 +530,16 @@ void TtsCoordinator::HandleWorkerEvent(TtsWorkerClient::Event event) noexcept
         }
         if (event.requestId == 0 || event.requestId == currentRequestId_)
         {
+            const std::uint64_t failedRequestId = currentRequestId_;
             pcmPlayer_.Stop();
             ClearCurrentRequest();
+            if (failedRequestId != 0)
+            {
+                NotifySpeechEvent(
+                    TtsSpeechEventType::Failed,
+                    failedRequestId,
+                    ReadWorkerDiagnostic(event.diagnostic));
+            }
         }
         return;
     default:
@@ -511,10 +578,20 @@ void TtsCoordinator::HandleWorkerEvent(TtsWorkerClient::Event event) noexcept
         LogRequest(L"Generation cancelled", event.requestId);
         pcmPlayer_.Stop();
         ClearCurrentRequest();
+        NotifySpeechEvent(TtsSpeechEventType::Cancelled, event.requestId);
         break;
     default:
         break;
     }
+}
+
+void TtsCoordinator::HandlePlaybackStarted(std::uint64_t requestId) noexcept
+{
+    if (requestId != currentRequestId_)
+    {
+        return;
+    }
+    NotifySpeechEvent(TtsSpeechEventType::PlaybackStarted, requestId);
 }
 
 void TtsCoordinator::HandlePlaybackCompleted(std::uint64_t requestId) noexcept
@@ -525,6 +602,45 @@ void TtsCoordinator::HandlePlaybackCompleted(std::uint64_t requestId) noexcept
     }
     LogRequest(L"Playback completed", requestId);
     ClearCurrentRequest();
+    NotifySpeechEvent(TtsSpeechEventType::PlaybackCompleted, requestId);
+}
+
+void TtsCoordinator::HandlePlaybackFailed(
+    std::uint64_t requestId,
+    std::wstring_view diagnostic) noexcept
+{
+    if (requestId != currentRequestId_)
+    {
+        return;
+    }
+    pcmPlayer_.Stop();
+    ClearCurrentRequest();
+    NotifySpeechEvent(
+        TtsSpeechEventType::Failed,
+        requestId,
+        std::wstring(diagnostic));
+}
+
+void TtsCoordinator::NotifySpeechEvent(
+    TtsSpeechEventType type,
+    std::uint64_t requestId,
+    std::wstring diagnostic) noexcept
+{
+    if (!speechEventCallback_ || requestId == 0)
+    {
+        return;
+    }
+    try
+    {
+        speechEventCallback_(TtsSpeechEvent{
+            type,
+            requestId,
+            std::move(diagnostic)});
+    }
+    catch (...)
+    {
+        Log(L"Speech event observer failed.");
+    }
 }
 
 void TtsCoordinator::ClearCurrentRequest() noexcept

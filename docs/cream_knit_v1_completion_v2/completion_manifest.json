@@ -1,0 +1,329 @@
+{
+  "theme": "cream_knit_v1",
+  "planned_generation_targets": 43,
+  "retained_pending_review": [
+    {
+      "target": "cream_knit_v1/blink/idle_blink_half.png",
+      "source_id": "img_01",
+      "sha256": "12b1da2b6b469c4fc86c59b53daf23b65975ddbe4866b6d65521a95c56fc7076",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/blink/idle_blink_half.png"
+    },
+    {
+      "target": "cream_knit_v1/blink/idle_blink_closed.png",
+      "source_id": "img_02",
+      "sha256": "7d3ffcb5f7f774c2c0fb8e463b8b36b38a2d73afc0362c44cb3dd7662de48264",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/blink/idle_blink_closed.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_mbp.png",
+      "source_id": "img_03",
+      "sha256": "4e96b5786f062a2cc68dd0c786d8c188ad9ff3422644671a60a9857ebb42bdbf",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_mbp.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_aa.png",
+      "source_id": "img_04",
+      "sha256": "c9256e39a897729efc8d26a7e7115a93c5e119900559be83e64784cb946ca1f4",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_aa.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_e.png",
+      "source_id": "img_05",
+      "sha256": "755a4636474ff6077f217722541eab6f684f50f788812b2893bbc1f3ed2e0e4d",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_e.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_i.png",
+      "source_id": "img_06",
+      "sha256": "8aafc1a92d6d9ed32185006d0aef6696e0ba38aa4381a9e6df4c88139451bf51",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_i.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_o.png",
+      "source_id": "img_07",
+      "sha256": "2b7d6495deb572a9f12a0a74ed664380f60107bc4d270b4922ece8e367e5fcdd",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_o.png"
+    },
+    {
+      "target": "cream_knit_v1/mouth/mouth_sz.png",
+      "source_id": "img_10",
+      "sha256": "57974eabbf8fa29c66b8e552c158ec91cb879308ef05bfeee7335537fbc0b03b",
+      "status": "retained_pending_final_review",
+      "path": "retained_candidates/mouth/mouth_sz.png"
+    }
+  ],
+  "execution_mode": "whole_theme_continuous",
+  "groups_are_checkpoints_only": true,
+  "final_animation_target_count": 51,
+  "generation_groups": [
+    {
+      "id": "M01",
+      "title": "修正四张口型",
+      "targets": [
+        "cream_knit_v1/mouth/mouth_u.png",
+        "cream_knit_v1/mouth/mouth_fv.png",
+        "cream_knit_v1/mouth/mouth_sh.png",
+        "cream_knit_v1/mouth/mouth_l.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png"
+      ],
+      "dependencies": [],
+      "next_group": "T00",
+      "status": "not_started"
+    },
+    {
+      "id": "T00",
+      "title": "方向关键图",
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_180.png",
+        "cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "references/R02_right_profile_shape_only.png"
+      ],
+      "dependencies": [],
+      "next_group": "T01",
+      "status": "not_started"
+    },
+    {
+      "id": "T01",
+      "title": "转身中间帧",
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_015.png",
+        "cream_knit_v1/turn/turn_yaw_030.png",
+        "cream_knit_v1/turn/turn_yaw_045.png",
+        "cream_knit_v1/turn/turn_yaw_060.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "references/R02_right_profile_shape_only.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_180.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "dependencies": [
+        "T00"
+      ],
+      "next_group": "T02",
+      "status": "not_started"
+    },
+    {
+      "id": "T02",
+      "title": "转身中间帧",
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_075.png",
+        "cream_knit_v1/turn/turn_yaw_105.png",
+        "cream_knit_v1/turn/turn_yaw_120.png",
+        "cream_knit_v1/turn/turn_yaw_135.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "references/R02_right_profile_shape_only.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_180.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "dependencies": [
+        "T00"
+      ],
+      "next_group": "T03",
+      "status": "not_started"
+    },
+    {
+      "id": "T03",
+      "title": "转身中间帧",
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_150.png",
+        "cream_knit_v1/turn/turn_yaw_165.png",
+        "cream_knit_v1/turn/turn_yaw_195.png",
+        "cream_knit_v1/turn/turn_yaw_210.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "references/R02_right_profile_shape_only.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_180.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "dependencies": [
+        "T00"
+      ],
+      "next_group": "T04",
+      "status": "not_started"
+    },
+    {
+      "id": "T04",
+      "title": "转身中间帧",
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_225.png",
+        "cream_knit_v1/turn/turn_yaw_240.png",
+        "cream_knit_v1/turn/turn_yaw_255.png",
+        "cream_knit_v1/turn/turn_yaw_285.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "references/R02_right_profile_shape_only.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_180.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "dependencies": [
+        "T00"
+      ],
+      "next_group": "T05",
+      "status": "not_started"
+    },
+    {
+      "id": "T05",
+      "title": "转身中间帧",
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_300.png",
+        "cream_knit_v1/turn/turn_yaw_315.png",
+        "cream_knit_v1/turn/turn_yaw_330.png",
+        "cream_knit_v1/turn/turn_yaw_345.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "references/R02_right_profile_shape_only.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_180.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "dependencies": [
+        "T00"
+      ],
+      "next_group": "WR01",
+      "status": "not_started"
+    },
+    {
+      "id": "WR01",
+      "title": "朝画面右侧步行01/05换腿关键帧",
+      "targets": [
+        "cream_knit_v1/walk/walk_right_01.png",
+        "cream_knit_v1/walk/walk_right_05.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png"
+      ],
+      "dependencies": [
+        "T00"
+      ],
+      "next_group": "WR02",
+      "status": "not_started"
+    },
+    {
+      "id": "WR02",
+      "title": "朝画面右侧步行02/03/04中间帧",
+      "targets": [
+        "cream_knit_v1/walk/walk_right_02.png",
+        "cream_knit_v1/walk/walk_right_03.png",
+        "cream_knit_v1/walk/walk_right_04.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png",
+        "outputs/cream_knit_v1/walk/walk_right_01.png",
+        "outputs/cream_knit_v1/walk/walk_right_05.png"
+      ],
+      "dependencies": [
+        "T00",
+        "WR01"
+      ],
+      "next_group": "WR03",
+      "status": "not_started"
+    },
+    {
+      "id": "WR03",
+      "title": "朝画面右侧步行06/07/08中间帧",
+      "targets": [
+        "cream_knit_v1/walk/walk_right_06.png",
+        "cream_knit_v1/walk/walk_right_07.png",
+        "cream_knit_v1/walk/walk_right_08.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_090.png",
+        "outputs/cream_knit_v1/walk/walk_right_01.png",
+        "outputs/cream_knit_v1/walk/walk_right_05.png"
+      ],
+      "dependencies": [
+        "T00",
+        "WR01"
+      ],
+      "next_group": "WL01",
+      "status": "not_started"
+    },
+    {
+      "id": "WL01",
+      "title": "朝画面左侧步行01/05换腿关键帧",
+      "targets": [
+        "cream_knit_v1/walk/walk_left_01.png",
+        "cream_knit_v1/walk/walk_left_05.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "dependencies": [
+        "T00"
+      ],
+      "next_group": "WL02",
+      "status": "not_started"
+    },
+    {
+      "id": "WL02",
+      "title": "朝画面左侧步行02/03/04中间帧",
+      "targets": [
+        "cream_knit_v1/walk/walk_left_02.png",
+        "cream_knit_v1/walk/walk_left_03.png",
+        "cream_knit_v1/walk/walk_left_04.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png",
+        "outputs/cream_knit_v1/walk/walk_left_01.png",
+        "outputs/cream_knit_v1/walk/walk_left_05.png"
+      ],
+      "dependencies": [
+        "T00",
+        "WL01"
+      ],
+      "next_group": "WL03",
+      "status": "not_started"
+    },
+    {
+      "id": "WL03",
+      "title": "朝画面左侧步行06/07/08中间帧",
+      "targets": [
+        "cream_knit_v1/walk/walk_left_06.png",
+        "cream_knit_v1/walk/walk_left_07.png",
+        "cream_knit_v1/walk/walk_left_08.png"
+      ],
+      "reference_files": [
+        "references/R01_cream_knit_idle.png",
+        "outputs/cream_knit_v1/turn/turn_yaw_270.png",
+        "outputs/cream_knit_v1/walk/walk_left_01.png",
+        "outputs/cream_knit_v1/walk/walk_left_05.png"
+      ],
+      "dependencies": [
+        "T00",
+        "WL01"
+      ],
+      "next_group": "完成本轮后导出原件与清单，不再开始其他主题",
+      "status": "not_started"
+    }
+  ],
+  "scope_note": "Assets first; no runtime integration until this theme is complete and reviewed. 43 targets may require retries.",
+  "turn_pose_revision": "All turn images retain original hands clasped in front; walking uses separate natural arm swing."
+}

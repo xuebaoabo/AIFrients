@@ -4,8 +4,16 @@
              Loaded="OnLoaded" Unloaded="OnUnloaded">
     <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <TextBlock Text="隐私与边界" Style="{StaticResource PageTitleTextStyle}" />
-            <TextBlock Text="了解数据去向，也给自己留一点安静的空间。这里的陪伴操作立即生效。" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,24" />
+            <DockPanel Margin="0,0,0,24">
+                <Image DockPanel.Dock="Right" Width="88" Height="104" Margin="20,0,0,0" Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="小棉隐私说明插画">
+                    <Image.Source><BitmapImage UriSource="pack://application:,,,/Resources/CharacterPack/privacy.png" DecodePixelWidth="264" /></Image.Source>
+                </Image>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="隐私与边界" Style="{StaticResource PageTitleTextStyle}" />
+                    <TextBlock Text="了解数据去向，也给自己留一点安静的空间。这里的陪伴操作立即生效。" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,0" />
+                </StackPanel>
+            </DockPanel>
             <Border Style="{StaticResource FeedbackCardStyle}" Margin="0,0,0,16" Visibility="{Binding HasError, Converter={StaticResource BooleanVisibilityConverter}}">
                 <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
             </Border>

@@ -1,0 +1,315 @@
+{
+  "theme": "cream_knit_v1",
+  "generation_run": "cream_knit_full51_v1",
+  "scope": "regenerate_all_original_51_animation_targets",
+  "total_generation_targets": 51,
+  "retained_previous_generated_targets": 0,
+  "per_response_maximum": 10,
+  "limit_basis": "user_observed_limit_for_current_workflow",
+  "batch_counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    1
+  ],
+  "original_idle_reused_as_reference_and_open_rest_frame": true,
+  "existing_base_expressions_outside_this_51_target_scope": true,
+  "mother_reference": {
+    "path": "references/R01_cream_knit_idle.png",
+    "sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e"
+  },
+  "batches": [
+    {
+      "id": "B01",
+      "title": "眨眼2张与口型8张",
+      "count": 10,
+      "targets": [
+        "cream_knit_v1/blink/idle_blink_half.png",
+        "cream_knit_v1/blink/idle_blink_closed.png",
+        "cream_knit_v1/mouth/mouth_mbp.png",
+        "cream_knit_v1/mouth/mouth_aa.png",
+        "cream_knit_v1/mouth/mouth_e.png",
+        "cream_knit_v1/mouth/mouth_i.png",
+        "cream_knit_v1/mouth/mouth_o.png",
+        "cream_knit_v1/mouth/mouth_u.png",
+        "cream_knit_v1/mouth/mouth_fv.png",
+        "cream_knit_v1/mouth/mouth_sz.png"
+      ],
+      "required_prior_generated_references": [],
+      "next_batch": "B02",
+      "status": "planned_not_verified"
+    },
+    {
+      "id": "B02",
+      "title": "口型2张与转身8张",
+      "count": 10,
+      "targets": [
+        "cream_knit_v1/mouth/mouth_sh.png",
+        "cream_knit_v1/mouth/mouth_l.png",
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_180.png",
+        "cream_knit_v1/turn/turn_yaw_270.png",
+        "cream_knit_v1/turn/turn_yaw_015.png",
+        "cream_knit_v1/turn/turn_yaw_030.png",
+        "cream_knit_v1/turn/turn_yaw_045.png",
+        "cream_knit_v1/turn/turn_yaw_060.png",
+        "cream_knit_v1/turn/turn_yaw_075.png"
+      ],
+      "required_prior_generated_references": [],
+      "next_batch": "B03",
+      "status": "planned_not_verified"
+    },
+    {
+      "id": "B03",
+      "title": "背向转身中间帧10张",
+      "count": 10,
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_105.png",
+        "cream_knit_v1/turn/turn_yaw_120.png",
+        "cream_knit_v1/turn/turn_yaw_135.png",
+        "cream_knit_v1/turn/turn_yaw_150.png",
+        "cream_knit_v1/turn/turn_yaw_165.png",
+        "cream_knit_v1/turn/turn_yaw_195.png",
+        "cream_knit_v1/turn/turn_yaw_210.png",
+        "cream_knit_v1/turn/turn_yaw_225.png",
+        "cream_knit_v1/turn/turn_yaw_240.png",
+        "cream_knit_v1/turn/turn_yaw_255.png"
+      ],
+      "required_prior_generated_references": [
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_180.png",
+        "cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "next_batch": "B04",
+      "status": "planned_not_verified"
+    },
+    {
+      "id": "B04",
+      "title": "转身5张与右行5张",
+      "count": 10,
+      "targets": [
+        "cream_knit_v1/turn/turn_yaw_345.png",
+        "cream_knit_v1/turn/turn_yaw_330.png",
+        "cream_knit_v1/turn/turn_yaw_315.png",
+        "cream_knit_v1/turn/turn_yaw_300.png",
+        "cream_knit_v1/turn/turn_yaw_285.png",
+        "cream_knit_v1/walk/walk_right_01.png",
+        "cream_knit_v1/walk/walk_right_05.png",
+        "cream_knit_v1/walk/walk_right_02.png",
+        "cream_knit_v1/walk/walk_right_03.png",
+        "cream_knit_v1/walk/walk_right_04.png"
+      ],
+      "required_prior_generated_references": [
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_270.png"
+      ],
+      "next_batch": "B05",
+      "status": "planned_not_verified"
+    },
+    {
+      "id": "B05",
+      "title": "右行3张与左行7张",
+      "count": 10,
+      "targets": [
+        "cream_knit_v1/walk/walk_right_06.png",
+        "cream_knit_v1/walk/walk_right_07.png",
+        "cream_knit_v1/walk/walk_right_08.png",
+        "cream_knit_v1/walk/walk_left_01.png",
+        "cream_knit_v1/walk/walk_left_05.png",
+        "cream_knit_v1/walk/walk_left_02.png",
+        "cream_knit_v1/walk/walk_left_03.png",
+        "cream_knit_v1/walk/walk_left_04.png",
+        "cream_knit_v1/walk/walk_left_06.png",
+        "cream_knit_v1/walk/walk_left_07.png"
+      ],
+      "required_prior_generated_references": [
+        "cream_knit_v1/turn/turn_yaw_090.png",
+        "cream_knit_v1/turn/turn_yaw_270.png",
+        "cream_knit_v1/walk/walk_right_01.png",
+        "cream_knit_v1/walk/walk_right_05.png",
+        "cream_knit_v1/walk/walk_right_04.png"
+      ],
+      "next_batch": "B06",
+      "status": "planned_not_verified"
+    },
+    {
+      "id": "B06",
+      "title": "左行末帧1张",
+      "count": 1,
+      "targets": [
+        "cream_knit_v1/walk/walk_left_08.png"
+      ],
+      "required_prior_generated_references": [
+        "cream_knit_v1/turn/turn_yaw_270.png",
+        "cream_knit_v1/walk/walk_left_01.png",
+        "cream_knit_v1/walk/walk_left_05.png",
+        "cream_knit_v1/walk/walk_left_07.png"
+      ],
+      "next_batch": null,
+      "status": "planned_not_verified"
+    }
+  ],
+  "target_dependencies": {
+    "cream_knit_v1/blink/idle_blink_half.png": [],
+    "cream_knit_v1/blink/idle_blink_closed.png": [],
+    "cream_knit_v1/mouth/mouth_mbp.png": [],
+    "cream_knit_v1/mouth/mouth_aa.png": [],
+    "cream_knit_v1/mouth/mouth_e.png": [],
+    "cream_knit_v1/mouth/mouth_i.png": [],
+    "cream_knit_v1/mouth/mouth_o.png": [],
+    "cream_knit_v1/mouth/mouth_u.png": [],
+    "cream_knit_v1/mouth/mouth_fv.png": [],
+    "cream_knit_v1/mouth/mouth_sz.png": [],
+    "cream_knit_v1/mouth/mouth_sh.png": [],
+    "cream_knit_v1/mouth/mouth_l.png": [],
+    "cream_knit_v1/turn/turn_yaw_090.png": [],
+    "cream_knit_v1/turn/turn_yaw_180.png": [],
+    "cream_knit_v1/turn/turn_yaw_270.png": [],
+    "cream_knit_v1/turn/turn_yaw_015.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_030.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_045.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_060.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_075.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_105.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/turn/turn_yaw_180.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_120.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/turn/turn_yaw_180.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_135.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/turn/turn_yaw_180.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_150.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/turn/turn_yaw_180.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_165.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/turn/turn_yaw_180.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_195.png": [
+      "cream_knit_v1/turn/turn_yaw_180.png",
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_210.png": [
+      "cream_knit_v1/turn/turn_yaw_180.png",
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_225.png": [
+      "cream_knit_v1/turn/turn_yaw_180.png",
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_240.png": [
+      "cream_knit_v1/turn/turn_yaw_180.png",
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_255.png": [
+      "cream_knit_v1/turn/turn_yaw_180.png",
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_345.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_330.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_315.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_300.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/turn/turn_yaw_285.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/walk/walk_right_01.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png"
+    ],
+    "cream_knit_v1/walk/walk_right_05.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/walk/walk_right_01.png"
+    ],
+    "cream_knit_v1/walk/walk_right_02.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/walk/walk_right_01.png",
+      "cream_knit_v1/walk/walk_right_05.png"
+    ],
+    "cream_knit_v1/walk/walk_right_03.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/walk/walk_right_01.png",
+      "cream_knit_v1/walk/walk_right_05.png"
+    ],
+    "cream_knit_v1/walk/walk_right_04.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/walk/walk_right_01.png",
+      "cream_knit_v1/walk/walk_right_05.png"
+    ],
+    "cream_knit_v1/walk/walk_right_06.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/walk/walk_right_01.png",
+      "cream_knit_v1/walk/walk_right_05.png"
+    ],
+    "cream_knit_v1/walk/walk_right_07.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/walk/walk_right_01.png",
+      "cream_knit_v1/walk/walk_right_05.png"
+    ],
+    "cream_knit_v1/walk/walk_right_08.png": [
+      "cream_knit_v1/turn/turn_yaw_090.png",
+      "cream_knit_v1/walk/walk_right_01.png",
+      "cream_knit_v1/walk/walk_right_05.png"
+    ],
+    "cream_knit_v1/walk/walk_left_01.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png"
+    ],
+    "cream_knit_v1/walk/walk_left_05.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png",
+      "cream_knit_v1/walk/walk_left_01.png"
+    ],
+    "cream_knit_v1/walk/walk_left_02.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png",
+      "cream_knit_v1/walk/walk_left_01.png",
+      "cream_knit_v1/walk/walk_left_05.png"
+    ],
+    "cream_knit_v1/walk/walk_left_03.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png",
+      "cream_knit_v1/walk/walk_left_01.png",
+      "cream_knit_v1/walk/walk_left_05.png"
+    ],
+    "cream_knit_v1/walk/walk_left_04.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png",
+      "cream_knit_v1/walk/walk_left_01.png",
+      "cream_knit_v1/walk/walk_left_05.png"
+    ],
+    "cream_knit_v1/walk/walk_left_06.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png",
+      "cream_knit_v1/walk/walk_left_01.png",
+      "cream_knit_v1/walk/walk_left_05.png"
+    ],
+    "cream_knit_v1/walk/walk_left_07.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png",
+      "cream_knit_v1/walk/walk_left_01.png",
+      "cream_knit_v1/walk/walk_left_05.png"
+    ],
+    "cream_knit_v1/walk/walk_left_08.png": [
+      "cream_knit_v1/turn/turn_yaw_270.png",
+      "cream_knit_v1/walk/walk_left_01.png",
+      "cream_knit_v1/walk/walk_left_05.png"
+    ]
+  }
+}

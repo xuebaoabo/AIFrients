@@ -2,6 +2,7 @@
 #include "platform/windows/AutoStartup.h"
 #include "presentation/FloatingZOrderPolicy.h"
 #include "tuning/RuntimeTuningStore.h"
+#include "character/CharacterAppearanceCatalog.h"
 
 #include <Windows.h>
 
@@ -103,6 +104,74 @@ std::string ReadTextFile(const std::filesystem::path& path)
     std::ostringstream output;
     output << input.rdbuf();
     return output.str();
+}
+
+void VerifyCharacterAppearancePersistence(int& failures)
+{
+    TemporaryDirectory directory;
+    const auto configPath = directory.GetPath() / L"appearance_runtime.json";
+    const auto legacyPath = directory.GetPath() / L"character_tuning.json";
+    AIFriendsRuntimeConfig fallback;
+
+    // An existing schema-v2 file must gain the feature defaults while retaining placement.
+    WriteTextFile(configPath,
+        R"({"schemaVersion":2,"character":{"placement":{"x":512,"y":768,"scale":0.4}}})");
+    auto result = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(result.status == RuntimeTuningLoadStatus::Loaded
+        && result.config.character.appearanceId == L"chibi_v1"
+        && result.config.character.posesEnabled
+        && result.config.character.effectsEnabled
+        && result.config.character.ambientMotionEnabled
+        && result.config.character.placement.x == 512.0f
+        && result.config.character.placement.y == 768.0f,
+        "existing character settings retain placement and receive compatible visual defaults", failures);
+
+    for (const auto& appearance : GetCharacterAppearances())
+    {
+        auto config = result.config;
+        config.character.appearanceId = appearance.id;
+        config.character.posesEnabled = false;
+        config.character.effectsEnabled = false;
+        config.character.ambientMotionEnabled = false;
+        Expect(RuntimeTuningStore::Save(configPath, config), "appearance settings save", failures);
+        const auto loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+        Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+            && loaded.config.character.appearanceId == appearance.id
+            && !loaded.config.character.posesEnabled
+            && !loaded.config.character.effectsEnabled
+            && !loaded.config.character.ambientMotionEnabled,
+            "every available appearance and disabled visual preferences survive a restart", failures);
+    }
+
+    for (const std::string_view invalid : {
+        R"({"schemaVersion":2,"character":{"appearanceId":"../outside"}})",
+        R"({"schemaVersion":2,"character":{"appearanceId":37}})",
+        R"({"schemaVersion":2,"character":{"posesEnabled":"true"}})",
+        R"({"schemaVersion":2,"character":{"effectsEnabled":1}})",
+        R"({"schemaVersion":2,"character":{"ambientMotionEnabled":null}})"})
+    {
+        WriteTextFile(configPath, invalid);
+        const auto invalidResult = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+        Expect(invalidResult.status == RuntimeTuningLoadStatus::Corrupt
+            && invalidResult.config.character.appearanceId == L"chibi_v1"
+            && ReadTextFile(configPath) == invalid,
+            "invalid visual configuration is rejected without overwriting the source", failures);
+    }
+
+    auto config = CharacterTuningConfig::Defaults();
+    config.appearanceId = L"unknown-appearance";
+    config.posesEnabled = false;
+    config.Validate();
+    Expect(config.appearanceId == L"chibi_v1" && !config.posesEnabled,
+        "invalid in-memory appearance uses the classic fallback without enabling poses", failures);
+
+    std::filesystem::remove(configPath);
+    WriteTextFile(legacyPath, R"({"placement":{"x":256,"y":640,"scale":0.5}})");
+    const auto migrated = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(migrated.status == RuntimeTuningLoadStatus::Migrated
+        && migrated.config.character.appearanceId == L"chibi_v1"
+        && migrated.config.character.placement.x == 256.0f,
+        "legacy placement-only file imports with the classic appearance", failures);
 }
 
 void VerifyDisplayPersistence(int& failures)
@@ -484,6 +553,7 @@ int main()
         failures);
 
     VerifyDisplayPersistence(failures);
+    VerifyCharacterAppearancePersistence(failures);
     VerifyAutoStartup(failures);
 
     if (failures == 0)

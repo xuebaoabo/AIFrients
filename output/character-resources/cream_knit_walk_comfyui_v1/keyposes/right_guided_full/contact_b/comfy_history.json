@@ -1,0 +1,264 @@
+{
+  "prompt": [
+    10,
+    "ec81b205-1876-48ca-b738-a3b199df4238",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "cream_walk_right_contact_rgb.png"
+        }
+      },
+      "2": {
+        "class_type": "FluxKontextImageScale",
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ]
+        }
+      },
+      "3": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "4": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "type": "qwen_image",
+          "device": "default"
+        }
+      },
+      "5": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "qwen_image_vae.safetensors"
+        }
+      },
+      "6": {
+        "class_type": "ModelSamplingAuraFlow",
+        "inputs": {
+          "model": [
+            "3",
+            0
+          ],
+          "shift": 3.1
+        }
+      },
+      "7": {
+        "class_type": "CFGNorm",
+        "inputs": {
+          "model": [
+            "6",
+            0
+          ],
+          "strength": 1.0,
+          "pre_cfg": false
+        }
+      },
+      "9": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": "Pose transfer. Draw the SAME adult woman from Image 1 in the exact skeleton pose of Image 2. Keep the identity, cream long-sleeved knit dress, brown hair, socks, bow shoes and clean anime illustration style from Image 1. Follow ONLY the joint positions and overlap order in Image 2: orange is the near side and blue is the far side. IMPORTANT: the large visible NEAR sleeve that previously went backward must now go FORWARD to the right across the FRONT of the torso. Its hand appears in front of and to the right of the dress at hip level. Remove the backward near sleeve and hand from their previous positions. The FAR arm now swings backward behind the torso and hair. The NEAR leg trails backward to the left and the FAR leg leads toward the right. Follow the orange/blue overlap order in Image 2. The near arm swings naturally down and forward, almost straight with a slight elbow bend; its relaxed open hand is low at UPPER THIGH level, not at the waist or chest. Render all body parts normally, without reproducing any colored guide lines, circles or diagrams. Normal gentle walking. Keep the same strict right-facing profile, head position, body proportions and full-body framing. Pure white background.",
+          "image2": [
+            "18",
+            0
+          ]
+        }
+      },
+      "10": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": "colored skeleton, orange stripe, blue stripe, pose diagram, guide lines, joint circles, text, label, watermark, clenched fist, running, exaggerated elbow bend, extra arm, duplicated limb",
+          "image2": [
+            "18",
+            0
+          ]
+        }
+      },
+      "11": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "9",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "12": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "10",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "13": {
+        "class_type": "VAEEncode",
+        "inputs": {
+          "pixels": [
+            "2",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ]
+        }
+      },
+      "14": {
+        "class_type": "KSampler",
+        "inputs": {
+          "model": [
+            "7",
+            0
+          ],
+          "seed": 2026091251,
+          "steps": 20,
+          "cfg": 4.0,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "positive": [
+            "11",
+            0
+          ],
+          "negative": [
+            "12",
+            0
+          ],
+          "latent_image": [
+            "13",
+            0
+          ],
+          "denoise": 1.0
+        }
+      },
+      "15": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "14",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ]
+        }
+      },
+      "16": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "15",
+            0
+          ],
+          "filename_prefix": "walk_keyposes/guided/contact_b_full"
+        }
+      },
+      "17": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "guide_contact_b_full.png"
+        }
+      },
+      "18": {
+        "class_type": "FluxKontextImageScale",
+        "inputs": {
+          "image": [
+            "17",
+            0
+          ]
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-walk-production",
+      "create_time": 1789177463135
+    },
+    [
+      "16"
+    ]
+  ],
+  "outputs": {
+    "16": {
+      "images": [
+        {
+          "filename": "contact_b_full_00001_.png",
+          "subfolder": "walk_keyposes\\guided",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "ec81b205-1876-48ca-b738-a3b199df4238",
+          "timestamp": 1789177463136
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [
+            "4",
+            "5"
+          ],
+          "prompt_id": "ec81b205-1876-48ca-b738-a3b199df4238",
+          "timestamp": 1789177463333
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "ec81b205-1876-48ca-b738-a3b199df4238",
+          "timestamp": 1789178242930
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "16": {
+      "node_id": "16",
+      "display_node": "16",
+      "parent_node": null,
+      "real_node_id": "16"
+    }
+  }
+}

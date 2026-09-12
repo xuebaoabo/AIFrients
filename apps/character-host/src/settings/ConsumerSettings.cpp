@@ -42,8 +42,6 @@ bool MatchesDefaultVoice(const VoiceRuntimeConfig& voice)
     const auto matches = [&voice](const VoiceRuntimeConfig& defaults)
     {
         return voice.engine == defaults.engine
-            && voice.modelsRoot == defaults.modelsRoot
-            && voice.modelDir == defaults.modelDir
             && voice.benchmarkDir == defaults.benchmarkDir
             && voice.voiceProfile.id == defaults.voiceProfile.id
             && voice.voiceProfile.displayName == defaults.voiceProfile.displayName
@@ -176,8 +174,14 @@ void ConsumerSettingsMapper::ApplyVoiceMode(
         config.voice.enabled = false;
         break;
     case ConsumerVoiceMode::Default:
+    {
+        const auto modelDir = config.voice.modelDir;
+        const auto modelsRoot = config.voice.modelsRoot;
         config.voice = VoiceRuntimeConfig{};
+        config.voice.modelDir = modelDir;
+        config.voice.modelsRoot = modelsRoot;
         break;
+    }
     case ConsumerVoiceMode::Custom:
         config.voice.enabled = true;
         break;

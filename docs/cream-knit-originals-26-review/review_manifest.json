@@ -1,0 +1,1548 @@
+{
+  "source_zip": "C:\\Users\\13959\\Downloads\\cream_knit_v1_originals_all_26.zip",
+  "source_zip_sha256": "76c006c78d3c120aaa594405a5f3703f495f56263051fa7f03179ed3312e0d96",
+  "review_date": "2026-09-10",
+  "original_png_count": 26,
+  "unique_sha256_count": 26,
+  "trial_candidates": 8,
+  "needs_revision": 4,
+  "static_pose_candidates": 9,
+  "reference_sheets": 5,
+  "runtime_imported": false,
+  "files": [
+    {
+      "id": "img_01",
+      "archive_path": "batch_01/透明背景半眯眼针织裙少女.png",
+      "bytes": 1525736,
+      "sha256": "12b1da2b6b469c4fc86c59b53daf23b65975ddbe4866b6d65521a95c56fc7076",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.701,
+      "semitransparent_pct": 31.299,
+      "alpha_bbox": [
+        65,
+        11,
+        964,
+        1511
+      ],
+      "visible_bbox": [
+        214,
+        14,
+        835,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 1,
+      "source_order_candidate_target": "blink/idle_blink_half.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/blink/idle_blink_half.png",
+      "review_status": "眨眼试用候选",
+      "review_note": "半闭眼状态清楚；整图仍有非眼部差异。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_02",
+      "archive_path": "batch_01/闭眼微笑的针织裙女孩.png",
+      "bytes": 1521134,
+      "sha256": "7d3ffcb5f7f774c2c0fb8e463b8b36b38a2d73afc0362c44cb3dd7662de48264",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.523,
+      "semitransparent_pct": 31.477,
+      "alpha_bbox": [
+        65,
+        11,
+        964,
+        1514
+      ],
+      "visible_bbox": [
+        212,
+        14,
+        836,
+        1510
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 2,
+      "source_order_candidate_target": "blink/idle_blink_closed.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/blink/idle_blink_closed.png",
+      "review_status": "眨眼试用候选",
+      "review_note": "自然闭眼状态清楚；整图仍有非眼部差异。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_03",
+      "archive_path": "batch_01/透明背景的针织裙少女.png",
+      "bytes": 1526648,
+      "sha256": "4e96b5786f062a2cc68dd0c786d8c188ad9ff3422644671a60a9857ebb42bdbf",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.706,
+      "semitransparent_pct": 31.294,
+      "alpha_bbox": [
+        65,
+        11,
+        962,
+        1514
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        834,
+        1510
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 3,
+      "source_order_candidate_target": "mouth/mouth_mbp.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/mouth/mouth_mbp.png",
+      "review_status": "基础口型试用候选",
+      "review_note": "可作为闭合嘴；不代表精确音素映射已验收。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_04",
+      "archive_path": "batch_01/透明背景的开心少女立绘.png",
+      "bytes": 1528069,
+      "sha256": "c9256e39a897729efc8d26a7e7115a93c5e119900559be83e64784cb946ca1f4",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.735,
+      "semitransparent_pct": 31.265,
+      "alpha_bbox": [
+        65,
+        11,
+        964,
+        1512
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        834,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 4,
+      "source_order_candidate_target": "mouth/mouth_aa.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/mouth/mouth_aa.png",
+      "review_status": "基础口型试用候选",
+      "review_note": "大开口形态可辨。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_05",
+      "archive_path": "batch_01/米色针织裙少女的轻柔微笑.png",
+      "bytes": 1533577,
+      "sha256": "755a4636474ff6077f217722541eab6f684f50f788812b2893bbc1f3ed2e0e4d",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.649,
+      "semitransparent_pct": 31.351,
+      "alpha_bbox": [
+        65,
+        10,
+        964,
+        1514
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        834,
+        1510
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 5,
+      "source_order_candidate_target": "mouth/mouth_e.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/mouth/mouth_e.png",
+      "review_status": "基础口型试用候选",
+      "review_note": "中等开口形态可辨。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_06",
+      "archive_path": "batch_01/棕发女孩的奶油针织裙造型.png",
+      "bytes": 1533435,
+      "sha256": "8aafc1a92d6d9ed32185006d0aef6696e0ba38aa4381a9e6df4c88139451bf51",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.702,
+      "semitransparent_pct": 31.298,
+      "alpha_bbox": [
+        51,
+        11,
+        962,
+        1513
+      ],
+      "visible_bbox": [
+        214,
+        14,
+        834,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 6,
+      "source_order_candidate_target": "mouth/mouth_i.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/mouth/mouth_i.png",
+      "review_status": "基础口型试用候选",
+      "review_note": "横向窄开口；与 SZ 相近，先用于简化口型。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_07",
+      "archive_path": "batch_01/透明背景中张嘴惊讶的针织裙少女.png",
+      "bytes": 1526561,
+      "sha256": "2b7d6495deb572a9f12a0a74ed664380f60107bc4d270b4922ece8e367e5fcdd",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.768,
+      "semitransparent_pct": 31.232,
+      "alpha_bbox": [
+        65,
+        12,
+        962,
+        1513
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        834,
+        1510
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 7,
+      "source_order_candidate_target": "mouth/mouth_o.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/mouth/mouth_o.png",
+      "review_status": "基础口型试用候选",
+      "review_note": "圆形开口可辨。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_08",
+      "archive_path": "batch_01/棕发针织裙女孩的可爱嘟嘴姿态.png",
+      "bytes": 1525651,
+      "sha256": "3842a53051511e3221fa7c83edd7a7f7b2e54b06af75674b11e82cf4bac6a5bb",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.709,
+      "semitransparent_pct": 31.291,
+      "alpha_bbox": [
+        65,
+        11,
+        964,
+        1512
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        834,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 8,
+      "source_order_candidate_target": "mouth/mouth_u.png",
+      "review_package_path": "cream_knit_v1/needs_revision/mouth/mouth_u.png",
+      "review_status": "需修正",
+      "review_note": "小嘴呈圈状纹理，未清楚表现自然小圆口。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_09",
+      "archive_path": "batch_01/奶油针织裙少女立绘.png",
+      "bytes": 1523713,
+      "sha256": "840d5a86d1f29b838926e10dadabfde294e7686de82885e6e82ac7548ebf6a74",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.76,
+      "semitransparent_pct": 31.24,
+      "alpha_bbox": [
+        65,
+        11,
+        1010,
+        1511
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        834,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 9,
+      "source_order_candidate_target": "mouth/mouth_fv.png",
+      "review_package_path": "cream_knit_v1/needs_revision/mouth/mouth_fv.png",
+      "review_status": "需修正",
+      "review_note": "更像露齿微笑，缺少清楚的上齿接触下唇。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_10",
+      "archive_path": "batch_01/棕发针织裙少女微笑立绘.png",
+      "bytes": 1525221,
+      "sha256": "57974eabbf8fa29c66b8e552c158ec91cb879308ef05bfeee7335537fbc0b03b",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.709,
+      "semitransparent_pct": 31.291,
+      "alpha_bbox": [
+        65,
+        11,
+        962,
+        1512
+      ],
+      "visible_bbox": [
+        214,
+        14,
+        835,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 1,
+      "index_in_batch": 10,
+      "source_order_candidate_target": "mouth/mouth_sz.png",
+      "review_package_path": "cream_knit_v1/trial_candidates/mouth/mouth_sz.png",
+      "review_status": "基础口型试用候选",
+      "review_note": "可作为窄齿缝；与 I 相近，不宣称精确区分。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_11",
+      "archive_path": "batch_02/奶油针织裙少女透明立绘.png",
+      "bytes": 1525292,
+      "sha256": "5295e1bceca797e320aad7f653b9d0850d5a29b3281ae29aa738c18dbd04907b",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.732,
+      "semitransparent_pct": 31.268,
+      "alpha_bbox": [
+        51,
+        11,
+        964,
+        1512
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        833,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 1,
+      "source_order_candidate_target": "mouth/mouth_sh.png",
+      "review_package_path": "cream_knit_v1/needs_revision/mouth/mouth_sh.png",
+      "review_status": "需修正",
+      "review_note": "更像横向露齿开口，略噘嘴的目标不清楚。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_12",
+      "archive_path": "batch_02/透明背景的棕发少女立绘.png",
+      "bytes": 1530655,
+      "sha256": "a0411f4a690ee1ecf95a021c36ac23cf40bc4db2cc966cbc624f2a56ddc99e0c",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 68.773,
+      "semitransparent_pct": 31.227,
+      "alpha_bbox": [
+        65,
+        11,
+        962,
+        1511
+      ],
+      "visible_bbox": [
+        215,
+        14,
+        833,
+        1509
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 2,
+      "source_order_candidate_target": "mouth/mouth_l.png",
+      "review_package_path": "cream_knit_v1/needs_revision/mouth/mouth_l.png",
+      "review_status": "需修正",
+      "review_note": "更像普通张嘴，舌尖目标不清楚。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_13",
+      "archive_path": "batch_02/奶油针织裙少女_png_立绘.png",
+      "bytes": 1507691,
+      "sha256": "41a97cfc6918e32564a5ed92429474fbed0d53091160efcc54e077499c942be4",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 69.392,
+      "semitransparent_pct": 30.608,
+      "alpha_bbox": [
+        65,
+        13,
+        962,
+        1518
+      ],
+      "visible_bbox": [
+        238,
+        15,
+        836,
+        1513
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 3,
+      "source_order_candidate_target": "turn/turn_yaw_015.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/pose_candidate_13.png",
+      "review_status": "静态姿势候选",
+      "review_note": "接近正面歪头，不能确认为右转 15°。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_14",
+      "archive_path": "batch_02/透明背景的温柔针织裙少女.png",
+      "bytes": 1460754,
+      "sha256": "abc829feb4a49aa12dd0dc32b455c2c0aca1c862c7c670a65200a9d213e625a1",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 71.432,
+      "semitransparent_pct": 28.568,
+      "alpha_bbox": [
+        65,
+        12,
+        828,
+        1524
+      ],
+      "visible_bbox": [
+        237,
+        15,
+        787,
+        1520
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 4,
+      "source_order_candidate_target": "turn/turn_yaw_030.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/oblique_screen_right_14.png",
+      "review_status": "静态姿势候选",
+      "review_note": "可保留向画面右侧斜身；不认证 30°。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_15",
+      "archive_path": "batch_02/三回身姿的针织裙少女.png",
+      "bytes": 1498734,
+      "sha256": "e975594e77d4d93d4abfc11abc7fed8b325ccbdaf4ff5f808f9d4a4235e9750a",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 70.433,
+      "semitransparent_pct": 29.567,
+      "alpha_bbox": [
+        65,
+        13,
+        962,
+        1536
+      ],
+      "visible_bbox": [
+        256,
+        16,
+        824,
+        1528
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 5,
+      "source_order_candidate_target": "turn/turn_yaw_045.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/pose_candidate_15.png",
+      "review_status": "静态姿势候选",
+      "review_note": "姿势、手势有变化，不按 45°连续帧验收。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_16",
+      "archive_path": "batch_02/奶油针织裙少女立姿.png",
+      "bytes": 1477696,
+      "sha256": "a1277ca93c33c6b3e5df5058c1493374eaa4e808bc92a344964560cd8072b310",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 72.275,
+      "semitransparent_pct": 27.725,
+      "alpha_bbox": [
+        65,
+        11,
+        1010,
+        1521
+      ],
+      "visible_bbox": [
+        267,
+        15,
+        804,
+        1518
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 6,
+      "source_order_candidate_target": "turn/turn_yaw_060.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/pose_candidate_16.png",
+      "review_status": "静态姿势候选",
+      "review_note": "可保留斜身立绘，不按 60°连续帧验收。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_17",
+      "archive_path": "batch_02/透明背景的侧身针织裙少女.png",
+      "bytes": 1429666,
+      "sha256": "27d30fbe67ab666c9daf7d01d3dcbb73dfab6fe5afd549dd35c69e7bee6e3277",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 73.554,
+      "semitransparent_pct": 26.446,
+      "alpha_bbox": [
+        65,
+        14,
+        821,
+        1522
+      ],
+      "visible_bbox": [
+        315,
+        17,
+        817,
+        1518
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 7,
+      "source_order_candidate_target": "turn/turn_yaw_075.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/oblique_screen_left_17.png",
+      "review_status": "静态姿势候选",
+      "review_note": "可保留向画面左侧斜身；与原定右转 75°不一致。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_18",
+      "archive_path": "batch_02/长发少女侧身立绘.png",
+      "bytes": 1365091,
+      "sha256": "47db6602b770ec4018b160f81819ae7c323a0f2193504cdc81114ee81c33d993",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 76.715,
+      "semitransparent_pct": 23.285,
+      "alpha_bbox": [
+        65,
+        15,
+        962,
+        1507
+      ],
+      "visible_bbox": [
+        243,
+        18,
+        701,
+        1499
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 8,
+      "source_order_candidate_target": "turn/turn_yaw_090.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/profile_screen_right_18.png",
+      "review_status": "静态姿势候选",
+      "review_note": "清楚的朝画面右侧全身侧面，优先保留作侧面参考。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_19",
+      "archive_path": "batch_02/棕发针织裙女孩立绘.png",
+      "bytes": 1520244,
+      "sha256": "0f21be6932ef3025af690ad93d2981f6583f5d7b86711fb786b0c7a9e1ae1469",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 69.409,
+      "semitransparent_pct": 30.591,
+      "alpha_bbox": [
+        65,
+        11,
+        964,
+        1526
+      ],
+      "visible_bbox": [
+        269,
+        15,
+        854,
+        1522
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 9,
+      "source_order_candidate_target": "turn/turn_yaw_345.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/pose_candidate_19.png",
+      "review_status": "静态姿势候选",
+      "review_note": "不认证 345°，需单独判断相邻帧姿势关系。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_20",
+      "archive_path": "batch_02/棕色长发的奶油针织裙少女.png",
+      "bytes": 1514089,
+      "sha256": "878141071cc073cb46d94ca2472c5cd0cd7040a9df895714f9939a5651e0cdc4",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 69.987,
+      "semitransparent_pct": 30.013,
+      "alpha_bbox": [
+        51,
+        11,
+        938,
+        1520
+      ],
+      "visible_bbox": [
+        255,
+        14,
+        837,
+        1515
+      ],
+      "corner_rgba": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 2,
+      "index_in_batch": 10,
+      "source_order_candidate_target": "turn/turn_yaw_330.png",
+      "review_package_path": "cream_knit_v1/static_pose_candidates/pose_candidate_20.png",
+      "review_status": "静态姿势候选",
+      "review_note": "不认证 330°，需单独判断相邻帧姿势关系。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_21",
+      "archive_path": "batch_03/a_clean_transparent_background_checkerboard_indic.png",
+      "bytes": 2279608,
+      "sha256": "2b55184634f1f237a86e05f6750dd09dbd8f4143b76a38599a8e8f19db28cfd3",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 34.608,
+      "semitransparent_pct": 65.392,
+      "alpha_bbox": [
+        0,
+        31,
+        1024,
+        1536
+      ],
+      "visible_bbox": [
+        6,
+        36,
+        1021,
+        1493
+      ],
+      "corner_rgba": [
+        [
+          76,
+          61,
+          55,
+          0
+        ],
+        [
+          104,
+          83,
+          73,
+          0
+        ],
+        [
+          122,
+          106,
+          103,
+          0
+        ],
+        [
+          134,
+          118,
+          112,
+          0
+        ]
+      ],
+      "batch": 3,
+      "index_in_batch": 1,
+      "source_order_candidate_target": null,
+      "review_package_path": "cream_knit_v1/reference_sheets/sheet_21.png",
+      "review_status": "图集参考",
+      "review_note": "十人物图集；没有独立目标文件映射。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_22",
+      "archive_path": "batch_03/a_clean_transparent_background_illustration_full.png",
+      "bytes": 1481576,
+      "sha256": "95aaf61c856024cd04dd642f51b5c1bb9073fe727706c6da1f2c64fe250ffd2d",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 72.093,
+      "semitransparent_pct": 27.907,
+      "alpha_bbox": [
+        65,
+        13,
+        868,
+        1536
+      ],
+      "visible_bbox": [
+        293,
+        16,
+        811,
+        1524
+      ],
+      "corner_rgba": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0
+        ]
+      ],
+      "batch": 3,
+      "index_in_batch": 2,
+      "source_order_candidate_target": null,
+      "review_package_path": "cream_knit_v1/static_pose_candidates/look_back_22.png",
+      "review_status": "静态姿势候选",
+      "review_note": "回头侧背立绘；目标角度未能证实。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_23",
+      "archive_path": "batch_03/a_clean_transparent_background_sprite_sheet_refe.png",
+      "bytes": 1966236,
+      "sha256": "edd5916385a9957043975bfa2799b5aa42d2d70eaac4f7f66c7e9fb70665b62e",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 62.071,
+      "semitransparent_pct": 37.929,
+      "alpha_bbox": [
+        33,
+        0,
+        1510,
+        1024
+      ],
+      "visible_bbox": [
+        70,
+        6,
+        1466,
+        1018
+      ],
+      "corner_rgba": [
+        [
+          34,
+          25,
+          20,
+          0
+        ],
+        [
+          66,
+          55,
+          48,
+          0
+        ],
+        [
+          52,
+          45,
+          43,
+          0
+        ],
+        [
+          69,
+          62,
+          59,
+          0
+        ]
+      ],
+      "batch": 3,
+      "index_in_batch": 3,
+      "source_order_candidate_target": null,
+      "review_package_path": "cream_knit_v1/reference_sheets/sheet_23.png",
+      "review_status": "图集参考",
+      "review_note": "1536×1024 横向十人物图集，单格画布约307×512。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_24",
+      "archive_path": "batch_03/a_clean_transparent_background_illustration_sheet.png",
+      "bytes": 2269019,
+      "sha256": "79b1efa8c8b50a3928c8ac000b905171d3bc1a577f9ad01532ddc9b41e3caa4d",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 39.582,
+      "semitransparent_pct": 60.418,
+      "alpha_bbox": [
+        0,
+        61,
+        1024,
+        1536
+      ],
+      "visible_bbox": [
+        9,
+        71,
+        1024,
+        1501
+      ],
+      "corner_rgba": [
+        [
+          51,
+          41,
+          36,
+          0
+        ],
+        [
+          61,
+          48,
+          41,
+          0
+        ],
+        [
+          56,
+          48,
+          47,
+          0
+        ],
+        [
+          78,
+          69,
+          66,
+          0
+        ]
+      ],
+      "batch": 3,
+      "index_in_batch": 4,
+      "source_order_candidate_target": null,
+      "review_package_path": "cream_knit_v1/reference_sheets/sheet_24.png",
+      "review_status": "图集参考",
+      "review_note": "图内角度标签不可靠，不能按标签导入。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_25",
+      "archive_path": "batch_03/a_clean_png_style_collage_on_a_transparent_backgro.png",
+      "bytes": 2256558,
+      "sha256": "c6ab7885f6432ab8e6b032a76b7d4b022417fb1fb53e4c83cc6139c870a5679f",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 37.384,
+      "semitransparent_pct": 62.616,
+      "alpha_bbox": [
+        0,
+        19,
+        1024,
+        1536
+      ],
+      "visible_bbox": [
+        2,
+        57,
+        1018,
+        1481
+      ],
+      "corner_rgba": [
+        [
+          69,
+          56,
+          50,
+          0
+        ],
+        [
+          80,
+          64,
+          55,
+          0
+        ],
+        [
+          163,
+          146,
+          139,
+          1
+        ],
+        [
+          173,
+          156,
+          146,
+          0
+        ]
+      ],
+      "batch": 3,
+      "index_in_batch": 5,
+      "source_order_candidate_target": null,
+      "review_package_path": "cream_knit_v1/reference_sheets/sheet_25.png",
+      "review_status": "图集参考",
+      "review_note": "下排约五个朝画面右侧步态候选，未组成左右各八帧循环。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    },
+    {
+      "id": "img_26",
+      "archive_path": "batch_03/a_clean_transparent_background_composite_atlas_sty.png",
+      "bytes": 2221137,
+      "sha256": "03e31cd4c80836efc8a5e4d0ac861ecf05a7dc2efcd67b37b85503ffe456b0d2",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pct": 42.776,
+      "semitransparent_pct": 57.224,
+      "alpha_bbox": [
+        0,
+        27,
+        1024,
+        1512
+      ],
+      "visible_bbox": [
+        16,
+        29,
+        1023,
+        1506
+      ],
+      "corner_rgba": [
+        [
+          83,
+          68,
+          61,
+          0
+        ],
+        [
+          105,
+          86,
+          76,
+          0
+        ],
+        [
+          62,
+          53,
+          50,
+          0
+        ],
+        [
+          45,
+          41,
+          38,
+          0
+        ]
+      ],
+      "batch": 3,
+      "index_in_batch": 6,
+      "source_order_candidate_target": null,
+      "review_package_path": "cream_knit_v1/reference_sheets/sheet_26.png",
+      "review_status": "图集参考",
+      "review_note": "图内 090 标签朝画面左侧，与约定方向相反。",
+      "runtime_accepted": false,
+      "png_bytes_modified": false
+    }
+  ]
+}

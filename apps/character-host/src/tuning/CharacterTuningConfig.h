@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 struct CharacterPlacementTuning final
 {
     static constexpr float DefaultX = 1280.0f;
@@ -21,6 +23,10 @@ struct CharacterPlacementTuning final
 struct CharacterTuningConfig final
 {
     CharacterPlacementTuning placement;
+    std::wstring appearanceId = L"chibi_v1";
+    bool posesEnabled = true;
+    bool effectsEnabled = true;
+    bool ambientMotionEnabled = true;
 
     [[nodiscard]] static CharacterTuningConfig Defaults() noexcept;
     void Validate() noexcept;

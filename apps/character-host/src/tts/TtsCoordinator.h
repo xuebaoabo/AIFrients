@@ -24,6 +24,21 @@ enum class TtsRuntimeStatus
     Error,
 };
 
+enum class TtsSpeechEventType
+{
+    PlaybackStarted,
+    PlaybackCompleted,
+    Failed,
+    Cancelled,
+};
+
+struct TtsSpeechEvent final
+{
+    TtsSpeechEventType type = TtsSpeechEventType::Failed;
+    std::uint64_t requestId = 0;
+    std::wstring diagnostic;
+};
+
 class TtsCoordinator final
 {
 public:
@@ -32,6 +47,7 @@ public:
         TtsRuntimeStatus status,
         const std::filesystem::path& effectiveModel,
         std::wstring_view diagnostic)>;
+    using SpeechEventCallback = std::function<void(const TtsSpeechEvent&)>;
 
     TtsCoordinator();
     ~TtsCoordinator();
@@ -44,15 +60,20 @@ public:
         const ApplicationPaths& applicationPaths,
         const TtsWorkerStartOptions& options) noexcept;
     void Shutdown() noexcept;
-    void Speak(std::wstring_view completeAssistantReply) noexcept;
+    std::uint64_t Speak(
+        std::wstring_view completeAssistantReply) noexcept;
     void Interrupt() noexcept;
     void SetMuted(bool muted) noexcept;
     void SetVoiceTuning(const VoiceRuntimeConfig& voice) noexcept;
     [[nodiscard]] bool ApplyVoiceModel(
         const TtsWorkerStartOptions& options) noexcept;
     void SetStatusChangedCallback(StatusChangedCallback callback) noexcept;
+    void SetSpeechEventCallback(SpeechEventCallback callback) noexcept;
     [[nodiscard]] bool IsMuted() const noexcept;
     [[nodiscard]] bool IsReady() const noexcept;
+    // Read on the UI thread. Actual device playback telemetry, not generation state.
+    [[nodiscard]] float GetSpeechLevel() const noexcept;
+    [[nodiscard]] bool IsSpeechPlaying() const noexcept;
     // Read on the UI thread, like statusChangedCallback_.
     [[nodiscard]] TtsRuntimeStatus GetRuntimeStatus() const noexcept { return status_; }
     [[nodiscard]] std::wstring_view GetRuntimeDiagnostic() const noexcept
@@ -64,7 +85,15 @@ public:
 
 private:
     void HandleWorkerEvent(TtsWorkerClient::Event event) noexcept;
+    void HandlePlaybackStarted(std::uint64_t requestId) noexcept;
     void HandlePlaybackCompleted(std::uint64_t requestId) noexcept;
+    void HandlePlaybackFailed(
+        std::uint64_t requestId,
+        std::wstring_view diagnostic) noexcept;
+    void NotifySpeechEvent(
+        TtsSpeechEventType type,
+        std::uint64_t requestId,
+        std::wstring diagnostic = {}) noexcept;
     void ClearCurrentRequest() noexcept;
     void SetStatus(TtsRuntimeStatus status, std::wstring diagnostic = {}) noexcept;
     void BeginWorkerRestart(const TtsWorkerStartOptions& options) noexcept;
@@ -80,6 +109,7 @@ private:
     std::thread lifecycleThread_;
     std::atomic_bool lifecycleInProgress_ = false;
     StatusChangedCallback statusChangedCallback_;
+    SpeechEventCallback speechEventCallback_;
     TtsRuntimeStatus status_ = TtsRuntimeStatus::NotStarted;
     VoiceRuntimeConfig voiceTuning_;
     std::wstring statusDiagnostic_;

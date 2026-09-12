@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "pack_id": "cream_knit_walk_8dir_v1",
+  "coordinate_system": "Screen x increases to the right; screen y increases downward. screen_delta is a discrete direction vector; normalize diagonal vectors when computing movement speed.",
+  "angle_convention": "Asset naming convention: 0 degrees faces the viewer, 45 degrees faces front-right, 90 degrees faces screen-right, 180 degrees faces away, and 270 degrees faces screen-left. This is not a camera orbit or a software Euler-angle convention.",
+  "primary_identity_reference": "docs/cream-knit-walk-8dir/references/R01_cream_knit_idle.png",
+  "optional_contact_pose_reference": "docs/comfyui-cream-knit-walk/references/right_contact_source.png",
+  "optional_reference_role": "Use the optional right-facing image only as a natural walking-contact and proportion reference. The requested direction below overrides its heading. Preserve character identity and clothing from the primary reference.",
+  "camera_prompt": "Locked full-body camera and constant weak-perspective projection. Keep the entire figure and both shoes visible at the same scale, framing, and ground level. The camera does not orbit, pan, tilt, or zoom. Walk in place without drifting across the canvas.",
+  "normal_walk_contacts": "Natural walking contact pose: the character's anatomical left leg leads along the requested heading, with its heel meeting the ground; the anatomical right leg trails, with its forefoot on the ground and heel raised. Use a comfortable short stride with relaxed knees. The right arm swings gently forward and the left arm gently back, opposite the legs; hands remain separate and relaxed. Keep the pelvis centered between the feet and maintain plausible weight support. Anatomical left and right belong to the character, not the viewer. For animation, alternate left and right contacts through passing and push-off phases, without changing the heading.",
+  "directions": [
+    {
+      "direction": "front",
+      "screen_delta": [0, 1],
+      "manifest_stem": "walk_front",
+      "angle_degrees": 0,
+      "direction_prompt": "Face directly toward the viewer, corresponding to movement down the screen. Show the exact front view without yaw. Head, shoulders, torso, pelvis, and walking axis face forward together. Both shoes point toward the viewer along the depth axis; show their fronts with appropriate foreshortening, not a side-profile stride. Maintain this front heading throughout the walk."
+    },
+    {
+      "direction": "front_right",
+      "screen_delta": [1, 1],
+      "manifest_stem": "walk_front_right",
+      "angle_degrees": 45,
+      "direction_prompt": "Face halfway between the viewer and screen-right: an exact front three-quarter view, corresponding to movement down-right. Head, shoulders, torso, pelvis, and both shoes share the same 45-degree heading. Show the fronts and sides of the shoes in consistent three-quarter perspective; their toes aim down-right, not straight at the viewer or directly sideways. Maintain this diagonal heading throughout the walk."
+    },
+    {
+      "direction": "right",
+      "screen_delta": [1, 0],
+      "manifest_stem": "walk_right",
+      "angle_degrees": 90,
+      "direction_prompt": "Face exactly screen-right in a strict 90-degree side profile. Head, shoulders, torso, pelvis, and walking axis remain side-on together, without turning toward the viewer. Show the shoes from the side, with both toe directions pointing right and heel directions pointing left. Maintain this right-facing profile throughout the walk."
+    },
+    {
+      "direction": "back_right",
+      "screen_delta": [1, -1],
+      "manifest_stem": "walk_back_right",
+      "angle_degrees": 135,
+      "direction_prompt": "Face halfway between away from the viewer and screen-right: an exact rear three-quarter view, corresponding to movement up-right. Head, shoulders, torso, pelvis, and both shoes share the same diagonal heading. Show the back of the head and body; do not turn the face back toward the viewer. Show the heels and sides of the shoes, with toes receding up-right and heels toward down-left. Maintain this rear diagonal heading throughout the walk."
+    },
+    {
+      "direction": "back",
+      "screen_delta": [0, -1],
+      "manifest_stem": "walk_back",
+      "angle_degrees": 180,
+      "direction_prompt": "Face directly away from the viewer, corresponding to movement up the screen. Show the exact back view without yaw. Head, shoulders, torso, pelvis, and walking axis face away together; show no face or backward glance. Both shoes point away along the depth axis: heels and the backs of the shoes face the viewer, while toes recede into depth. Do not draw front-facing shoes beneath a back-facing body. Maintain this back heading throughout the walk."
+    },
+    {
+      "direction": "back_left",
+      "screen_delta": [-1, -1],
+      "manifest_stem": "walk_back_left",
+      "angle_degrees": 225,
+      "direction_prompt": "Face halfway between away from the viewer and screen-left: an exact rear three-quarter view, corresponding to movement up-left. Head, shoulders, torso, pelvis, and both shoes share the same diagonal heading. Show the back of the head and body; do not turn the face back toward the viewer. Show the heels and sides of the shoes, with toes receding up-left and heels toward down-right. Maintain this rear diagonal heading throughout the walk."
+    },
+    {
+      "direction": "left",
+      "screen_delta": [-1, 0],
+      "manifest_stem": "walk_left",
+      "angle_degrees": 270,
+      "direction_prompt": "Face exactly screen-left in a strict 90-degree side profile. Head, shoulders, torso, pelvis, and walking axis remain side-on together, without turning toward the viewer. Show the shoes from the side, with both toe directions pointing left and heel directions pointing right. Maintain this left-facing profile throughout the walk."
+    },
+    {
+      "direction": "front_left",
+      "screen_delta": [-1, 1],
+      "manifest_stem": "walk_front_left",
+      "angle_degrees": 315,
+      "direction_prompt": "Face halfway between the viewer and screen-left: an exact front three-quarter view, corresponding to movement down-left. Head, shoulders, torso, pelvis, and both shoes share the same 45-degree heading. Show the fronts and sides of the shoes in consistent three-quarter perspective; their toes aim down-left, not straight at the viewer or directly sideways. Maintain this diagonal heading throughout the walk."
+    }
+  ]
+}

@@ -94,6 +94,17 @@
                 <StackPanel>
                     <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionTextStyle}" Visibility="{Binding HasDescription, Converter={StaticResource BooleanVisibilityConverter}}" />
                     <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource FieldRowTemplate}" />
+                    <StackPanel Margin="0,16,0,0" Visibility="{Binding HasCharacterExtraActions, Converter={StaticResource BooleanVisibilityConverter}}">
+                        <local:SettingRow>
+                            <TextBlock Text="可选姿势与特效" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding DataContext.CharacterExtraActions, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Id"
+                                      SelectedValue="{Binding DataContext.SelectedCharacterExtra, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}" AutomationProperties.Name="可选姿势与特效" />
+                        </local:SettingRow>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="▷ 在桌面预览" Click="OnPreviewCharacterExtraClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0" />
+                            <Button Content="恢复自动表情" Click="OnResumeExpressionClick" Style="{StaticResource LinkButtonStyle}" />
+                        </WrapPanel>
+                    </StackPanel>
                 </StackPanel>
             </Expander>
         </DataTemplate>
@@ -117,21 +128,24 @@
                     </local:SettingRow>
                     <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource FieldRowTemplate}" />
                     <WrapPanel Margin="0,14,0,0" Visibility="{Binding HasVoiceActions, Converter={StaticResource BooleanVisibilityConverter}}">
-                        <Button Content="应用语音模型" DataContext="{Binding DataContext.ApplyModelAction, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        <Button Content="选择模型文件夹" Click="OnSelectModelFolderClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
+                        <Button Content="检查并加载" DataContext="{Binding DataContext.ApplyModelAction, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 IsEnabled="{Binding IsEnabled}" Click="OnActionClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
                         <Button Content="▷ 试听声音" DataContext="{Binding DataContext.PreviewVoiceAction, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 IsEnabled="{Binding IsEnabled}" Click="OnActionClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
                         <Button Content="刷新模型列表" Click="OnRefreshModelsClick" Style="{StaticResource LinkButtonStyle}" Margin="0,0,0,8" />
+                        <Button Content="停止试听" DataContext="{Binding DataContext.StopPreviewAction, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                IsEnabled="{Binding IsEnabled}" Click="OnActionClick" Style="{StaticResource SecondaryButtonStyle}" Margin="10,0,0,8" />
                     </WrapPanel>
                     <StackPanel Margin="0,16,0,0" Visibility="{Binding HasCharacterActions, Converter={StaticResource BooleanVisibilityConverter}}">
                         <local:SettingRow>
-                            <StackPanel VerticalAlignment="Center"><TextBlock Text="预览表情" /><TextBlock Text="在桌面上的小棉身上查看效果" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
-                            <ComboBox ItemsSource="{Binding DataContext.Actions, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Id"
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="预览表情" /><TextBlock Text="在桌面查看静态表情；恢复后随聊天和互动变化。" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
+                            <ComboBox ItemsSource="{Binding DataContext.CharacterExpressionActions, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Id"
                                       SelectedValue="{Binding DataContext.SelectedExpression, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}" AutomationProperties.Name="预览表情" />
                         </local:SettingRow>
                         <WrapPanel Margin="0,16,0,0">
                             <Button Content="▷ 在桌面预览" Click="OnPreviewExpressionClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0" />
-                            <Button Content="恢复自动状态" Click="OnResumeExpressionClick" Style="{StaticResource LinkButtonStyle}" />
+                            <Button Content="恢复自动表情" Click="OnResumeExpressionClick" Style="{StaticResource LinkButtonStyle}" />
                         </WrapPanel>
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding Details}" ItemTemplate="{StaticResource DetailTemplate}" />
@@ -146,6 +160,17 @@
                 <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitleTextStyle}" />
             </DockPanel>
             <TextBlock Text="{Binding Description}" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,24" />
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16" Visibility="{Binding IsVoice, Converter={StaticResource BooleanVisibilityConverter}}">
+                <StackPanel>
+                    <Expander Header="查看模型下载说明" Style="{StaticResource SectionExpanderStyle}">
+                        <TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap"
+                            Text="推荐 Qwen/Qwen3-TTS-12Hz-1.7B-Base。请下载完整目录：配置、文本 tokenizer、模型权重或索引及所有分片、speech_tokenizer 子目录。选择直接包含 config.json 与 model.safetensors（或索引）的文件夹，不选父目录或 speech_tokenizer。模型较大，请留足空间，保存在安装及应用数据目录之外的自选位置，之后不要随意移动。软件提供 Python 运行环境与小棉声线，无需照开发者教程安装环境。下载完成不等于 GPU 兼容；当前 Alpha 依赖是 ROCm 构建，其他 GPU 待实测。已验收快照一致性待确认。" />
+                    </Expander>
+                    <Button Content="打开官方模型页面" Click="OnOpenModelPageClick" Style="{StaticResource LinkButtonStyle}" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding NativeStatus}" Style="{StaticResource CaptionTextStyle}" Margin="0,10,0,0"
+                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
             <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,16"
                     Visibility="{Binding Settings.HasFailure, Converter={StaticResource BooleanVisibilityConverter}}">
                 <StackPanel>

@@ -1,0 +1,849 @@
+{
+  "schema_version": 1,
+  "pack": "cream_knit_v1 B01-B06 full51",
+  "source_archive_name": "image.zip",
+  "source_archive_sha256": "d69f5c55d781b9eac6f228dc7f1cc83a02d0b6f35873c7d1ce36dd83795c9cde",
+  "import_policy": "user_authorized_original_bytes_before_visual_rework",
+  "mapping_basis": "user_confirmed_numeric_names_follow_generation_order",
+  "image_bytes_modified": false,
+  "imported_for_runtime_preview": true,
+  "art_quality_approved": false,
+  "art_review": "docs/cream-knit-full51-review/README_zh.md",
+  "canvas": [
+    1024,
+    1536
+  ],
+  "anchor_px": [
+    512,
+    1510
+  ],
+  "open_eyes_and_front_turn_asset": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "mouth_bank_order": [
+    "mbp",
+    "aa",
+    "e",
+    "i",
+    "o",
+    "u",
+    "fv",
+    "sz",
+    "sh",
+    "l"
+  ],
+  "animation_clips": {
+    "Blink": {
+      "frame_count": 5,
+      "total_ms": 200
+    },
+    "WalkLeft": {
+      "frame_count": 8,
+      "frame_ms": 120
+    },
+    "WalkRight": {
+      "frame_count": 8,
+      "frame_ms": 120
+    },
+    "TurnClockwise": {
+      "frame_count": 24,
+      "frame_ms": 55
+    },
+    "TurnCounterclockwise": {
+      "frame_count": 24,
+      "frame_ms": 55
+    },
+    "TurnToLeft": {
+      "frame_count": 7,
+      "frame_ms": 55
+    },
+    "TurnToRight": {
+      "frame_count": 7,
+      "frame_ms": 55
+    },
+    "TurnFromLeft": {
+      "frame_count": 7,
+      "frame_ms": 55
+    },
+    "TurnFromRight": {
+      "frame_count": 7,
+      "frame_ms": 55
+    },
+    "Speaking": {
+      "frame_count": 10,
+      "preview_frame_ms": 200
+    }
+  },
+  "assets": [
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/blink/idle_blink_half.png",
+      "source_member": "B01/1.png",
+      "role": "blink",
+      "sha256": "cfeb5c6bde7ee426f854038eda761e19541ee3cbb1991a09abd9c4dfb4aaa139",
+      "bytes": 1523867,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/blink/idle_blink_closed.png",
+      "source_member": "B01/2.png",
+      "role": "blink",
+      "sha256": "6a46b9af9ed63052ac6bcdda5f79f2148db306968cb6c0fc1556e71dc20f5907",
+      "bytes": 1515589,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_mbp.png",
+      "source_member": "B01/3.png",
+      "role": "mouth",
+      "sha256": "7cb3100b8b58f2c183cf5e30270fcabca70e553b3cbd63c85c8e1c9ef402c00a",
+      "bytes": 1527192,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_aa.png",
+      "source_member": "B01/4.png",
+      "role": "mouth",
+      "sha256": "2b37267c740af75e2c036acd865730be0dfb60f1ce5286171d660b1c19f7abbf",
+      "bytes": 1522538,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_e.png",
+      "source_member": "B01/5.png",
+      "role": "mouth",
+      "sha256": "c01442108270b70f2cc08323649a03738c2f5c46f149b116629d0855abc2946d",
+      "bytes": 1524842,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_i.png",
+      "source_member": "B01/6.png",
+      "role": "mouth",
+      "sha256": "789d427053609d0ee3344769a16ee8912ea76f8489852b759499db5bfbe87794",
+      "bytes": 1527195,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_o.png",
+      "source_member": "B01/7.png",
+      "role": "mouth",
+      "sha256": "2295fde42cd846ca465ea08cf9a72300e46434c4653ae5c2658dd1646edc2b67",
+      "bytes": 1525911,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_u.png",
+      "source_member": "B01/8.png",
+      "role": "mouth",
+      "sha256": "0b06f6cd027f4ad67ead14e9126df728dfa7c3d8bd4761137efa8199dcdca1da",
+      "bytes": 1525839,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_fv.png",
+      "source_member": "B01/9.png",
+      "role": "mouth",
+      "sha256": "19ca690a9d33f5359f495478bb7d0945df4b777263167d0bf2b37d72cd0fa073",
+      "bytes": 1519908,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_sz.png",
+      "source_member": "B01/10.png",
+      "role": "mouth",
+      "sha256": "e2c913a2a309c47a71a93ec92d4da07e8c84c5dea5b461d329853c4ea5cdfc69",
+      "bytes": 1519547,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_sh.png",
+      "source_member": "B02/1.png",
+      "role": "mouth",
+      "sha256": "94d9ff5c40fa8d575514d0f06ad96b3d8ef925e547c6508833fe2a507479c4cb",
+      "bytes": 1512143,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/mouth/mouth_l.png",
+      "source_member": "B02/2.png",
+      "role": "mouth",
+      "sha256": "07c7c9b248b3d25c44ac5362e66ea8d5e571c970fa973e3155729b7777e3b1b1",
+      "bytes": 1527289,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_090.png",
+      "source_member": "B02/3.png",
+      "role": "turn",
+      "sha256": "f6be1d54d773d37524cbd6b476041c6d763032361c14a1780b554ee47402cbdd",
+      "bytes": 1364433,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_180.png",
+      "source_member": "B02/4.png",
+      "role": "turn",
+      "sha256": "41ce2efcbb4f5f2940b263031c8cabfa12d93d90ff619222d2c77d86650c9e8a",
+      "bytes": 1437672,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_270.png",
+      "source_member": "B02/5.png",
+      "role": "turn",
+      "sha256": "e6643af7a836559af5b5ec71a9757869ca90b81573d4c003bb4a0dc9d196445f",
+      "bytes": 1376698,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_015.png",
+      "source_member": "B02/6.png",
+      "role": "turn",
+      "sha256": "1d7a75fba1f5c4072d6e532cec06fc99fc63514d6c8d988d1eaba045a5504585",
+      "bytes": 1464324,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_030.png",
+      "source_member": "B02/7.png",
+      "role": "turn",
+      "sha256": "0b8543fadf01c7ad9693d262f1376e283add8a2a081e5be306c953e294c0437b",
+      "bytes": 1431698,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_045.png",
+      "source_member": "B02/8.png",
+      "role": "turn",
+      "sha256": "e2b15b513a5e6a058edc8bb190d7b93cf99aa848ec127b453d871494ce3cb149",
+      "bytes": 1427822,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_060.png",
+      "source_member": "B02/9.png",
+      "role": "turn",
+      "sha256": "8622751964109d98ec0343660e3985c46f88fe8e06a80cf356336f5c15a9277d",
+      "bytes": 1398931,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_075.png",
+      "source_member": "B02/10.png",
+      "role": "turn",
+      "sha256": "59638035d39e9c97db5bf10148b3e8d2b7228a5bdde21f4cc14d8a4dcf52e144",
+      "bytes": 1410067,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_105.png",
+      "source_member": "B03/1.png",
+      "role": "turn",
+      "sha256": "09c703c3196ebf6cc7e529ea93bf0fa3be42000f85750f01f8bd1823c1409491",
+      "bytes": 1316756,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_120.png",
+      "source_member": "B03/2.png",
+      "role": "turn",
+      "sha256": "1196165fbc36dcc95c160f6a0c7874bcf7d2ea8183683481c973cbf605eddfa2",
+      "bytes": 1365568,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_135.png",
+      "source_member": "B03/3.png",
+      "role": "turn",
+      "sha256": "c9984a596aa1fdc07d7a9b59a3e28c6a6f8877320889e4e3f2d9e7b26018ae5d",
+      "bytes": 1390315,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_150.png",
+      "source_member": "B03/4.png",
+      "role": "turn",
+      "sha256": "1f633d9a5db4bab01fec599d8334535fa1e462929b94ea11833000bce3206690",
+      "bytes": 1397062,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_165.png",
+      "source_member": "B03/5.png",
+      "role": "turn",
+      "sha256": "fa83f9bbba8c3dfca0180cfed26a6def189db9c7baa6c2b439f87c1676361d41",
+      "bytes": 1351570,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_195.png",
+      "source_member": "B03/6.png",
+      "role": "turn",
+      "sha256": "eb2b281b81aa9f0766fdcd002dea463fd02edf22bf7c1690f34ee6e3277f8cb6",
+      "bytes": 1386669,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_210.png",
+      "source_member": "B03/7.png",
+      "role": "turn",
+      "sha256": "389203e947d3e72d74ce93d43aeac207e293aa0cde5f69bd2f26cc5df8ffc1ba",
+      "bytes": 1412528,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_225.png",
+      "source_member": "B03/8.png",
+      "role": "turn",
+      "sha256": "0a268743fb6d610200425fb50d6bc5de59248b025af0bc863b4ca3055079aa96",
+      "bytes": 1398711,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_240.png",
+      "source_member": "B03/9.png",
+      "role": "turn",
+      "sha256": "53f410c7eea23fadf098b7eb4a80c08c0b66f7f957613feba326c672fd022166",
+      "bytes": 1392636,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_255.png",
+      "source_member": "B03/10.png",
+      "role": "turn",
+      "sha256": "6240f7eaff1dc387d78f5d48b204bf24051eec0bd2329e07a4c226d9365e0b78",
+      "bytes": 1381548,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_345.png",
+      "source_member": "B04/1.png",
+      "role": "turn",
+      "sha256": "1e31ca64598e8b8da7c6b106303c958fc7903dfdd2d486cd5edecdf07c73e57e",
+      "bytes": 1484550,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_330.png",
+      "source_member": "B04/2.png",
+      "role": "turn",
+      "sha256": "65b0106695e857e6173f7726f5f8ec7dfde16b0834c73c2015ed7ca5dd151a5b",
+      "bytes": 1470374,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_315.png",
+      "source_member": "B04/3.png",
+      "role": "turn",
+      "sha256": "d0ac54f4f866f46ff1326e42bd9d91e6059a8d65d79c4011db9135cfdfa3d6f8",
+      "bytes": 1467030,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_300.png",
+      "source_member": "B04/4.png",
+      "role": "turn",
+      "sha256": "d89da859624fd9a148b60383af2033b7ca0a643df61a3c4353c34ee1ccd67b06",
+      "bytes": 1433468,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/turn/turn_yaw_285.png",
+      "source_member": "B04/5.png",
+      "role": "turn",
+      "sha256": "55e473039da4c1332866040b534bd727ae2e1af45090b11287f9960f27dec2ad",
+      "bytes": 1433822,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_01.png",
+      "source_member": "B04/6.png",
+      "role": "walk",
+      "sha256": "688014679212b465bfac53ed5c0de69aeb545cdb34289fa6df81fc64884c54e8",
+      "bytes": 1525950,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_05.png",
+      "source_member": "B04/7.png",
+      "role": "walk",
+      "sha256": "205ecdfa0a0d409746caa93eeca1ac6f61f16f46f93285b3846179bf72624466",
+      "bytes": 1565939,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_02.png",
+      "source_member": "B04/8.png",
+      "role": "walk",
+      "sha256": "2dd18f2e73da5928d182b80c251b8893c5190ecf4213b43133a124e76f33a57d",
+      "bytes": 1552752,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_03.png",
+      "source_member": "B04/9.png",
+      "role": "walk",
+      "sha256": "3d44c5c2e73f016644d4f364e57eac69b435a8ef9cc5a9fb688abcd0c17cf799",
+      "bytes": 1611461,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_04.png",
+      "source_member": "B04/10.png",
+      "role": "walk",
+      "sha256": "5f6471929a54d1f151e0852023b258c7a6a0f0f788318043c77598cd3861a0ee",
+      "bytes": 1544749,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_06.png",
+      "source_member": "B05/1.png",
+      "role": "walk",
+      "sha256": "da206ea59bfc3e94c04f4071f740d7bc3789f735e185a857d8019a96850c2fd7",
+      "bytes": 1571998,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_07.png",
+      "source_member": "B05/2.png",
+      "role": "walk",
+      "sha256": "39f859689b5d0cca490b1b5b25e84423f744599a2f47a36c2c861b777ca8109c",
+      "bytes": 1604058,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_right_08.png",
+      "source_member": "B05/3.png",
+      "role": "walk",
+      "sha256": "b71f32affd7db0a5cb1338363c61b00073f23967d4de1f79e7c3ab1273f41f9a",
+      "bytes": 1637722,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_01.png",
+      "source_member": "B05/4.png",
+      "role": "walk",
+      "sha256": "df06be051213875cdb0614e2b1c1880326207432beb8958049cb2b77c165f4ad",
+      "bytes": 1588902,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_05.png",
+      "source_member": "B05/5.png",
+      "role": "walk",
+      "sha256": "35bb1671aada911f127c09a659444679d9e1ace664bcd27c48f04c75824ab7e9",
+      "bytes": 1618322,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_02.png",
+      "source_member": "B05/6.png",
+      "role": "walk",
+      "sha256": "ea9677651d961aee1a53e3a7aff8bd02783eac04ce8ec643ea2943cf9130b403",
+      "bytes": 1618246,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_03.png",
+      "source_member": "B05/7.png",
+      "role": "walk",
+      "sha256": "6a62546b062fd11b0411f3d5938ed77962ce99b2240a6a0e821cafbec78bbbe7",
+      "bytes": 1569366,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_04.png",
+      "source_member": "B05/8.png",
+      "role": "walk",
+      "sha256": "68cf2f6cf583dab65e4aefc6b9ba4b61cc27cb309dc133f0f2c0fbf835a19d4a",
+      "bytes": 1634370,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_06.png",
+      "source_member": "B05/9.png",
+      "role": "walk",
+      "sha256": "6206138bb4007dec9b35d0f780039099bc965e03ad16c862b3e2178cb7f5e686",
+      "bytes": 1604731,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_07.png",
+      "source_member": "B05/10.png",
+      "role": "walk",
+      "sha256": "279289671e2104c8c941e49d05952cc4e190dfb04736fb9e2a57d71028713368",
+      "bytes": 1587907,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    },
+    {
+      "path": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk/walk_left_08.png",
+      "source_member": "B06/1.png",
+      "role": "walk",
+      "sha256": "4607be2a9e2376e25801bf7c5ea69e52b44d3ffe24f8110722e29c8bb387cf9c",
+      "bytes": 1622312,
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "bit_depth": 8,
+        "color_type": 6,
+        "has_alpha_channel": true,
+        "frames": 1
+      }
+    }
+  ],
+  "notes": [
+    "All 51 images were requested for integration as supplied, including review candidates.",
+    "Filenames identify requested poses; they do not certify pose or phoneme accuracy.",
+    "Frame registration and shape inconsistencies remain visible for user evaluation.",
+    "The ten mouth images are an indexed bank; preview timing does not imply phoneme alignment.",
+    "The original CharacterPack V0.3 manifest remains the provenance of the base assets."
+  ]
+}

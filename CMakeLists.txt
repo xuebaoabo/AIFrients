@@ -8,6 +8,32 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    if(CMAKE_GENERATOR MATCHES "Ninja")
+        # CMake's standard probe decodes localized output with ENCODING AUTO;
+        # Ninja matches raw bytes. Preserve the compiler's actual prefix, even
+        # when the requested English UI is unavailable and MSVC falls back.
+        list(PREPEND CMAKE_CXX_COMPILER_LAUNCHER
+            "${CMAKE_COMMAND}" "-E" "env" "VSLANG=1033")
+        set(aifriends_includes_probe "${CMAKE_BINARY_DIR}/CMakeFiles/AIFriendsShowIncludes")
+        file(MAKE_DIRECTORY "${aifriends_includes_probe}")
+        file(WRITE "${aifriends_includes_probe}/probe.h" "// Header dependency probe.\n")
+        file(WRITE "${aifriends_includes_probe}/probe.cpp" "#include \"probe.h\"\n")
+        execute_process(
+            COMMAND "${CMAKE_COMMAND}" -E env VSLANG=1033
+                "${CMAKE_CXX_COMPILER}" /nologo /showIncludes /c probe.cpp /Foprobe.obj
+            WORKING_DIRECTORY "${aifriends_includes_probe}"
+            OUTPUT_VARIABLE aifriends_includes_output
+            ERROR_VARIABLE aifriends_includes_error
+            RESULT_VARIABLE aifriends_includes_result
+            ENCODING NONE
+        )
+        if(NOT aifriends_includes_result EQUAL 0
+            OR NOT aifriends_includes_output MATCHES "(^|\n)([^\r\n]+:[ \t]+)[A-Za-z]:[\\\\/]")
+            message(FATAL_ERROR "Cannot detect the raw MSVC header dependency prefix: ${aifriends_includes_error}")
+        endif()
+        set(CMAKE_CXX_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_2}")
+        set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_CXX_CL_SHOWINCLUDES_PREFIX}")
+    endif()
 endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/$<CONFIG>")
@@ -62,6 +88,39 @@ add_subdirectory(apps/control-center)
 add_subdirectory(apps/native-installer)
 add_subdirectory(apps/native-uninstaller)
 add_subdirectory(apps/native-packager)
+
+set(AIFRIENDS_TTS_PAYLOAD_ROOT "" CACHE PATH
+    "Prepared application-private Python, parity algorithms, voice and licenses; model is external")
+if(AIFRIENDS_TTS_PAYLOAD_ROOT)
+    get_filename_component(
+        AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE
+        "${AIFRIENDS_TTS_PAYLOAD_ROOT}"
+        ABSOLUTE
+    )
+    if(NOT IS_DIRECTORY "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}")
+        message(FATAL_ERROR
+            "AIFRIENDS_TTS_PAYLOAD_ROOT is not a prepared directory: "
+            "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}")
+    endif()
+    if(EXISTS "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}/runtime/tts/models")
+        message(FATAL_ERROR "Old bundled-model staging detected. Re-run prepare-tts-payload.ps1 for external models.")
+    endif()
+    install(DIRECTORY "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}/runtime/python/"
+        DESTINATION "runtime/python"
+    )
+    install(DIRECTORY "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}/runtime/tts/benchmark/"
+        DESTINATION "runtime/tts/benchmark"
+    )
+    install(DIRECTORY "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}/runtime/tts/voices/"
+        DESTINATION "runtime/tts/voices"
+    )
+    install(DIRECTORY "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}/licenses/"
+        DESTINATION "licenses"
+    )
+    install(FILES "${AIFRIENDS_TTS_PAYLOAD_ROOT_ABSOLUTE}/payload-manifest.json"
+        DESTINATION "."
+    )
+endif()
 
 aifriends_configure_product_executable(
     AIFriendsCharacterHost

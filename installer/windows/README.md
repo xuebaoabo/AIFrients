@@ -9,7 +9,18 @@ Build prerequisites are Windows x64, the existing MSVC C++/Windows SDK toolchain
 CMake, and the .NET 10 SDK with Windows Desktop support on PATH. End users do
 not need to install .NET: the Control Center is published self-contained.
 
-Run the supported packaging entry point from the repository root:
+Prepare the complete bundled TTS runtime first. The preparation command requires
+explicit Python, site-packages, benchmark, voice, and approved license/
+provenance paths and writes only to `build\external-alpha\tts-payload`:
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-tts-payload.ps1 <required named arguments>
+
+There is no `-ModelDirectory` packaging argument. Users download the complete
+official `Qwen/Qwen3-TTS-12Hz-1.7B-Base` model separately and select its folder in
+First Run or the voice page. See [External Alpha instructions](../../docs/EXTERNAL_ALPHA_READINESS.md)
+for exact preparation commands, download guidance and acceptance checks.
+
+Then run the supported packaging entry point from the repository root:
 
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-installer.ps1
 
@@ -39,6 +50,9 @@ intermediate compiler output. The required installed payload includes:
 - assets
 - workers\tts
 - control-center\AIFriendsControlCenter.exe and its complete published subtree
+- runtime\python with the application-private Python 3.12 runtime and frozen packages
+- runtime\tts with three parity algorithms and Xiaomian reference audio/text
+- licenses and payload-manifest.json
 
 The `control-center` directory includes the .NET runtime, Windows Desktop/WPF,
 WPF UI 4.3.0 assemblies, native dependencies, satellite resources, and application manifests.
@@ -46,6 +60,14 @@ Publishing uses `win-x64`, self-contained, without trimming, AOT, or single-file
 bundling. CMake install copies the entire directory, without extension filters.
 The script checks required application/runtime files and rejects framework-dependent
 runtime configuration before handing the staging tree to the existing packager.
+It also validates every prepared TTS file against the generated length/SHA-256
+manifest before configure and again in CMake install staging. Missing runtime/voice
+payload or licenses, an old bundled-model staging, or more than 65,536 files is fatal.
+Manifest v2 explicitly records `external-user-owned` model distribution. Model weights,
+model configurations and tokenizer resources are not packaged. Preparation rebuilds
+only its fixed owned staging; CMake uses explicit runtime/algorithm/voice/license
+directories. Both scripts report actual file counts and bytes. Externalizing models
+does not promise a sub-2-GB Setup; frozen ROCm dependencies remain large.
 
 AIFriendsNextSetupStub.exe and AIFriendsNextPackager.exe are build-time tools;
 they are not installed into the product directory.
@@ -90,6 +112,7 @@ beside the WPF executable. CMake's selected binary directory replaces `build`
 when a different build tree is configured. The installer script uses the standard
 `build` tree and stages its full Release payload under
 `build\dist\Release\AIFriendsNext` before producing the one Setup executable.
+Ordinary Debug builds do not require the large prepared TTS payload.
 
 Building or installing the binaries does not launch Control Center. CharacterHost
 opens the requested management page on demand from the relative `control-center`

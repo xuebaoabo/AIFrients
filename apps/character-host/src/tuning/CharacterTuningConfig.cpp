@@ -1,4 +1,5 @@
 #include "tuning/CharacterTuningConfig.h"
+#include "character/CharacterAppearanceCatalog.h"
 
 #include <cmath>
 
@@ -23,6 +24,10 @@ CharacterTuningConfig CharacterTuningConfig::Defaults() noexcept
 
 void CharacterTuningConfig::Validate() noexcept
 {
+    if (!IsKnownCharacterAppearance(appearanceId))
+    {
+        appearanceId = L"chibi_v1";
+    }
     placement.x = ValidatedValue(
         placement.x,
         CharacterPlacementTuning::MinimumX,

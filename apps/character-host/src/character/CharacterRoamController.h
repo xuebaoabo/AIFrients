@@ -1,8 +1,11 @@
 #pragma once
 
+#include "character/CharacterWalkDirection.h"
+
 #include <chrono>
 #include <optional>
 #include <random>
+#include <span>
 
 struct CharacterRootPosition final
 {
@@ -34,6 +37,7 @@ struct CharacterAutoRoamPlan final
 {
     CharacterRootPosition targetPosition;
     double pixelsPerSecond = 0.0;
+    CharacterWalkDirection direction = CharacterWalkDirection::Right;
 };
 
 class CharacterRoamController final
@@ -63,6 +67,15 @@ public:
     void CancelAutoRoamSchedule() noexcept;
     [[nodiscard]] bool HasScheduledAutoRoam() const noexcept;
     [[nodiscard]] bool IsAutoRoamDue(Clock::time_point now) const noexcept;
+    [[nodiscard]] std::optional<CharacterAutoRoamPlan>
+        TryCreateAutoRoamPlan(
+            CharacterRootPosition currentPosition,
+            CharacterRootSize windowSize,
+            CharacterRootWorkArea workArea,
+            unsigned int windowDpi,
+            double speedMinDipPerSecond,
+            double speedMaxDipPerSecond,
+            std::span<const CharacterWalkDirection> availableDirections) noexcept;
     [[nodiscard]] std::optional<CharacterAutoRoamPlan>
         TryCreateHorizontalAutoRoamPlan(
             CharacterRootPosition currentPosition,

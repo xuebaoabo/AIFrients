@@ -1,5 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Diagnostics;
+using System.ComponentModel;
+using Microsoft.Win32;
 
 namespace AIFriendsControlCenter;
 
@@ -30,10 +33,37 @@ public partial class TuningPage : UserControl
     private async void OnDefaultsClick(object sender, RoutedEventArgs e)
     {
         if (Window.GetWindow(this) is MainWindow shell && _viewModel.Settings is SettingsSession settings
-            && await shell.ConfirmAsync("恢复默认参数？", "将恢复对话、声音与角色的默认参数并立即预览，保存后保留。桌面启动设置与密钥不变。可以用「撤销更改」恢复最近保存值。", "恢复默认"))
+            && await shell.ConfirmAsync("恢复默认参数？", "将恢复对话、声音与角色默认参数，清除模型路径草稿（不删除模型文件），保存后保留。桌面启动设置与密钥不变。可以用「撤销更改」恢复最近保存值；模型需重新选择并加载。", "恢复默认"))
             await settings.RestoreDefaultsAsync();
     }
     private async void OnRefreshModelsClick(object sender, RoutedEventArgs e) => await _viewModel.RefreshModelsAsync();
+    private async void OnSelectModelFolderClick(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.CanEdit) return;
+        var dialog = new OpenFolderDialog
+        {
+            Title = "选择完整模型文件夹（直接包含 config.json）",
+            Multiselect = false
+        };
+        if (dialog.ShowDialog() == true)
+            await _viewModel.SelectModelFolderAsync(dialog.FolderName);
+    }
+
+    private void OnOpenModelPageClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
+        {
+            MessageBox.Show("无法打开浏览器。官方地址：https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+                "模型下载", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
     private void OnSliderValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (sender is Slider { DataContext: TuningFieldViewModel editor } slider
@@ -46,13 +76,18 @@ public partial class TuningPage : UserControl
     }
     private async void OnPreviewExpressionClick(object sender, RoutedEventArgs e)
     {
-        TuningActionMetadata? action = _viewModel.Actions.FirstOrDefault(action => action.Id == _viewModel.SelectedExpression);
-        if (action is not null) await _viewModel.InvokeActionAsync(action);
+        TuningActionMetadata? action = _viewModel.CharacterExpressionActions.FirstOrDefault(action => action.Id == _viewModel.SelectedExpression);
+        if (action is { IsEnabled: true }) await _viewModel.InvokeActionAsync(action);
     }
     private async void OnResumeExpressionClick(object sender, RoutedEventArgs e)
     {
         TuningActionMetadata? action = _viewModel.Actions.FirstOrDefault(action => action.Id == "resume");
         if (action is not null) await _viewModel.InvokeActionAsync(action);
+    }
+    private async void OnPreviewCharacterExtraClick(object sender, RoutedEventArgs e)
+    {
+        TuningActionMetadata? action = _viewModel.CharacterExtraActions.FirstOrDefault(action => action.Id == _viewModel.SelectedCharacterExtra);
+        if (action is { IsEnabled: true }) await _viewModel.InvokeActionAsync(action);
     }
 
     private async void OnLoadMoreOptionsClick(object sender, RoutedEventArgs e)

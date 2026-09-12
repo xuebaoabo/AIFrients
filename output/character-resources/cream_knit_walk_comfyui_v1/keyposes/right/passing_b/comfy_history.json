@@ -1,0 +1,261 @@
+{
+  "prompt": [
+    8,
+    "4a4628d1-2688-4431-9969-8ecf09350334",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "cream_walk_right_contact_rgb.png"
+        }
+      },
+      "2": {
+        "class_type": "FluxKontextImageScale",
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ]
+        }
+      },
+      "3": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "4": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "type": "qwen_image",
+          "device": "default"
+        }
+      },
+      "5": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "qwen_image_vae.safetensors"
+        }
+      },
+      "6": {
+        "class_type": "ModelSamplingAuraFlow",
+        "inputs": {
+          "model": [
+            "3",
+            0
+          ],
+          "shift": 3.1
+        }
+      },
+      "7": {
+        "class_type": "CFGNorm",
+        "inputs": {
+          "model": [
+            "6",
+            0
+          ],
+          "strength": 1.0,
+          "pre_cfg": false
+        }
+      },
+      "8": {
+        "class_type": "LoraLoaderModelOnly",
+        "inputs": {
+          "model": [
+            "7",
+            0
+          ],
+          "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+          "strength_model": 1.0
+        }
+      },
+      "9": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": "Edit only the arm and leg pose of this same adult anime woman for a walking animation. Keep the head, face, torso, waist, dress design, body proportions, illustration style, strict right-facing side profile, canvas framing and scale exactly unchanged. Preserve the same long brown hair, cream long-sleeve knitted dress, white ankle socks and cream bow shoes. The entire body and both shoes must remain visible with white margins. Solid white background, no shadow, no text. Do not turn the character or camera. Show the opposite mid-step PASSING pose of a normal walk. The FAR leg is the straight supporting leg directly below the hip, with its shoe flat on the floor pointing right. The NEAR leg is bent at the knee IN FRONT OF the supporting leg: its knee has swung forward toward the right, its lower leg folds backward, and its shoe is clearly lifted above the floor passing the standing ankle. The bent near leg must visibly overlap the straight far leg. Both arms pass close to the sides of the body at the middle of their swing, relaxed and separated; elbows bend only slightly. Torso upright above the supporting leg. This is normal walking, not standing with both feet down and not running."
+        }
+      },
+      "10": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": ""
+        }
+      },
+      "11": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "9",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "12": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "10",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "13": {
+        "class_type": "VAEEncode",
+        "inputs": {
+          "pixels": [
+            "2",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ]
+        }
+      },
+      "14": {
+        "class_type": "KSampler",
+        "inputs": {
+          "model": [
+            "8",
+            0
+          ],
+          "seed": 2026091232,
+          "steps": 4,
+          "cfg": 1.0,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "positive": [
+            "11",
+            0
+          ],
+          "negative": [
+            "12",
+            0
+          ],
+          "latent_image": [
+            "13",
+            0
+          ],
+          "denoise": 1.0
+        }
+      },
+      "15": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "14",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ]
+        }
+      },
+      "16": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "15",
+            0
+          ],
+          "filename_prefix": "walk_keyposes/right_v1/passing_b"
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-walk-production",
+      "create_time": 1789176717582
+    },
+    [
+      "16"
+    ]
+  ],
+  "outputs": {
+    "16": {
+      "images": [
+        {
+          "filename": "passing_b_00001_.png",
+          "subfolder": "walk_keyposes\\right_v1",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "4a4628d1-2688-4431-9969-8ecf09350334",
+          "timestamp": 1789176880312
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12",
+            "13"
+          ],
+          "prompt_id": "4a4628d1-2688-4431-9969-8ecf09350334",
+          "timestamp": 1789176880323
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "4a4628d1-2688-4431-9969-8ecf09350334",
+          "timestamp": 1789176930278
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "16": {
+      "node_id": "16",
+      "display_node": "16",
+      "parent_node": null,
+      "real_node_id": "16"
+    }
+  }
+}

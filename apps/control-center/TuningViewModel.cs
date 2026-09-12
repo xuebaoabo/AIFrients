@@ -33,6 +33,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
     private bool _isActive;
     private bool _defaultsAreUnsaved;
     private int _remainingStatusPolls;
+    private bool _isVoicePreviewRunning;
 
     public TuningViewModel(ControlCenterClient client, string page)
     {
@@ -60,22 +61,26 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
     public ObservableCollection<TuningSectionViewModel> PrimarySections { get; } = [];
     public ObservableCollection<TuningSectionViewModel> AdvancedSections { get; } = [];
     public ObservableCollection<TuningActionMetadata> Actions { get; } = [];
+    public ObservableCollection<TuningActionMetadata> CharacterExpressionActions { get; } = [];
+    public ObservableCollection<TuningActionMetadata> CharacterExtraActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> MoreActions { get; } = [];
     public bool HasMoreActions => MoreActions.Count != 0;
     public string SelectedExpression { get; set; } = "smile";
+    public string SelectedCharacterExtra { get; set; } = "pose.welcome";
     public bool IsAi => _page == "ai";
     public bool IsVoice => _page == "voice";
     public bool IsCharacter => _page == "character";
     public bool IsVoiceEnabled => _fieldDictionary.TryGetValue("voice.enabled", out TuningFieldViewModel? editor) && editor.BooleanValue;
     public bool HasCredential => _fieldDictionary.TryGetValue("dialogue.deepSeek.apiKey", out TuningFieldViewModel? editor) && editor.HasStoredValue;
     public bool HasAdvancedSections => AdvancedSections.Count != 0;
-    public string AdvancedTitle => IsCharacter ? "高级动作设置" : "高级语音设置";
+    public string AdvancedTitle => IsCharacter ? "可选姿势与高级设置" : "高级语音设置";
     public bool HasNativeStatus => !string.IsNullOrWhiteSpace(NativeStatus);
     public bool NeedsAttention => HasGroups && !IsLoadingModels && (IsVoice
         ? IsVoiceEnabled && !NativeStatus.Contains("语音服务已就绪", StringComparison.Ordinal)
         : IsAi && HasNativeStatus && NativeStatus != "配置由小棉管理");
     public TuningActionMetadata? ApplyModelAction => Actions.FirstOrDefault(action => action.Id == "applyModel");
     public TuningActionMetadata? PreviewVoiceAction => Actions.FirstOrDefault(action => action.Id == "previewVoice");
+    public TuningActionMetadata? StopPreviewAction => Actions.FirstOrDefault(action => action.Id == "stopPreview");
     public bool HasInvalidValues => _fieldDictionary.Values.Any(editor => editor.HasValidationError);
     public string ServiceModel => GetFieldText(IsVoice ? "voice.voiceProfile" : "dialogue.effectiveModel");
     public string ProviderName => GetFieldText("dialogue.provider") == "deepseek" ? "DeepSeek" : "Ollama · 本地模型";
@@ -143,6 +148,15 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
     public Task RestoreDefaultsAsync() => RunOperationAsync("tuning.defaults");
     public Task RefreshModelsAsync() => RunOperationAsync("tuning.models");
     public Task InvokeActionAsync(TuningActionMetadata action) => RunOperationAsync("tuning.action", action.Id);
+    /// <summary>Submits only the chosen path; native code owns checks, loading and persistence.</summary>
+    public async Task SelectModelFolderAsync(string modelDirectory)
+    {
+        if (!CanEdit || !_fieldDictionary.TryGetValue("voice.modelDir", out TuningFieldViewModel? field)) return;
+        if (!field.Options.Any(option => option.Value == modelDirectory))
+            field.Options.Add(new TuningOptionMetadata(modelDirectory, modelDirectory));
+        field.TextValue = modelDirectory;
+        await RunOperationAsync("tuning.action", "selectModelFolder");
+    }
     public Task LoadMoreOptionsAsync(TuningFieldViewModel field) => field.HasMoreOptions
         ? RunOperationAsync("tuning.get", optionField: field.Key, optionOffset: field.NextOptionsOffset)
         : Task.CompletedTask;
@@ -222,7 +236,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
                 return;
             }
             var changedValues = new Dictionary<string, object>(StringComparer.Ordinal);
-            if (method is "tuning.save" or "tuning.action" or "tuning.models")
+            if ((method is "tuning.save" or "tuning.action" or "tuning.models") && action != "stopPreview")
             {
                 foreach (TuningFieldViewModel field in _fieldDictionary.Values)
                 {
@@ -289,7 +303,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
                 "tuning.action" => "操作已提交。",
                 _ => "已读取当前设置。"
             };
-            if (method is "tuning.action" or "tuning.models" || IsLoadingModels)
+            if (method is "tuning.action" or "tuning.models" || IsLoadingModels || _isVoicePreviewRunning)
             {
                 _remainingStatusPolls = MaximumStatusPolls;
                 _statusTimer.Start();
@@ -496,7 +510,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
 
     private async void OnStatusTimerTick(object? sender, EventArgs e)
     {
-        if (!_isActive || _remainingStatusPolls <= 0)
+        if (!_isActive || (_remainingStatusPolls <= 0 && !IsLoadingModels && !_isVoicePreviewRunning))
         {
             _statusTimer.Stop();
             return;
@@ -506,7 +520,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
             return;
         }
 
-        _remainingStatusPolls--;
+        if (_remainingStatusPolls > 0) _remainingStatusPolls--;
         _statusTask = RefreshStatusAsync(_pageToken);
         await _statusTask;
     }
@@ -580,6 +594,16 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
                 section.Details.Add(new TuningSectionViewModel("模型与风格详情", "当前运行模型及风格指令", fields.Where(field => detailKeys.Contains(field.Key))));
                 PrimarySections.Add(section);
             }
+            else if (IsCharacter && group.Id == "appearance")
+            {
+                string[] extraKeys = ["character.posesEnabled", "character.ambientMotionEnabled"];
+                PrimarySections.Add(new TuningSectionViewModel(group.Title, group.Description,
+                    fields.Where(field => !extraKeys.Contains(field.Key))) { HasCharacterActions = true });
+                AdvancedSections.Add(new TuningSectionViewModel("互动反馈与素材预览", "选择是否显示互动反馈，也可单独预览现有姿势和特效。",
+                    fields.Where(field => field.Key == "character.posesEnabled")) { HasCharacterExtraActions = true });
+                AdvancedSections.Add(new TuningSectionViewModel("轻量动态", "调整呼吸起伏与轻微摇摆。",
+                    fields.Where(field => field.Key == "character.ambientMotionEnabled")));
+            }
             else if (IsCharacter && group.Id == "placement")
             {
                 string[] positionKeys = ["character.placement.x", "character.placement.y"];
@@ -590,8 +614,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
             }
             else if (IsCharacter && group.Id == "life")
             {
-                PrimarySections.Add(new TuningSectionViewModel("动作与表情", "呼吸与细微动作，让陪伴更自然。", fields.Where(field => field.Key == "life.enabled")) { HasCharacterActions = true });
-                AdvancedSections.Add(new TuningSectionViewModel("呼吸与待机细节", "调整节奏与动作强度", fields.Where(field => field.Key != "life.enabled")));
+                AdvancedSections.Add(new TuningSectionViewModel("呼吸与待机细节", "调整节奏与动作强度", fields));
             }
             else if ((IsVoice && group.Id is "sampling" or "streaming" or "segmentation")
                 || (IsCharacter && group.Id is "roam" or "idle" or "thinking" or "reacting"))
@@ -696,19 +719,31 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         // Option availability and action enabled state may depend on the acknowledged values.
         // Their collections already suppress unchanged entries; keep those dependencies current.
         CollectionUpdates.Apply(Actions, snapshot.Actions);
+        CollectionUpdates.Apply(CharacterExpressionActions, snapshot.Actions.Where(action => IsCharacter
+            && action.Id is ("idle" or "smile" or "happy" or "shy" or "thinking" or "surprised"
+                or "sad" or "sleepy" or "wink" or "starry" or "curious")).ToArray());
+        CollectionUpdates.Apply(CharacterExtraActions, snapshot.Actions.Where(action => IsCharacter
+            && (action.Id.StartsWith("pose.", StringComparison.Ordinal)
+                || action.Id.StartsWith("effect.", StringComparison.Ordinal))).ToArray());
+        if (!CharacterExpressionActions.Any(action => action.Id == SelectedExpression))
+            SelectedExpression = CharacterExpressionActions.FirstOrDefault(action => action.Id == "smile")?.Id
+                ?? CharacterExpressionActions.FirstOrDefault()?.Id ?? string.Empty;
+        if (!CharacterExtraActions.Any(action => action.Id == SelectedCharacterExtra))
+            SelectedCharacterExtra = CharacterExtraActions.FirstOrDefault()?.Id ?? string.Empty;
         CollectionUpdates.Apply(MoreActions, snapshot.Actions.Where(action => action.Id is "clearDeepSeekKey" or "restoreBaseline"
-            || (IsVoice && action.Id is not ("applyModel" or "previewVoice"))).ToArray());
+            || (IsVoice && action.Id is not ("applyModel" or "previewVoice" or "stopPreview"))).ToArray());
         if (updateForm)
         {
             Description = _page switch
             {
                 "ai" => "选择对话服务，让陪伴在合适的时候发生。",
                 "voice" => "让小棉的声音，听起来更合你心意。",
-                _ => "调整位置与动作，让陪伴自然融入桌面。"
+                _ => "选择外观与表情，让小棉在聊天和互动中表达心情。"
             };
         }
         NativeStatus = snapshot.Status;
         IsLoadingModels = snapshot.IsLoadingModels;
+        _isVoicePreviewRunning = snapshot.IsVoicePreviewRunning;
         IsSaveProtected = !snapshot.CanSave;
         return snapshot;
     }
@@ -757,10 +792,13 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         NotifyStateValue(NeedsAttention, nameof(NeedsAttention));
         NotifyStateValue(ApplyModelAction, nameof(ApplyModelAction));
         NotifyStateValue(PreviewVoiceAction, nameof(PreviewVoiceAction));
+        NotifyStateValue(StopPreviewAction, nameof(StopPreviewAction));
         NotifyStateValue(HasInvalidValues, nameof(HasInvalidValues));
         NotifyStateValue(ServiceModel, nameof(ServiceModel));
         NotifyStateValue(ProviderName, nameof(ProviderName));
         NotifyStateValue(HasMoreActions, nameof(HasMoreActions));
+        NotifyStateValue(SelectedExpression, nameof(SelectedExpression));
+        NotifyStateValue(SelectedCharacterExtra, nameof(SelectedCharacterExtra));
         NotifyStateValue(IsVoiceEnabled, nameof(IsVoiceEnabled));
         NotifyStateValue(HasCredential, nameof(HasCredential));
     }
@@ -803,6 +841,7 @@ internal sealed class TuningSectionViewModel(string title, string description, I
     public List<TuningSectionViewModel> Details { get; } = [];
     public bool HasVoiceActions { get; init; }
     public bool HasCharacterActions { get; init; }
+    public bool HasCharacterExtraActions { get; init; }
     public bool HasProactivePreset { get; init; }
     public TuningFieldViewModel? HeaderToggle { get; init; }
     public bool HasHeaderToggle => HeaderToggle is not null;

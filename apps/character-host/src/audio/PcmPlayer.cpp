@@ -1,6 +1,7 @@
 #include "audio/PcmPlayer.h"
 
 #include "audio/PcmAudioProcessor.h"
+#include "audio/PcmSpeechEnvelope.h"
 
 #include <Windows.h>
 #include <mmsystem.h>
@@ -28,6 +29,7 @@ constexpr WORD BitsPerSample = 16;
 constexpr WORD BlockAlign = Channels * BitsPerSample / 8U;
 constexpr DWORD AverageBytesPerSecond = SampleRate * BlockAlign;
 constexpr float PlaybackSettingEpsilon = 0.0001f;
+constexpr DWORD EnvelopeUpdateMs = 20;
 
 void ApplyVolume(std::vector<std::uint8_t>& pcmBytes, float volume) noexcept
 {
@@ -43,6 +45,20 @@ void ApplyVolume(std::vector<std::uint8_t>& pcmBytes, float volume) noexcept
         const std::int16_t adjusted = static_cast<std::int16_t>(std::lround(scaled));
         std::memcpy(pcmBytes.data() + offset, &adjusted, sizeof(adjusted));
     }
+}
+
+bool HasNonZeroSample(const std::vector<std::uint8_t>& pcmBytes) noexcept
+{
+    for (std::size_t offset = 0; offset < pcmBytes.size(); offset += 2U)
+    {
+        std::int16_t sample = 0;
+        std::memcpy(&sample, pcmBytes.data() + offset, sizeof(sample));
+        if (sample != 0)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void LogFallback(std::wstring_view message) noexcept
@@ -93,6 +109,7 @@ struct SubmittedBuffer final
     }
 
     std::uint64_t requestId = 0;
+    std::uint64_t firstSample = 0;
     std::vector<std::uint8_t> bytes;
     WAVEHDR header{};
 };
@@ -104,6 +121,12 @@ struct PcmPlayer::State final
     {
         std::uint64_t requestId = 0;
         std::vector<std::uint8_t> bytes;
+    };
+
+    struct Failure final
+    {
+        std::uint64_t requestId = 0;
+        std::wstring diagnostic;
     };
 
     State() noexcept
@@ -163,7 +186,9 @@ struct PcmPlayer::State final
 
     std::mutex mutex;
     std::deque<PendingChunk> pending;
+    std::deque<std::uint64_t> playbackStarts;
     std::deque<std::uint64_t> completions;
+    std::deque<Failure> failures;
     DiagnosticCallback diagnosticCallback;
     HANDLE changedEvent = nullptr;
     HANDLE playbackEvent = nullptr;
@@ -179,6 +204,8 @@ struct PcmPlayer::State final
     bool inputComplete = false;
     bool resetRequested = false;
     bool stopping = false;
+    float playbackLevel = 0.0f;
+    bool hasPlayingSample = false;
 
     void NotifyCompletion(std::uint64_t requestId) noexcept
     {
@@ -193,6 +220,28 @@ struct PcmPlayer::State final
                     << GetLastError();
             Log(message.str(), requestId);
         }
+    }
+
+    void NotifyPlaybackStarted(std::uint64_t requestId) noexcept
+    {
+        {
+            const std::scoped_lock lock(mutex);
+            playbackStarts.push_back(requestId);
+        }
+        static_cast<void>(PostThreadMessageW(
+            uiThreadId, CompletionMessage, 0, 0));
+    }
+
+    void NotifyFailure(
+        std::uint64_t requestId,
+        std::wstring diagnostic) noexcept
+    {
+        {
+            const std::scoped_lock lock(mutex);
+            failures.push_back(Failure{requestId, std::move(diagnostic)});
+        }
+        static_cast<void>(PostThreadMessageW(
+            uiThreadId, CompletionMessage, 0, 0));
     }
 };
 
@@ -209,6 +258,17 @@ PcmPlayer::~PcmPlayer()
 void PcmPlayer::SetCompletionCallback(CompletionCallback callback) noexcept
 {
     completionCallback_ = std::move(callback);
+}
+
+void PcmPlayer::SetPlaybackStartedCallback(
+    PlaybackStartedCallback callback) noexcept
+{
+    playbackStartedCallback_ = std::move(callback);
+}
+
+void PcmPlayer::SetFailureCallback(FailureCallback callback) noexcept
+{
+    failureCallback_ = std::move(callback);
 }
 
 void PcmPlayer::SetDiagnosticCallback(DiagnosticCallback callback) noexcept
@@ -272,6 +332,8 @@ void PcmPlayer::BeginStream(
         state_->totalPcmBytesReceived = 0;
         state_->inputComplete = false;
         state_->resetRequested = true;
+        state_->playbackLevel = 0.0f;
+        state_->hasPlayingSample = false;
     }
     state_->Log(L"BeginStream", requestId);
     state_->SignalChange();
@@ -363,6 +425,8 @@ void PcmPlayer::Stop() noexcept
         state_->totalPcmBytesReceived = 0;
         state_->inputComplete = false;
         state_->resetRequested = true;
+        state_->playbackLevel = 0.0f;
+        state_->hasPlayingSample = false;
     }
     state_->SignalChange();
 }
@@ -376,6 +440,8 @@ void PcmPlayer::Shutdown() noexcept
     {
         const std::scoped_lock lock(state_->mutex);
         state_->stopping = true;
+        state_->playbackLevel = 0.0f;
+        state_->hasPlayingSample = false;
         state_->pending.clear();
         state_->pendingBytes = 0;
         state_->resetRequested = true;
@@ -403,26 +469,79 @@ PcmPlayer::Capabilities PcmPlayer::GetCapabilities() const noexcept
     return capabilities_;
 }
 
+bool PcmPlayer::IsStarted() const noexcept
+{
+    return started_;
+}
+
+float PcmPlayer::GetPlaybackLevel(std::uint64_t requestId) const noexcept
+{
+    const std::scoped_lock lock(state_->mutex);
+    return requestId != 0 && requestId == state_->desiredRequestId
+        && !state_->resetRequested && !state_->stopping
+        ? state_->playbackLevel
+        : 0.0f;
+}
+
+bool PcmPlayer::IsPlaying(std::uint64_t requestId) const noexcept
+{
+    const std::scoped_lock lock(state_->mutex);
+    return requestId != 0 && requestId == state_->desiredRequestId
+        && !state_->resetRequested && !state_->stopping
+        && state_->hasPlayingSample;
+}
+
 void PcmPlayer::DrainCompletions() noexcept
 {
+    std::deque<std::uint64_t> playbackStarts;
     std::deque<std::uint64_t> completions;
+    std::deque<State::Failure> failures;
     {
         const std::scoped_lock lock(state_->mutex);
+        playbackStarts.swap(state_->playbackStarts);
         completions.swap(state_->completions);
+        failures.swap(state_->failures);
     }
-    if (!completionCallback_)
+    if (playbackStartedCallback_)
     {
-        return;
-    }
-    for (const std::uint64_t requestId : completions)
-    {
-        try
+        for (const std::uint64_t requestId : playbackStarts)
         {
-            completionCallback_(requestId);
+            try
+            {
+                playbackStartedCallback_(requestId);
+            }
+            catch (...)
+            {
+                state_->Log(L"Playback started callback failed", requestId);
+            }
         }
-        catch (...)
+    }
+    if (completionCallback_)
+    {
+        for (const std::uint64_t requestId : completions)
         {
-            state_->Log(L"Playback completion callback failed", requestId);
+            try
+            {
+                completionCallback_(requestId);
+            }
+            catch (...)
+            {
+                state_->Log(L"Playback completion callback failed", requestId);
+            }
+        }
+    }
+    if (failureCallback_)
+    {
+        for (const State::Failure& failure : failures)
+        {
+            try
+            {
+                failureCallback_(failure.requestId, failure.diagnostic);
+            }
+            catch (...)
+            {
+                state_->Log(L"Playback failure callback failed", failure.requestId);
+            }
         }
     }
 }
@@ -450,9 +569,13 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
     std::uint64_t prebufferQueuedPcmMs = 0;
     std::size_t prebufferChunksBuffered = 0;
     bool playbackStarted = false;
+    bool nonSilentPlaybackStarted = false;
     bool prebufferReady = false;
     bool underrunActive = false;
     PlaybackSettings currentSettings;
+    std::uint64_t submittedSamples = 0;
+    PcmSpeechEnvelope::PositionCounter positionCounter;
+    UINT positionType = 0;
 
     const auto openWaveOut = [&](std::uint64_t requestId)
     {
@@ -534,6 +657,9 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
 
     const auto resetPlayback = [&](std::uint64_t requestId)
     {
+        submittedSamples = 0;
+        positionCounter = {};
+        positionType = 0;
         if (waveOut == nullptr)
         {
             playbackStarted = false;
@@ -619,12 +745,18 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             static_cast<DWORD>(std::size(waitHandles)),
             waitHandles,
             FALSE,
-            INFINITE);
+            activeBuffers.empty() ? INFINITE : EnvelopeUpdateMs);
         if (waitResult == WAIT_FAILED)
         {
             std::wostringstream message;
             message << L"PcmPlayer event wait failed; GetLastError=" << GetLastError();
             state->Log(message.str(), currentRequestId);
+            if (currentRequestId != 0)
+            {
+                state->NotifyFailure(
+                    currentRequestId,
+                    L"音频播放线程异常退出，请重新启动 AI Friends 后重试。");
+            }
             break;
         }
 
@@ -652,6 +784,7 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             prebufferChunksBuffered = 0;
             prebufferReady = false;
             underrunActive = false;
+            nonSilentPlaybackStarted = false;
             state->resetRequested = false;
             lock.unlock();
             resetPlayback(resetRequestId);
@@ -713,6 +846,7 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             {
                 ApplyVolume(chunk.bytes, currentSettings.volume);
             }
+            const bool hasNonZeroSample = HasNonZeroSample(chunk.bytes);
 
             auto buffer = std::make_unique<SubmittedBuffer>(
                 chunk.requestId,
@@ -757,6 +891,8 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             }
 
             const std::uint64_t submittedRequestId = buffer->requestId;
+            buffer->firstSample = submittedSamples;
+            submittedSamples += buffer->bytes.size() / BlockAlign;
             activeBuffers.push_back(std::move(buffer));
             underrunActive = false;
             if (!playbackStarted)
@@ -774,7 +910,62 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
                 state->Log(message.str(), submittedRequestId);
                 state->Log(L"Playback started", submittedRequestId);
             }
+            if (hasNonZeroSample && !nonSilentPlaybackStarted)
+            {
+                nonSilentPlaybackStarted = true;
+                state->NotifyPlaybackStarted(submittedRequestId);
+            }
             lock.lock();
+        }
+
+        state->playbackLevel = 0.0f;
+        state->hasPlayingSample = false;
+        if (waveOut != nullptr && !activeBuffers.empty()
+            && currentRequestId == state->desiredRequestId
+            && !state->resetRequested && !state->stopping)
+        {
+            MMTIME position{};
+            position.wType = TIME_SAMPLES;
+            if (waveOutGetPosition(waveOut, &position, sizeof(position))
+                    == MMSYSERR_NOERROR
+                && (positionType == 0 || positionType == position.wType))
+            {
+                std::uint64_t samplePosition = 0;
+                bool positionAvailable = true;
+                switch (position.wType)
+                {
+                case TIME_SAMPLES:
+                    samplePosition = positionCounter.Extend(position.u.sample);
+                    break;
+                case TIME_BYTES:
+                    samplePosition = positionCounter.Extend(position.u.cb) / BlockAlign;
+                    break;
+                case TIME_MS:
+                    samplePosition = positionCounter.Extend(position.u.ms) * SampleRate / 1000ULL;
+                    break;
+                default:
+                    positionAvailable = false;
+                    break;
+                }
+                if (positionAvailable)
+                {
+                    positionType = position.wType;
+                    for (const auto& buffer : activeBuffers)
+                    {
+                        if (buffer->requestId == currentRequestId
+                            && (buffer->header.dwFlags & WHDR_DONE) == 0
+                            && samplePosition >= buffer->firstSample
+                            && samplePosition - buffer->firstSample
+                                < buffer->bytes.size() / BlockAlign)
+                        {
+                            state->playbackLevel = PcmSpeechEnvelope::LevelAt(
+                                buffer->bytes, samplePosition - buffer->firstSample);
+                            state->hasPlayingSample = true;
+                            break;
+                        }
+                    }
+                }
+            }
         }
 
         if (currentRequestId != 0
@@ -810,10 +1001,13 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
             const std::uint64_t totalPcmMs =
                 state->totalPcmBytesReceived * 1000ULL / AverageBytesPerSecond;
             const std::uint64_t chunksReceived = state->pcmChunksReceived;
+            const bool playbackSucceeded = nonSilentPlaybackStarted;
             currentRequestId = 0;
             state->desiredRequestId = 0;
             state->desiredStreamStartedAtTick = 0;
             state->inputComplete = false;
+            state->playbackLevel = 0.0f;
+            state->hasPlayingSample = false;
             if (playbackStarted)
             {
                 state->Log(L"Playback stopped", completedRequestId);
@@ -827,8 +1021,23 @@ void PcmPlayer::AudioThreadMain(const std::shared_ptr<State>& state) noexcept
                     << L" total_pcm_ms=" << totalPcmMs;
             state->Log(message.str(), completedRequestId);
             closeWaveOut(completedRequestId);
-            state->NotifyCompletion(completedRequestId);
+            if (playbackSucceeded)
+            {
+                state->NotifyCompletion(completedRequestId);
+            }
+            else
+            {
+                state->NotifyFailure(
+                    completedRequestId,
+                    L"没有非静音音频成功提交到 Windows 播放设备，请检查输出设备和音量后重试。");
+            }
         }
+    }
+
+    {
+        const std::scoped_lock lock(state->mutex);
+        state->playbackLevel = 0.0f;
+        state->hasPlayingSample = false;
     }
 
     if (waveOut != nullptr)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import ctypes
 from ctypes import wintypes
 from dataclasses import replace
@@ -11,6 +12,12 @@ import sys
 import threading
 import time
 import traceback
+
+# Process-local only, before transformers/huggingface imports (including nested
+# tokenizer loaders). Missing files must fail rather than fetch a cached repo.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 from streaming_types import GenerationCancelled
 from semantic_segmentation import segment_text

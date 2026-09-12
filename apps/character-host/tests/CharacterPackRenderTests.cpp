@@ -1,0 +1,773 @@
+#include "character/CharacterAppearanceCatalog.h"
+#include "character/CharacterDefinition.h"
+#include "character/CharacterWalkDirection.h"
+#include "renderer/CharacterRenderer.h"
+#include "renderer/SceneRenderer.h"
+
+#include <Windows.h>
+#include <d2d1helper.h>
+#include <dwrite.h>
+
+#include <algorithm>
+#include <array>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace
+{
+using Microsoft::WRL::ComPtr;
+constexpr unsigned int WindowWidth = 480;
+constexpr unsigned int WindowHeight = 720;
+constexpr std::array Expressions{
+    CharacterExpression::Idle, CharacterExpression::Smile, CharacterExpression::Happy,
+    CharacterExpression::Shy, CharacterExpression::Thinking, CharacterExpression::Surprised,
+    CharacterExpression::Sad, CharacterExpression::Sleepy, CharacterExpression::Wink,
+    CharacterExpression::Starry, CharacterExpression::Curious
+};
+
+struct TestResults final
+{
+    unsigned int assertions = 0;
+    unsigned int failures = 0;
+    unsigned int appearances = 0;
+    unsigned int combinations = 0;
+    unsigned int animationFrames = 0;
+    unsigned int sceneAppearances = 0;
+    unsigned int sceneRenders = 0;
+    unsigned int renders = 0;
+
+    void Expect(bool condition, std::string_view description)
+    {
+        ++assertions;
+        if (!condition)
+        {
+            ++failures;
+            std::cerr << "FAILED: " << description << '\n';
+        }
+    }
+};
+
+void CheckResult(HRESULT result, const char* operation)
+{
+    if (FAILED(result))
+    {
+        std::ostringstream message;
+        message << operation << " failed: HRESULT 0x" << std::hex << static_cast<unsigned long>(result);
+        throw std::runtime_error(message.str());
+    }
+}
+
+class ComApartment final
+{
+public:
+    ComApartment() { CheckResult(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED), "CoInitializeEx"); }
+    ~ComApartment() { CoUninitialize(); }
+    ComApartment(const ComApartment&) = delete;
+    ComApartment& operator=(const ComApartment&) = delete;
+};
+
+class HiddenTestWindow final
+{
+public:
+    HiddenTestWindow()
+    {
+        instance_ = GetModuleHandleW(nullptr);
+        className_ = L"AIFriendsCharacterPackRenderTests-" + std::to_wstring(GetCurrentProcessId());
+        WNDCLASSEXW windowClass{};
+        windowClass.cbSize = sizeof(windowClass);
+        windowClass.hInstance = instance_;
+        windowClass.lpfnWndProc = DefWindowProcW;
+        windowClass.lpszClassName = className_.c_str();
+        if (!RegisterClassExW(&windowClass))
+        {
+            throw std::runtime_error("Could not register the hidden test window class.");
+        }
+        window_ = CreateWindowExW(
+            WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+            className_.c_str(), L"AIFriends isolated renderer test", WS_POPUP,
+            0, 0, WindowWidth, WindowHeight, nullptr, nullptr, instance_, nullptr);
+        if (!window_)
+        {
+            UnregisterClassW(className_.c_str(), instance_);
+            throw std::runtime_error("Could not create the hidden test window.");
+        }
+        // Deliberately never show or activate this window.
+    }
+
+    ~HiddenTestWindow()
+    {
+        if (window_) DestroyWindow(window_);
+        UnregisterClassW(className_.c_str(), instance_);
+    }
+
+    HiddenTestWindow(const HiddenTestWindow&) = delete;
+    HiddenTestWindow& operator=(const HiddenTestWindow&) = delete;
+    [[nodiscard]] HWND Get() const noexcept { return window_; }
+
+private:
+    HINSTANCE instance_ = nullptr;
+    HWND window_ = nullptr;
+    std::wstring className_;
+};
+
+std::filesystem::path ExecutableDirectory()
+{
+    std::vector<wchar_t> buffer(32768);
+    const DWORD length = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
+    if (length == 0 || length >= buffer.size())
+    {
+        throw std::runtime_error("Could not resolve the test executable directory.");
+    }
+    return std::filesystem::path(std::wstring(buffer.data(), length)).parent_path();
+}
+
+std::filesystem::path ResolveAssetRoot(int argc, wchar_t** argv, const std::filesystem::path& executableDirectory)
+{
+    auto root = std::filesystem::absolute(argc > 1 ? std::filesystem::path(argv[1]) : executableDirectory).lexically_normal();
+    if (root.filename() == L"assets" && std::filesystem::is_directory(root / L"characters"))
+    {
+        root = root.parent_path();
+    }
+    if (!std::filesystem::is_directory(root / L"assets" / L"characters"))
+    {
+        throw std::runtime_error("Pass the installation/repository root or its assets directory; assets/characters was not found.");
+    }
+    return root;
+}
+
+std::filesystem::path FixturePath(const std::filesystem::path& root, const std::filesystem::path& relative)
+{
+    if (relative.empty() || relative.is_absolute())
+    {
+        throw std::runtime_error("Test fixtures require a nonempty relative asset path.");
+    }
+    for (const auto& part : relative)
+    {
+        if (part == L"..") throw std::runtime_error("A fixture cannot leave its dedicated output directory.");
+    }
+    const auto path = (root / relative).lexically_normal();
+    std::filesystem::create_directories(path.parent_path());
+    return path;
+}
+
+void CopyFixture(const std::filesystem::path& source, const std::filesystem::path& destination)
+{
+    std::filesystem::copy_file(source, destination, std::filesystem::copy_options::overwrite_existing);
+}
+
+void WriteCorruptImage(const std::filesystem::path& destination)
+{
+    std::ofstream output(destination, std::ios::binary | std::ios::trunc);
+    output << "This is an intentionally invalid PNG test fixture.\n";
+    output.close();
+    if (!output) throw std::runtime_error("Could not write the invalid image fixture.");
+}
+
+void WriteOnePixelPng(const std::filesystem::path& destination)
+{
+    ComPtr<IWICImagingFactory> factory;
+    CheckResult(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
+        IID_PPV_ARGS(factory.GetAddressOf())), "Create fixture WIC factory");
+    ComPtr<IWICStream> stream;
+    CheckResult(factory->CreateStream(stream.GetAddressOf()), "Create fixture stream");
+    CheckResult(stream->InitializeFromFilename(destination.c_str(), GENERIC_WRITE), "Open fixture PNG");
+    ComPtr<IWICBitmapEncoder> encoder;
+    CheckResult(factory->CreateEncoder(GUID_ContainerFormatPng, nullptr, encoder.GetAddressOf()), "Create fixture PNG encoder");
+    CheckResult(encoder->Initialize(stream.Get(), WICBitmapEncoderNoCache), "Initialize fixture encoder");
+    ComPtr<IWICBitmapFrameEncode> frame;
+    CheckResult(encoder->CreateNewFrame(frame.GetAddressOf(), nullptr), "Create fixture frame");
+    CheckResult(frame->Initialize(nullptr), "Initialize fixture frame");
+    CheckResult(frame->SetSize(1, 1), "Set fixture dimensions");
+    WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGRA;
+    CheckResult(frame->SetPixelFormat(&format), "Set fixture pixel format");
+    if (!IsEqualGUID(format, GUID_WICPixelFormat32bppBGRA))
+    {
+        throw std::runtime_error("Fixture encoder did not accept BGRA pixels.");
+    }
+    std::array<BYTE, 4> pixel{0, 0, 255, 255};
+    CheckResult(frame->WritePixels(1, 4, static_cast<UINT>(pixel.size()), pixel.data()), "Write fixture pixel");
+    CheckResult(frame->Commit(), "Commit fixture frame");
+    CheckResult(encoder->Commit(), "Commit fixture PNG");
+}
+
+bool SameRectangle(const RECT& left, const RECT& right) noexcept
+{
+    return left.left == right.left && left.top == right.top
+        && left.right == right.right && left.bottom == right.bottom;
+}
+
+void Render(CharacterRenderer& renderer, TestResults& results)
+{
+    renderer.Render();
+    ++results.renders;
+    const RECT bounds = renderer.GetCharacterClientRectangle();
+    results.Expect(renderer.IsPresentationReady() && bounds.right > bounds.left && bounds.bottom > bounds.top,
+        "a rendered character retains a ready surface and nonempty body bounds");
+}
+
+void VerifyCatalogMatrix(CharacterRenderer& renderer, const std::filesystem::path& root, TestResults& results)
+{
+    for (const auto& appearance : GetCharacterAppearances())
+    {
+        const auto definition = CharacterDefinition::CreateXiaomian(appearance.id);
+        for (const auto& expression : definition.GetExpressionAssets())
+        {
+            results.Expect(std::filesystem::is_regular_file(root / expression.relativePath),
+                "the packaged expression image exists");
+        }
+        renderer.LoadCharacterAssets(definition, root);
+        std::vector<CharacterPose> poses{CharacterPose::None};
+        for (const auto& pose : definition.GetPoseAssets())
+        {
+            results.Expect(renderer.IsPoseAvailable(pose.pose), "registered packaged pose exists");
+            poses.push_back(pose.pose);
+        }
+        std::vector<CharacterEffect> effects{CharacterEffect::None};
+        for (const auto& effect : definition.GetEffectAssets())
+        {
+            results.Expect(renderer.IsEffectAvailable(effect.effect), "packaged effect decodes successfully");
+            effects.push_back(effect.effect);
+        }
+
+        // Pose stays outside the other loops to avoid re-decoding the large pose
+        // images for every expression/effect combination.
+        for (const auto pose : poses)
+        {
+            for (const auto effect : effects)
+            {
+                renderer.SetVisualState(CharacterVisualState{pose, effect, 0.8f, -8.0f, 1.08f});
+                if (pose != CharacterPose::None)
+                {
+                    results.Expect(renderer.IsPoseAvailable(pose), "selected packaged pose decodes with the configured canvas");
+                }
+                for (const auto expression : Expressions)
+                {
+                    renderer.SetExpression(expression);
+                    Render(renderer, results);
+                    ++results.combinations;
+                }
+            }
+        }
+        if (poses.size() > 7)
+        {
+            renderer.SetVisualState(CharacterVisualState{poses[1]});
+            Render(renderer, results);
+            results.Expect(renderer.IsPoseAvailable(poses[1]), "an evicted pose can be selected and decoded again");
+        }
+
+        renderer.SetVisualState({});
+        for (const auto& clip : definition.GetAnimationClips())
+        {
+            results.Expect(renderer.IsAnimationClipAvailable(clip.GetKind(), clip.GetBaseExpression()),
+                "existing packaged animation remains available");
+            renderer.SetExpression(clip.GetBaseExpression());
+            for (std::size_t index = 0; index < clip.GetFrames().size(); ++index)
+            {
+                results.Expect(renderer.SetAnimationFrame(clip.GetKind(), clip.GetBaseExpression(), index),
+                    "existing animation frame can be selected");
+                Render(renderer, results);
+                ++results.animationFrames;
+            }
+        }
+        ++results.appearances;
+        std::wcout << L"Rendered appearance: " << appearance.id << L"\n";
+    }
+}
+
+void VerifyBoundsAndFailedSwitch(CharacterRenderer& renderer, const std::filesystem::path& assetRoot,
+    const std::filesystem::path& outputRoot, TestResults& results)
+{
+    const auto definition = CharacterDefinition::CreateXiaomian(L"cream_knit_v1");
+    renderer.LoadCharacterAssets(definition, assetRoot);
+    renderer.SetExpression(CharacterExpression::Smile);
+    renderer.SetVisualState(CharacterVisualState{CharacterPose::Welcome});
+    Render(renderer, results);
+    const RECT bodyBounds = renderer.GetCharacterClientRectangle();
+    renderer.SetVisualState(CharacterVisualState{CharacterPose::Welcome, CharacterEffect::Sparkle, 1.0f, -200.0f, 4.0f});
+    Render(renderer, results);
+    results.Expect(SameRectangle(bodyBounds, renderer.GetCharacterClientRectangle()), "large decorative effect never enlarges body hit bounds");
+    results.Expect(!renderer.IsPointInCharacterBounds(POINT{bodyBounds.left - 1, bodyBounds.top}),
+        "decoration does not turn the area outside the body into an interaction target");
+    results.Expect(renderer.IsPointInCharacterBounds(POINT{
+        bodyBounds.left + (bodyBounds.right - bodyBounds.left) / 2,
+        bodyBounds.top + (bodyBounds.bottom - bodyBounds.top) / 2}), "body remains interactive");
+
+    const auto emptyRoot = outputRoot / L"empty-theme";
+    std::filesystem::create_directories(emptyRoot);
+    bool rejectedMissingDefault = false;
+    try
+    {
+        renderer.LoadCharacterAssets(CharacterDefinition::CreateXiaomian(L"winter_v1"), emptyRoot);
+    }
+    catch (const std::exception&)
+    {
+        rejectedMissingDefault = true;
+    }
+    results.Expect(rejectedMissingDefault, "missing default image rejects the theme switch");
+    results.Expect(renderer.IsPresentationReady() && renderer.IsPoseAvailable(CharacterPose::Welcome)
+        && renderer.IsEffectAvailable(CharacterEffect::Sparkle), "failed theme switch retains the old character and optional assets");
+    results.Expect(SameRectangle(bodyBounds, renderer.GetCharacterClientRectangle()), "failed theme switch preserves old body geometry");
+    Render(renderer, results); // No SetExpression: the old active bitmap must survive.
+
+    const auto wrongRoot = outputRoot / L"wrong-default-size";
+    WriteOnePixelPng(FixturePath(wrongRoot, definition.GetAssetRelativePath(CharacterExpression::Idle)));
+    bool rejectedWrongDefault = false;
+    try
+    {
+        renderer.LoadCharacterAssets(definition, wrongRoot);
+    }
+    catch (const std::invalid_argument&)
+    {
+        rejectedWrongDefault = true;
+    }
+    results.Expect(rejectedWrongDefault, "wrong-sized default image rejects the theme switch");
+    Render(renderer, results);
+    results.Expect(renderer.IsPoseAvailable(CharacterPose::Welcome), "wrong-sized default retains old pose registrations");
+
+    renderer.SetVisualState(CharacterVisualState{CharacterPose::Welcome, CharacterEffect::Hearts,
+        std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(),
+        -std::numeric_limits<float>::infinity()});
+    Render(renderer, results);
+    results.Expect(SameRectangle(bodyBounds, renderer.GetCharacterClientRectangle()), "invalid effect parameters do not corrupt body placement");
+}
+
+void VerifyOptionalFailuresAndCache(CharacterRenderer& renderer, const std::filesystem::path& assetRoot,
+    const std::filesystem::path& outputRoot, TestResults& results)
+{
+    const auto definition = CharacterDefinition::CreateXiaomian(L"cream_knit_v1");
+    const auto& poses = definition.GetPoseAssets();
+    if (poses.size() < 7) throw std::runtime_error("The cache test needs at least seven registered poses.");
+    const auto fixtureRoot = outputRoot / L"optional-fixtures";
+    const auto defaultRelative = definition.GetAssetRelativePath(CharacterExpression::Idle);
+    const auto sourceDefault = assetRoot / defaultRelative;
+    CopyFixture(sourceDefault, FixturePath(fixtureRoot, defaultRelative));
+    const auto corruptPath = FixturePath(fixtureRoot, poses[0].relativePath);
+    const auto wrongSizePath = FixturePath(fixtureRoot, poses[1].relativePath);
+    WriteCorruptImage(corruptPath);
+    WriteOnePixelPng(wrongSizePath);
+    renderer.LoadCharacterAssets(definition, fixtureRoot);
+    results.Expect(renderer.IsPoseAvailable(poses[0].pose), "existing pose files are registered before lazy decode");
+    results.Expect(!renderer.IsEffectAvailable(CharacterEffect::Hearts), "missing optional effect disables only that effect");
+    for (const auto expression : Expressions)
+    {
+        renderer.SetExpression(expression);
+        Render(renderer, results);
+    }
+    renderer.SetVisualState(CharacterVisualState{poses[0].pose});
+    results.Expect(!renderer.IsPoseAvailable(poses[0].pose), "corrupt optional pose is disabled after lazy decode");
+    Render(renderer, results);
+    renderer.SetVisualState(CharacterVisualState{poses[1].pose});
+    results.Expect(!renderer.IsPoseAvailable(poses[1].pose), "wrong-sized optional pose falls back without breaking the theme");
+    Render(renderer, results);
+
+    // Repair the source file. The current theme must still suppress retries;
+    // only an explicit resource reload re-enables a previously failed pose.
+    CopyFixture(sourceDefault, corruptPath);
+    renderer.SetVisualState(CharacterVisualState{poses[0].pose});
+    Render(renderer, results);
+    results.Expect(!renderer.IsPoseAvailable(poses[0].pose), "a failed pose is not retried on every selection");
+    renderer.LoadCharacterAssets(definition, fixtureRoot);
+    renderer.SetExpression(CharacterExpression::Idle);
+    renderer.SetVisualState(CharacterVisualState{poses[0].pose});
+    Render(renderer, results);
+    results.Expect(renderer.IsPoseAvailable(poses[0].pose), "explicit theme reload permits a repaired pose to load");
+
+    // Pose zero was already repaired. Its decoded bitmap may retain a WIC file
+    // handle, so do not overwrite a file that is currently in the renderer cache.
+    for (std::size_t index = 1; index < 7; ++index)
+    {
+        CopyFixture(sourceDefault, FixturePath(fixtureRoot, poses[index].relativePath));
+    }
+    renderer.LoadCharacterAssets(definition, fixtureRoot);
+    renderer.SetExpression(CharacterExpression::Idle);
+    for (std::size_t index = 0; index < 7; ++index)
+    {
+        renderer.SetVisualState(CharacterVisualState{poses[index].pose});
+        Render(renderer, results);
+        results.Expect(renderer.IsPoseAvailable(poses[index].pose), "seven sequential valid poses render successfully");
+    }
+    // Corrupt only private test fixtures. A cache miss now becomes observable
+    // without a production-only cache inspection API.
+    WriteCorruptImage(corruptPath);
+    renderer.SetVisualState(CharacterVisualState{poses[0].pose});
+    Render(renderer, results);
+    results.Expect(!renderer.IsPoseAvailable(poses[0].pose), "oldest pose was evicted after selecting a seventh image");
+    renderer.SetVisualState({});
+    renderer.SetVisualState(CharacterVisualState{poses[6].pose});
+    Render(renderer, results);
+    results.Expect(renderer.IsPoseAvailable(poses[6].pose), "recently used pose remains available after the oldest cache entry fails");
+}
+
+void VerifyDirectionalWalkingAssets(CharacterRenderer& renderer, const std::filesystem::path& assetRoot,
+    const std::filesystem::path& outputRoot, TestResults& results)
+{
+    const auto definition = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", false, true);
+    const std::filesystem::path creamRoot = L"assets/characters/xiaomian/character_pack_v03/cream_knit_v1";
+    const auto newWalkRoot = creamRoot / L"walk_8dir_v1";
+    results.Expect(definition.GetAnimationClips().size() == CharacterWalkDirections.size(),
+        "the runtime cream factory registers only eight directional walk clips");
+    results.Expect(!definition.FindAnimationClip(CharacterAnimationKind::Blink, CharacterExpression::Idle)
+        && !definition.FindAnimationClip(CharacterAnimationKind::Speaking, CharacterExpression::Idle)
+        && !definition.FindAnimationClip(CharacterAnimationKind::TurnClockwise, CharacterExpression::Idle)
+        && !definition.FindAnimationClip(CharacterAnimationKind::TurnToLeft, CharacterExpression::Idle),
+        "enabling directional walking does not enable discarded blink, mouth or turn sequences");
+
+    const auto clipFor = [&](CharacterWalkDirection direction) -> const CharacterAnimationClip&
+    {
+        const auto* clip = definition.FindAnimationClip(
+            GetCharacterWalkAnimationKind(direction), CharacterExpression::Idle);
+        if (!clip || clip->GetFrames().size() != 8)
+            throw std::runtime_error("The directional renderer test needs eight frames in each walk clip.");
+        return *clip;
+    };
+    for (const auto direction : CharacterWalkDirections)
+    {
+        const auto& clip = clipFor(direction);
+        for (std::size_t index = 0; index < clip.GetFrames().size(); ++index)
+        {
+            const auto& frame = clip.GetFrames()[index];
+            const auto expectedPath = newWalkRoot / (L"walk_"
+                + std::wstring(GetCharacterWalkFileToken(direction)) + L"_0"
+                + std::to_wstring(index + 1) + L".png");
+            results.Expect(frame.relativePath && *frame.relativePath == expectedPath,
+                "directional frames use their new package and explicit playback-order filename");
+        }
+    }
+
+    const auto copyExpressions = [&](const std::filesystem::path& fixtureRoot)
+    {
+        for (const auto& asset : definition.GetExpressionAssets())
+            CopyFixture(assetRoot / asset.relativePath, FixturePath(fixtureRoot, asset.relativePath));
+    };
+    const auto expectNoDirection = [&]()
+    {
+        for (const auto direction : CharacterWalkDirections)
+        {
+            const auto kind = GetCharacterWalkAnimationKind(direction);
+            results.Expect(!renderer.IsAnimationClipAvailable(kind, CharacterExpression::Idle)
+                && !renderer.SetAnimationFrame(kind, CharacterExpression::Idle, 0),
+                "a missing or rejected direction never exposes a selectable partial animation");
+        }
+    };
+
+    // These private build fixtures exercise WIC decoding, not walking artwork.
+    // Existing PNGs are copied only below the unique test output directory.
+    const auto missingRoot = outputRoot / L"walk-missing";
+    copyExpressions(missingRoot);
+    const auto oldDefinition = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", true);
+    for (const auto kind : {CharacterAnimationKind::WalkLeft, CharacterAnimationKind::WalkRight})
+    {
+        const auto* oldClip = oldDefinition.FindAnimationClip(kind, CharacterExpression::Idle);
+        if (!oldClip) throw std::runtime_error("The test needs the retained B01-B06 walk definitions.");
+        for (const auto& frame : oldClip->GetFrames())
+        {
+            if (!frame.relativePath) throw std::runtime_error("A retained walking frame must have an image path.");
+            CopyFixture(assetRoot / *frame.relativePath, FixturePath(missingRoot, *frame.relativePath));
+        }
+    }
+    renderer.LoadCharacterAssets(definition, missingRoot);
+    renderer.SetVisualState({});
+    expectNoDirection();
+    for (const auto expression : Expressions)
+    {
+        renderer.SetExpression(expression);
+        renderer.ClearAnimationFrame();
+        Render(renderer, results);
+    }
+    results.Expect(!renderer.IsAnimationClipAvailable(CharacterAnimationKind::WalkLeft, CharacterExpression::Idle)
+        && !renderer.IsAnimationClipAvailable(CharacterAnimationKind::WalkRight, CharacterExpression::Idle),
+        "retained B01-B06 left/right files cannot substitute for a missing new directional package");
+
+    const auto mixedRoot = outputRoot / L"walk-mixed";
+    copyExpressions(mixedRoot);
+    const auto sourceImage = assetRoot / definition.GetAssetRelativePath(CharacterExpression::Idle);
+    for (const auto direction : {CharacterWalkDirection::FrontRight,
+        CharacterWalkDirection::Left, CharacterWalkDirection::Back})
+    {
+        const auto& frames = clipFor(direction).GetFrames();
+        for (std::size_t index = 0; index < frames.size(); ++index)
+        {
+            // Leave a middle frame missing, so the decoder must discard frames
+            // already loaded for this direction instead of exposing a prefix.
+            if (direction == CharacterWalkDirection::Left && index == 4) continue;
+            const auto path = FixturePath(mixedRoot, *frames[index].relativePath);
+            if (direction == CharacterWalkDirection::Back && index == 4)
+                WriteCorruptImage(path);
+            else
+                CopyFixture(sourceImage, path);
+        }
+    }
+    renderer.LoadCharacterAssets(definition, mixedRoot);
+    renderer.SetVisualState({});
+    renderer.SetExpression(CharacterExpression::Idle);
+    for (const auto direction : CharacterWalkDirections)
+    {
+        const auto kind = GetCharacterWalkAnimationKind(direction);
+        results.Expect(renderer.IsAnimationClipAvailable(kind, CharacterExpression::Idle)
+            == (direction == CharacterWalkDirection::FrontRight),
+            "only the complete decodable direction becomes available to the runtime planner");
+    }
+    for (const auto direction : {CharacterWalkDirection::Left, CharacterWalkDirection::Back})
+    {
+        const auto kind = GetCharacterWalkAnimationKind(direction);
+        results.Expect(!renderer.SetAnimationFrame(kind, CharacterExpression::Idle, 0)
+            && !renderer.SetAnimationFrame(kind, CharacterExpression::Idle, 7),
+            "one missing or corrupt middle frame disables its entire direction");
+    }
+    const auto loadedKind = CharacterAnimationKind::WalkFrontRight;
+    for (std::size_t index = 0; index < 8; ++index)
+    {
+        results.Expect(renderer.SetAnimationFrame(loadedKind, CharacterExpression::Idle, index),
+            "every frame of the complete diagonal direction loads through the real renderer");
+        Render(renderer, results);
+        ++results.animationFrames;
+    }
+    renderer.ClearAnimationFrame();
+    renderer.SetExpression(CharacterExpression::Smile);
+    Render(renderer, results);
+    results.Expect(!renderer.SetAnimationFrame(loadedKind, CharacterExpression::Idle, 8),
+        "a complete direction still rejects an out-of-range frame");
+    Render(renderer, results);
+
+    // A subsequent load must remove previously available directional frames.
+    renderer.LoadCharacterAssets(definition, missingRoot);
+    expectNoDirection();
+    renderer.SetVisualState({});
+    renderer.SetExpression(CharacterExpression::Sad);
+    Render(renderer, results);
+}
+
+void VerifyDesktopScene(CharacterRenderer& renderer, const std::filesystem::path& assetRoot, TestResults& results)
+{
+    AIFriendsRuntimeConfig config = AIFriendsRuntimeConfig::BuiltInDefaults();
+    SceneRenderer scene(renderer, config);
+    scene.LoadAssets(assetRoot);
+    results.Expect(scene.IsBackgroundLoaded(), "desktop scene background loads for the shared renderer test");
+    const auto draw = [&](const CharacterMotionTransform& motion)
+    {
+        scene.Render(motion);
+        ++results.sceneRenders;
+        ++results.renders;
+        const RECT bounds = renderer.GetCharacterClientRectangle();
+        results.Expect(renderer.IsPresentationReady() && bounds.right > bounds.left && bounds.bottom > bounds.top,
+            "desktop scene draws a ready character with nonempty bounds");
+    };
+    for (const auto& appearance : GetCharacterAppearances())
+    {
+        const auto definition = CharacterDefinition::CreateXiaomian(appearance.id);
+        renderer.LoadCharacterAssets(definition, assetRoot);
+        renderer.SetExpression(CharacterExpression::Idle);
+        renderer.SetVisualState({});
+        draw({});
+        const auto pose = definition.GetPoseAssets().empty()
+            ? CharacterPose::None : definition.GetPoseAssets().front().pose;
+        renderer.SetVisualState(CharacterVisualState{pose});
+        const CharacterMotionTransform motion{0.01f, -0.004f, 1.015f};
+        draw(motion);
+        const RECT poseBounds = renderer.GetCharacterClientRectangle();
+        renderer.SetVisualState(CharacterVisualState{pose, CharacterEffect::Hearts, 0.9f, -12.0f, 1.2f});
+        draw(motion);
+        results.Expect(renderer.IsEffectAvailable(CharacterEffect::Hearts), "desktop effect is loaded");
+        results.Expect(SameRectangle(poseBounds, renderer.GetCharacterClientRectangle()),
+            "desktop effects preserve the same animated body bounds");
+        ++results.sceneAppearances;
+    }
+}
+
+struct PreviewTile final
+{
+    std::wstring_view appearance;
+    std::wstring_view label;
+    CharacterPose pose = CharacterPose::None;
+    CharacterEffect effect = CharacterEffect::None;
+};
+
+ComPtr<ID2D1Bitmap> LoadPreviewBitmap(IWICImagingFactory& factory, ID2D1RenderTarget& target,
+    const std::filesystem::path& path)
+{
+    ComPtr<IWICBitmapDecoder> decoder;
+    CheckResult(factory.CreateDecoderFromFilename(path.c_str(), nullptr, GENERIC_READ,
+        WICDecodeMetadataCacheOnLoad, decoder.GetAddressOf()), "Read preview PNG");
+    ComPtr<IWICBitmapFrameDecode> frame;
+    CheckResult(decoder->GetFrame(0, frame.GetAddressOf()), "Read preview frame");
+    ComPtr<IWICFormatConverter> converter;
+    CheckResult(factory.CreateFormatConverter(converter.GetAddressOf()), "Create preview converter");
+    CheckResult(converter->Initialize(frame.Get(), GUID_WICPixelFormat32bppPBGRA,
+        WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom), "Convert preview pixels");
+    ComPtr<ID2D1Bitmap> bitmap;
+    CheckResult(target.CreateBitmapFromWicBitmap(converter.Get(), nullptr, bitmap.GetAddressOf()), "Load preview bitmap");
+    return bitmap;
+}
+
+void WritePreviewPng(IWICImagingFactory& factory, IWICBitmap& bitmap, const std::filesystem::path& path)
+{
+    ComPtr<IWICStream> stream;
+    CheckResult(factory.CreateStream(stream.GetAddressOf()), "Create preview PNG stream");
+    CheckResult(stream->InitializeFromFilename(path.c_str(), GENERIC_WRITE), "Open preview output");
+    ComPtr<IWICBitmapEncoder> encoder;
+    CheckResult(factory.CreateEncoder(GUID_ContainerFormatPng, nullptr, encoder.GetAddressOf()), "Create preview PNG encoder");
+    CheckResult(encoder->Initialize(stream.Get(), WICBitmapEncoderNoCache), "Initialize preview PNG encoder");
+    ComPtr<IWICBitmapFrameEncode> frame;
+    CheckResult(encoder->CreateNewFrame(frame.GetAddressOf(), nullptr), "Create preview PNG frame");
+    CheckResult(frame->Initialize(nullptr), "Initialize preview PNG frame");
+    CheckResult(frame->WriteSource(&bitmap, nullptr), "Write preview image");
+    CheckResult(frame->Commit(), "Commit preview PNG frame");
+    CheckResult(encoder->Commit(), "Commit preview PNG");
+}
+
+void WritePreviewSheet(const std::filesystem::path& assetRoot, const std::filesystem::path& destination,
+    const std::vector<PreviewTile>& tiles, unsigned int columns)
+{
+    // This diagnostic sheet uses real source images and the runtime definition's
+    // anchors. It is an offscreen asset preview, not a screenshot of the host UI.
+    constexpr unsigned int TileWidth = 256;
+    constexpr unsigned int TileHeight = 416;
+    const auto rows = static_cast<unsigned int>((tiles.size() + columns - 1) / columns);
+    ComPtr<IWICImagingFactory> wic;
+    CheckResult(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
+        IID_PPV_ARGS(wic.GetAddressOf())), "Create preview imaging factory");
+    ComPtr<IWICBitmap> canvas;
+    CheckResult(wic->CreateBitmap(TileWidth * columns, TileHeight * rows,
+        GUID_WICPixelFormat32bppPBGRA, WICBitmapCacheOnLoad, canvas.GetAddressOf()), "Create preview canvas");
+    ComPtr<ID2D1Factory> factory;
+    CheckResult(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, factory.GetAddressOf()), "Create preview drawing factory");
+    ComPtr<ID2D1RenderTarget> target;
+    const auto properties = D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_SOFTWARE,
+        D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+    CheckResult(factory->CreateWicBitmapRenderTarget(canvas.Get(), properties, target.GetAddressOf()), "Create offscreen preview target");
+    ComPtr<IDWriteFactory> writeFactory;
+    CheckResult(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
+        reinterpret_cast<IUnknown**>(writeFactory.GetAddressOf())), "Create preview text factory");
+    ComPtr<IDWriteTextFormat> textFormat;
+    CheckResult(writeFactory->CreateTextFormat(L"Segoe UI", nullptr, DWRITE_FONT_WEIGHT_NORMAL,
+        DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 14.0f, L"en-US", textFormat.GetAddressOf()), "Create preview labels");
+    ComPtr<ID2D1SolidColorBrush> textBrush;
+    ComPtr<ID2D1SolidColorBrush> borderBrush;
+    CheckResult(target->CreateSolidColorBrush(D2D1::ColorF(0x62463d), textBrush.GetAddressOf()), "Create preview text brush");
+    CheckResult(target->CreateSolidColorBrush(D2D1::ColorF(0xe6d4c9), borderBrush.GetAddressOf()), "Create preview border brush");
+    target->BeginDraw();
+    target->Clear(D2D1::ColorF(0xfffaf5));
+    for (std::size_t index = 0; index < tiles.size(); ++index)
+    {
+        const auto& tile = tiles[index];
+        const auto definition = CharacterDefinition::CreateXiaomian(tile.appearance);
+        const auto& geometry = definition.GetImageGeometry();
+        const float x = static_cast<float>((index % columns) * TileWidth);
+        const float y = static_cast<float>((index / columns) * TileHeight);
+        target->DrawRectangle(D2D1::RectF(x + 1.0f, y + 1.0f, x + TileWidth - 1.0f, y + TileHeight - 1.0f), borderBrush.Get());
+        target->DrawTextW(tile.label.data(), static_cast<UINT32>(tile.label.size()), textFormat.Get(),
+            D2D1::RectF(x + 12.0f, y + 10.0f, x + TileWidth - 12.0f, y + 46.0f), textBrush.Get());
+        auto bodyPath = definition.GetAssetRelativePath(CharacterExpression::Idle);
+        for (const auto& pose : definition.GetPoseAssets())
+        {
+            if (pose.pose == tile.pose) bodyPath = pose.relativePath;
+        }
+        const float scale = std::min((TileWidth - 24.0f) / static_cast<float>(geometry.canvasWidthPx),
+            (TileHeight - 56.0f) / static_cast<float>(geometry.canvasHeightPx)) * 0.96f;
+        const float left = x + (TileWidth * 0.5f) - (geometry.anchorX * scale);
+        const float top = y + TileHeight - 10.0f - (geometry.anchorY * scale);
+        const auto body = LoadPreviewBitmap(*wic.Get(), *target.Get(), assetRoot / bodyPath);
+        target->DrawBitmap(body.Get(), D2D1::RectF(left, top,
+            left + (static_cast<float>(geometry.canvasWidthPx) * scale),
+            top + (static_cast<float>(geometry.canvasHeightPx) * scale)));
+        for (const auto& effect : definition.GetEffectAssets())
+        {
+            if (effect.effect != tile.effect) continue;
+            const auto bitmap = LoadPreviewBitmap(*wic.Get(), *target.Get(), assetRoot / effect.relativePath);
+            target->DrawBitmap(bitmap.Get(), D2D1::RectF(left + (effect.left * scale), top + (effect.top * scale),
+                left + ((effect.left + effect.width) * scale), top + ((effect.top + effect.height) * scale)));
+        }
+    }
+    CheckResult(target->EndDraw(), "Draw offscreen preview sheet");
+    WritePreviewPng(*wic.Get(), *canvas.Get(), destination);
+}
+
+void WritePreviewSheets(const std::filesystem::path& assetRoot, const std::filesystem::path& outputRoot)
+{
+    std::vector<PreviewTile> appearances;
+    for (const auto& appearance : GetCharacterAppearances())
+    {
+        appearances.push_back(PreviewTile{appearance.id, appearance.id, CharacterPose::None, CharacterEffect::Hearts});
+    }
+    WritePreviewSheet(assetRoot, outputRoot / L"appearances-offscreen.png", appearances, 4);
+    const std::vector<PreviewTile> poses{
+        {L"cream_knit_v1", L"Welcome + hearts", CharacterPose::Welcome, CharacterEffect::Hearts},
+        {L"cream_knit_v1", L"Speaking + blush", CharacterPose::Speaking, CharacterEffect::Blush},
+        {L"cream_knit_v1", L"Hug + hearts", CharacterPose::Hug, CharacterEffect::Hearts},
+        {L"cream_knit_v1", L"Read + thought", CharacterPose::Read, CharacterEffect::Thought},
+        {L"cream_knit_v1", L"Cheer + sparkle", CharacterPose::Cheer, CharacterEffect::Sparkle},
+        {L"cream_knit_v1", L"Sleep + sleep", CharacterPose::Sleep, CharacterEffect::Sleep},
+        {L"cream_knit_v1", L"Gift + sparkle", CharacterPose::Gift, CharacterEffect::Sparkle},
+        {L"cream_knit_v1", L"Sad + tears", CharacterPose::Sad, CharacterEffect::Tears}
+    };
+    WritePreviewSheet(assetRoot, outputRoot / L"poses-effects-offscreen.png", poses, 4);
+}
+}
+
+int wmain(int argc, wchar_t** argv)
+{
+    TestResults results;
+    std::filesystem::path outputRoot;
+    try
+    {
+        const auto executableDirectory = ExecutableDirectory();
+        const auto assetRoot = ResolveAssetRoot(argc, argv, executableDirectory);
+        outputRoot = executableDirectory / L"characterpack-render-test-output"
+            / (std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()));
+        if (!std::filesystem::create_directories(outputRoot))
+        {
+            throw std::runtime_error("The dedicated render-test output directory already exists.");
+        }
+        ComApartment apartment;
+        HiddenTestWindow window;
+        CharacterRenderer renderer;
+        renderer.Initialize(window.Get(), WindowWidth, WindowHeight);
+        results.Expect(!IsWindowVisible(window.Get()), "the renderer test window stays hidden");
+        const bool sceneOnly = argc > 2 && std::wstring_view(argv[2]) == L"--scene-only";
+        const bool walkOnly = argc > 2 && std::wstring_view(argv[2]) == L"--walk-only";
+        if (!sceneOnly && !walkOnly)
+        {
+            VerifyCatalogMatrix(renderer, assetRoot, results);
+            VerifyBoundsAndFailedSwitch(renderer, assetRoot, outputRoot, results);
+            VerifyOptionalFailuresAndCache(renderer, assetRoot, outputRoot, results);
+        }
+        if (!sceneOnly)
+            VerifyDirectionalWalkingAssets(renderer, assetRoot, outputRoot, results);
+        if (!walkOnly)
+        {
+            VerifyDesktopScene(renderer, assetRoot, results);
+            WritePreviewSheets(assetRoot, outputRoot);
+        }
+        results.Expect(!IsWindowVisible(window.Get()), "rendering never shows or activates a test window");
+        renderer.Shutdown();
+        results.Expect(!renderer.IsPoseAvailable(CharacterPose::Welcome)
+            && !renderer.IsEffectAvailable(CharacterEffect::Hearts), "shutdown clears optional assets");
+    }
+    catch (const std::exception& exception)
+    {
+        ++results.failures;
+        std::cerr << "Renderer test stopped: " << exception.what() << '\n';
+    }
+
+    std::ostringstream summary;
+    summary << "Character pack render tests: " << results.appearances << " appearances, "
+        << results.combinations << " pose/effect/expression combinations, "
+        << results.animationFrames << " animation frame selections, " << results.sceneAppearances
+        << " desktop appearances, " << results.sceneRenders << " desktop renders, " << results.renders << " renders, "
+        << results.assertions << " assertions, " << results.failures << " failures.\n";
+    std::cout << summary.str();
+    if (!outputRoot.empty() && std::filesystem::is_directory(outputRoot))
+    {
+        std::ofstream report(outputRoot / L"summary.txt");
+        report << summary.str();
+        std::wcout << L"Private test fixtures and summary: " << outputRoot.wstring() << L"\n";
+    }
+    return results.failures == 0 ? 0 : 1;
+}
