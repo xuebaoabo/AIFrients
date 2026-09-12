@@ -143,6 +143,41 @@ void VerifyCharacterAppearancePersistence(int& failures)
             "every available appearance and disabled visual preferences survive a restart", failures);
     }
 
+    Expect(IsKnownCharacterAppearance(L"walk_3d_trial_v1")
+        && FindCharacterAppearance(L"walk_3d_trial_v1") != nullptr,
+        "the 3D trial is selectable through the same appearance catalog as cream", failures);
+    auto appearanceSwitch = result.config;
+    appearanceSwitch.voice.enabled = true;
+    appearanceSwitch.voice.modelDir = LR"(D:\Voice\Preserved3DTestModel)";
+    appearanceSwitch.voice.seed = 9876;
+    appearanceSwitch.voice.topK = 77;
+    appearanceSwitch.character.placement.scale = 0.4f;
+    appearanceSwitch.roam.walkFrameDurationMs = 90;
+    appearanceSwitch.roam.speedMinDipPerSecond = 80.0f;
+    appearanceSwitch.roam.speedMaxDipPerSecond = 100.0f;
+    for (const auto appearance : {L"walk_3d_trial_v1", L"cream_knit_v1"})
+    {
+        appearanceSwitch.character.appearanceId = appearance;
+        appearanceSwitch.Validate();
+        Expect(appearanceSwitch.character.appearanceId == appearance,
+            "validation preserves an explicit 3D or cream appearance selection", failures);
+        Expect(RuntimeTuningStore::Save(configPath, appearanceSwitch),
+            "switching between 3D and cream saves successfully", failures);
+        const auto loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+        Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+            && loaded.config.character.appearanceId == appearance
+            && loaded.config.character.placement.scale == 0.4f,
+            "3D and cream selections retain their requested placement on restart", failures);
+        Expect(loaded.config.voice.enabled
+            && loaded.config.voice.modelDir == appearanceSwitch.voice.modelDir
+            && loaded.config.voice.seed == 9876 && loaded.config.voice.topK == 77,
+            "changing appearance does not replace or reset the existing TTS settings", failures);
+        Expect(loaded.config.roam.walkFrameDurationMs == 90
+            && loaded.config.roam.speedMinDipPerSecond == 80.0f
+            && loaded.config.roam.speedMaxDipPerSecond == 100.0f,
+            "3D profile selection leaves legacy roam preferences intact for switching back", failures);
+    }
+
     for (const std::string_view invalid : {
         R"({"schemaVersion":2,"character":{"appearanceId":"../outside"}})",
         R"({"schemaVersion":2,"character":{"appearanceId":37}})",

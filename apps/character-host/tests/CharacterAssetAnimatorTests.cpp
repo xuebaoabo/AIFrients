@@ -1,5 +1,6 @@
 #include "character/CharacterAssetAnimator.h"
 #include "character/CharacterRoamController.h"
+#include "character/CharacterWalkingProfile.h"
 
 #include <array>
 #include <chrono>
@@ -481,6 +482,140 @@ void VerifyDeferredMovement(const CharacterDefinition& cream, Results& results)
     results.Expect(completed && completed->completed && completed->position.xPx == 300.0 && !roam.IsMoving(),
         "walk reaches its target after the delayed two-second movement");
 }
+
+void VerifyThreeDimensionalWalking(Results& results)
+{
+    const std::filesystem::path root = L"assets/characters/xiaomian/walk_3d_trial_v1";
+    const auto normal = CharacterDefinition::CreateXiaomian(L"walk_3d_trial_v1");
+    const auto walking = CharacterDefinition::CreateXiaomian(L"walk_3d_trial_v1", false, true);
+    results.Expect(normal.GetAppearanceId() == L"walk_3d_trial_v1"
+        && normal.GetAnimationClips().empty(),
+        "the 3D appearance is independent and respects disabled directional walking");
+    results.Expect(normal.GetPoseAssets().empty() && normal.GetEffectAssets().empty()
+        && normal.GetExpressionAssets().size() == 11,
+        "the 3D trial has eleven expression bindings without borrowed poses or effects");
+    for (const auto& expression : normal.GetExpressionAssets())
+        results.Expect(expression.relativePath == root / L"idle.png",
+            "every unsupported 3D emotion stays on its own idle image");
+    results.Expect(walking.GetImageGeometry().canvasWidthPx == 1024
+        && walking.GetImageGeometry().canvasHeightPx == 1536,
+        "the 3D definition uses the original full-size render canvas");
+    results.Expect(walking.GetAnimationClips().size() == 8,
+        "the 3D trial exposes only its eight walk directions");
+
+    const auto& profile = walking.GetWalkingProfile();
+    results.Expect(profile && normal.GetWalkingProfile()
+        && std::abs(profile->sourceStridePixels - 935.925739) < 0.000001,
+        "the 3D profile preserves the measured projected source stride");
+    if (!profile) throw std::runtime_error("The 3D walking profile is missing.");
+    std::set<std::filesystem::path> paths;
+    constexpr std::array durations{167ms, 166ms, 167ms, 167ms, 166ms, 167ms, 166ms, 167ms};
+    for (const auto direction : CharacterWalkDirections)
+    {
+        const auto kind = GetCharacterWalkAnimationKind(direction);
+        const auto token = GetCharacterWalkFileToken(direction);
+        results.Expect(Animator::ParseAnimation("animation:walk_" + std::string(token.begin(), token.end())) == kind,
+            "each 3D direction preview command selects its own animation kind");
+        const auto& clip = Clip(walking, kind);
+        results.Expect(clip.GetBaseExpression() == CharacterExpression::Idle
+            && clip.GetFrames().size() == 8 && clip.GetTotalDuration() == 1333ms,
+            "each 3D direction preserves the complete 1333 ms source cycle");
+        if (clip.GetFrames().size() != durations.size()) continue;
+        auto boundary = 0ms;
+        for (std::size_t index = 0; index < durations.size(); ++index)
+        {
+            const auto expected = root / L"walk" / (L"walk_"
+                + std::wstring(GetCharacterWalkFileToken(direction)) + L"_0"
+                + std::to_wstring(index + 1) + L".png");
+            const auto& frame = clip.GetFrames()[index];
+            results.Expect(frame.relativePath == expected && frame.duration == durations[index],
+                "3D frames retain source order and rounded uniform sample boundaries");
+            results.Expect(clip.GetFrameIndex(boundary, CharacterAnimationPlayback::Loop) == index
+                && clip.GetFrameIndex(boundary + durations[index] - 1ms,
+                    CharacterAnimationPlayback::Loop) == index,
+                "each 3D frame owns exactly its intended time interval");
+            boundary += durations[index];
+            if (frame.relativePath) paths.insert(*frame.relativePath);
+        }
+        results.Expect(clip.GetFrameIndex(1332ms, CharacterAnimationPlayback::Loop) == 7
+            && clip.GetFrameIndex(1333ms, CharacterAnimationPlayback::Loop) == 0
+            && clip.GetFrameIndex(1500ms, CharacterAnimationPlayback::Loop) == 1,
+            "the 3D source cycle wraps once without an extra held contact frame");
+        for (const auto legacyDuration : {60ms, 120ms, 250ms})
+        {
+            const auto playback = CreateCharacterRoamPlaybackClip(clip, profile, legacyDuration);
+            results.Expect(playback.GetTotalDuration() == 1333ms,
+                "legacy roaming frame settings cannot speed up or slow down a measured 3D cycle");
+            for (std::size_t index = 0; index < durations.size(); ++index)
+                results.Expect(playback.GetFrames()[index].duration == durations[index]
+                    && playback.GetFrames()[index].relativePath == clip.GetFrames()[index].relativePath,
+                    "profiled playback keeps every source frame and its duration");
+        }
+    }
+    results.Expect(paths.size() == 64, "3D walking uses 64 distinct direction-specific PNG paths");
+    for (const auto kind : {Kind::Blink, Kind::Speaking, Kind::TurnClockwise,
+        Kind::TurnCounterclockwise, Kind::TurnToLeft, Kind::TurnToRight})
+        results.Expect(!walking.FindAnimationClip(kind, CharacterExpression::Idle),
+            "3D walking does not reactivate discarded full-body animation types");
+
+    const auto smallSpeed = profile->CalculatePixelsPerSecond(0.25, 1333ms);
+    const auto largeSpeed = profile->CalculatePixelsPerSecond(0.5, 1333ms);
+    results.Expect(smallSpeed && largeSpeed
+        && std::abs(*largeSpeed - 2.0 * *smallSpeed) < 0.000001,
+        "doubling rendered image scale doubles ground displacement per second");
+    for (const double scale : {0.125, 0.25, 0.5, 1.0})
+    {
+        const auto speed = profile->CalculatePixelsPerSecond(scale, 1333ms);
+        results.Expect(speed && std::abs(*speed * 1.333 - 935.925739 * scale) < 0.000001,
+            "one source animation cycle travels one scaled source stride");
+        if (!speed) continue;
+        for (const auto direction : CharacterWalkDirections)
+        {
+            const auto unit = GetCharacterWalkUnitVector(direction);
+            const CharacterRootPosition origin{2000.0, 2000.0};
+            const CharacterRootPosition destination{
+                origin.xPx + unit.x * 1500.0, origin.yPx + unit.y * 1500.0};
+            CharacterRoamController roam;
+            results.Expect(roam.BeginMove(origin, destination, {100.0, 100.0},
+                {0.0, 0.0, 5000.0, 5000.0}, *speed, Start),
+                "the measured 3D speed starts movement in every supported direction");
+            const auto frame = roam.Sample(Start + 1333ms);
+            results.Expect(frame && !frame->completed
+                && std::abs(frame->position.xPx - origin.xPx - unit.x * 935.925739 * scale) < 0.00001
+                && std::abs(frame->position.yPx - origin.yPx - unit.y * 935.925739 * scale) < 0.00001,
+                "cardinal and diagonal movement match one scaled stride at the cycle boundary");
+        }
+    }
+    for (const double invalid : {0.0, -1.0, std::numeric_limits<double>::quiet_NaN(),
+        std::numeric_limits<double>::infinity()})
+    {
+        results.Expect(!profile->CalculatePixelsPerSecond(invalid, 1333ms),
+            "invalid image scale cannot produce a walking speed");
+        results.Expect(!CharacterWalkingProfile{invalid}.CalculatePixelsPerSecond(0.5, 1333ms),
+            "invalid source stride cannot produce a walking speed");
+    }
+    results.Expect(!profile->CalculatePixelsPerSecond(0.5, 0ms)
+        && !profile->CalculatePixelsPerSecond(0.5, -1ms),
+        "zero and negative cycle durations cannot produce a walking speed");
+
+    const auto cream = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", false, true);
+    results.Expect(!cream.GetWalkingProfile(), "cream keeps its existing unprofiled walking policy");
+    const auto& creamClip = Clip(cream, Kind::WalkRight);
+    const auto legacy = CreateCharacterRoamPlaybackClip(creamClip, cream.GetWalkingProfile(), 90ms);
+    results.Expect(legacy.GetTotalDuration() == 720ms,
+        "unprofiled artwork still honors the existing roaming frame duration setting");
+    for (std::size_t index = 0; index < legacy.GetFrames().size(); ++index)
+        results.Expect(legacy.GetFrames()[index].duration == 90ms
+            && legacy.GetFrames()[index].relativePath == creamClip.GetFrames()[index].relativePath,
+            "legacy timing changes preserve the original cream image sequence");
+
+    Animator animator;
+    animator.StartPreview(Kind::WalkRight, Start);
+    results.Expect(IsFrame(animator.SamplePreview(walking, Start + 500ms), Clip(walking, Kind::WalkRight), 3),
+        "3D animation preview follows the source cycle timing");
+    results.Expect(!animator.SamplePreview(CharacterDefinition::CreateXiaomian(L"cream_knit_v1"), Start + 501ms),
+        "switching back to ordinary cream cannot retain a 3D animation frame");
+}
 }
 
 int main()
@@ -497,6 +632,7 @@ int main()
         VerifyPreviewControls(cream, results);
         VerifySpeech(cream, results);
         VerifyDeferredMovement(cream, results);
+        VerifyThreeDimensionalWalking(results);
     }
     catch (const std::exception& error)
     {

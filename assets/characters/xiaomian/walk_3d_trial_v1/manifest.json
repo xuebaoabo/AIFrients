@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "appearance_id": "walk_3d_trial_v1",
+  "status": "experimental_mannequin_not_cream_knit_model",
+  "source_author": "Quaternius",
+  "license": "CC0-1.0",
+  "source_url": "https://quaternius.itch.io/universal-animation-library",
+  "source_model_sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+  "render_engine": "4.7.2-stable (official)",
+  "canvas": [
+    1024,
+    1536
+  ],
+  "anchor": [
+    512,
+    1510
+  ],
+  "walk_animation": "Walk_Loop",
+  "source_cycle_seconds": 1.33333337306976,
+  "runtime_frame_durations_ms": [
+    167,
+    166,
+    167,
+    167,
+    166,
+    167,
+    166,
+    167
+  ],
+  "runtime_cycle_ms": 1333,
+  "source_stride_pixels": 935.9257390114841,
+  "projection_note": "Horizontal orthographic camera. Sideways motion is stride-calibrated; other headings are screen-direction experiments.",
+  "expressions": "All expression states use this mannequin idle; no cream-knit images.",
+  "assets": [
+    {
+      "file": "idle.png",
+      "sha256": "901a0cddeb9aeb921f85babd25be76678a7e95cbcd3289f411ebc26749490a9d",
+      "source": "output/character-resources/walk_3d_trial_v1/idle_1024/walk_front_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_front_01.png",
+      "sha256": "73b1a89774e5dd9cf9a943eb22610f7750d7ec74ce83ca919d62ebe21ae60a22",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_front_02.png",
+      "sha256": "16f02d3d8e4c6b45a098e0dc6e0513358c00308e6fbf37822c6f227f8feaab1a",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_front_03.png",
+      "sha256": "f1bf372cf308cceef8b3b8f49648c1ab3c4cc8bf7e556d019e0cabb654e62e19",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_front_04.png",
+      "sha256": "905b6c69002df42b466daa65c61fc40f3858807476132f04165698d5bc1196bc",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_front_05.png",
+      "sha256": "63f555cd1d6610bec05c14cb5e14f685474bee96898a1b59e1b6113ac1b369d0",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_front_06.png",
+      "sha256": "7fb5f0f896a0c3b28be4b1b96bc2476a638d79b7dad19fc7bb0627a9302bed24",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_front_07.png",
+      "sha256": "0e9d02a80032b2bdbe98c55e5b492a5c82d91df524773ba8ff1b68629696908e",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_front_08.png",
+      "sha256": "b78f02dc560c9a9db706d168d1809294323e32242063e557b72e719b87670ff9",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_08.png",
+      "sample_time_seconds": 1.16666670143604
+    },
+    {
+      "file": "walk/walk_front_right_01.png",
+      "sha256": "e76c65fbc1c7ae5dc4deb16a3d371ffdaa2e67cd64d0adc24615a1e1003a5b0b",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_front_right_02.png",
+      "sha256": "4b15f4fbad5a5fca23f50eae94026e1b9ad9f6d2a48dde98a57e1642a72e8f58",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_front_right_03.png",
+      "sha256": "a2bae91e019fd3676862066c415ef12abb2d980fa00b74170415f830e0c93d63",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_front_right_04.png",
+      "sha256": "f5f183cf63d51ff51e45a88f0175570965c16937036c82a1316747feb2f297fd",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_front_right_05.png",
+      "sha256": "a984512e2df363b2a0ff509fb6717b202fa95e2fd2e22ef6b7ddf603a77a326a",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_front_right_06.png",
+      "sha256": "4890e4ff02f7715aea4bcd7b972953f8d76d42dbb02dc0b340f4ad7a92409b9f",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_front_right_07.png",
+      "sha256": "0e86bc2f53740817530b1cadb75d3296e1bd1ab5994b48b590f86c1f0fb84285",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_front_right_08.png",
+      "sha256": "868c1439c66e4185ebabe6a5ecf09664d40941d01b0e8bebc1060c6999cda0e9",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_right_08.png",
+      "sample_time_seconds": 1.16666670143604
+    },
+    {
+      "file": "walk/walk_right_01.png",
+      "sha256": "029db37b2b201a9d545c9b622bc54a677e5d1701cddd9ca9be7994865dcc4b34",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_right_02.png",
+      "sha256": "bce7481785377aa472894ed77c2f6af150904f74c723ddc98ab4210fdfaf32a7",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_right_03.png",
+      "sha256": "dd6239f46a8b28cb0e8fc06b204406c82d55d334bb0240243ad9f5b66ddbfa8f",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_right_04.png",
+      "sha256": "3013ebc80efd2c1f78813d450a456c802b7bfeef916d543e6dcd2189b6314d4e",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_right_05.png",
+      "sha256": "11b7aad0ed534a5b71196cab63c8909944b48ad40c34f2ffd6427ab3a2a32bb4",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_right_06.png",
+      "sha256": "26c64f63803e680b6f7838d0d456c9329ec90ddfb35e054e2d417c6b4e24302e",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_right_07.png",
+      "sha256": "a97bc68244c047d3efa9e562730c017803108da564cc42cd598191e7bbfc09a9",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_right_08.png",
+      "sha256": "f67847e2b1841fc7920651183368cfd10e2658b88c00a2ff635462bebebcd63c",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_right_08.png",
+      "sample_time_seconds": 1.16666670143604
+    },
+    {
+      "file": "walk/walk_back_right_01.png",
+      "sha256": "508dcdaca01d4e71f6fbc04a0d10c64fd1f174f05cbff2e69c57ff6672cfe555",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_back_right_02.png",
+      "sha256": "a45f985434b5b59e1bf0c038dff04dfb2a01a5170408bf0e785ea8258d441164",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_back_right_03.png",
+      "sha256": "4336cba39584d38ffe5ea72b193ded101c7374750fc9609f7c088a458d768df6",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_back_right_04.png",
+      "sha256": "283fe7530135e5a95bb8ed12486e5c70378855219b78bb29a11d31a338650e71",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_back_right_05.png",
+      "sha256": "b0da509a9980c2e31e0691118c1e89f19d67ca88534ef38552f3c0572ed63f7d",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_back_right_06.png",
+      "sha256": "c57f9bec9cd12653bf8d5b5685ff063a16ef2df13b9fb75f7c8ecfd139183fb5",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_back_right_07.png",
+      "sha256": "1589d4de116bf568f9107eeafd010043812a819051d23c25b688f91d6404ceb0",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_back_right_08.png",
+      "sha256": "126c46e895a89c118bbabd711d0c146cee49f3327b201e863a78275a9a8974a5",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_right_08.png",
+      "sample_time_seconds": 1.16666670143604
+    },
+    {
+      "file": "walk/walk_back_01.png",
+      "sha256": "41803290a878df603f8622b6ecf8e1dcae326b4a67be423307afb825f42bca9c",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_back_02.png",
+      "sha256": "e4c20a21a0c497fdee78bc2b4b10bda2fa1ce5ef2f108c5ac90aa522e5e60f26",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_back_03.png",
+      "sha256": "b89e683df3c92bba6152c96a836f87588c7a05cee8fa1ed3c7dd1a1eb363942a",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_back_04.png",
+      "sha256": "5f9e5e029eb091b74fedf8844dc6da98585d53623fb80082fbb6e79312525f4f",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_back_05.png",
+      "sha256": "63ff0b24b68a8b22e7ced49ed1c577988297dd22f514c8299f411647eb17c817",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_back_06.png",
+      "sha256": "cf662eda8c14fd959aac0a9e8fdbeec74d3e238d4d92781f1160c1d91f8d8f9e",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_back_07.png",
+      "sha256": "be99f611fcfc4414d3c2e93275bc492481245c2dd3cf026a03597c7d8673017e",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_back_08.png",
+      "sha256": "81067fd38e4327a2a4be51c4b13b757392c54bd82470ee2d0b0eb0b1621dcd21",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_08.png",
+      "sample_time_seconds": 1.16666670143604
+    },
+    {
+      "file": "walk/walk_back_left_01.png",
+      "sha256": "0e1cdaeef53131ba69da5667793d960061f8239d72938e376b08785b72443043",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_back_left_02.png",
+      "sha256": "3aa23ff2deeeeb41fb9934d97d2e00bac5e89b554b3f8375780ea8a5cc206669",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_back_left_03.png",
+      "sha256": "9bc09e6c83e319284704207b3a8377b324fbcf81720a31ab6cd2983d73bb337c",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_back_left_04.png",
+      "sha256": "96fcc38384fa36cdce3cb42806c7978027fc1cf95e9e3b4f448ac8feb1d80a7f",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_back_left_05.png",
+      "sha256": "fa416915fdec983f9ab1642eef4f1b574191556cfaa1db79dba18a4c9308b76c",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_back_left_06.png",
+      "sha256": "0bc4cd7ac2b74bb5a5b591c80493a3ade0589b48779eb30fb79332e7dd3576e8",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_back_left_07.png",
+      "sha256": "11bc9c72c677c021ad1783ad739225130315d53d1ac4d76fd11550a43297665e",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_back_left_08.png",
+      "sha256": "26081ccf509b9cda3019dbdaf62ce99a147d0e02a503e29faba18388d1945e78",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_back_left_08.png",
+      "sample_time_seconds": 1.16666670143604
+    },
+    {
+      "file": "walk/walk_left_01.png",
+      "sha256": "46a6665efe672e1cf9795a2c2caa7c01f0ee06d7a908adc76d4feb319bf48dd7",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_left_02.png",
+      "sha256": "fad5b048c821fc5e2b7d7d47490bd7c578862568ba0918de8d2b55cd1927475d",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_left_03.png",
+      "sha256": "a188725295efa30c4ece0c3a773bfc9a84ad18dbfe0a20ae7085926057ba54ae",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_left_04.png",
+      "sha256": "141df3c325afd8466729aa2cd590b335f5f439cf64cf4ea2c35f2890c0cfb56c",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_left_05.png",
+      "sha256": "863b52783e00df7b9a2438d4507c9743682a4669165c0eba6e75a4832104e864",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_left_06.png",
+      "sha256": "9153ffd470c94ba411dde6026ba6ffbbbd2cc6a78455ef8d4afd9a661eefa973",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_left_07.png",
+      "sha256": "ba49016a5db62f5fcf61d2f2f3b825644560f5c5aa30b41f22add708a5664cb1",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_left_08.png",
+      "sha256": "4736a0fd6e1c222aa8fdb9b8c2cf29cb8d145bce23bd70ceffda1c2c9bd9415d",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_left_08.png",
+      "sample_time_seconds": 1.16666670143604
+    },
+    {
+      "file": "walk/walk_front_left_01.png",
+      "sha256": "6d590e033e3316550b891b5d51d1f7f8d8a5f8b88288dbfbd5f478ad0cd61159",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_01.png",
+      "sample_time_seconds": 0.0
+    },
+    {
+      "file": "walk/walk_front_left_02.png",
+      "sha256": "50d370abdd13200d192c285ec7ceb0a5f476cff148fc07286c62de343e380afe",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_02.png",
+      "sample_time_seconds": 0.16666667163372
+    },
+    {
+      "file": "walk/walk_front_left_03.png",
+      "sha256": "d8825048235545fce5eb3cf76a734a83dc55e7891d594efc437bd3a968578e9b",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_03.png",
+      "sample_time_seconds": 0.33333334326744
+    },
+    {
+      "file": "walk/walk_front_left_04.png",
+      "sha256": "e8c2f6fd38b6e6b8d1989c3b1297b696899073920e3b05d11bae8a23972ae7fd",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_04.png",
+      "sample_time_seconds": 0.50000001490116
+    },
+    {
+      "file": "walk/walk_front_left_05.png",
+      "sha256": "a75287538446410e931980c4edcc64d026d652869005be31b27f8f2a3686fbd4",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_05.png",
+      "sample_time_seconds": 0.66666668653488
+    },
+    {
+      "file": "walk/walk_front_left_06.png",
+      "sha256": "8d2cd27134cb5dc4893ed26a15a3f07e06d0c7fd1170cef3ff9d95d2af37706a",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_06.png",
+      "sample_time_seconds": 0.8333333581686
+    },
+    {
+      "file": "walk/walk_front_left_07.png",
+      "sha256": "e480a60f266cdb7ab14a96eab1d6a1bcd90c93bf74c075db73492dbf41d5e033",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_07.png",
+      "sample_time_seconds": 1.00000002980232
+    },
+    {
+      "file": "walk/walk_front_left_08.png",
+      "sha256": "54ce885c7ad3f2e33d3db0e831f24ec5b9cdc0838fccce8cfe27e95567580551",
+      "source": "output/character-resources/walk_3d_trial_v1/frames_8_1024/walk_front_left_08.png",
+      "sample_time_seconds": 1.16666670143604
+    }
+  ]
+}

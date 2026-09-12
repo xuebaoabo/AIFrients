@@ -2678,7 +2678,7 @@ void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
     {
         const auto kind = animation.value_or(CharacterAnimationKind::Speaking);
         if (!renderer_.IsAnimationClipAvailable(kind, CharacterExpression::Idle))
-            throw std::runtime_error("当前外观没有这组动画，请选择日常针织并检查图片资源。");
+            throw std::runtime_error("当前外观没有完整的这组动画，请检查该外观的图片资源。");
         CancelFloatingRoam(true);
         characterInteractionController_.Cancel();
         characterVisualController_.ClearTransient();
@@ -4773,25 +4773,29 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
             return false;
         }
 
-        std::vector<CharacterAnimationFrame> walkFrames =
-            walkAssetClip->GetFrames();
-        const std::chrono::milliseconds walkFrameDuration(
-            runtimeConfig_.roam.walkFrameDurationMs);
-        for (CharacterAnimationFrame& frame : walkFrames)
+        const auto& walkingProfile = characterDefinition_.GetWalkingProfile();
+        activeRoamWalkClip_.emplace(CreateCharacterRoamPlaybackClip(
+            *walkAssetClip, walkingProfile,
+            std::chrono::milliseconds(runtimeConfig_.roam.walkFrameDurationMs)));
+        double pixelsPerSecond = plan->pixelsPerSecond;
+        if (walkingProfile)
         {
-            frame.duration = walkFrameDuration;
+            const auto calibratedSpeed = walkingProfile->CalculatePixelsPerSecond(
+                renderer_.GetFloatingImageScale(), activeRoamWalkClip_->GetTotalDuration());
+            if (!calibratedSpeed)
+            {
+                activeRoamWalkClip_.reset();
+                return false;
+            }
+            pixelsPerSecond = *calibratedSpeed;
         }
-        activeRoamWalkClip_.emplace(
-            walkKind,
-            CharacterExpression::Idle,
-            std::move(walkFrames));
 
         if (!characterRoamController_.BeginMove(
                 startPosition,
                 plan->targetPosition,
                 windowSize,
                 workArea,
-                plan->pixelsPerSecond,
+                pixelsPerSecond,
                 now))
         {
             activeRoamWalkClip_.reset();

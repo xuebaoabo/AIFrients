@@ -2,6 +2,7 @@
 #include "character/CharacterAppearanceCatalog.h"
 #include "character/CharacterWalkDirection.h"
 
+#include <array>
 #include <chrono>
 #include <optional>
 #include <stdexcept>
@@ -10,6 +11,7 @@
 namespace
 {
     const std::filesystem::path PackRoot = L"assets/characters/xiaomian/character_pack_v03";
+    const std::filesystem::path WalkingTrialRoot = L"assets/characters/xiaomian/walk_3d_trial_v1";
 
     struct AppearanceGeometry final
     {
@@ -177,6 +179,28 @@ namespace
             clips.emplace_back(kind, CharacterExpression::Idle, std::move(frames));
         }
     }
+
+    std::vector<CharacterAnimationClip> CreateTrialWalkingClips()
+    {
+        // Rounded uniform sample boundaries preserve the 1.333-second cycle
+        // using the existing millisecond frame representation.
+        constexpr std::array frameDurationsMs{167, 166, 167, 167, 166, 167, 166, 167};
+        std::vector<CharacterAnimationClip> clips;
+        for (const auto direction : CharacterWalkDirections)
+        {
+            const auto prefix = L"walk_" + std::wstring(GetCharacterWalkFileToken(direction)) + L"_0";
+            std::vector<CharacterAnimationFrame> frames;
+            for (std::size_t frame = 0; frame < frameDurationsMs.size(); ++frame)
+            {
+                frames.push_back({WalkingTrialRoot / L"walk"
+                        / (prefix + std::to_wstring(frame + 1) + L".png"),
+                    std::chrono::milliseconds(frameDurationsMs[frame])});
+            }
+            clips.emplace_back(GetCharacterWalkAnimationKind(direction),
+                CharacterExpression::Idle, std::move(frames));
+        }
+        return clips;
+    }
 }
 
 CharacterDefinition CharacterDefinition::CreateXiaomian(
@@ -187,6 +211,31 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
     if (!IsKnownCharacterAppearance(appearanceId))
     {
         throw std::invalid_argument("Unknown character appearance.");
+    }
+
+    if (appearanceId == L"walk_3d_trial_v1")
+    {
+        std::vector<CharacterExpressionAsset> expressions;
+        for (const auto expression : {CharacterExpression::Idle, CharacterExpression::Smile,
+                CharacterExpression::Happy, CharacterExpression::Shy, CharacterExpression::Thinking,
+                CharacterExpression::Surprised, CharacterExpression::Sad, CharacterExpression::Sleepy,
+                CharacterExpression::Wink, CharacterExpression::Starry, CharacterExpression::Curious})
+        {
+            expressions.push_back({expression, WalkingTrialRoot / L"idle.png"});
+        }
+        CharacterDefinition definition(
+            "xiaomian", CharacterExpression::Idle, 344, 416,
+            CharacterImageGeometry{1024, 1536, 512.0f, 1510.0f},
+            CharacterInteractionRegion{0.40f, 0.13f, 0.58f, 0.30f},
+            std::move(expressions),
+            includeDirectionalWalking ? CreateTrialWalkingClips()
+                : std::vector<CharacterAnimationClip>{});
+        definition.appearanceId_ = appearanceId;
+        // Calibrated from the source's 1.3-metre root-motion stride. With the
+        // horizontal camera, this is a side-view distance; the other screen
+        // directions remain a semantic roaming trial, not a ground projection.
+        definition.walkingProfile_ = CharacterWalkingProfile{935.925739};
+        return definition;
     }
 
     if (appearanceId != L"chibi_v1")
@@ -379,6 +428,11 @@ const std::vector<CharacterEffectAsset>& CharacterDefinition::GetEffectAssets() 
 const std::vector<CharacterAnimationClip>& CharacterDefinition::GetAnimationClips() const noexcept
 {
     return animationClips_;
+}
+
+const std::optional<CharacterWalkingProfile>& CharacterDefinition::GetWalkingProfile() const noexcept
+{
+    return walkingProfile_;
 }
 
 const CharacterAnimationClip* CharacterDefinition::FindAnimationClip(

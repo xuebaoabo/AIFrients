@@ -3,8 +3,10 @@
 #include "character/CharacterAnimationClip.h"
 #include "character/CharacterExpression.h"
 #include "character/CharacterVisualState.h"
+#include "character/CharacterWalkingProfile.h"
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -50,6 +52,7 @@ public:
     [[nodiscard]] const std::vector<CharacterPoseAsset>& GetPoseAssets() const noexcept;
     [[nodiscard]] const std::vector<CharacterEffectAsset>& GetEffectAssets() const noexcept;
     [[nodiscard]] const std::vector<CharacterAnimationClip>& GetAnimationClips() const noexcept;
+    [[nodiscard]] const std::optional<CharacterWalkingProfile>& GetWalkingProfile() const noexcept;
     [[nodiscard]] const CharacterAnimationClip* FindAnimationClip(
         CharacterAnimationKind kind,
         CharacterExpression baseExpression) const noexcept;
@@ -78,4 +81,5 @@ private:
     std::vector<CharacterPoseAsset> poseAssets_;
     std::vector<CharacterEffectAsset> effectAssets_;
     std::vector<CharacterAnimationClip> animationClips_;
+    std::optional<CharacterWalkingProfile> walkingProfile_;
 };

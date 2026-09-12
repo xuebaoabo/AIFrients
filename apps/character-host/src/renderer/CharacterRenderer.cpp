@@ -596,16 +596,24 @@ void CharacterRenderer::Render(const CharacterMotionTransform& motionTransform)
 
     const float viewportWidth = static_cast<float>(viewportWidthPx_);
     const float viewportHeight = static_cast<float>(viewportHeightPx_);
-    const float scale = std::min(
-        viewportWidth / static_cast<float>(imageSize.width),
-        viewportHeight / static_cast<float>(imageSize.height))
-        * FloatingMotionScaleHeadroom;
     Render(
         CharacterRenderPlacement{
             viewportWidth * 0.5f,
             viewportHeight,
-            scale},
+            GetFloatingImageScale()},
         motionTransform);
+}
+
+float CharacterRenderer::GetFloatingImageScale() const noexcept
+{
+    const D2D1_SIZE_U imageSize = currentCharacterBitmap_ != nullptr
+        ? currentCharacterBitmap_->GetPixelSize() : D2D1_SIZE_U{};
+    if (imageSize.width == 0 || imageSize.height == 0)
+        return 0.0f;
+    return std::min(
+        static_cast<float>(viewportWidthPx_) / static_cast<float>(imageSize.width),
+        static_cast<float>(viewportHeightPx_) / static_cast<float>(imageSize.height))
+        * FloatingMotionScaleHeadroom;
 }
 
 void CharacterRenderer::Render(const CharacterRenderPlacement& placement)

@@ -78,6 +78,7 @@ public:
     void ClearAnimationFrame() noexcept;
     void Render();
     void Render(const CharacterMotionTransform& motionTransform);
+    [[nodiscard]] float GetFloatingImageScale() const noexcept;
     void Render(const CharacterRenderPlacement& placement);
     void Render(
         const CharacterRenderPlacement& placement,

@@ -127,6 +127,18 @@
                         <ComboBox DataContext="{Binding DataContext.Settings.General, RelativeSource={RelativeSource AncestorType=UserControl}}" ItemsSource="{Binding ProactiveLevels}" SelectedValue="{Binding ProactiveLevel, Mode=TwoWay}" DisplayMemberPath="Label" SelectedValuePath="Value" AutomationProperties.Name="陪伴频率" />
                     </local:SettingRow>
                     <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource FieldRowTemplate}" />
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding HasCharacterWalkActions, Converter={StaticResource BooleanVisibilityConverter}}">
+                        <TextBlock Text="原地预览方向" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding DataContext.CharacterWalkActions, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate><DataTemplate>
+                                <Button Content="{Binding Label}" IsEnabled="{Binding IsEnabled}" Click="OnActionClick"
+                                        Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
+                            </DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="停止步态预览" DataContext="{Binding DataContext.StopWalkPreviewAction, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                IsEnabled="{Binding IsEnabled}" Click="OnActionClick" Style="{StaticResource LinkButtonStyle}" HorizontalAlignment="Left" />
+                    </StackPanel>
                     <WrapPanel Margin="0,14,0,0" Visibility="{Binding HasVoiceActions, Converter={StaticResource BooleanVisibilityConverter}}">
                         <Button Content="选择模型文件夹" Click="OnSelectModelFolderClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
                         <Button Content="检查并加载" DataContext="{Binding DataContext.ApplyModelAction, RelativeSource={RelativeSource AncestorType=UserControl}}"

@@ -9,17 +9,18 @@ struct CharacterAppearanceInfo final
     std::wstring_view label;
 };
 
-inline constexpr std::array<CharacterAppearanceInfo, 7> kCharacterAppearances{{
+inline constexpr std::array<CharacterAppearanceInfo, 8> kCharacterAppearances{{
     {L"chibi_v1", L"经典小棉"},
     {L"cream_knit_v1", L"奶油针织"},
     {L"winter_v1", L"温暖冬装"},
     {L"pajamas_v1", L"软萌睡衣"},
     {L"academy_v1", L"学院时光"},
     {L"christmas_v1", L"圣诞心意"},
-    {L"future_v1", L"未来偶像"}
+    {L"future_v1", L"未来偶像"},
+    {L"walk_3d_trial_v1", L"三维步行试验"}
 }};
 
-[[nodiscard]] inline constexpr const std::array<CharacterAppearanceInfo, 7>&
+[[nodiscard]] inline constexpr const std::array<CharacterAppearanceInfo, 8>&
 GetCharacterAppearances() noexcept
 {
     // Kept outside CharacterDefinition so settings validation does not need renderer assets.

@@ -10,10 +10,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -544,6 +546,136 @@ void VerifyDirectionalWalkingAssets(CharacterRenderer& renderer, const std::file
     Render(renderer, results);
 }
 
+void VerifyThreeDimensionalWalkingAssets(CharacterRenderer& renderer,
+    const std::filesystem::path& assetRoot, const std::filesystem::path& outputRoot, TestResults& results)
+{
+    const auto definition = CharacterDefinition::CreateXiaomian(L"walk_3d_trial_v1", false, true);
+    const std::filesystem::path relativeRoot = L"assets/characters/xiaomian/walk_3d_trial_v1";
+    results.Expect(definition.GetAppearanceId() == L"walk_3d_trial_v1"
+        && definition.GetAnimationClips().size() == 8,
+        "the 3D renderer test selects the independent eight-direction appearance");
+    const auto& profile = definition.GetWalkingProfile();
+    if (!profile) throw std::runtime_error("The real 3D resource test requires its calibrated walking profile.");
+    std::set<std::filesystem::path> expectedPaths{relativeRoot / L"idle.png"};
+    for (const auto& clip : definition.GetAnimationClips())
+        for (const auto& frame : clip.GetFrames())
+            if (frame.relativePath) expectedPaths.insert(*frame.relativePath);
+    results.Expect(expectedPaths.size() == 65,
+        "the packaged 3D appearance resolves 64 real walk images and one idle image");
+    std::size_t packagedPngCount = 0;
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(assetRoot / relativeRoot))
+        if (entry.is_regular_file() && entry.path().extension() == L".png") ++packagedPngCount;
+    results.Expect(packagedPngCount == 65, "the installed 3D package contains exactly 65 PNG files");
+    for (const auto& path : expectedPaths)
+        results.Expect(std::filesystem::is_regular_file(assetRoot / path),
+            "each required 3D PNG exists in the actual asset root");
+
+    // Load the actual shipped art through the normal WIC/Direct2D pipeline.
+    // No stand-in image is supplied for this 64-frame coverage pass.
+    renderer.LoadCharacterAssets(definition, assetRoot);
+    renderer.SetVisualState({});
+    for (const auto expression : Expressions)
+    {
+        results.Expect(definition.GetAssetRelativePath(expression) == relativeRoot / L"idle.png",
+            "3D expression fallback never resolves to a cream image");
+        renderer.SetExpression(expression);
+        Render(renderer, results);
+    }
+    renderer.SetExpression(CharacterExpression::Idle);
+    const auto originalScale = renderer.GetFloatingImageScale();
+    const auto originalSpeed = profile->CalculatePixelsPerSecond(originalScale, std::chrono::milliseconds(1333));
+    results.Expect(originalScale > 0.0f && originalSpeed.has_value(),
+        "the actual floating renderer supplies a usable scale for calibrated movement");
+    const auto initialBounds = renderer.GetCharacterClientRectangle();
+    results.Expect(std::abs((initialBounds.right - initialBounds.left) - 1024.0 * originalScale) <= 2.0,
+        "the exposed image scale agrees with the canvas width actually rendered");
+    for (const auto direction : CharacterWalkDirections)
+    {
+        const auto kind = GetCharacterWalkAnimationKind(direction);
+        const auto* clip = definition.FindAnimationClip(kind, CharacterExpression::Idle);
+        if (!clip || clip->GetFrames().size() != 8)
+            throw std::runtime_error("The real 3D resource test requires eight frames in every direction.");
+        results.Expect(renderer.IsAnimationClipAvailable(kind, CharacterExpression::Idle),
+            "each complete real 3D direction passes WIC decoding and becomes available");
+        for (std::size_t index = 0; index < 8; ++index)
+        {
+            const auto expectedPath = relativeRoot / L"walk" / (L"walk_"
+                + std::wstring(GetCharacterWalkFileToken(direction)) + L"_0"
+                + std::to_wstring(index + 1) + L".png");
+            results.Expect(clip->GetFrames()[index].relativePath == expectedPath,
+                "the rendered direction and frame select the expected 3D source image");
+            results.Expect(renderer.SetAnimationFrame(kind, CharacterExpression::Idle, index),
+                "each of the 64 actual 3D frames can be selected in the production renderer");
+            Render(renderer, results);
+            ++results.animationFrames;
+            results.Expect(SameRectangle(initialBounds, renderer.GetCharacterClientRectangle())
+                && renderer.GetFloatingImageScale() == originalScale,
+                "walking preserves the fixed canvas anchor and scale across every frame and direction");
+        }
+        results.Expect(!renderer.SetAnimationFrame(kind, CharacterExpression::Idle, 8),
+            "a real 3D direction rejects a ninth frame");
+    }
+    renderer.ClearAnimationFrame();
+    renderer.Resize(WindowWidth * 2, WindowHeight * 2);
+    Render(renderer, results);
+    const auto largerScale = renderer.GetFloatingImageScale();
+    const auto largerSpeed = profile->CalculatePixelsPerSecond(largerScale, std::chrono::milliseconds(1333));
+    results.Expect(std::abs(largerScale - originalScale * 2.0f) < 0.000001f
+        && originalSpeed && largerSpeed && std::abs(*largerSpeed - *originalSpeed * 2.0) < 0.000001,
+        "resizing the actual floating surface doubles rendered scale and calibrated movement speed together");
+    renderer.Resize(WindowWidth, WindowHeight);
+    Render(renderer, results);
+
+    // Copy genuine 3D frames into a private test root, omitting a middle frame.
+    // Never remove or rename the user's runtime assets to exercise a failure.
+    const auto missingRoot = outputRoot / L"3d-walk-missing-middle";
+    const auto omitted = relativeRoot / L"walk/walk_left_05.png";
+    for (const auto& relative : expectedPaths)
+        if (relative != omitted) CopyFixture(assetRoot / relative, FixturePath(missingRoot, relative));
+    renderer.LoadCharacterAssets(definition, missingRoot);
+    renderer.SetVisualState({});
+    renderer.SetExpression(CharacterExpression::Idle);
+    for (const auto direction : CharacterWalkDirections)
+    {
+        const auto kind = GetCharacterWalkAnimationKind(direction);
+        const bool expectedAvailable = direction != CharacterWalkDirection::Left;
+        results.Expect(renderer.IsAnimationClipAvailable(kind, CharacterExpression::Idle) == expectedAvailable,
+            "one missing middle PNG disables only its whole 3D direction");
+        for (const auto index : {std::size_t{0}, std::size_t{7}})
+            results.Expect(renderer.SetAnimationFrame(kind, CharacterExpression::Idle, index) == expectedAvailable,
+                "a missing middle frame never exposes a partial prefix or suffix of its 3D direction");
+    }
+    renderer.ClearAnimationFrame();
+    renderer.SetExpression(CharacterExpression::Sad);
+    Render(renderer, results);
+    renderer.LoadCharacterAssets(definition, assetRoot);
+    renderer.SetExpression(CharacterExpression::Idle);
+    results.Expect(renderer.IsAnimationClipAvailable(CharacterAnimationKind::WalkLeft, CharacterExpression::Idle)
+        && renderer.SetAnimationFrame(CharacterAnimationKind::WalkLeft, CharacterExpression::Idle, 4),
+        "reloading the complete real package restores the previously missing direction");
+    Render(renderer, results);
+
+    const auto cream = CharacterDefinition::CreateXiaomian(L"cream_knit_v1");
+    renderer.LoadCharacterAssets(cream, assetRoot);
+    renderer.SetVisualState({});
+    for (const auto direction : CharacterWalkDirections)
+    {
+        const auto kind = GetCharacterWalkAnimationKind(direction);
+        results.Expect(!renderer.IsAnimationClipAvailable(kind, CharacterExpression::Idle)
+            && !renderer.SetAnimationFrame(kind, CharacterExpression::Idle, 0),
+            "switching back to ordinary cream releases all previously loaded 3D directions");
+    }
+    for (const auto expression : Expressions)
+    {
+        renderer.SetExpression(expression);
+        Render(renderer, results);
+    }
+    results.Expect(renderer.IsPoseAvailable(CharacterPose::Welcome)
+        && renderer.IsEffectAvailable(CharacterEffect::Hearts),
+        "switching back to cream restores its own optional artwork");
+    ++results.appearances;
+}
+
 void VerifyDesktopScene(CharacterRenderer& renderer, const std::filesystem::path& assetRoot, TestResults& results)
 {
     AIFriendsRuntimeConfig config = AIFriendsRuntimeConfig::BuiltInDefaults();
@@ -574,7 +706,11 @@ void VerifyDesktopScene(CharacterRenderer& renderer, const std::filesystem::path
         const RECT poseBounds = renderer.GetCharacterClientRectangle();
         renderer.SetVisualState(CharacterVisualState{pose, CharacterEffect::Hearts, 0.9f, -12.0f, 1.2f});
         draw(motion);
-        results.Expect(renderer.IsEffectAvailable(CharacterEffect::Hearts), "desktop effect is loaded");
+        const bool hasHearts = std::any_of(definition.GetEffectAssets().begin(),
+            definition.GetEffectAssets().end(), [](const auto& effect)
+            { return effect.effect == CharacterEffect::Hearts; });
+        results.Expect(renderer.IsEffectAvailable(CharacterEffect::Hearts) == hasHearts,
+            "desktop effects match the current appearance without borrowing another appearance's overlay");
         results.Expect(SameRectangle(poseBounds, renderer.GetCharacterClientRectangle()),
             "desktop effects preserve the same animated body bounds");
         ++results.sceneAppearances;
@@ -732,15 +868,18 @@ int wmain(int argc, wchar_t** argv)
         results.Expect(!IsWindowVisible(window.Get()), "the renderer test window stays hidden");
         const bool sceneOnly = argc > 2 && std::wstring_view(argv[2]) == L"--scene-only";
         const bool walkOnly = argc > 2 && std::wstring_view(argv[2]) == L"--walk-only";
-        if (!sceneOnly && !walkOnly)
+        const bool threeDimensionalWalkOnly = argc > 2 && std::wstring_view(argv[2]) == L"--3d-walk-only";
+        if (!sceneOnly && !walkOnly && !threeDimensionalWalkOnly)
         {
             VerifyCatalogMatrix(renderer, assetRoot, results);
             VerifyBoundsAndFailedSwitch(renderer, assetRoot, outputRoot, results);
             VerifyOptionalFailuresAndCache(renderer, assetRoot, outputRoot, results);
         }
-        if (!sceneOnly)
+        if (!sceneOnly && !threeDimensionalWalkOnly)
             VerifyDirectionalWalkingAssets(renderer, assetRoot, outputRoot, results);
-        if (!walkOnly)
+        if (!sceneOnly && !walkOnly)
+            VerifyThreeDimensionalWalkingAssets(renderer, assetRoot, outputRoot, results);
+        if (!walkOnly && !threeDimensionalWalkOnly)
         {
             VerifyDesktopScene(renderer, assetRoot, results);
             WritePreviewSheets(assetRoot, outputRoot);

@@ -330,12 +330,21 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
     for (const auto& appearance : GetCharacterAppearances())
         appearances.emplace_back(appearance.id, appearance.label);
     form.Choice("character.appearanceId", L"角色外观", config.character.appearanceId, std::move(appearances));
+    const bool isWalkTrial = config.character.appearanceId == L"walk_3d_trial_v1";
     form.Boolean("character.posesEnabled", L"互动表情反馈", config.character.posesEnabled,
         config.character.appearanceId == L"cream_knit_v1", L"欢迎、休息和互动请求显示相应表情；聊天回复的表情不受此开关影响。");
     form.Boolean("character.effectsEnabled", L"启用情绪特效", config.character.effectsEnabled,
         true, L"显示爱心、闪光等短暂的情绪点缀。");
     form.Boolean("character.ambientMotionEnabled", L"启用轻量动态", config.character.ambientMotionEnabled,
         true, L"呼吸起伏和轻微摇摆，具体强度可在生命动画中调整。");
+
+    if (isWalkTrial)
+    {
+        form.Group("walkingPreview", L"八方向行走试验",
+            L"这是三维动作验证人偶，尚非奶油针织外观。点击方向只播放原地步态，不移动角色窗口；停止预览后恢复自动状态。悬浮桌宠空闲时的自动散步会移动窗口。");
+        form.ReadOnly("character.walkingProfile", L"步态节奏", L"每圈 1.333 秒 · 保持原动作步幅",
+            L"使用本组资源的周期和步幅；窗口移动速度随角色缩放匹配，不使用下方的通用漫游参数。");
+    }
 
     form.Group("placement", L"位置与显示器", L"调整小棉的位置、大小和桌面模式使用的显示器，修改实时生效。");
     auto& placement = config.character.placement;
@@ -373,13 +382,16 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
     form.Numeric("life.idleMaxIntervalSeconds", L"最长待机间隔（秒）", life.idleMaxIntervalSeconds,
         CharacterLifeRuntimeConfig::MinimumIdleIntervalSeconds, CharacterLifeRuntimeConfig::MaximumIdleIntervalSeconds, 0.1, 1, true, {}, false, true);
 
-    form.Group("roam", L"漫游", L"调整行走节奏与漫游速度。最小速度不能大于最大速度。");
+    form.Group("roam", L"漫游", isWalkTrial
+        ? L"三维行走试验使用资源自带的周期和步幅，以下通用参数在该外观下不生效。原有数值保留，切换回其他外观后仍可使用。"
+        : L"调整行走节奏与漫游速度。最小速度不能大于最大速度。");
+    const auto* roamDescription = isWalkTrial ? L"当前试验外观不使用此值。" : L"";
     form.Numeric("roam.walkFrameDurationMs", L"行走帧时长（毫秒）", config.roam.walkFrameDurationMs,
-        1, std::numeric_limits<int>::max(), 1);
+        1, std::numeric_limits<int>::max(), 1, 1, !isWalkTrial, roamDescription);
     form.Numeric("roam.speedMinDipPerSecond", L"最小漫游速度（DIP/秒）", config.roam.speedMinDipPerSecond,
-        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1);
+        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1, 1, !isWalkTrial, roamDescription);
     form.Numeric("roam.speedMaxDipPerSecond", L"最大漫游速度（DIP/秒）", config.roam.speedMaxDipPerSecond,
-        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1);
+        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1, 1, !isWalkTrial, roamDescription);
 
     auto loop = [&](std::string_view id, std::wstring_view title, LoopMotionRuntimeConfig& motion)
     {
@@ -558,6 +570,18 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
             add("pose.update", L"插画预览 · 更新");
             add("pose.search", L"姿势 · 查找");
             add("pose.gift", L"姿势 · 礼物");
+        }
+        if (config.character.appearanceId == L"walk_3d_trial_v1")
+        {
+            add("animation:walk_front", L"↓ 前方");
+            add("animation:walk_front_right", L"↘ 右前方");
+            add("animation:walk_right", L"→ 右侧");
+            add("animation:walk_back_right", L"↗ 右后方");
+            add("animation:walk_back", L"↑ 后方");
+            add("animation:walk_back_left", L"↖ 左后方");
+            add("animation:walk_left", L"← 左侧");
+            add("animation:walk_front_left", L"↙ 左前方");
+            add("animation:stop", L"停止步态预览");
         }
         add("effect.blush", L"特效 · 脸红");
         add("effect.sweat", L"特效 · 汗滴");

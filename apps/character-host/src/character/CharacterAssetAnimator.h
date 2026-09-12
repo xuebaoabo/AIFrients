@@ -27,6 +27,12 @@ public:
             std::pair{"animation:blink", Kind::Blink},
             std::pair{"animation:walk_left", Kind::WalkLeft},
             std::pair{"animation:walk_right", Kind::WalkRight},
+            std::pair{"animation:walk_front", Kind::WalkFront},
+            std::pair{"animation:walk_front_right", Kind::WalkFrontRight},
+            std::pair{"animation:walk_back_right", Kind::WalkBackRight},
+            std::pair{"animation:walk_back", Kind::WalkBack},
+            std::pair{"animation:walk_back_left", Kind::WalkBackLeft},
+            std::pair{"animation:walk_front_left", Kind::WalkFrontLeft},
             std::pair{"animation:turn_clockwise", Kind::TurnClockwise},
             std::pair{"animation:turn_counterclockwise", Kind::TurnCounterclockwise},
             std::pair{"animation:speaking", Kind::Speaking}};

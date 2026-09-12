@@ -63,6 +63,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
     public ObservableCollection<TuningActionMetadata> Actions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterExpressionActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterExtraActions { get; } = [];
+    public ObservableCollection<TuningActionMetadata> CharacterWalkActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> MoreActions { get; } = [];
     public bool HasMoreActions => MoreActions.Count != 0;
     public string SelectedExpression { get; set; } = "smile";
@@ -81,6 +82,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
     public TuningActionMetadata? ApplyModelAction => Actions.FirstOrDefault(action => action.Id == "applyModel");
     public TuningActionMetadata? PreviewVoiceAction => Actions.FirstOrDefault(action => action.Id == "previewVoice");
     public TuningActionMetadata? StopPreviewAction => Actions.FirstOrDefault(action => action.Id == "stopPreview");
+    public TuningActionMetadata? StopWalkPreviewAction => Actions.FirstOrDefault(action => action.Id == "animation:stop");
     public bool HasInvalidValues => _fieldDictionary.Values.Any(editor => editor.HasValidationError);
     public string ServiceModel => GetFieldText(IsVoice ? "voice.voiceProfile" : "dialogue.effectiveModel");
     public string ProviderName => GetFieldText("dialogue.provider") == "deepseek" ? "DeepSeek" : "Ollama · 本地模型";
@@ -236,7 +238,8 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
                 return;
             }
             var changedValues = new Dictionary<string, object>(StringComparer.Ordinal);
-            if ((method is "tuning.save" or "tuning.action" or "tuning.models") && action != "stopPreview")
+            if ((method is "tuning.save" or "tuning.action" or "tuning.models")
+                && action is not ("stopPreview" or "animation:stop"))
             {
                 foreach (TuningFieldViewModel field in _fieldDictionary.Values)
                 {
@@ -604,6 +607,13 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
                 AdvancedSections.Add(new TuningSectionViewModel("轻量动态", "调整呼吸起伏与轻微摇摆。",
                     fields.Where(field => field.Key == "character.ambientMotionEnabled")));
             }
+            else if (IsCharacter && group.Id == "walkingPreview")
+            {
+                PrimarySections.Add(new TuningSectionViewModel(group.Title, group.Description, fields)
+                {
+                    HasCharacterWalkActions = true
+                });
+            }
             else if (IsCharacter && group.Id == "placement")
             {
                 string[] positionKeys = ["character.placement.x", "character.placement.y"];
@@ -725,6 +735,8 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         CollectionUpdates.Apply(CharacterExtraActions, snapshot.Actions.Where(action => IsCharacter
             && (action.Id.StartsWith("pose.", StringComparison.Ordinal)
                 || action.Id.StartsWith("effect.", StringComparison.Ordinal))).ToArray());
+        CollectionUpdates.Apply(CharacterWalkActions, snapshot.Actions.Where(action => IsCharacter
+            && action.Id.StartsWith("animation:walk_", StringComparison.Ordinal)).ToArray());
         if (!CharacterExpressionActions.Any(action => action.Id == SelectedExpression))
             SelectedExpression = CharacterExpressionActions.FirstOrDefault(action => action.Id == "smile")?.Id
                 ?? CharacterExpressionActions.FirstOrDefault()?.Id ?? string.Empty;
@@ -793,6 +805,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         NotifyStateValue(ApplyModelAction, nameof(ApplyModelAction));
         NotifyStateValue(PreviewVoiceAction, nameof(PreviewVoiceAction));
         NotifyStateValue(StopPreviewAction, nameof(StopPreviewAction));
+        NotifyStateValue(StopWalkPreviewAction, nameof(StopWalkPreviewAction));
         NotifyStateValue(HasInvalidValues, nameof(HasInvalidValues));
         NotifyStateValue(ServiceModel, nameof(ServiceModel));
         NotifyStateValue(ProviderName, nameof(ProviderName));
@@ -842,6 +855,7 @@ internal sealed class TuningSectionViewModel(string title, string description, I
     public bool HasVoiceActions { get; init; }
     public bool HasCharacterActions { get; init; }
     public bool HasCharacterExtraActions { get; init; }
+    public bool HasCharacterWalkActions { get; init; }
     public bool HasProactivePreset { get; init; }
     public TuningFieldViewModel? HeaderToggle { get; init; }
     public bool HasHeaderToggle => HeaderToggle is not null;
