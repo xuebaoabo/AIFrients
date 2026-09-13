@@ -100,7 +100,21 @@ void VerifyExpressionFirstDefinition(Results& results)
         results.Expect(cream.GetAssetRelativePath(expression) == CreamExpressionRoot / filename,
             "cream emotions resolve to the generated ComfyUI expression set");
     }
-    for (const auto theme : {L"winter_v1", L"pajamas_v1", L"academy_v1", L"christmas_v1", L"future_v1"})
+    const auto winter = CharacterDefinition::CreateXiaomian(L"winter_v1");
+    for (const auto& [expression, filename] : expressions)
+    {
+        results.Expect(winter.GetAssetRelativePath(expression)
+            == std::filesystem::path(L"assets/characters/xiaomian/winter_comfyui_v1") / filename,
+            "winter emotions use their own face edits and never borrow cream clothing");
+    }
+    const auto christmas = CharacterDefinition::CreateXiaomian(L"christmas_v1");
+    for (const auto& [expression, filename] : expressions)
+    {
+        results.Expect(christmas.GetAssetRelativePath(expression)
+            == std::filesystem::path(L"assets/characters/xiaomian/christmas_comfyui_v1") / filename,
+            "Christmas emotions use their own facial edits");
+    }
+    for (const auto theme : {L"pajamas_v1", L"academy_v1", L"future_v1"})
     {
         const auto other = CharacterDefinition::CreateXiaomian(theme);
         for (const auto& [expression, filename] : expressions)
@@ -179,6 +193,7 @@ void VerifyDirectionalWalkingRegistration(Results& results)
     const auto combined = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", true, true);
     const auto experimental = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", true);
     const auto root = CreamRoot / L"walk_8dir_v1";
+    constexpr std::array durations{185ms, 175ms, 165ms, 185ms, 185ms, 175ms, 165ms, 185ms};
     constexpr std::array directions{
         std::pair{Kind::WalkFront, L"front"},
         std::pair{Kind::WalkFrontLeft, L"front_left"},
@@ -192,36 +207,77 @@ void VerifyDirectionalWalkingRegistration(Results& results)
     std::set<std::filesystem::path> paths;
     results.Expect(directional.GetAnimationClips().size() == directions.size(),
         "directional walking alone registers exactly eight clips");
+    results.Expect(directional.GetWalkTimingPolicy() == CharacterWalkTimingPolicy::AuthoredFrameDurations
+        && combined.GetWalkTimingPolicy() == CharacterWalkTimingPolicy::AuthoredFrameDurations
+        && !directional.GetWalkingProfile() && !combined.GetWalkingProfile(),
+        "the cream directional pack preserves landing rhythm without claiming a calibrated stride");
     for (const auto& [kind, token] : directions)
     {
         walkingKinds.insert(kind);
         const auto& clip = Clip(directional, kind);
         const auto& combinedClip = Clip(combined, kind);
         results.Expect(clip.GetBaseExpression() == CharacterExpression::Idle
-            && clip.GetFrames().size() == 8 && clip.GetTotalDuration() == 960ms,
+            && clip.GetFrames().size() == 8 && clip.GetTotalDuration() == 1420ms,
             "each directional walk is one complete eight-frame idle-based loop");
         results.Expect(combinedClip.GetFrames().size() == clip.GetFrames().size(),
             "combined mode preserves the complete directional walk");
+        if (clip.GetFrames().size() != durations.size()) continue;
+        Animator preview;
+        preview.StartPreview(kind, Start);
+        auto boundary = 0ms;
         for (std::size_t index = 0; index < clip.GetFrames().size(); ++index)
         {
             const auto expected = root / (std::wstring(L"walk_") + token
                 + L"_0" + std::to_wstring(index + 1) + L".png");
             const auto& frame = clip.GetFrames()[index];
-            results.Expect(frame.relativePath == expected && frame.duration == 120ms,
+            results.Expect(frame.relativePath == expected && frame.duration == durations[index],
                 "each direction uses only its new pack frames in 01 through 08 order");
             if (frame.relativePath) paths.insert(*frame.relativePath);
             results.Expect(index < combinedClip.GetFrames().size()
                 && combinedClip.GetFrames()[index].relativePath == expected
-                && combinedClip.GetFrames()[index].duration == 120ms,
+                && combinedClip.GetFrames()[index].duration == durations[index],
                 "new directional artwork takes precedence over old experimental walking");
+            results.Expect(clip.GetFrameIndex(boundary, CharacterAnimationPlayback::Loop) == index
+                && clip.GetFrameIndex(boundary + durations[index] - 1ms,
+                    CharacterAnimationPlayback::Loop) == index,
+                "each cream phase owns its exact nonuniform time interval");
+            results.Expect(IsFrame(preview.SamplePreview(directional, Start + boundary), clip, index)
+                && IsFrame(preview.SamplePreview(directional, Start + boundary + durations[index] - 1ms),
+                    clip, index),
+                "manual preview preserves the landing and passing phase boundaries");
+            boundary += durations[index];
         }
-        results.Expect(clip.GetFrameIndex(959ms, CharacterAnimationPlayback::Loop) == 7
-            && clip.GetFrameIndex(960ms, CharacterAnimationPlayback::Loop) == 0
-            && clip.GetFrameIndex(1080ms, CharacterAnimationPlayback::Loop) == 1,
+        results.Expect(clip.GetFrameIndex(1419ms, CharacterAnimationPlayback::Loop) == 7
+            && clip.GetFrameIndex(1420ms, CharacterAnimationPlayback::Loop) == 0
+            && clip.GetFrameIndex(1604ms, CharacterAnimationPlayback::Loop) == 0
+            && clip.GetFrameIndex(1605ms, CharacterAnimationPlayback::Loop) == 1
+            && !clip.GetFrameIndex(1420ms, CharacterAnimationPlayback::Once)
+            && IsFrame(preview.SamplePreview(directional, Start + 1420ms), clip, 0),
             "every directional walk loops without repeating or skipping its contact frame");
+        for (const auto legacyDuration : {60ms, 120ms, 250ms})
+        {
+            const auto playback = CreateCharacterRoamPlaybackClip(clip,
+                directional.GetWalkingProfile(), legacyDuration, directional.GetWalkTimingPolicy());
+            results.Expect(playback.GetTotalDuration() == clip.GetTotalDuration(),
+                "automatic cream roaming has the same cycle duration as manual preview");
+            auto roamBoundary = 0ms;
+            for (std::size_t index = 0; index < durations.size(); ++index)
+            {
+                results.Expect(playback.GetFrames()[index].duration == durations[index]
+                    && playback.GetFrames()[index].relativePath == clip.GetFrames()[index].relativePath
+                    && playback.GetFrameIndex(roamBoundary, CharacterAnimationPlayback::Loop) == index
+                    && playback.GetFrameIndex(roamBoundary + durations[index] - 1ms,
+                        CharacterAnimationPlayback::Loop) == index,
+                    "generic frame settings cannot flatten cream landing phases or change frame order");
+                roamBoundary += durations[index];
+            }
+            results.Expect(playback.GetFrameIndex(1419ms, CharacterAnimationPlayback::Loop) == 7
+                && playback.GetFrameIndex(1420ms, CharacterAnimationPlayback::Loop) == 0,
+                "automatic cream roaming wraps at the same boundary as manual preview");
+        }
     }
     results.Expect(paths.size() == 64,
-        "eight directional walks reference 64 unique new PNGs without mirrored or old-frame substitution");
+        "eight directional walks reference 64 unique new PNG paths without runtime substitution");
     for (const auto kind : {Kind::Blink, Kind::Speaking, Kind::TurnClockwise,
         Kind::TurnCounterclockwise, Kind::TurnToLeft, Kind::TurnToRight,
         Kind::TurnFromLeft, Kind::TurnFromRight})
@@ -254,15 +310,42 @@ void VerifyDirectionalWalkingRegistration(Results& results)
     results.Expect(normal.GetAnimationClips().empty()
         && experimental.GetAnimationClips().size() == 10,
         "the default and legacy experimental factory options remain independent of the new pack");
-    for (const auto theme : {L"winter_v1", L"pajamas_v1", L"academy_v1", L"christmas_v1", L"future_v1"})
+    results.Expect(normal.GetWalkTimingPolicy() == CharacterWalkTimingPolicy::UniformFrameDuration
+        && experimental.GetWalkTimingPolicy() == CharacterWalkTimingPolicy::UniformFrameDuration,
+        "authored cream timing is enabled only with the new directional pack");
+    for (const auto theme : {L"pajamas_v1", L"academy_v1", L"future_v1"})
     {
         results.Expect(CharacterDefinition::CreateXiaomian(theme, false, true).GetAnimationClips().empty()
-            && CharacterDefinition::CreateXiaomian(theme, true, true).GetAnimationClips().empty(),
+            && CharacterDefinition::CreateXiaomian(theme, true, true).GetAnimationClips().empty()
+            && CharacterDefinition::CreateXiaomian(theme, false, true).GetWalkTimingPolicy()
+                == CharacterWalkTimingPolicy::UniformFrameDuration,
             "directional walking never borrows cream artwork for another outfit");
     }
     const auto chibi = CharacterDefinition::CreateXiaomian(L"chibi_v1", true, true);
     results.Expect(chibi.GetAnimationClips().size() == 3,
         "the classic character retains its original three clips when new pack options are requested");
+    for (const auto* legacyDefinition : {&experimental, &chibi})
+    {
+        results.Expect(legacyDefinition->GetWalkTimingPolicy() == CharacterWalkTimingPolicy::UniformFrameDuration
+            && !legacyDefinition->GetWalkingProfile(),
+            "legacy cream and classic walking retain the generic uncalibrated timing policy");
+        for (const auto kind : {Kind::WalkLeft, Kind::WalkRight})
+        {
+            const auto& source = Clip(*legacyDefinition, kind);
+            for (const auto duration : {60ms, 90ms, 120ms, 250ms})
+            {
+                const auto playback = CreateCharacterRoamPlaybackClip(source,
+                    legacyDefinition->GetWalkingProfile(), duration, legacyDefinition->GetWalkTimingPolicy());
+                results.Expect(playback.GetTotalDuration()
+                    == duration * static_cast<std::chrono::milliseconds::rep>(source.GetFrames().size()),
+                    "legacy walking still honors the configured uniform frame duration");
+                for (std::size_t index = 0; index < source.GetFrames().size(); ++index)
+                    results.Expect(playback.GetFrames()[index].duration == duration
+                        && playback.GetFrames()[index].relativePath == source.GetFrames()[index].relativePath,
+                        "legacy frame timing changes never substitute the original image sequence");
+            }
+        }
+    }
     for (const auto& clip : chibi.GetAnimationClips())
         for (const auto& frame : clip.GetFrames())
             results.Expect(!frame.relativePath || frame.relativePath->parent_path().filename() == L"chibi_v1",
@@ -424,6 +507,57 @@ void VerifyPreviewControls(const CharacterDefinition& cream, Results& results)
         "theme reset clears held frame and active preview together");
 }
 
+void VerifyExpandedThemeWalking(Results& results, std::wstring_view appearanceId, float anchorY)
+{
+    const auto theme = CharacterDefinition::CreateXiaomian(appearanceId, false, true);
+    const auto cream = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", false, true);
+    const auto experimentalTheme = CharacterDefinition::CreateXiaomian(appearanceId, true, true);
+    const auto root = std::filesystem::path(L"assets/characters/xiaomian/character_pack_v03") / appearanceId;
+    results.Expect(theme.GetAnimationClips().size() == 8
+        && experimentalTheme.GetAnimationClips().size() == 8 && theme.GetPoseAssets().empty(),
+        "theme supplies walking and expressions without inventing pose, turn or mouth assets");
+    results.Expect(theme.GetWalkTimingPolicy() == CharacterWalkTimingPolicy::AuthoredFrameDurations
+        && !theme.GetWalkingProfile(), "theme preserves landing timing without a mannequin stride");
+    results.Expect(theme.GetAssetRelativePath(CharacterExpression::Idle) == root / L"idle.png"
+        && theme.GetImageGeometry().anchorY == anchorY,
+        "theme retains its original idle and ground anchor");
+    Animator animator;
+    std::set<std::filesystem::path> paths;
+    for (const auto& clip : theme.GetAnimationClips())
+    {
+        const auto& creamClip = Clip(cream, clip.GetKind());
+        results.Expect(clip.GetFrames().size() == 8 && clip.GetTotalDuration() == 1420ms,
+            "theme has a complete two-step cycle in every direction");
+        animator.StartPreview(clip.GetKind(), Start);
+        results.Expect(IsFrame(animator.SamplePreview(cream, Start + 185ms), creamClip, 1)
+            && IsFrame(animator.SamplePreview(theme, Start + 185ms), clip, 1),
+            "switching appearance during preview resolves a theme frame immediately");
+        const auto roam = CreateCharacterRoamPlaybackClip(clip, theme.GetWalkingProfile(), 60ms,
+            theme.GetWalkTimingPolicy());
+        auto elapsed = 0ms;
+        for (std::size_t index = 0; index < clip.GetFrames().size(); ++index)
+        {
+            const auto& frame = clip.GetFrames()[index];
+            results.Expect(frame.relativePath && frame.relativePath->parent_path() == root / L"walk_8dir_v1"
+                && frame.relativePath->filename() == creamClip.GetFrames()[index].relativePath->filename(),
+                "theme phase names match the gait while all paths stay in the theme package");
+            if (frame.relativePath) paths.insert(*frame.relativePath);
+            results.Expect(frame.duration == creamClip.GetFrames()[index].duration
+                && roam.GetFrames()[index].duration == frame.duration
+                && IsFrame(animator.SamplePreview(theme, Start + elapsed), clip, index)
+                && roam.GetFrameIndex(elapsed + frame.duration - 1ms,
+                    CharacterAnimationPlayback::Loop) == index,
+                "theme automatic walking and preview preserve the accepted landing phase intervals");
+            elapsed += frame.duration;
+        }
+        results.Expect(IsFrame(animator.SamplePreview(theme, Start + 1420ms), clip, 0),
+            "theme wraps to first contact at its authored loop boundary");
+    }
+    results.Expect(paths.size() == 64, "theme registers 64 distinct walking images");
+    results.Expect(!animator.SampleSpeech(theme, Start, true, 0.1f),
+        "theme speech retains expressions instead of borrowing a full-body mouth animation");
+}
+
 void VerifySpeech(const CharacterDefinition& cream, Results& results)
 {
     Animator animator;
@@ -543,7 +677,8 @@ void VerifyThreeDimensionalWalking(Results& results)
             "the 3D source cycle wraps once without an extra held contact frame");
         for (const auto legacyDuration : {60ms, 120ms, 250ms})
         {
-            const auto playback = CreateCharacterRoamPlaybackClip(clip, profile, legacyDuration);
+            const auto playback = CreateCharacterRoamPlaybackClip(clip, profile, legacyDuration,
+                walking.GetWalkTimingPolicy());
             results.Expect(playback.GetTotalDuration() == 1333ms,
                 "legacy roaming frame settings cannot speed up or slow down a measured 3D cycle");
             for (std::size_t index = 0; index < durations.size(); ++index)
@@ -598,17 +733,6 @@ void VerifyThreeDimensionalWalking(Results& results)
         && !profile->CalculatePixelsPerSecond(0.5, -1ms),
         "zero and negative cycle durations cannot produce a walking speed");
 
-    const auto cream = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", false, true);
-    results.Expect(!cream.GetWalkingProfile(), "cream keeps its existing unprofiled walking policy");
-    const auto& creamClip = Clip(cream, Kind::WalkRight);
-    const auto legacy = CreateCharacterRoamPlaybackClip(creamClip, cream.GetWalkingProfile(), 90ms);
-    results.Expect(legacy.GetTotalDuration() == 720ms,
-        "unprofiled artwork still honors the existing roaming frame duration setting");
-    for (std::size_t index = 0; index < legacy.GetFrames().size(); ++index)
-        results.Expect(legacy.GetFrames()[index].duration == 90ms
-            && legacy.GetFrames()[index].relativePath == creamClip.GetFrames()[index].relativePath,
-            "legacy timing changes preserve the original cream image sequence");
-
     Animator animator;
     animator.StartPreview(Kind::WalkRight, Start);
     results.Expect(IsFrame(animator.SamplePreview(walking, Start + 500ms), Clip(walking, Kind::WalkRight), 3),
@@ -627,6 +751,8 @@ int main()
         const auto cream = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", true);
         VerifyRegistration(cream, results);
         VerifyDirectionalWalkingRegistration(results);
+        VerifyExpandedThemeWalking(results, L"winter_v1", 1518.0f);
+        VerifyExpandedThemeWalking(results, L"christmas_v1", 1510.0f);
         VerifyBlinkAndWalk(cream, results);
         VerifyTurns(cream, results);
         VerifyPreviewControls(cream, results);

@@ -1,0 +1,153 @@
+{
+  "appearance_id": "christmas_v1",
+  "status": "candidate_visual_review",
+  "generator": "local ComfyUI Qwen Image Edit 2511 INT8 + Lightning 4 steps",
+  "reference_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "assets": [
+    {
+      "file": "idle.png",
+      "sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "production": "original_idle_unchanged"
+    },
+    {
+      "file": "smile.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/smile_00001_.png",
+      "prompt_id": "703ec052-603a-4462-93c9-388af28e86cb",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "7a29d9e6b115bc02942ff846ccd164d063a9c553c036cdab6b2c8afc9ffc5ec0"
+    },
+    {
+      "file": "happy.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/happy_00001_.png",
+      "prompt_id": "5e2703c9-97f1-4bff-ab30-79b01bdc1965",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "8dfca38062ad3b208d0d23670448d7ac5d7d2ba1b34ef149276f7e8dc18098cc"
+    },
+    {
+      "file": "shy.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/shy_00001_.png",
+      "prompt_id": "79699b1a-a5ad-449f-822c-847819037c38",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "8809ab1430e84a5feadc41c660dcb591fafe121baf7f252d806091645ab23b16"
+    },
+    {
+      "file": "thinking.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/thinking_00001_.png",
+      "prompt_id": "978cc482-9abf-4f18-95ca-5ceef7999d35",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "74aba486283d90aa6c55edb1d395ce85323551bc07fed2eb96a837812841801e"
+    },
+    {
+      "file": "surprised.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/surprised_00001_.png",
+      "prompt_id": "63f1f752-6b57-42ee-868a-73b2b6407f3f",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "7ef71ea234351557c289ad97f62d072cdfcfcea0b1bc2a2820d8a01f119ed703"
+    },
+    {
+      "file": "sad.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/sad_00001_.png",
+      "prompt_id": "06d07156-0200-4d1b-b876-599253ed2f9e",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "303f8161ed12fe6fde828b0490669aeef0872bb755d57f89bdbbc92152869067"
+    },
+    {
+      "file": "sleepy.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/sleepy_00001_.png",
+      "prompt_id": "4842e2b3-ef32-4a06-a2e6-aadd4bc52df5",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "1914332b6403da4e6107bc518cf758ba81b2ab8d8a1fd5cffad698ee56ac834e"
+    },
+    {
+      "file": "wink.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/wink_00001_.png",
+      "prompt_id": "2b3928e8-fb66-4737-b976-1e8497482bf1",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "dd4cb621c2ff43168c1b2e519090a168dbfd8581e4ab5f55e2e3c8aa069ddf01"
+    },
+    {
+      "file": "starry.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/starry_00001_.png",
+      "prompt_id": "57e8b9a6-472d-4da5-9637-3401b6326616",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "9b94d1ec8ef074ad9b22b3ac6ca6dfcd1fa102e33823df8053a538694649d15f"
+    },
+    {
+      "file": "question.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+      "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+      "generated_face": "build/comfyui-validation/output/christmas_v1_expressions/question_00001_.png",
+      "prompt_id": "9d953568-9047-4ea8-a14e-33dce19a216e",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "3c6b9c3d8028348fc03c0062640094bd47b83beb9dcad1d6f50d017e861a753a"
+    }
+  ]
+}

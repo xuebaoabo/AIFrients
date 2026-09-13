@@ -1,0 +1,39 @@
+{
+  "appearance_id": "winter_v1",
+  "accepted_reference": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "pose_reference_pack": "cream_knit_walk_png_v5",
+  "scope": {
+    "expressions_including_idle": 11,
+    "walk_directions": 8,
+    "frames_per_direction": 8,
+    "independent_walk_frames": 40,
+    "mirrored_frames": 24
+  },
+  "generated": [
+    {
+      "name": "walk_front_01",
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-76cabf3c-eea1-4368-b4bd-c2a25f8f7a23.png",
+      "project_original": "C:/Projects/Personal/AIFriendsNext/output/character-resources/winter_walk_png_v1/originals/walk_front_01.png"
+    },
+    {
+      "name": "walk_front_right_01",
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-f62a78e4-eff3-4374-8ac5-f76c08b59ce9.png",
+      "project_original": "C:/Projects/Personal/AIFriendsNext/output/character-resources/winter_walk_png_v1/originals/walk_front_right_01.png"
+    },
+    {
+      "name": "walk_back_right_01",
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-db713ab9-72ac-4a63-8ff0-4892912cd01d.png",
+      "project_original": "C:/Projects/Personal/AIFriendsNext/output/character-resources/winter_walk_png_v1/originals/walk_back_right_01.png"
+    },
+    {
+      "name": "walk_back_01",
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-3ba5b8ab-3fa8-4038-9963-50e0db1ce599.png",
+      "project_original": "C:/Projects/Personal/AIFriendsNext/output/character-resources/winter_walk_png_v1/originals/walk_back_01.png"
+    },
+    {
+      "name": "walk_right_01",
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-e7e4254f-3b39-4af9-8004-9756465e309a.png",
+      "project_original": "C:/Projects/Personal/AIFriendsNext/output/character-resources/winter_walk_png_v1/originals/walk_right_01.png"
+    }
+  ]
+}

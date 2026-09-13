@@ -1,0 +1,1472 @@
+{
+  "schema_version": 1,
+  "pack_id": "christmas_walk_png_v1",
+  "appearance_id": "christmas_v1",
+  "status": "imported_for_user_evaluation",
+  "installed_in_app": true,
+  "canvas": [
+    1024,
+    1536
+  ],
+  "anchor": [
+    512,
+    1510
+  ],
+  "pixel_format": "RGBA",
+  "direction_count": 8,
+  "frames_per_direction": 8,
+  "total_frames": 64,
+  "independently_drawn_selected_frames": 40,
+  "mirrored_derived_frames": 24,
+  "recommended_preview_durations_ms": [
+    185,
+    175,
+    165,
+    185,
+    185,
+    175,
+    165,
+    185
+  ],
+  "identity_reference": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "identity_reference_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "pose_reference_pack": "cream_knit_walk_png_v5",
+  "limitations": [
+    "Small generated hair and cloth variations remain across frames.",
+    "Three left-facing directions mirror the corresponding entire right-facing cycles, including hair ornament asymmetry.",
+    "No additional in-between frames or calibrated root-motion stride are claimed.",
+    "Technical checks do not establish user acceptance of the artwork."
+  ],
+  "assets": [
+    {
+      "file": "walk_front_01.png",
+      "direction": "front",
+      "frame_index": 1,
+      "sha256": "05ee78d77478732c577154b943e8b05921a7d7c36ef711212df1efc0d45b34e3",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_01.png",
+      "source_sha256": "3d1fb18fe107e99eead9c53669a947da5622c7653651247e1bfbd63793a74b98",
+      "original_green_sha256": "57909073c8fbe6cdcfe41f283d8d4225bd36c2ac81a8a6aaaf003a9a3cdaa5dd",
+      "pose_reference_sha256": "3e189e1fa95947cea9e3e0d6b73cd16167b24eaa62f0f41a83c7ca6df5c78d46",
+      "alignment": {
+        "uniform_scale": 0.9966622162883845,
+        "translation_px": [
+          -12.799399198931894,
+          0.0567423230974633
+        ],
+        "source_landmarks": [
+          17,
+          1515,
+          509.5
+        ],
+        "target_landmarks": [
+          17,
+          1510,
+          495.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_02.png",
+      "direction": "front",
+      "frame_index": 2,
+      "sha256": "0f0bb6539f6b1e05e352082d83878caccbfc11d1f336ebfd7d74c6b630375415",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_02.png",
+      "source_sha256": "41b398dc8a65910d1218b3ae2028324ce05bff064c701ea108389c5ff40888ec",
+      "original_green_sha256": "b3faaeb4acb11f78e9d28ad4cf7d5790d5d7848e41c2ee5fd1c93a30376eed47",
+      "pose_reference_sha256": "f6f1c54798c2c7449f493e0916a6a9192411dcfb1c8391117244731315b78e1b",
+      "alignment": {
+        "uniform_scale": 0.9973297730307076,
+        "translation_px": [
+          -13.138184245660852,
+          -0.9546061415220279
+        ],
+        "source_landmarks": [
+          17,
+          1515,
+          510.0
+        ],
+        "target_landmarks": [
+          16,
+          1510,
+          495.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_03.png",
+      "direction": "front",
+      "frame_index": 3,
+      "sha256": "bc0a5385ef64ec60c8855c1e7ec70ed4cf96ab5ba62865dc67deb84a9439d47b",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_03.png",
+      "source_sha256": "5d9447699aa2977efaf1cb173ed04b6ccdb7978d2774f50c77aa6b7c9845ecf2",
+      "original_green_sha256": "ecff2fc336c7930803e9a372a0f56a6cb68bfa90f533ebbb54271f4b36c3da31",
+      "pose_reference_sha256": "563359b434ee9db48b54650c64375bff05b12d79ab899f2aa00037f78ac411e8",
+      "alignment": {
+        "uniform_scale": 0.9979959919839679,
+        "translation_px": [
+          -12.4799599198397,
+          -1.9659318637274552
+        ],
+        "source_landmarks": [
+          17,
+          1514,
+          509.0
+        ],
+        "target_landmarks": [
+          15,
+          1509,
+          495.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_04.png",
+      "direction": "front",
+      "frame_index": 4,
+      "sha256": "c5e1f76d48bec6049223c996fcef91983a8d7326543a7f496b703c2a3a8edfe7",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_04.png",
+      "source_sha256": "b68280309771e3daac9baa8b54c4fd05fae3f1182b31feb1b39b56db563d3d3b",
+      "original_green_sha256": "9ff2367fe0d7d195d909dd8b9c49c8cb1b2811707af5a6dfd5d24604ccd05c96",
+      "pose_reference_sha256": "e6e3b84b1193c17c3e1b9f58ee8dddec81f41afe4ea54995b3abd308d6242bf0",
+      "alignment": {
+        "uniform_scale": 0.9953364423717521,
+        "translation_px": [
+          -11.626249167221829,
+          -0.9207195203197855
+        ],
+        "source_landmarks": [
+          17,
+          1518,
+          509.0
+        ],
+        "target_landmarks": [
+          16,
+          1510,
+          495.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_05.png",
+      "direction": "front",
+      "frame_index": 5,
+      "sha256": "7876c6ce4113d2bf5b5aa9eba48dae05c45c0de5bb6404eba4fd476a4afcaa21",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_05.png",
+      "source_sha256": "449fe1a81d9888efcfcf5f3481c775301d60c59624dd5b6a8cb6bec716be328c",
+      "original_green_sha256": "856b2c2fe33fba765a790732872d10b4ec2b8c743ad6a85908c676263ca8afdb",
+      "pose_reference_sha256": "94c3a20a8457c1f121543dbe1d17fdf4e6d93b2c9bbc57165da3b7193962bfba",
+      "alignment": {
+        "uniform_scale": 0.9973297730307076,
+        "translation_px": [
+          -12.640854472630167,
+          -0.9572763684913213
+        ],
+        "source_landmarks": [
+          16,
+          1514,
+          509.0
+        ],
+        "target_landmarks": [
+          15,
+          1509,
+          495.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_06.png",
+      "direction": "front",
+      "frame_index": 6,
+      "sha256": "d7cdf80fbe837a3fe9fd122641a5801624d96ef107cc57f054c49aff93a45ef6",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_06.png",
+      "source_sha256": "c6f3bcb5cdc249185e76364380b171af1381661df09df08b0af163beae241f75",
+      "original_green_sha256": "35c95523468818131a6b4b4a96409e69bb2f75a75dc8aef05c40a454a9141ca5",
+      "pose_reference_sha256": "2b62a4c75a037c783c6afb6af3499122ffe39b50c858af28b9e9acf7b947f5b2",
+      "alignment": {
+        "uniform_scale": 0.999330207635633,
+        "translation_px": [
+          -16.656731413261923,
+          1.011386470194239
+        ],
+        "source_landmarks": [
+          17,
+          1510,
+          512.5
+        ],
+        "target_landmarks": [
+          18,
+          1510,
+          495.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_07.png",
+      "direction": "front",
+      "frame_index": 7,
+      "sha256": "7518281ac7473da84c514d3abd02f41bc536d522d3b40a66ba00120ba1626b8f",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_07.png",
+      "source_sha256": "6c74ef668de100a84d5c4009d320f1c4df4d1e3a3af04c9ac72d568a6a22e2bf",
+      "original_green_sha256": "b7fef0b563553629399b0246b91fc567e2087225ace4770a840bf8f8687fe1a4",
+      "pose_reference_sha256": "73de05e0d8e9725e8f6afd38114a824529c358b8b01a4152a8b7663b6cde8737",
+      "alignment": {
+        "uniform_scale": 0.9959866220735786,
+        "translation_px": [
+          -12.457190635451468,
+          3.068227424749164
+        ],
+        "source_landmarks": [
+          17,
+          1512,
+          509.0
+        ],
+        "target_landmarks": [
+          20,
+          1509,
+          494.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_08.png",
+      "direction": "front",
+      "frame_index": 8,
+      "sha256": "ec1651d51d151b4340a429af7aeadc62a0fbaea2e629f1f1712d4c0257164b28",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_08.png",
+      "source_sha256": "595561a9973646af752f7712e410326a1772c138c9037adbb870b21be80bd32f",
+      "original_green_sha256": "ab5bea0037d19ea5a8296d2ee18e66b141d05191357c3e07e5406b5c9e975403",
+      "pose_reference_sha256": "c7d6d2aee8ea7138b49b7efe90d29dc6b4434b9f383d4d9f379a1a95304b9906",
+      "alignment": {
+        "uniform_scale": 0.9986329460013671,
+        "translation_px": [
+          -13.804169514695843,
+          -0.9330143540669908
+        ],
+        "source_landmarks": [
+          49,
+          1512,
+          509.0
+        ],
+        "target_landmarks": [
+          48,
+          1509,
+          494.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_01.png",
+      "direction": "front_right",
+      "frame_index": 1,
+      "sha256": "48740f155d1b1273a7f27cee83dd56d3b4918802489ddbebdff7e29054a075d9",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_01.png",
+      "source_sha256": "3a8ae6b572d07f6b384bd90d61a00fbe53f228b8ae7bef5a5ce4c74cd728eacb",
+      "original_green_sha256": "96ff2b03223dd19f88fa4f538079017252d27004b0448a2af39984826404a260",
+      "pose_reference_sha256": "a019aedbba716306bf7aedc73b02f84be0eb2ade2e982ee76ee813e8d47d485f",
+      "alignment": {
+        "uniform_scale": 0.999330655957162,
+        "translation_px": [
+          11.343038821954451,
+          1.0107095046854084
+        ],
+        "source_landmarks": [
+          16,
+          1510,
+          512.5
+        ],
+        "target_landmarks": [
+          17,
+          1510,
+          523.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_02.png",
+      "direction": "front_right",
+      "frame_index": 2,
+      "sha256": "898339c32cb7f62d5780a42b2d72d4aee537948e66b63bafca8c3be4e075c888",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_02.png",
+      "source_sha256": "655c75ed74a785de93f9b2d976d96a100f3295d636352b09c6018fe388b7a605",
+      "original_green_sha256": "52925489d468dae976a14fcdc8f125dadf20cf55e8e0ad6eb4c7b4b8cf2670ad",
+      "pose_reference_sha256": "763f3da0fcbbf328c6059d6e3cc664eaefd839cfb0d40f4830fd0fa7c47a5766",
+      "alignment": {
+        "uniform_scale": 0.9973208305425318,
+        "translation_px": [
+          24.875753516409873,
+          3.0455458807769595
+        ],
+        "source_landmarks": [
+          17,
+          1510,
+          513.5
+        ],
+        "target_landmarks": [
+          20,
+          1509,
+          537.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_03.png",
+      "direction": "front_right",
+      "frame_index": 3,
+      "sha256": "dae181dbbf3830bdafe7a2710d62262f0a1705db1d0acf0ba4b5d757311b1bc4",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_03.png",
+      "source_sha256": "b41156568f11c9037c56687b5a58f7d5a91b2d9cbd84ea2455be80826a714d75",
+      "original_green_sha256": "01e2927db5781feaf4e21f9ea87e2974550b1e87aa0e934260c109653c1dd62e",
+      "pose_reference_sha256": "88a87ba30b957d9279523702b8ace5b47c50548b823087917f143279f3c5d628",
+      "alignment": {
+        "uniform_scale": 0.9993311036789297,
+        "translation_px": [
+          11.342474916387971,
+          -1.9886287625418042
+        ],
+        "source_landmarks": [
+          17,
+          1512,
+          512.0
+        ],
+        "target_landmarks": [
+          15,
+          1509,
+          523.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_04.png",
+      "direction": "front_right",
+      "frame_index": 4,
+      "sha256": "de08a2b949b9630e2a324a77249c5c51296e706200b18f4ff8f5dd06bf1392a6",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_04.png",
+      "source_sha256": "d4a5cf9336310f963e7767078c85af8565cb8a4127831599639d95c7976c6e0f",
+      "original_green_sha256": "b5313e6d45254768d3715c0265180442d356343c0c73e0b8367a50f64203016e",
+      "pose_reference_sha256": "00e29145ff6c8169cd41eac12427e2f648dc1af8f191da3d4e2079c0a4bce46a",
+      "alignment": {
+        "uniform_scale": 0.9965800273597811,
+        "translation_px": [
+          6.2561559507523725,
+          34.06155950752394
+        ],
+        "source_landmarks": [
+          18,
+          1480,
+          513.5
+        ],
+        "target_landmarks": [
+          52,
+          1509,
+          518.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_05.png",
+      "direction": "front_right",
+      "frame_index": 5,
+      "sha256": "38e372a4925250067e20964ba6da0d968695b7524cb54cbc36d2df2f3ff56e9c",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_05.png",
+      "source_sha256": "05b3cccc26ef07721d0ad0f37ea17a8c3d3bb408a6840ee2160f331d4a458934",
+      "original_green_sha256": "cab2bb1a9809678075773e73d52bf2d2ebe8021ab3b0c4a1d50138a4300826e4",
+      "pose_reference_sha256": "34d20eb1fbcca97ec5764f66e4716b4b101ea4df34ceaf49e6a7976e0fb27b30",
+      "alignment": {
+        "uniform_scale": 0.9973172367538564,
+        "translation_px": [
+          -3.627766599597578,
+          6.045606975184441
+        ],
+        "source_landmarks": [
+          17,
+          1508,
+          511.5
+        ],
+        "target_landmarks": [
+          23,
+          1510,
+          506.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_06.png",
+      "direction": "front_right",
+      "frame_index": 6,
+      "sha256": "886ab11c02eaade970dc658d334cfa2c312aa8347125fcd29fcb582876c4d7e1",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_06.png",
+      "source_sha256": "1579cfb4315de10785d487407b673b7299879967a3b5cc5ce7f5ccdf36bd67ec",
+      "original_green_sha256": "922847e8e289eca284251cdc9bb63e5e11c418b3ee00b6f707b80c69cd20dacf",
+      "pose_reference_sha256": "85cc531c42dac12960c207b66b5ea8e85283c6fe43c716e65cafc5ea00c2eeee",
+      "alignment": {
+        "uniform_scale": 1.001339584728734,
+        "translation_px": [
+          2.3194909578031115,
+          -4.025452109845947
+        ],
+        "source_landmarks": [
+          19,
+          1512,
+          508.0
+        ],
+        "target_landmarks": [
+          15,
+          1510,
+          511.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_07.png",
+      "direction": "front_right",
+      "frame_index": 7,
+      "sha256": "afee47289edb7767c9ee041fb57bc61d3f9f3f1f062863455d77c5aa24ad7b69",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_07.png",
+      "source_sha256": "34204a79167052c95f21cd08e0dd005a8beab626ac77dc683ee6ca0bb406b690",
+      "original_green_sha256": "d84520ca6ae1c5fd3070d30cd00e0f9a8f746c0f542aa784e2e555dca2133738",
+      "pose_reference_sha256": "d2f44a4d64a425b61ef32dd679373b470579b08f741cba009e27a97aec09d6fa",
+      "alignment": {
+        "uniform_scale": 0.9979919678714859,
+        "translation_px": [
+          0.5281124497992096,
+          1.0341365461847403
+        ],
+        "source_landmarks": [
+          17,
+          1511,
+          512.0
+        ],
+        "target_landmarks": [
+          18,
+          1509,
+          511.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_right_08.png",
+      "direction": "front_right",
+      "frame_index": 8,
+      "sha256": "b1b964c2f65ff6985189e7ab4a7ecc8ce4c8fad5302b19b4610029ea83c7d5bb",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_front_right_08.png",
+      "source_sha256": "997f50aa0b5500bc1b7d91ca9121ccbf13944f26004bbedcb5691cf583a64153",
+      "original_green_sha256": "bd6d1dc36ada9749671943bbd5e7bf01009196dc94b0825e9e1278f54d51b58f",
+      "pose_reference_sha256": "ab7d4f0ae97b741a16162d88b2cf52568f21efa0d4a44113c84a491314be6f35",
+      "alignment": {
+        "uniform_scale": 0.9866131191432396,
+        "translation_px": [
+          18.360776439089705,
+          19.21419009370817
+        ],
+        "source_landmarks": [
+          16,
+          1510,
+          512.5
+        ],
+        "target_landmarks": [
+          35,
+          1509,
+          524.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_01.png",
+      "direction": "right",
+      "frame_index": 1,
+      "sha256": "8d239bbc5269ca34139c26ccbdfff62849df5c5907a7adb4271f67ff80db6ae5",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_01.png",
+      "source_sha256": "5f41c3388e455d08d8c014d7c4aca0222657815c80aee2a870bd1400f9e52baf",
+      "original_green_sha256": "6fcffc7d1ad260dcf0b4be62f91435927bdd30affe486b29db4f3cdd594b9f91",
+      "pose_reference_sha256": "5f8ca0990dcb259df91eaa2405127548ae6dcca2061cc6d8f9de7070b46e394b",
+      "alignment": {
+        "uniform_scale": 1.0,
+        "translation_px": [
+          6.0,
+          0.0
+        ],
+        "source_landmarks": [
+          35,
+          1510,
+          513.5
+        ],
+        "target_landmarks": [
+          35,
+          1510,
+          519.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_02.png",
+      "direction": "right",
+      "frame_index": 2,
+      "sha256": "6e0eff5bc48e3ae88118ae42cddbce0bd2a1c4a952b1fe66fc56b0900c1c4130",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_02.png",
+      "source_sha256": "c0652053d505b946fb3c842f189e0b18a3b2e8181cc82d17f35f4097dedcb42e",
+      "original_green_sha256": "c485b601bf23e898c1d8417a9d2e076c0b536c3c271bc583a86bf6c6e13a4447",
+      "pose_reference_sha256": "6f0b71e3949e8991b037763498f0e8358f4baa15b9e86d20b23474d6f2bc91e7",
+      "alignment": {
+        "uniform_scale": 0.9945652173913043,
+        "translation_px": [
+          23.296195652173935,
+          10.195652173913047
+        ],
+        "source_landmarks": [
+          36,
+          1508,
+          514.5
+        ],
+        "target_landmarks": [
+          46,
+          1510,
+          535.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_03.png",
+      "direction": "right",
+      "frame_index": 3,
+      "sha256": "b29f6dfb4d1af375f2cd1a9156e9cde5763feb68177912269f08a08694ad5538",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_03.png",
+      "source_sha256": "ed46dd771815e123d838f5be5b95f021c6b2abe286a14dc41ac0266a8e73fbc2",
+      "original_green_sha256": "1e52ab8104390f4f827bee696501903591cd5bb676a7bbb2ae87dc9eb74d2adf",
+      "pose_reference_sha256": "16c41969b4f77b012c6f5f8d08609cedbe44e39d0c42ddc27b886d3c47300652",
+      "alignment": {
+        "uniform_scale": 1.0047619047619047,
+        "translation_px": [
+          6.557142857142821,
+          -2.1666666666666643
+        ],
+        "source_landmarks": [
+          35,
+          1505,
+          513.0
+        ],
+        "target_landmarks": [
+          33,
+          1510,
+          522.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_04.png",
+      "direction": "right",
+      "frame_index": 4,
+      "sha256": "af7406abf3ee3ef02a8ba4b32aa83c0eb8f35947378f2299c909e31e9d2c7dfd",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_04.png",
+      "source_sha256": "54d10c33f11c671a1fa8e2dfca332488bbda5bdbe0026cc0f4aad380e1e48ea5",
+      "original_green_sha256": "5667bdd4ae58c6a0acf9678042971e87c9bb727aea4593d7ad7053b7ba77e2f0",
+      "pose_reference_sha256": "59d2a1b588d6339da8a8980bf261b968e72f83bac40a17649f8aeb38687a42f6",
+      "alignment": {
+        "uniform_scale": 0.996614759647935,
+        "translation_px": [
+          12.2400135409614,
+          1.1218686526743369
+        ],
+        "source_landmarks": [
+          36,
+          1513,
+          514.0
+        ],
+        "target_landmarks": [
+          37,
+          1509,
+          524.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_05.png",
+      "direction": "right",
+      "frame_index": 5,
+      "sha256": "808d05b79abeb38392fcb5cefc98a65dd4779abe70d1ddecbe3b58a4f741ef58",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_05.png",
+      "source_sha256": "239454ceab85e70f1a51ab91f5b23adb1a9801e2d463059f6b8365fb9925cdb8",
+      "original_green_sha256": "cc2a8128d5baa3d4180eeb246e606ca2ad25b22901ddd32debb704cef7cfa273",
+      "pose_reference_sha256": "cdecbdf2940bd9a7d6caf056ab3cb32a678e7dbaa40f979196e542ffebbfdf7e",
+      "alignment": {
+        "uniform_scale": 0.9993108201240524,
+        "translation_px": [
+          6.3576843556168114,
+          26.02343211578222
+        ],
+        "source_landmarks": [
+          34,
+          1485,
+          519.0
+        ],
+        "target_landmarks": [
+          60,
+          1510,
+          525.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_06.png",
+      "direction": "right",
+      "frame_index": 6,
+      "sha256": "affcb443d65b87599022fa61748c41ccde9aa9c8476473ca47a17d3cc6444258",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_06.png",
+      "source_sha256": "f07a5c7467029ae92314c7fada26185ab66cd95bc092c79599f686fff5b5e1f6",
+      "original_green_sha256": "4fcead49e16e564226c22257ca1fc131aa04dcf7b22263a9e3797d5382d85fb1",
+      "pose_reference_sha256": "0fb159749566ed78f6da7bb6cbe532929c71628275e8ec37f5e9904f2281c3dd",
+      "alignment": {
+        "uniform_scale": 0.979702300405954,
+        "translation_px": [
+          30.872124492557532,
+          26.71041948579161
+        ],
+        "source_landmarks": [
+          35,
+          1513,
+          511.0
+        ],
+        "target_landmarks": [
+          61,
+          1509,
+          531.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_07.png",
+      "direction": "right",
+      "frame_index": 7,
+      "sha256": "529a647e770ebdf86b9e023897f878de127edcf2788bbed20b348546d5eabe4e",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_07.png",
+      "source_sha256": "d13915e119d4f295b2c187da331476bc2b037dbc5751aa4d0d1c291fd065dda4",
+      "original_green_sha256": "582dd94641a1815ca87c44a07e54193762abbf56c43d8e8c64a0c6a095fdcdc1",
+      "pose_reference_sha256": "bb766a58bb43ef893540679525c132d4f410276fde77111821896266ba865153",
+      "alignment": {
+        "uniform_scale": 1.0006775067750677,
+        "translation_px": [
+          9.151084010840123,
+          -2.0223577235772368
+        ],
+        "source_landmarks": [
+          33,
+          1509,
+          515.0
+        ],
+        "target_landmarks": [
+          31,
+          1508,
+          524.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_right_08.png",
+      "direction": "right",
+      "frame_index": 8,
+      "sha256": "bd45357dc4c974ad1778472a1977e70cc6281c478c23cbccff487ce08c6d58b3",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_right_08.png",
+      "source_sha256": "70fe2d6d0928a6f726e7de1cb411471a7a1e932aa79ed4bc5a261c3b1d81039d",
+      "original_green_sha256": "618170f27d164bf98146650ec3227a4e3df467d9ced7065d1abbe7167bfe7603",
+      "pose_reference_sha256": "660407333db99dc2b3cd18b6cf43d76187b81dfdc9ec584eb60c1dc65ac2d2e0",
+      "alignment": {
+        "uniform_scale": 0.9898305084745763,
+        "translation_px": [
+          15.732203389830488,
+          12.366101694915251
+        ],
+        "source_landmarks": [
+          36,
+          1511,
+          514.5
+        ],
+        "target_landmarks": [
+          48,
+          1508,
+          525.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_01.png",
+      "direction": "back_right",
+      "frame_index": 1,
+      "sha256": "99b44c0ec52f3a86f0bb20de7c9fba2d688429124407a65156922a82aeeff63d",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_01.png",
+      "source_sha256": "17aa7948e30703e5ff8176531dfa6b6af151d2f385833d9d21263381bf405054",
+      "original_green_sha256": "e51dda6b86ba27a28e187020f83432e4fde7613c23d58e03ac58dd3ffa9d72bd",
+      "pose_reference_sha256": "d342b8b36a51f9f32ef46a86c67fef584e50928479e7f9f3c88b9efa08891833",
+      "alignment": {
+        "uniform_scale": 1.0,
+        "translation_px": [
+          2.5,
+          -1.0
+        ],
+        "source_landmarks": [
+          24,
+          1429,
+          558.5
+        ],
+        "target_landmarks": [
+          23,
+          1428,
+          561.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_02.png",
+      "direction": "back_right",
+      "frame_index": 2,
+      "sha256": "43be3237f0a9a6c3ceb7ca0cd0cca19151aabc45a70fe2cff6acc228ec3749df",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_02.png",
+      "source_sha256": "358e91cb03eb281a533c1ddad9c4451f4bbe67226022a0678e0a1924bb69f9c2",
+      "original_green_sha256": "6e3b629708cb820d0987226b3dc23772fa99fb33eef82ea1e6e94c913ce8596b",
+      "pose_reference_sha256": "e3d5cc4639cbc9c3eb577467185e45176e62435aeb09c492bcda12c6f4daf6e6",
+      "alignment": {
+        "uniform_scale": 1.0028429282160625,
+        "translation_px": [
+          -12.583511016346847,
+          0.9232409381663125
+        ],
+        "source_landmarks": [
+          27,
+          1434,
+          557.0
+        ],
+        "target_landmarks": [
+          28,
+          1439,
+          546.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_03.png",
+      "direction": "back_right",
+      "frame_index": 3,
+      "sha256": "1b7aa2b9a939132fe9966d1cd9dd574a4dea739f1cc45dbb66d122c745cf123f",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_03.png",
+      "source_sha256": "c775e2603e9ec3f1873eaa49b9be1e29bab316bdb79764bf6cce139e9894951e",
+      "original_green_sha256": "fd001377d94a02da39bf71fb3fe33e3c1778c6ac0011d47d8007d16f86692621",
+      "pose_reference_sha256": "fc713c0afaaecad7583d4c518f2f173095fe76ae4a6e9e7c803049c49b3d27b4",
+      "alignment": {
+        "uniform_scale": 0.9979353062629044,
+        "translation_px": [
+          7.152099105299385,
+          7.053682037164485
+        ],
+        "source_landmarks": [
+          26,
+          1479,
+          558.0
+        ],
+        "target_landmarks": [
+          33,
+          1483,
+          564.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_04.png",
+      "direction": "back_right",
+      "frame_index": 4,
+      "sha256": "f855657412ff59bc141e9e7c079075e835060f88c30b5267a8ceb7106fe5233a",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_04.png",
+      "source_sha256": "be02a1c01f35f0a15b42e4c2491ee494ad4483a918bcd06e62b922399833f107",
+      "original_green_sha256": "b9b0ecac1aa0b289a4d31f0719a557e8e3c97948274b8a8441d4d2d5ba801c6d",
+      "pose_reference_sha256": "8b65d9068c011d0f2b02a8ee220dabbdf8dd3c673d7e8da44cf76404456acb34",
+      "alignment": {
+        "uniform_scale": 0.9972241498959056,
+        "translation_px": [
+          6.5336571825121155,
+          1.0999306037473957
+        ],
+        "source_landmarks": [
+          36,
+          1477,
+          552.5
+        ],
+        "target_landmarks": [
+          37,
+          1474,
+          557.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_05.png",
+      "direction": "back_right",
+      "frame_index": 5,
+      "sha256": "ac83f77f2966da77896da1fd558926c7df826d25dd3e681e859a2b706c2f6cba",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_05.png",
+      "source_sha256": "81f8cca43ebb9f8e0cb29847f8e634e665afabdf70dad2a92487d4fbe803fb2a",
+      "original_green_sha256": "a77d44782e817a21b173f69408672864fd3b07c4d5d15e6d5f9fe63d95eaaec9",
+      "pose_reference_sha256": "cfffbd854c4885e5d94d1de49e128a4102570f51273a2f3f1ba012178a00d656",
+      "alignment": {
+        "uniform_scale": 1.0177556818181819,
+        "translation_px": [
+          -0.36328125,
+          3.43181818181818
+        ],
+        "source_landmarks": [
+          32,
+          1440,
+          555.5
+        ],
+        "target_landmarks": [
+          36,
+          1469,
+          565.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_06.png",
+      "direction": "back_right",
+      "frame_index": 6,
+      "sha256": "c7f5897567ac57c5e1336c2c9bca53909f408b3a6d9ae6ff07794b28473f06f2",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_06.png",
+      "source_sha256": "069b4793be72fca611d89c6022565e89db4b586367e27df9c1bc81fd4c08426e",
+      "original_green_sha256": "f257a4ccd4bed336ca7d554874df63e69b9da45fec57d9afa8803c3343ddfa44",
+      "pose_reference_sha256": "0d34643bdcbc0268259aafc11ebd65fc8d6a379c88669d8ab948e1b75a4073f9",
+      "alignment": {
+        "uniform_scale": 1.0013850415512466,
+        "translation_px": [
+          3.7132963988918846,
+          0.9487534626038752
+        ],
+        "source_landmarks": [
+          37,
+          1481,
+          568.0
+        ],
+        "target_landmarks": [
+          38,
+          1484,
+          572.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_07.png",
+      "direction": "back_right",
+      "frame_index": 7,
+      "sha256": "8c96ae327a9cccc3d03b3b9171eae7d4c402e6ef175e065c82b51bc614049105",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_07.png",
+      "source_sha256": "c409d3a51613cf576503e02c82f6159681f1ee3c25373a6a4c2f8811588ea39f",
+      "original_green_sha256": "5d2e53a40e31d413e243a40f087bf9815b0ad6b4bcf838e10ca8ca192bd6d2cd",
+      "pose_reference_sha256": "23b798a8aea38f3f32b313bf413fc32edae559997b5a73d5df0af4b2494c6b4e",
+      "alignment": {
+        "uniform_scale": 1.013103448275862,
+        "translation_px": [
+          -1.3248275862068795,
+          10.685517241379308
+        ],
+        "source_landmarks": [
+          24,
+          1474,
+          559.0
+        ],
+        "target_landmarks": [
+          35,
+          1504,
+          565.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_right_08.png",
+      "direction": "back_right",
+      "frame_index": 8,
+      "sha256": "8ad299b1f73604cf859a7ab152decba92f7dc8712d0a699305942dee50e68c6e",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_right_08.png",
+      "source_sha256": "b4f451ad8cbcd312c41b703ed9ac45d6f8e3f4a749f5c430567e335fad5fe6d0",
+      "original_green_sha256": "8c4f56e7833e8423e10923c01556fedb6d65a204208f38bb9f8ed21b7afa59ad",
+      "pose_reference_sha256": "544e04209d6aafaaf4537439735b3220eb1ce19189ca3d17120ed1d2a4f6df9e",
+      "alignment": {
+        "uniform_scale": 1.0166551006245663,
+        "translation_px": [
+          -3.3185287994448345,
+          9.583622484385842
+        ],
+        "source_landmarks": [
+          25,
+          1466,
+          559.5
+        ],
+        "target_landmarks": [
+          35,
+          1500,
+          565.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_01.png",
+      "direction": "back",
+      "frame_index": 1,
+      "sha256": "d365b310e2653d54a31aa2c4d107ff9237cecaf1532f7e1592c932c78c675b43",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_01.png",
+      "source_sha256": "a57d4011f438e81af13b7548530b811d3990ad54f65e277f8a9f6a172f66f92a",
+      "original_green_sha256": "b3d254b650f59458358988b4167543a3e82e888bb39ec2c724a6f9762b27668d",
+      "pose_reference_sha256": "304cca1c08c55474ad3644d65f924552321b769d2d4b2cd594a2c3d97ebfd869",
+      "alignment": {
+        "uniform_scale": 1.0006724949562877,
+        "translation_px": [
+          -6.847007397444486,
+          -1.0147948890383311
+        ],
+        "source_landmarks": [
+          22,
+          1509,
+          516.0
+        ],
+        "target_landmarks": [
+          21,
+          1509,
+          509.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_02.png",
+      "direction": "back",
+      "frame_index": 2,
+      "sha256": "acc241c0ed6819f9c84321ecbd356618fe5533a929a8ee7df649fab7e9aa2432",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_02.png",
+      "source_sha256": "706f63eddfc9845c761dec1cab1ce2df9ec52290b20defd7d1672ab44cba728a",
+      "original_green_sha256": "c63352f477c2f8e48082359d14908ec809c068b963b586e05a0d46b8b5447f25",
+      "pose_reference_sha256": "ea8a73ac70c59024866e6a15cba162834955d76b66f5a21fb3f0000cc0d656b2",
+      "alignment": {
+        "uniform_scale": 0.9972527472527473,
+        "translation_px": [
+          -6.578296703296701,
+          -0.939560439560438
+        ],
+        "source_landmarks": [
+          22,
+          1478,
+          517.5
+        ],
+        "target_landmarks": [
+          21,
+          1473,
+          509.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_03.png",
+      "direction": "back",
+      "frame_index": 3,
+      "sha256": "a1fe14e85a7583fbdb8fdf208189b1c4b330b8a877b3a7f112fac1a47ab4fe75",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_03.png",
+      "source_sha256": "9998d177722cbbee1767200782886fb76fe88da42da5aeaac8023d989391c825",
+      "original_green_sha256": "eb33cd4136c7e93a22244e1a5a3f83ef796671ce35753f2a04e3129a14b7d357",
+      "pose_reference_sha256": "f6fcdc83d3c9cd149cf2a8ad4791f92c1891b34df984450e79384aaa13a9aab4",
+      "alignment": {
+        "uniform_scale": 1.0034482758620689,
+        "translation_px": [
+          -12.291379310344723,
+          -3.0827586206896527
+        ],
+        "source_landmarks": [
+          24,
+          1474,
+          519.5
+        ],
+        "target_landmarks": [
+          21,
+          1476,
+          509.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_04.png",
+      "direction": "back",
+      "frame_index": 4,
+      "sha256": "55897deca22ba401587166b816741c7f6018ab5b92e73f00f1600dbb3e1c57f8",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_04.png",
+      "source_sha256": "59efb4dfb4bc83dd287589989ccc1d483bd9f7da1c7bc7088051af841d4d2122",
+      "original_green_sha256": "dbef327cd5f4770e8d2955092b352f85f85d04e58f74060fd3dea669a3cad1c8",
+      "pose_reference_sha256": "1e6739c7fb472db62a70bf64a7c111be11137c07f56a361e5eb99d7cf4a7008f",
+      "alignment": {
+        "uniform_scale": 1.002021563342318,
+        "translation_px": [
+          -9.048180592991912,
+          -1.0444743935309937
+        ],
+        "source_landmarks": [
+          22,
+          1506,
+          518.5
+        ],
+        "target_landmarks": [
+          21,
+          1508,
+          510.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_05.png",
+      "direction": "back",
+      "frame_index": 5,
+      "sha256": "c07b16e5c5210b7d9721df4c2abea1b9299dbfe34fde630e7b99f44b639755c8",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_05.png",
+      "source_sha256": "90d41b8082aeb06a9359c9e69e3ae37772d062b2fe79e4b3881853217b6ac0c6",
+      "original_green_sha256": "a7ea074748ed113033f41a383f07328d1ca46104838e499bb5d8599f97b8dbfc",
+      "pose_reference_sha256": "6eff01c090c47bc8faf07af7648e6c373729dfd8f91ce699a729bf3b6cffa599",
+      "alignment": {
+        "uniform_scale": 1.0013468013468014,
+        "translation_px": [
+          -8.19360269360277,
+          -2.030976430976434
+        ],
+        "source_landmarks": [
+          23,
+          1508,
+          515.0
+        ],
+        "target_landmarks": [
+          21,
+          1508,
+          507.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_06.png",
+      "direction": "back",
+      "frame_index": 6,
+      "sha256": "0eda63e5ecbec710a3d2e1cf94bfe8ab82841cc817616cb7f12c472c0eeb7d73",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_06.png",
+      "source_sha256": "2a938dc27d3a37eb49562f22ed200a7681a129bfcb1b732847e32cf1d5ecd015",
+      "original_green_sha256": "3048b7a355af31a9e1af1acbb94c76841337f5967fcfb86e7566973e60bc9fe7",
+      "pose_reference_sha256": "19e027cb49be2894c7d89af3ced4711c7d465a4731e01070c6b3598486029a5c",
+      "alignment": {
+        "uniform_scale": 1.0020422055820286,
+        "translation_px": [
+          -10.053778080326765,
+          -3.0490129339686867
+        ],
+        "source_landmarks": [
+          24,
+          1493,
+          516.0
+        ],
+        "target_landmarks": [
+          21,
+          1493,
+          507.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_07.png",
+      "direction": "back",
+      "frame_index": 7,
+      "sha256": "4936218a62b2c476bd336326cf409a5d0bbcaa47dd75998bb29d866d7949d657",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_07.png",
+      "source_sha256": "00cea513397778a0fe546076c561ad59c3745e3bf4fbe47871bb40e1aaa65cc8",
+      "original_green_sha256": "861b6dfb6aeddd5f85ee5c1857fe791e53f54aba05845a8b8265261c1f16f0c2",
+      "pose_reference_sha256": "ca5d7bd0151a682077dc9ebf6bf1f931b49c6770871d2d74194ea6509134cdba",
+      "alignment": {
+        "uniform_scale": 1.0006798096532972,
+        "translation_px": [
+          -9.851461590754639,
+          -1.0149558123725377
+        ],
+        "source_landmarks": [
+          22,
+          1493,
+          517.0
+        ],
+        "target_landmarks": [
+          21,
+          1493,
+          507.5
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_back_08.png",
+      "direction": "back",
+      "frame_index": 8,
+      "sha256": "5fba3cf6ea64f5cc0b4692c24795cc7b330f328722e19d6da60d75bda08c0c3d",
+      "source_cutout": "output/character-resources/christmas_walk_png_v1/cutouts/walk_back_08.png",
+      "source_sha256": "a78bed94724abc98addb0a849e5b7ce36ee37c20bfec25d783dbbf4bb2dff38b",
+      "original_green_sha256": "72694608c11ed676ab61e1ea900f68e08be066e8ecbfc77543cc3ef3b625e5d8",
+      "pose_reference_sha256": "064afeb48b8edbaf66ecf8618e0da40fbcdd2e4fe92e895e09da19af83fa38a3",
+      "alignment": {
+        "uniform_scale": 1.0006720430107527,
+        "translation_px": [
+          -10.849126344086017,
+          -2.015456989247312
+        ],
+        "source_landmarks": [
+          23,
+          1511,
+          519.5
+        ],
+        "target_landmarks": [
+          21,
+          1510,
+          509.0
+        ],
+        "method": "single similarity transform; no independent head, limb, or shoe deformation"
+      },
+      "color_alpha_exact": true,
+      "production": "imagegen wardrobe edit, green key, bounded color match, similarity alignment"
+    },
+    {
+      "file": "walk_front_left_01.png",
+      "direction": "front_left",
+      "frame_index": 1,
+      "sha256": "56ef470beafbc2a1d870541da2e8ce0cbadcc9d3a200424f9dfa7a3b0bd4a494",
+      "mirrored_from": "walk_front_right_01.png",
+      "source_sha256": "48740f155d1b1273a7f27cee83dd56d3b4918802489ddbebdff7e29054a075d9",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_front_left_02.png",
+      "direction": "front_left",
+      "frame_index": 2,
+      "sha256": "2f60eb9691fbfbd98ea51259226ae9e810644680ce1da11249347508d6c5e247",
+      "mirrored_from": "walk_front_right_02.png",
+      "source_sha256": "898339c32cb7f62d5780a42b2d72d4aee537948e66b63bafca8c3be4e075c888",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_front_left_03.png",
+      "direction": "front_left",
+      "frame_index": 3,
+      "sha256": "e75c8d7f6889b6d6c8f62c70b21ff7806476f2faa50c4f8e23ed5c6c20d875cc",
+      "mirrored_from": "walk_front_right_03.png",
+      "source_sha256": "dae181dbbf3830bdafe7a2710d62262f0a1705db1d0acf0ba4b5d757311b1bc4",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_front_left_04.png",
+      "direction": "front_left",
+      "frame_index": 4,
+      "sha256": "f6c599f1cbe2b82e3082785fc03f98c8c3391386b9bbad3b9383050435994d2c",
+      "mirrored_from": "walk_front_right_04.png",
+      "source_sha256": "de08a2b949b9630e2a324a77249c5c51296e706200b18f4ff8f5dd06bf1392a6",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_front_left_05.png",
+      "direction": "front_left",
+      "frame_index": 5,
+      "sha256": "d8478020d913a60f97fc5db98f8bd8e4c21b0975e828b0a3a4aefa58d710ee83",
+      "mirrored_from": "walk_front_right_05.png",
+      "source_sha256": "38e372a4925250067e20964ba6da0d968695b7524cb54cbc36d2df2f3ff56e9c",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_front_left_06.png",
+      "direction": "front_left",
+      "frame_index": 6,
+      "sha256": "7e97866407b31c3514aa9a43480c83b70169e22ef90ebdf22bd14d765f740ed6",
+      "mirrored_from": "walk_front_right_06.png",
+      "source_sha256": "886ab11c02eaade970dc658d334cfa2c312aa8347125fcd29fcb582876c4d7e1",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_front_left_07.png",
+      "direction": "front_left",
+      "frame_index": 7,
+      "sha256": "7bb945de398ae34332a8e624af85042438fcccb5637ebc66d33f07ca90bcaf23",
+      "mirrored_from": "walk_front_right_07.png",
+      "source_sha256": "afee47289edb7767c9ee041fb57bc61d3f9f3f1f062863455d77c5aa24ad7b69",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_front_left_08.png",
+      "direction": "front_left",
+      "frame_index": 8,
+      "sha256": "b2f108beeb74bccd394dc26100bd20d129f4f359ccabcfbb6c9c74bcf2995758",
+      "mirrored_from": "walk_front_right_08.png",
+      "source_sha256": "b1b964c2f65ff6985189e7ab4a7ecc8ce4c8fad5302b19b4610029ea83c7d5bb",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_01.png",
+      "direction": "left",
+      "frame_index": 1,
+      "sha256": "f53462d0cba12372f469def1b643566f1db820af198717f3010efda2618ec0a3",
+      "mirrored_from": "walk_right_01.png",
+      "source_sha256": "8d239bbc5269ca34139c26ccbdfff62849df5c5907a7adb4271f67ff80db6ae5",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_02.png",
+      "direction": "left",
+      "frame_index": 2,
+      "sha256": "4d48616ca1b0df02edb5add4ed645fcac58dcc786caf7962b8a55547741839dc",
+      "mirrored_from": "walk_right_02.png",
+      "source_sha256": "6e0eff5bc48e3ae88118ae42cddbce0bd2a1c4a952b1fe66fc56b0900c1c4130",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_03.png",
+      "direction": "left",
+      "frame_index": 3,
+      "sha256": "50d5f080652ceb23315dc77363f0aee538d80744b3188369adbd080113f679f8",
+      "mirrored_from": "walk_right_03.png",
+      "source_sha256": "b29f6dfb4d1af375f2cd1a9156e9cde5763feb68177912269f08a08694ad5538",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_04.png",
+      "direction": "left",
+      "frame_index": 4,
+      "sha256": "58a3a8b0264f8e8e98aab8a9d60628671fcdf6c38c7805ac6a1637d29552362e",
+      "mirrored_from": "walk_right_04.png",
+      "source_sha256": "af7406abf3ee3ef02a8ba4b32aa83c0eb8f35947378f2299c909e31e9d2c7dfd",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_05.png",
+      "direction": "left",
+      "frame_index": 5,
+      "sha256": "7dc001be6bbea6171edad5808592dfa4ebf03bd6d6753a6c6fe2fce954f92642",
+      "mirrored_from": "walk_right_05.png",
+      "source_sha256": "808d05b79abeb38392fcb5cefc98a65dd4779abe70d1ddecbe3b58a4f741ef58",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_06.png",
+      "direction": "left",
+      "frame_index": 6,
+      "sha256": "40f65e6fe31821ef59e24768312e5db423f10eb5a320e5aee4553e7339d00bce",
+      "mirrored_from": "walk_right_06.png",
+      "source_sha256": "affcb443d65b87599022fa61748c41ccde9aa9c8476473ca47a17d3cc6444258",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_07.png",
+      "direction": "left",
+      "frame_index": 7,
+      "sha256": "9244551348c883e620b428f8f6946011429570bebdc88b6eb4ff18da72dc253c",
+      "mirrored_from": "walk_right_07.png",
+      "source_sha256": "529a647e770ebdf86b9e023897f878de127edcf2788bbed20b348546d5eabe4e",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_left_08.png",
+      "direction": "left",
+      "frame_index": 8,
+      "sha256": "2f009842c543225519fa473630292f632d8de2fd1a01fc5b6e90b66865b19547",
+      "mirrored_from": "walk_right_08.png",
+      "source_sha256": "bd45357dc4c974ad1778472a1977e70cc6281c478c23cbccff487ce08c6d58b3",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_01.png",
+      "direction": "back_left",
+      "frame_index": 1,
+      "sha256": "49d743d5cff073c9ad4752353d354af6b55c7753818d7c6818d42cb60543b768",
+      "mirrored_from": "walk_back_right_01.png",
+      "source_sha256": "99b44c0ec52f3a86f0bb20de7c9fba2d688429124407a65156922a82aeeff63d",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_02.png",
+      "direction": "back_left",
+      "frame_index": 2,
+      "sha256": "b1847991f5a642726dd2789213771dbe36cbb08c5b9e09434812a4e551a3bff6",
+      "mirrored_from": "walk_back_right_02.png",
+      "source_sha256": "43be3237f0a9a6c3ceb7ca0cd0cca19151aabc45a70fe2cff6acc228ec3749df",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_03.png",
+      "direction": "back_left",
+      "frame_index": 3,
+      "sha256": "01c34ff90f21b4a405a836514e30ed26d41aee6cbe39632c0a89805549793985",
+      "mirrored_from": "walk_back_right_03.png",
+      "source_sha256": "1b7aa2b9a939132fe9966d1cd9dd574a4dea739f1cc45dbb66d122c745cf123f",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_04.png",
+      "direction": "back_left",
+      "frame_index": 4,
+      "sha256": "91943bae3ba2712186593755476a4fd5978bc00007ff593a790ec1745772bd4d",
+      "mirrored_from": "walk_back_right_04.png",
+      "source_sha256": "f855657412ff59bc141e9e7c079075e835060f88c30b5267a8ceb7106fe5233a",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_05.png",
+      "direction": "back_left",
+      "frame_index": 5,
+      "sha256": "b5861190a2dff4c68b32e9b14943adac1a2804028307bd2c1e009ab04330f48c",
+      "mirrored_from": "walk_back_right_05.png",
+      "source_sha256": "ac83f77f2966da77896da1fd558926c7df826d25dd3e681e859a2b706c2f6cba",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_06.png",
+      "direction": "back_left",
+      "frame_index": 6,
+      "sha256": "50ac131677ad487e776d8faabc6ac0bfcc53d618792f1e4a343f222b95c8df78",
+      "mirrored_from": "walk_back_right_06.png",
+      "source_sha256": "c7f5897567ac57c5e1336c2c9bca53909f408b3a6d9ae6ff07794b28473f06f2",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_07.png",
+      "direction": "back_left",
+      "frame_index": 7,
+      "sha256": "f518285fa82cab308a437bdbf2481fdbb9453b5c55d6ba4153790e4a110d4624",
+      "mirrored_from": "walk_back_right_07.png",
+      "source_sha256": "8c96ae327a9cccc3d03b3b9171eae7d4c402e6ef175e065c82b51bc614049105",
+      "production": "horizontal mirror of complete original cycle"
+    },
+    {
+      "file": "walk_back_left_08.png",
+      "direction": "back_left",
+      "frame_index": 8,
+      "sha256": "b46af1a669fbc23ede75f12ed3daeeb7f3caa4fb30d6aaebefe23d0575cd383d",
+      "mirrored_from": "walk_back_right_08.png",
+      "source_sha256": "8ad299b1f73604cf859a7ab152decba92f7dc8712d0a699305942dee50e68c6e",
+      "production": "horizontal mirror of complete original cycle"
+    }
+  ],
+  "source_manifest": "output/character-resources/christmas_walk_png_v1/final/frames/manifest.json",
+  "source_manifest_sha256": "5675b023ee94b2536792c1435db58c400d95cad0b059c1a3838ae0b5ac9b8981",
+  "runtime_preview_cycle_ms": 1420,
+  "runtime_preview_durations_ms": [
+    185,
+    175,
+    165,
+    185,
+    185,
+    175,
+    165,
+    185
+  ],
+  "roaming_timing": "Authored frame durations; uncalibrated stride; existing movement speed preferences retained"
+}

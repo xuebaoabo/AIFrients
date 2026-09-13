@@ -1,0 +1,153 @@
+{
+  "appearance_id": "winter_v1",
+  "status": "candidate_visual_review",
+  "generator": "local ComfyUI Qwen Image Edit 2511 INT8 + Lightning 4 steps",
+  "reference_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "assets": [
+    {
+      "file": "idle.png",
+      "sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "production": "original_idle_unchanged"
+    },
+    {
+      "file": "smile.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/smile_00001_.png",
+      "prompt_id": "9a0154d8-5880-4413-ad10-2f499f24285d",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "c832970976c612eb7b685d57dca67089bc77c16501d2e434f7aa71d4617a24d0"
+    },
+    {
+      "file": "happy.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/happy_00001_.png",
+      "prompt_id": "647cdc2f-b8a0-428f-b18a-de5b5e21c15f",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "6e216e257c37d545b2d8fbf7579ea1f9b039628f59d3993fdce05316101d2f15"
+    },
+    {
+      "file": "shy.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/shy_00001_.png",
+      "prompt_id": "c82ee7b8-e164-4558-aa9d-27d276e9223a",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "c0bf138078981ea2784010cbe56142c4d6e005c9ebcde9e2ae68db7452ff5ae1"
+    },
+    {
+      "file": "thinking.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/thinking_00001_.png",
+      "prompt_id": "99dad20c-f78d-458c-b51b-529f2a2aab38",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "7b1b1aad09f34c3d65474e2e88b6d03cebaad34cbf418238e8317e2f51950a36"
+    },
+    {
+      "file": "surprised.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/surprised_00001_.png",
+      "prompt_id": "d046d309-c98e-43de-b9ea-9274a5936060",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "e86e64452b2cbdc50177d86ceea11e933f5d7599e24db4df4b1a39ffb7a65c34"
+    },
+    {
+      "file": "sad.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/sad_00001_.png",
+      "prompt_id": "a6a6c42b-e155-43fd-8e6b-b4370011a710",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "52cd0e2851ea8c694c986d0e8c424640bdcd82d516bb52732fa72f69432e86c0"
+    },
+    {
+      "file": "sleepy.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/sleepy_00001_.png",
+      "prompt_id": "80737fab-8c96-4ad0-a121-df6ce813e0e2",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "0b285498f8a578b671522c7823c887f21d547ad73b4643bf7a127d84b1792a36"
+    },
+    {
+      "file": "wink.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/wink_00001_.png",
+      "prompt_id": "d0bcca23-50b5-445f-ac9c-1a406736f29a",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "b2e34f5ac05c452457960a26fc8dbe63f3693d6eb3a21e7462a20ea5e95eda1a"
+    },
+    {
+      "file": "starry.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/starry_00001_.png",
+      "prompt_id": "64e0a758-f6ac-4a2e-953f-646d445fd4d1",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "165988712c41282675b9529590dfa868066a03e67b18d4b6755d6a6367d8a1e6"
+    },
+    {
+      "file": "question.png",
+      "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+      "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+      "generated_face": "build/comfyui-validation/output/winter_v1_expressions/question_00001_.png",
+      "prompt_id": "2a1ce603-9fac-48e9-b5d1-eaa689199b4e",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_exact": true,
+      "outside_feature_mask_exact": true,
+      "sha256": "ba795da28a21eefe489f1d1f3d72c84830140d3e2a757613b0870b43d65602ec"
+    }
+  ]
+}

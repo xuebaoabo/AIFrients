@@ -157,9 +157,12 @@ namespace
         return clips;
     }
 
-    void RegisterCreamDirectionalWalkingClips(std::vector<CharacterAnimationClip>& clips)
+    void RegisterDirectionalWalkingClips(
+        std::vector<CharacterAnimationClip>& clips, const std::filesystem::path& root)
     {
-        const auto root = PackRoot / L"cream_knit_v1/walk_8dir_v1";
+        // Contact, weight acceptance, passing, and pre-contact repeat once for
+        // each leg. Give the landing phases a little more time than passing.
+        constexpr std::array frameDurationsMs{185, 175, 165, 185, 185, 175, 165, 185};
         for (const auto direction : CharacterWalkDirections)
         {
             const auto kind = GetCharacterWalkAnimationKind(direction);
@@ -168,7 +171,7 @@ namespace
             for (int frame = 1; frame <= 8; ++frame)
             {
                 frames.push_back({root / (prefix + std::to_wstring(frame) + L".png"),
-                    std::chrono::milliseconds(120)});
+                    std::chrono::milliseconds(frameDurationsMs[frame - 1])});
             }
             // The new pack owns each walking direction even when old experimental
             // clips are requested too. Missing frames must not fall back to B01-B06.
@@ -242,9 +245,11 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
     {
         const auto geometry = GetAppearanceGeometry(appearanceId);
         const auto root = PackRoot / appearanceId;
-        const bool hasExpressions = appearanceId == L"cream_knit_v1";
+        const bool hasExpressions = HasExpandedCharacterExpressions(appearanceId);
         const auto expressionRoot = hasExpressions
-            ? std::filesystem::path(L"assets/characters/xiaomian/cream_knit_comfyui_v1")
+            ? std::filesystem::path(L"assets/characters/xiaomian")
+                / (appearanceId == L"christmas_v1" ? L"christmas_comfyui_v1"
+                    : appearanceId == L"winter_v1" ? L"winter_comfyui_v1" : L"cream_knit_comfyui_v1")
             : root;
         CharacterDefinition definition(
             "xiaomian", CharacterExpression::Idle, 344, 416,
@@ -265,7 +270,7 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
             },
             {});
         definition.appearanceId_ = appearanceId;
-        if (hasExpressions)
+        if (appearanceId == L"cream_knit_v1")
         {
             definition.poseAssets_ = CreateCreamPoseAssets();
             // The supplied full-frame animations remain available for offline
@@ -274,10 +279,11 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
             {
                 definition.animationClips_ = CreateCreamAnimationClips();
             }
-            if (includeDirectionalWalking)
-            {
-                RegisterCreamDirectionalWalkingClips(definition.animationClips_);
-            }
+        }
+        if (includeDirectionalWalking && HasDirectionalPngWalking(appearanceId))
+        {
+            RegisterDirectionalWalkingClips(definition.animationClips_, root / L"walk_8dir_v1");
+            definition.walkTimingPolicy_ = CharacterWalkTimingPolicy::AuthoredFrameDurations;
         }
         definition.effectAssets_ = CreateEffectAssets(appearanceId);
         return definition;
@@ -433,6 +439,11 @@ const std::vector<CharacterAnimationClip>& CharacterDefinition::GetAnimationClip
 const std::optional<CharacterWalkingProfile>& CharacterDefinition::GetWalkingProfile() const noexcept
 {
     return walkingProfile_;
+}
+
+CharacterWalkTimingPolicy CharacterDefinition::GetWalkTimingPolicy() const noexcept
+{
+    return walkTimingPolicy_;
 }
 
 const CharacterAnimationClip* CharacterDefinition::FindAnimationClip(

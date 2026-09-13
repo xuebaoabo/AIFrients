@@ -1,0 +1,218 @@
+{
+  "version": 2,
+  "direction": "back_right",
+  "generator": "built-in image_gen",
+  "status": "generated_originals_pending_chroma_key_alignment_and_runtime_visual_acceptance",
+  "background": "solid #00FF00 chroma green requested; no real alpha",
+  "identity_reference": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "direction_reference": "docs/cream-knit-walk-8dir/references/R04_direction_only_135.png; direction/head/hair only",
+  "pose_reference": "assets/characters/xiaomian/walk_3d_trial_v1/walk/walk_back_right_01..08.png; gait phase only",
+  "frames": [
+    {
+      "frame": 1,
+      "file": "walk_back_right_01.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-2c155789-6ae3-48c4-9978-a1a637a18b3e.png",
+      "prompt": "prompts/walk_back_right_01_retry.txt",
+      "pose_character_reference": "original idle + back01 + direction reference, then grounding edit",
+      "observed_support_foot": {
+        "character_side": "left",
+        "camera_depth": "far",
+        "approx_shoe_center_x": 645,
+        "approx_bottom_y": 1427,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted",
+      "hair_color_correction": {
+        "applied": true,
+        "generator": "built-in image_gen",
+        "previous_source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-9de1294e-dddb-49e2-a16d-97c0fc888795.png",
+        "previous_original": "rejected/walk_back_right_01_pre_hair_color.png",
+        "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-2c155789-6ae3-48c4-9978-a1a637a18b3e.png",
+        "prompt": "prompts/walk_back_right_01_hair_color.txt",
+        "references": [
+          "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+          "back_right/walk_back_right_05.png"
+        ],
+        "visual_review": "Red/copper hair cast reduced toward neutral brown. Each output visually checked; no significant change of pose, head direction, hair outline or foot placement observed. Exact non-hair pixel equality was not established.",
+        "loop_acceptance": "pending parent loop review"
+      }
+    },
+    {
+      "frame": 2,
+      "file": "walk_back_right_02.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-c94c4b26-ed6d-4e1a-9710-cab410d8198d.png",
+      "prompt": "prompts/walk_back_right_02.txt",
+      "pose_character_reference": "back_right01",
+      "observed_support_foot": {
+        "character_side": "left",
+        "camera_depth": "far",
+        "approx_shoe_center_x": 610,
+        "approx_bottom_y": 1438,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted",
+      "hair_color_correction": {
+        "applied": true,
+        "generator": "built-in image_gen",
+        "previous_source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-aae92a38-a828-4a74-994c-aede940dc6b0.png",
+        "previous_original": "rejected/walk_back_right_02_pre_hair_color.png",
+        "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-c94c4b26-ed6d-4e1a-9710-cab410d8198d.png",
+        "prompt": "prompts/walk_back_right_02_hair_color.txt",
+        "references": [
+          "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+          "back_right/walk_back_right_05.png"
+        ],
+        "visual_review": "Red/copper hair cast reduced toward neutral brown. Each output visually checked; no significant change of pose, head direction, hair outline or foot placement observed. Exact non-hair pixel equality was not established.",
+        "loop_acceptance": "pending parent loop review"
+      }
+    },
+    {
+      "frame": 3,
+      "file": "walk_back_right_03.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-36854f86-36b6-44a3-bf9d-2c0d6795f555.png",
+      "prompt": "prompts/walk_back_right_03_retry.txt",
+      "pose_character_reference": "original idle + direction reference only",
+      "observed_support_foot": {
+        "character_side": "left",
+        "camera_depth": "far",
+        "approx_shoe_center_x": 515,
+        "approx_bottom_y": 1482,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted"
+    },
+    {
+      "frame": 4,
+      "file": "walk_back_right_04.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-74bc3c2b-7f69-4764-9e38-d4cf6c3a95c7.png",
+      "prompt": "prompts/walk_back_right_04.txt",
+      "pose_character_reference": "back_right05",
+      "observed_support_foot": {
+        "character_side": "left",
+        "camera_depth": "far",
+        "approx_shoe_center_x": 420,
+        "approx_bottom_y": 1472,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted"
+    },
+    {
+      "frame": 5,
+      "file": "walk_back_right_05.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-f5bea145-f958-4ba5-822d-23b77830daf2.png",
+      "prompt": "prompts/walk_back_right_05_retry.txt",
+      "pose_character_reference": "original idle + direction reference only",
+      "observed_support_foot": {
+        "character_side": "right",
+        "camera_depth": "near",
+        "approx_shoe_center_x": 705,
+        "approx_bottom_y": 1468,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted"
+    },
+    {
+      "frame": 6,
+      "file": "walk_back_right_06.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-29a37100-e0ba-4e6b-a51f-0d599b1ccf9e.png",
+      "prompt": "prompts/walk_back_right_06.txt",
+      "pose_character_reference": "back_right05",
+      "observed_support_foot": {
+        "character_side": "right",
+        "camera_depth": "near",
+        "approx_shoe_center_x": 635,
+        "approx_bottom_y": 1483,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted"
+    },
+    {
+      "frame": 7,
+      "file": "walk_back_right_07.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-a75dcd6a-4b4b-404d-9baf-d71ed6d917f9.png",
+      "prompt": "prompts/walk_back_right_07.txt",
+      "pose_character_reference": "back_right05",
+      "observed_support_foot": {
+        "character_side": "right",
+        "camera_depth": "near",
+        "approx_shoe_center_x": 565,
+        "approx_bottom_y": 1503,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted"
+    },
+    {
+      "frame": 8,
+      "file": "walk_back_right_08.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-5d4b6bd1-a85d-492e-9ed7-618b17d3285f.png",
+      "prompt": "prompts/walk_back_right_08_retry.txt",
+      "pose_character_reference": "back_right07, then lowered far shoe",
+      "observed_support_foot": {
+        "character_side": "right",
+        "camera_depth": "near",
+        "approx_shoe_center_x": 500,
+        "approx_bottom_y": 1500,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual anatomy/occlusion and leg loading, not lowest alpha pixel"
+      },
+      "visual_review": "Direction remains rear-right, no visible large eye, toe orientation away/right; individual pose reviewed, loop not accepted",
+      "hair_color_correction": {
+        "applied": true,
+        "generator": "built-in image_gen",
+        "previous_source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-33da5686-4954-4cc0-9818-d2f44efb53e3.png",
+        "previous_original": "rejected/walk_back_right_08_pre_hair_color.png",
+        "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-5d4b6bd1-a85d-492e-9ed7-618b17d3285f.png",
+        "prompt": "prompts/walk_back_right_08_hair_color.txt",
+        "references": [
+          "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+          "back_right/walk_back_right_05.png"
+        ],
+        "visual_review": "Red/copper hair cast reduced toward neutral brown. Each output visually checked; no significant change of pose, head direction, hair outline or foot placement observed. Exact non-hair pixel equality was not established.",
+        "loop_acceptance": "pending parent loop review"
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "file": "rejected/walk_back_right_01_grounding_first.png",
+      "reason": "unconvincing shoe grounding, trailing sole much lower than support"
+    },
+    {
+      "file": "rejected/walk_back_right_03_wrong_leg_first.png",
+      "reason": "near/far support roles swapped for passing pose"
+    },
+    {
+      "file": "rejected/walk_back_right_05_same_contact_first.png",
+      "reason": "did not exchange frame01 leg/arm phase"
+    },
+    {
+      "file": "rejected/walk_back_right_08_foot_high_first.png",
+      "reason": "far shoe too high for landing phase"
+    }
+  ],
+  "limitations": [
+    "Generated separately; loop continuity has NOT been accepted.",
+    "Head/hair color and silhouette shift somewhat between 01/02 and 03..08, due re-generation needed to enforce opposite leg contact.",
+    "Supporting shoe image y varies from roughly1427 to1503, requiring alignment before testing.",
+    "Frame08 correction lowered the far shoe but remains roughly120px above support rather than requested40px; late-swing height still exaggerated.",
+    "Frame01 to02 phase distinction is modest; frame03 has relatively strongly bent near knee.",
+    "Frame04 has a small dark green cast shadow below supporting shoe; chroma-key QA should remove remaining background.",
+    "Foot/body coordinates are approximate manual visual observations and do not prove a physically calibrated ground plane.",
+    "No existing assets, runtime settings, source or other generated frames overwritten."
+  ]
+}

@@ -1,6 +1,7 @@
 #include "app/CharacterApplication.h"
 
 #include "character/AssistantExpressionInference.h"
+#include "character/CharacterAppearanceCatalog.h"
 #include "character/CharacterMotion.h"
 #include "chat/DialogueCredentialStore.h"
 #include "controlcenter/ControlCenterLauncher.h"
@@ -1160,7 +1161,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                     renderer_.GetCharacterClientRectangle());
             }
             const auto requestedExpression = requestedPose
-                && characterDefinition_.GetAppearanceId() == L"cream_knit_v1"
+                && HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId())
                 && runtimeConfig_.character.posesEnabled
                 ? CharacterVisualController::ExpressionForPose(*requestedPose) : std::nullopt;
             if (requestedExpression && *requestedExpression != CharacterExpression::Thinking)
@@ -4227,7 +4228,7 @@ void CharacterApplication::RenderCurrentPresentationCore(
     auto visualState = SampleCharacterVisualState(now);
     const CharacterExpression runtimeVisualExpression = previewExpressionOverride_.value_or(
         visualState.expressionOverride.value_or(
-            characterDefinition_.GetAppearanceId() == L"cream_knit_v1"
+            HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId())
                 ? characterSpeechExpression_.Resolve(characterRuntime_.GetExpression())
                 : characterRuntime_.GetExpression()));
     const CharacterVisualFrameSelection visualSelection =
@@ -4301,7 +4302,7 @@ CharacterVisualState CharacterApplication::SampleCharacterVisualState(
         && !replyBubbleWindow_.IsVisible();
     inputs.posesEnabled = runtimeConfig_.character.posesEnabled && !previewExpressionOverride_;
     inputs.effectsEnabled = runtimeConfig_.character.effectsEnabled;
-    inputs.expressionFirst = characterDefinition_.GetAppearanceId() == L"cream_knit_v1";
+    inputs.expressionFirst = HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId());
     return characterVisualController_.Sample(now, inputs);
 }
 
@@ -4776,7 +4777,8 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
         const auto& walkingProfile = characterDefinition_.GetWalkingProfile();
         activeRoamWalkClip_.emplace(CreateCharacterRoamPlaybackClip(
             *walkAssetClip, walkingProfile,
-            std::chrono::milliseconds(runtimeConfig_.roam.walkFrameDurationMs)));
+            std::chrono::milliseconds(runtimeConfig_.roam.walkFrameDurationMs),
+            characterDefinition_.GetWalkTimingPolicy()));
         double pixelsPerSecond = plan->pixelsPerSecond;
         if (walkingProfile)
         {

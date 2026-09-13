@@ -155,19 +155,19 @@ void VerifyCharacterAppearancePersistence(int& failures)
     appearanceSwitch.roam.walkFrameDurationMs = 90;
     appearanceSwitch.roam.speedMinDipPerSecond = 80.0f;
     appearanceSwitch.roam.speedMaxDipPerSecond = 100.0f;
-    for (const auto appearance : {L"walk_3d_trial_v1", L"cream_knit_v1"})
+    for (const auto appearance : {L"walk_3d_trial_v1", L"cream_knit_v1", L"winter_v1", L"christmas_v1"})
     {
         appearanceSwitch.character.appearanceId = appearance;
         appearanceSwitch.Validate();
         Expect(appearanceSwitch.character.appearanceId == appearance,
-            "validation preserves an explicit 3D or cream appearance selection", failures);
+            "validation preserves the selected walking appearance", failures);
         Expect(RuntimeTuningStore::Save(configPath, appearanceSwitch),
-            "switching between 3D and cream saves successfully", failures);
+            "switching walking appearances saves successfully", failures);
         const auto loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
         Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
             && loaded.config.character.appearanceId == appearance
             && loaded.config.character.placement.scale == 0.4f,
-            "3D and cream selections retain their requested placement on restart", failures);
+            "walking appearances retain their requested placement on restart", failures);
         Expect(loaded.config.voice.enabled
             && loaded.config.voice.modelDir == appearanceSwitch.voice.modelDir
             && loaded.config.voice.seed == 9876 && loaded.config.voice.topK == 77,

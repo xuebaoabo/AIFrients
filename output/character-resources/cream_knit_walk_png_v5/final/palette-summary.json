@@ -1,0 +1,40 @@
+{
+  "note": "Approximate fixed crown material-patch comparison, not whole-frame perceptual quality or a pixel correspondence test.",
+  "reference_Lab": [
+    39.922000885009766,
+    10.073200225830078,
+    8.830100059509277
+  ],
+  "directions": {
+    "front": {
+      "mean_crown_deltaE76_before": 6.666,
+      "mean_crown_deltaE76_after": 1.818,
+      "temporal_neighbor_deltaE76_before": 8.181,
+      "temporal_neighbor_deltaE76_after": 7.909
+    },
+    "front_right": {
+      "mean_crown_deltaE76_before": 6.658,
+      "mean_crown_deltaE76_after": 1.765,
+      "temporal_neighbor_deltaE76_before": 6.137,
+      "temporal_neighbor_deltaE76_after": 6.22
+    },
+    "right": {
+      "mean_crown_deltaE76_before": 6.3,
+      "mean_crown_deltaE76_after": 1.96,
+      "temporal_neighbor_deltaE76_before": 4.519,
+      "temporal_neighbor_deltaE76_after": 4.469
+    },
+    "back_right": {
+      "mean_crown_deltaE76_before": 6.572,
+      "mean_crown_deltaE76_after": 2.475,
+      "temporal_neighbor_deltaE76_before": 5.358,
+      "temporal_neighbor_deltaE76_after": 5.168
+    },
+    "back": {
+      "mean_crown_deltaE76_before": 9.569,
+      "mean_crown_deltaE76_after": 2.404,
+      "temporal_neighbor_deltaE76_before": 4.157,
+      "temporal_neighbor_deltaE76_after": 4.321
+    }
+  }
+}

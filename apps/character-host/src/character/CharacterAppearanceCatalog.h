@@ -44,3 +44,13 @@ GetCharacterAppearances() noexcept
 {
     return FindCharacterAppearance(id) != nullptr;
 }
+
+[[nodiscard]] inline constexpr bool HasExpandedCharacterExpressions(std::wstring_view id) noexcept
+{
+    return id == L"cream_knit_v1" || id == L"winter_v1" || id == L"christmas_v1";
+}
+
+[[nodiscard]] inline constexpr bool HasDirectionalPngWalking(std::wstring_view id) noexcept
+{
+    return id == L"cream_knit_v1" || id == L"winter_v1" || id == L"christmas_v1";
+}

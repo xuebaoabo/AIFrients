@@ -1,0 +1,156 @@
+{
+  "profile": {
+    "appearance_id": "christmas_v1",
+    "label": "圣诞心意",
+    "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+    "crop": [
+      256,
+      0,
+      768,
+      512
+    ],
+    "eye_polygons": [
+      [
+        [
+          403,
+          229
+        ],
+        [
+          418,
+          209
+        ],
+        [
+          454,
+          209
+        ],
+        [
+          480,
+          225
+        ],
+        [
+          482,
+          249
+        ],
+        [
+          465,
+          270
+        ],
+        [
+          437,
+          275
+        ],
+        [
+          413,
+          260
+        ]
+      ],
+      [
+        [
+          527,
+          211
+        ],
+        [
+          545,
+          191
+        ],
+        [
+          578,
+          190
+        ],
+        [
+          601,
+          204
+        ],
+        [
+          604,
+          228
+        ],
+        [
+          588,
+          249
+        ],
+        [
+          560,
+          255
+        ],
+        [
+          536,
+          239
+        ]
+      ]
+    ],
+    "mouth_ellipse": [
+      482,
+      276,
+      545,
+      308
+    ],
+    "feather_px": 5,
+    "clothing_description": "red and ivory festive dress, red ribbon hair ornament with gold bells and ivory flower, red bow necklace",
+    "review_note": "Christmas original inspected; facial mask follows its head angle and eye positions, avoiding the ribbon ornament, necklace and clothing."
+  },
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "url": "http://127.0.0.1:8190",
+  "jobs": [
+    {
+      "name": "smile",
+      "prompt_id": "703ec052-603a-4462-93c9-388af28e86cb",
+      "number": 10,
+      "node_errors": {}
+    },
+    {
+      "name": "happy",
+      "prompt_id": "5e2703c9-97f1-4bff-ab30-79b01bdc1965",
+      "number": 11,
+      "node_errors": {}
+    },
+    {
+      "name": "shy",
+      "prompt_id": "79699b1a-a5ad-449f-822c-847819037c38",
+      "number": 12,
+      "node_errors": {}
+    },
+    {
+      "name": "thinking",
+      "prompt_id": "978cc482-9abf-4f18-95ca-5ceef7999d35",
+      "number": 13,
+      "node_errors": {}
+    },
+    {
+      "name": "surprised",
+      "prompt_id": "63f1f752-6b57-42ee-868a-73b2b6407f3f",
+      "number": 14,
+      "node_errors": {}
+    },
+    {
+      "name": "sad",
+      "prompt_id": "06d07156-0200-4d1b-b876-599253ed2f9e",
+      "number": 15,
+      "node_errors": {}
+    },
+    {
+      "name": "sleepy",
+      "prompt_id": "4842e2b3-ef32-4a06-a2e6-aadd4bc52df5",
+      "number": 16,
+      "node_errors": {}
+    },
+    {
+      "name": "wink",
+      "prompt_id": "2b3928e8-fb66-4737-b976-1e8497482bf1",
+      "number": 17,
+      "node_errors": {}
+    },
+    {
+      "name": "starry",
+      "prompt_id": "57e8b9a6-472d-4da5-9637-3401b6326616",
+      "number": 18,
+      "node_errors": {}
+    },
+    {
+      "name": "question",
+      "prompt_id": "9d953568-9047-4ea8-a14e-33dce19a216e",
+      "number": 19,
+      "node_errors": {}
+    }
+  ]
+}

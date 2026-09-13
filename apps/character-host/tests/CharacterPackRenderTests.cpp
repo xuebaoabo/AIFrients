@@ -408,13 +408,13 @@ void VerifyOptionalFailuresAndCache(CharacterRenderer& renderer, const std::file
 }
 
 void VerifyDirectionalWalkingAssets(CharacterRenderer& renderer, const std::filesystem::path& assetRoot,
-    const std::filesystem::path& outputRoot, TestResults& results)
+    const std::filesystem::path& outputRoot, TestResults& results, std::wstring_view appearanceId)
 {
-    const auto definition = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", false, true);
-    const std::filesystem::path creamRoot = L"assets/characters/xiaomian/character_pack_v03/cream_knit_v1";
-    const auto newWalkRoot = creamRoot / L"walk_8dir_v1";
+    const auto definition = CharacterDefinition::CreateXiaomian(appearanceId, false, true);
+    const auto appearanceRoot = std::filesystem::path(L"assets/characters/xiaomian/character_pack_v03") / appearanceId;
+    const auto newWalkRoot = appearanceRoot / L"walk_8dir_v1";
     results.Expect(definition.GetAnimationClips().size() == CharacterWalkDirections.size(),
-        "the runtime cream factory registers only eight directional walk clips");
+        "the runtime factory registers only eight directional walk clips");
     results.Expect(!definition.FindAnimationClip(CharacterAnimationKind::Blink, CharacterExpression::Idle)
         && !definition.FindAnimationClip(CharacterAnimationKind::Speaking, CharacterExpression::Idle)
         && !definition.FindAnimationClip(CharacterAnimationKind::TurnClockwise, CharacterExpression::Idle)
@@ -432,6 +432,8 @@ void VerifyDirectionalWalkingAssets(CharacterRenderer& renderer, const std::file
     for (const auto direction : CharacterWalkDirections)
     {
         const auto& clip = clipFor(direction);
+        results.Expect(clip.GetTotalDuration() == std::chrono::milliseconds(1420),
+            "each PNG direction preserves its authored 1420-millisecond landing cycle");
         for (std::size_t index = 0; index < clip.GetFrames().size(); ++index)
         {
             const auto& frame = clip.GetFrames()[index];
@@ -442,6 +444,65 @@ void VerifyDirectionalWalkingAssets(CharacterRenderer& renderer, const std::file
                 "directional frames use their new package and explicit playback-order filename");
         }
     }
+
+    results.Expect(!definition.GetWalkingProfile(),
+        "generated PNGs do not inherit the mannequin's calibrated stride");
+    results.Expect(definition.GetWalkTimingPolicy() == CharacterWalkTimingPolicy::AuthoredFrameDurations,
+        "generated PNGs keep the same landing rhythm in preview and automatic roaming");
+    std::size_t packagedPngCount = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(assetRoot / newWalkRoot))
+        if (entry.is_regular_file() && entry.path().extension() == L".png") ++packagedPngCount;
+    results.Expect(packagedPngCount == 64,
+        "the installed walking package contains exactly 64 PNG files");
+    for (const auto& clip : definition.GetAnimationClips())
+        for (const auto& frame : clip.GetFrames())
+            results.Expect(frame.relativePath
+                && std::filesystem::is_regular_file(assetRoot / *frame.relativePath),
+                "each required walking PNG exists in the actual asset root");
+    std::set<std::filesystem::path> expressionPaths;
+    for (const auto& asset : definition.GetExpressionAssets())
+    {
+        expressionPaths.insert(asset.relativePath);
+        results.Expect(std::filesystem::is_regular_file(assetRoot / asset.relativePath),
+            "each required expression exists in the actual asset root");
+    }
+    results.Expect(expressionPaths.size() == 11, "the outfit provides eleven distinct expression paths");
+
+    // Exercise the shipped artwork before constructing any failure fixtures.
+    // These 64 selections use the same WIC/Direct2D loader as the desktop pet.
+    renderer.LoadCharacterAssets(definition, assetRoot);
+    renderer.SetVisualState({});
+    renderer.SetExpression(CharacterExpression::Idle);
+    // Loading clears the last rendered bounds; establish the idle baseline
+    // with a real draw before comparing it against any walking frame.
+    Render(renderer, results);
+    const auto initialBounds = renderer.GetCharacterClientRectangle();
+    const auto initialScale = renderer.GetFloatingImageScale();
+    for (const auto direction : CharacterWalkDirections)
+    {
+        const auto kind = GetCharacterWalkAnimationKind(direction);
+        results.Expect(renderer.IsAnimationClipAvailable(kind, CharacterExpression::Idle),
+            "each complete direction passes WIC decoding and becomes available");
+        for (std::size_t index = 0; index < clipFor(direction).GetFrames().size(); ++index)
+        {
+            results.Expect(renderer.SetAnimationFrame(kind, CharacterExpression::Idle, index),
+                "each of the 64 actual PNG frames is selectable in the production renderer");
+            Render(renderer, results);
+            ++results.animationFrames;
+            results.Expect(SameRectangle(initialBounds, renderer.GetCharacterClientRectangle())
+                && renderer.GetFloatingImageScale() == initialScale,
+                "walking frames preserve the fixed canvas anchor and rendering scale");
+        }
+        results.Expect(!renderer.SetAnimationFrame(kind, CharacterExpression::Idle, 8),
+            "a complete direction rejects a ninth frame");
+    }
+    renderer.ClearAnimationFrame();
+    for (const auto expression : Expressions)
+    {
+        renderer.SetExpression(expression);
+        Render(renderer, results);
+    }
+    ++results.appearances;
 
     const auto copyExpressions = [&](const std::filesystem::path& fixtureRoot)
     {
@@ -463,6 +524,13 @@ void VerifyDirectionalWalkingAssets(CharacterRenderer& renderer, const std::file
     // Existing PNGs are copied only below the unique test output directory.
     const auto missingRoot = outputRoot / L"walk-missing";
     copyExpressions(missingRoot);
+    if (appearanceId != L"cream_knit_v1")
+    {
+        const auto cream = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", false, true);
+        for (const auto& clip : cream.GetAnimationClips())
+            for (const auto& frame : clip.GetFrames())
+                CopyFixture(assetRoot / *frame.relativePath, FixturePath(missingRoot, *frame.relativePath));
+    }
     const auto oldDefinition = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", true);
     for (const auto kind : {CharacterAnimationKind::WalkLeft, CharacterAnimationKind::WalkRight})
     {
@@ -876,7 +944,10 @@ int wmain(int argc, wchar_t** argv)
             VerifyOptionalFailuresAndCache(renderer, assetRoot, outputRoot, results);
         }
         if (!sceneOnly && !threeDimensionalWalkOnly)
-            VerifyDirectionalWalkingAssets(renderer, assetRoot, outputRoot, results);
+        {
+            for (const auto appearanceId : {L"cream_knit_v1", L"winter_v1", L"christmas_v1"})
+                VerifyDirectionalWalkingAssets(renderer, assetRoot, outputRoot / appearanceId, results, appearanceId);
+        }
         if (!sceneOnly && !walkOnly)
             VerifyThreeDimensionalWalkingAssets(renderer, assetRoot, outputRoot, results);
         if (!walkOnly && !threeDimensionalWalkOnly)

@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "authorization": "User explicitly chose local body correction while preserving current gait.",
+  "reference": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "reference_landmarks_estimated_px": {
+    "top": 15,
+    "chin": 345,
+    "shoulder": 390,
+    "waist": 620,
+    "hem": 945,
+    "floor": 1510
+  },
+  "note": "Visual calibration estimates, not measured anatomy. Shared direction mapping retains bob; no per-frame body fitting.",
+  "settings": {
+    "unchanged_from_y": 1300,
+    "mesh_step_px": 16,
+    "shoe_feather_x": 150,
+    "shoe_feather_y": 320
+  },
+  "directions": {
+    "front": {
+      "source_y": [
+        0,
+        20,
+        303,
+        345,
+        560,
+        855,
+        1080,
+        1300,
+        1536
+      ],
+      "target_y": [
+        0,
+        20,
+        345,
+        390,
+        620,
+        942,
+        1115,
+        1300,
+        1536
+      ],
+      "head_width_scale": 1.14,
+      "head_center_x": 500,
+      "head_width_full_to_y": 310,
+      "head_width_zero_at_y": 630
+    },
+    "front_right": {
+      "source_y": [
+        0,
+        20,
+        285,
+        335,
+        560,
+        910,
+        1100,
+        1300,
+        1536
+      ],
+      "target_y": [
+        0,
+        20,
+        333,
+        388,
+        620,
+        947,
+        1120,
+        1300,
+        1536
+      ],
+      "head_width_scale": 1.13,
+      "head_center_x": 540,
+      "head_width_full_to_y": 300,
+      "head_width_zero_at_y": 630
+    },
+    "right": {
+      "source_y": [
+        0,
+        35,
+        320,
+        365,
+        590,
+        935,
+        1110,
+        1300,
+        1536
+      ],
+      "target_y": [
+        0,
+        35,
+        350,
+        402,
+        620,
+        950,
+        1115,
+        1300,
+        1536
+      ],
+      "head_width_scale": 1.12,
+      "head_center_x": 535,
+      "head_width_full_to_y": 330,
+      "head_width_zero_at_y": 630
+    },
+    "back_right": {
+      "source_y": [
+        0,
+        20,
+        280,
+        335,
+        560,
+        885,
+        1100,
+        1300,
+        1536
+      ],
+      "target_y": [
+        0,
+        20,
+        328,
+        388,
+        620,
+        942,
+        1123,
+        1300,
+        1536
+      ],
+      "head_width_scale": 1.12,
+      "head_center_x": 530,
+      "head_width_full_to_y": 300,
+      "head_width_zero_at_y": 630
+    },
+    "back": {
+      "source_y": [
+        0,
+        20,
+        290,
+        325,
+        540,
+        840,
+        1080,
+        1300,
+        1536
+      ],
+      "target_y": [
+        0,
+        20,
+        338,
+        390,
+        620,
+        940,
+        1115,
+        1300,
+        1536
+      ],
+      "head_width_scale": 1.1,
+      "head_center_x": 512,
+      "head_width_full_to_y": 300,
+      "head_width_zero_at_y": 630
+    }
+  },
+  "protected_shoes": {
+    "walk_front_01.png": [
+      [
+        420,
+        1180,
+        516,
+        1378
+      ]
+    ],
+    "walk_front_02.png": [
+      [
+        422,
+        1168,
+        510,
+        1360
+      ]
+    ],
+    "walk_front_03.png": [
+      [
+        410,
+        1075,
+        507,
+        1265
+      ]
+    ],
+    "walk_front_04.png": [
+      [
+        407,
+        1185,
+        510,
+        1398
+      ]
+    ],
+    "walk_front_05.png": [
+      [
+        498,
+        1125,
+        588,
+        1318
+      ],
+      [
+        421,
+        1287,
+        534,
+        1518
+      ]
+    ],
+    "walk_front_06.png": [
+      [
+        500,
+        1140,
+        590,
+        1328
+      ],
+      [
+        428,
+        1286,
+        538,
+        1518
+      ]
+    ],
+    "walk_front_07.png": [
+      [
+        515,
+        1080,
+        603,
+        1265
+      ],
+      [
+        426,
+        1278,
+        533,
+        1518
+      ]
+    ],
+    "walk_front_08.png": [
+      [
+        520,
+        1135,
+        612,
+        1340
+      ]
+    ],
+    "walk_front_right_01.png": [
+      [
+        244,
+        1232,
+        424,
+        1468
+      ]
+    ],
+    "walk_front_right_02.png": [
+      [
+        200,
+        1215,
+        357,
+        1452
+      ]
+    ],
+    "walk_front_right_03.png": [
+      [
+        302,
+        1158,
+        440,
+        1408
+      ]
+    ],
+    "walk_front_right_04.png": [
+      [
+        691,
+        1230,
+        913,
+        1403
+      ]
+    ],
+    "walk_front_right_05.png": [
+      [
+        292,
+        1220,
+        454,
+        1440
+      ]
+    ],
+    "walk_front_right_06.png": [
+      [
+        282,
+        1150,
+        425,
+        1380
+      ]
+    ],
+    "walk_front_right_07.png": [
+      [
+        319,
+        1150,
+        452,
+        1384
+      ]
+    ],
+    "walk_front_right_08.png": [
+      [
+        688,
+        1240,
+        896,
+        1398
+      ]
+    ],
+    "walk_back_01.png": [
+      [
+        436,
+        1225,
+        525,
+        1405
+      ],
+      [
+        525,
+        1225,
+        630,
+        1520
+      ]
+    ],
+    "walk_back_02.png": [
+      [
+        436,
+        1280,
+        537,
+        1483
+      ],
+      [
+        531,
+        1134,
+        632,
+        1391
+      ]
+    ],
+    "walk_back_03.png": [
+      [
+        438,
+        1284,
+        539,
+        1485
+      ],
+      [
+        536,
+        1104,
+        632,
+        1351
+      ]
+    ],
+    "walk_back_04.png": [
+      [
+        436,
+        1268,
+        538,
+        1520
+      ],
+      [
+        520,
+        1190,
+        607,
+        1362
+      ]
+    ],
+    "walk_back_05.png": [
+      [
+        402,
+        1212,
+        514,
+        1518
+      ],
+      [
+        502,
+        1245,
+        596,
+        1434
+      ]
+    ],
+    "walk_back_06.png": [
+      [
+        413,
+        1119,
+        510,
+        1378
+      ]
+    ],
+    "walk_back_07.png": [
+      [
+        413,
+        1082,
+        510,
+        1330
+      ]
+    ],
+    "walk_back_08.png": [
+      [
+        435,
+        1198,
+        527,
+        1375
+      ],
+      [
+        524,
+        1248,
+        628,
+        1520
+      ]
+    ],
+    "walk_back_right_01.png": [
+      [
+        331,
+        1170,
+        470,
+        1400
+      ],
+      [
+        570,
+        1274,
+        738,
+        1437
+      ]
+    ],
+    "walk_back_right_02.png": [
+      [
+        345,
+        1140,
+        480,
+        1374
+      ],
+      [
+        536,
+        1287,
+        699,
+        1450
+      ]
+    ],
+    "walk_back_right_03.png": [
+      [
+        460,
+        1107,
+        585,
+        1330
+      ]
+    ],
+    "walk_back_right_04.png": [
+      [
+        678,
+        1231,
+        835,
+        1397
+      ]
+    ],
+    "walk_back_right_05.png": [
+      [
+        238,
+        1243,
+        386,
+        1477
+      ]
+    ],
+    "walk_back_right_06.png": [
+      [
+        256,
+        1158,
+        400,
+        1397
+      ]
+    ],
+    "walk_back_right_07.png": [
+      [
+        328,
+        1143,
+        462,
+        1379
+      ]
+    ],
+    "walk_back_right_08.png": [
+      [
+        618,
+        1234,
+        757,
+        1392
+      ]
+    ],
+    "walk_right_01.png": [
+      [
+        166,
+        1280,
+        365,
+        1520
+      ]
+    ],
+    "walk_right_02.png": [
+      [
+        183,
+        1234,
+        383,
+        1510
+      ]
+    ],
+    "walk_right_03.png": [
+      [
+        289,
+        1146,
+        473,
+        1390
+      ]
+    ],
+    "walk_right_04.png": [
+      [
+        566,
+        1200,
+        785,
+        1454
+      ]
+    ],
+    "walk_right_05.png": [
+      [
+        178,
+        1280,
+        370,
+        1520
+      ]
+    ],
+    "walk_right_06.png": [
+      [
+        179,
+        1230,
+        382,
+        1514
+      ]
+    ],
+    "walk_right_07.png": [
+      [
+        302,
+        1122,
+        467,
+        1375
+      ]
+    ],
+    "walk_right_08.png": [
+      [
+        670,
+        1240,
+        918,
+        1435
+      ]
+    ]
+  }
+}

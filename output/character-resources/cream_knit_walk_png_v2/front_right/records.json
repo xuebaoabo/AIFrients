@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "direction": "front_right",
+  "requestedDirectionDegrees": 45,
+  "tool": "built-in image_gen",
+  "status": "generated_originals_not_accepted",
+  "canvasRequested": [
+    1024,
+    1536
+  ],
+  "background": "pure green for authorized local keying, not transparent",
+  "referenceIdentity": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "referenceDirection": "docs/cream-knit-walk-8dir/references/R02_direction_only_045.png",
+  "poseReferences": "assets/characters/xiaomian/walk_3d_trial_v1/walk/walk_front_right_01..08.png",
+  "notes": [
+    "8 independently generated frames; no duplicate/mirror substitutions.",
+    "Phase01 near right arm forward, near right leg back; phase05 near arm back, near leg forward.",
+    "Phase05 omits front_right01 reference to avoid locked arm pose; phases06/07 use phase05 for identity.",
+    "Phase08 regenerated with original references then finally edited from front_right01 to preserve side order and correct supporting foot. Earlier variants retained.",
+    "All frames need main-agent local keying/alignment and temporal animation review; not integrated or visually accepted.",
+    "Frame04 support baseline approx1478 may need adjustment. Final08 baseline approx1493, near requested1500.",
+    "Original art identity is approximate, not pixel identical. Camera/body direction slightly varies; face and hair generally stable."
+  ],
+  "frames": [
+    {
+      "frame": 1,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_01.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-9e4d3630-bf6e-4657-93e5-f6d6ae77820c.png",
+      "prompt": "prompts/walk_front_right_01.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Three-quarter front right, near right arm forward and near right leg behind. Original illustrated appearance approximately retained. Need animation review."
+    },
+    {
+      "frame": 2,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_02.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-e16d99f1-5295-46d2-a8d5-40ccb11f9711.png",
+      "prompt": "prompts/walk_front_right_02.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Near trailing heel lifted, far support foot planted."
+    },
+    {
+      "frame": 3,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_03.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-f8d42808-2571-4b3b-8706-a74a963b3703.png",
+      "prompt": "prompts/walk_front_right_03.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Near/far leg phase and arm phase visibly different from contact01; identity approximately stable."
+    },
+    {
+      "frame": 4,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_04.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-5f919de5-9243-49e5-8098-2174d92376da.png",
+      "prompt": "prompts/walk_front_right_04_correction.txt",
+      "initialPrompt": "prompts/walk_front_right_04.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Corrected to far left support more beneath body, near right leg airborne, near arm back. Support shoe bottom approximately1478 vs cycle target1500; needs local alignment review."
+    },
+    {
+      "frame": 5,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_05.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-fefc770c-019b-4f6b-9a7a-8e6e1f1ed0a6.png",
+      "prompt": "prompts/walk_front_right_05.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Near/far leg phase and arm phase visibly different from contact01; identity approximately stable."
+    },
+    {
+      "frame": 6,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_06.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-f598e3b2-214b-4ad0-b9ce-d5b596f91753.png",
+      "prompt": "prompts/walk_front_right_06.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Near right support foot planted, far left foot lifted behind; arms still opposite first contact."
+    },
+    {
+      "frame": 7,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_07.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-c3c44f4f-8424-462b-a961-e283d8e4bed0.png",
+      "prompt": "prompts/walk_front_right_07.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Near right leg supports, far leg passing behind near calf. Arm swing reduced, slight residual back swing."
+    },
+    {
+      "frame": 8,
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\walk_front_right_08.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-2ad05b38-2179-4139-87b7-774681ebaf86.png",
+      "prompt": "prompts/walk_front_right_08_leg_order_correction.txt",
+      "initialPrompt": "prompts/walk_front_right_08.txt",
+      "status": "generated_original_not_accepted",
+      "visualReview": "Final edit from frame01 preserves near/right leg on screen-left support and far/left shoe lifted on screen-right. Arm forward and head faces screen-right; no backward look. Support bottom approximately1493, near target1500. Final choice supersedes earlier 08 variants with leg overlap ambiguity."
+    }
+  ],
+  "variants": [
+    {
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\variants\\walk_front_right_04_initial.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-8ccb9f09-266a-4842-99bb-ab7dd899016b.png",
+      "prompt": "prompts/walk_front_right_04.txt",
+      "status": "superseded_not_accepted"
+    },
+    {
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\variants\\walk_front_right_08_initial_locked_phase.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-896d7d58-8443-4b7b-8a8e-ff51038b3e17.png",
+      "prompt": "prompts/walk_front_right_08.txt",
+      "status": "superseded_not_accepted"
+    },
+    {
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\variants\\walk_front_right_08_second_head_turned.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-5d22ad3b-3810-49f6-9988-0631af07403f.png",
+      "prompt": "prompts/walk_front_right_08_correction.txt",
+      "status": "superseded_not_accepted"
+    },
+    {
+      "file": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cream_knit_walk_png_v2\\front_right\\variants\\walk_front_right_08_third_leg_order_ambiguous.png",
+      "source": "C:\\Users\\13959\\.codex\\generated_images\\01a09461-2dbc-7091-8ee3-7813666f1505\\exec-ee0e7120-a497-42a4-929f-d5b15e77efcb.png",
+      "prompt": "prompts/walk_front_right_08_face_correction.txt",
+      "status": "superseded_not_accepted"
+    }
+  ]
+}

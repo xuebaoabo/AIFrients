@@ -1,0 +1,157 @@
+{
+  "version": 2,
+  "direction": "back",
+  "generator": "built-in image_gen",
+  "status": "generated_originals_pending_chroma_key_alignment_and_runtime_visual_acceptance",
+  "background": "solid green #00FF00 requested; originals RGB, not transparent",
+  "identity_reference": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "pose_reference": "assets/characters/xiaomian/walk_3d_trial_v1/walk/walk_back_01..08.png; pose only",
+  "frames": [
+    {
+      "frame": 1,
+      "file": "walk_back_01.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-b61fc428-3ed1-47f8-92a9-07471d789584.png",
+      "prompt": "prompts/walk_back_01.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "left",
+        "observed_character_side": "left",
+        "approx_bottom_y": 1396,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Trailing sole may project lower; do not use trailing sole to align ground."
+      }
+    },
+    {
+      "frame": 2,
+      "file": "walk_back_02.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-c8a89746-67d0-4727-bf51-f75d5021ff0a.png",
+      "prompt": "prompts/walk_back_02.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "left",
+        "observed_character_side": "left",
+        "approx_bottom_y": 1474,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Trailing sole may project lower; do not use trailing sole to align ground."
+      }
+    },
+    {
+      "frame": 3,
+      "file": "walk_back_03.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-3da1a56e-eea6-4caf-9bc1-72e78d28e512.png",
+      "prompt": "prompts/walk_back_03.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "left",
+        "observed_character_side": "left",
+        "approx_bottom_y": 1475,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Trailing sole may project lower; do not use trailing sole to align ground."
+      }
+    },
+    {
+      "frame": 4,
+      "file": "walk_back_04.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-b7f5c84a-918c-4984-ac2c-516e9a428429.png",
+      "prompt": "prompts/walk_back_04_retry.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "left",
+        "observed_character_side": "unknown",
+        "approx_bottom_y": null,
+        "pixel_uncertainty": 15,
+        "confidence": "low",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Both shoe/sole projections are ambiguous in this late-swing generated frame; cannot confidently identify actual support contact."
+      }
+    },
+    {
+      "frame": 5,
+      "file": "walk_back_05.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-a5387570-a58a-4889-9cb3-2fcd4578f0ef.png",
+      "prompt": "prompts/walk_back_05.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "right",
+        "observed_character_side": "right",
+        "approx_bottom_y": 1427,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Trailing sole may project lower; do not use trailing sole to align ground."
+      }
+    },
+    {
+      "frame": 6,
+      "file": "walk_back_06.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-e405cb22-5b1b-4ee2-9334-62a26214c6e6.png",
+      "prompt": "prompts/walk_back_06.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "right",
+        "observed_character_side": "right",
+        "approx_bottom_y": 1492,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Trailing sole may project lower; do not use trailing sole to align ground."
+      }
+    },
+    {
+      "frame": 7,
+      "file": "walk_back_07.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-761f099b-c27f-40ab-a091-94818e1b7875.png",
+      "prompt": "prompts/walk_back_07_retry.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "right",
+        "observed_character_side": "right",
+        "approx_bottom_y": 1492,
+        "pixel_uncertainty": 15,
+        "confidence": "medium",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Trailing sole may project lower; do not use trailing sole to align ground."
+      }
+    },
+    {
+      "frame": 8,
+      "file": "walk_back_08.png",
+      "source": "C:/Users/13959/.codex/generated_images/01a09461-769c-7101-b8f4-61a80bdf137b/exec-75e8d759-73eb-4f0e-94e3-ff4e87a5bbbb.png",
+      "prompt": "prompts/walk_back_08.txt",
+      "visual_review": "rear direction correct, no face visible, footwear points away; phase variation present; loop continuity not yet accepted",
+      "observed_support_foot": {
+        "intended_character_side": "right",
+        "observed_character_side": "unknown",
+        "approx_bottom_y": null,
+        "pixel_uncertainty": 15,
+        "confidence": "low",
+        "method": "visual loading/heel-counter relationship, not lowest alpha pixel",
+        "note": "Both shoe/sole projections are ambiguous in this late-swing generated frame; cannot confidently identify actual support contact."
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "file": "rejected/walk_back_04_first.png",
+      "reason": "arm swing did not change to opposite phase"
+    },
+    {
+      "file": "rejected/walk_back_07_wrong_leg.png",
+      "reason": "raised right leg instead of left"
+    }
+  ],
+  "limitations": [
+    "Single-frame synthesis does not guarantee temporally continuous walk; inspect loop before runtime use.",
+    "Hair silhouette is strongly preserved, but small color/detail changes remain across frames.",
+    "Ground-contact shoe y and trailing shoe sole y differ; do not align each frame solely to the lowest non-background pixel.",
+    "Frames 02/03 have relatively small right-leg movement difference; frames 06/07 relatively small left-leg difference.",
+    "Full-body scale and hand heights vary somewhat; strict image-space stance constraints were not fully obeyed.",
+    "No assets or runtime settings modified by this subtask."
+  ]
+}

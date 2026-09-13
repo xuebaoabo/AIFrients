@@ -53,6 +53,7 @@ public:
     [[nodiscard]] const std::vector<CharacterEffectAsset>& GetEffectAssets() const noexcept;
     [[nodiscard]] const std::vector<CharacterAnimationClip>& GetAnimationClips() const noexcept;
     [[nodiscard]] const std::optional<CharacterWalkingProfile>& GetWalkingProfile() const noexcept;
+    [[nodiscard]] CharacterWalkTimingPolicy GetWalkTimingPolicy() const noexcept;
     [[nodiscard]] const CharacterAnimationClip* FindAnimationClip(
         CharacterAnimationKind kind,
         CharacterExpression baseExpression) const noexcept;
@@ -82,4 +83,5 @@ private:
     std::vector<CharacterEffectAsset> effectAssets_;
     std::vector<CharacterAnimationClip> animationClips_;
     std::optional<CharacterWalkingProfile> walkingProfile_;
+    CharacterWalkTimingPolicy walkTimingPolicy_ = CharacterWalkTimingPolicy::UniformFrameDuration;
 };

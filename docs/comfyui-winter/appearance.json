@@ -1,0 +1,14 @@
+{
+  "appearance_id": "winter_v1",
+  "label": "温暖冬装",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "crop": [256, 0, 768, 512],
+  "eye_polygons": [
+    [[405,236],[418,216],[450,211],[475,226],[482,249],[466,273],[437,278],[414,263]],
+    [[521,223],[540,203],[574,197],[603,210],[609,232],[592,257],[560,266],[534,251]]
+  ],
+  "mouth_ellipse": [477,287,548,325],
+  "feather_px": 5,
+  "clothing_description": "beige winter duffle coat, beige and ivory plaid scarf, cream cable-knit clothing",
+  "review_note": "Winter source inspected with facial coordinate overlay; the mask is confined to eyes, eyebrows and mouth, above the scarf."
+}

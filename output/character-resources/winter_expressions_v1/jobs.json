@@ -1,0 +1,156 @@
+{
+  "profile": {
+    "appearance_id": "winter_v1",
+    "label": "温暖冬装",
+    "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+    "crop": [
+      256,
+      0,
+      768,
+      512
+    ],
+    "eye_polygons": [
+      [
+        [
+          405,
+          236
+        ],
+        [
+          418,
+          216
+        ],
+        [
+          450,
+          211
+        ],
+        [
+          475,
+          226
+        ],
+        [
+          482,
+          249
+        ],
+        [
+          466,
+          273
+        ],
+        [
+          437,
+          278
+        ],
+        [
+          414,
+          263
+        ]
+      ],
+      [
+        [
+          521,
+          223
+        ],
+        [
+          540,
+          203
+        ],
+        [
+          574,
+          197
+        ],
+        [
+          603,
+          210
+        ],
+        [
+          609,
+          232
+        ],
+        [
+          592,
+          257
+        ],
+        [
+          560,
+          266
+        ],
+        [
+          534,
+          251
+        ]
+      ]
+    ],
+    "mouth_ellipse": [
+      477,
+      287,
+      548,
+      325
+    ],
+    "feather_px": 5,
+    "clothing_description": "beige winter duffle coat, beige and ivory plaid scarf, cream cable-knit clothing",
+    "review_note": "Winter source inspected with facial coordinate overlay; the mask is confined to eyes, eyebrows and mouth, above the scarf."
+  },
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "url": "http://127.0.0.1:8190",
+  "jobs": [
+    {
+      "name": "smile",
+      "prompt_id": "9a0154d8-5880-4413-ad10-2f499f24285d",
+      "number": 0,
+      "node_errors": {}
+    },
+    {
+      "name": "happy",
+      "prompt_id": "647cdc2f-b8a0-428f-b18a-de5b5e21c15f",
+      "number": 1,
+      "node_errors": {}
+    },
+    {
+      "name": "shy",
+      "prompt_id": "c82ee7b8-e164-4558-aa9d-27d276e9223a",
+      "number": 2,
+      "node_errors": {}
+    },
+    {
+      "name": "thinking",
+      "prompt_id": "99dad20c-f78d-458c-b51b-529f2a2aab38",
+      "number": 3,
+      "node_errors": {}
+    },
+    {
+      "name": "surprised",
+      "prompt_id": "d046d309-c98e-43de-b9ea-9274a5936060",
+      "number": 4,
+      "node_errors": {}
+    },
+    {
+      "name": "sad",
+      "prompt_id": "a6a6c42b-e155-43fd-8e6b-b4370011a710",
+      "number": 5,
+      "node_errors": {}
+    },
+    {
+      "name": "sleepy",
+      "prompt_id": "80737fab-8c96-4ad0-a121-df6ce813e0e2",
+      "number": 6,
+      "node_errors": {}
+    },
+    {
+      "name": "wink",
+      "prompt_id": "d0bcca23-50b5-445f-ac9c-1a406736f29a",
+      "number": 7,
+      "node_errors": {}
+    },
+    {
+      "name": "starry",
+      "prompt_id": "64e0a758-f6ac-4a2e-953f-646d445fd4d1",
+      "number": 8,
+      "node_errors": {}
+    },
+    {
+      "name": "question",
+      "prompt_id": "2a1ce603-9fac-48e9-b5d1-eaa689199b4e",
+      "number": 9,
+      "node_errors": {}
+    }
+  ]
+}

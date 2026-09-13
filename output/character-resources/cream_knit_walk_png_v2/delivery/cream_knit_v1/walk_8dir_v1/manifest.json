@@ -1,0 +1,940 @@
+{
+  "schema_version": 1,
+  "pack_id": "cream_knit_walk_png_v2",
+  "status": "candidate_artwork_not_runtime_accepted",
+  "installed_in_app": false,
+  "canvas": [
+    1024,
+    1536
+  ],
+  "anchor": [
+    512,
+    1510
+  ],
+  "pixel_format": "RGBA",
+  "direction_count": 8,
+  "frames_per_direction": 8,
+  "total_frames": 64,
+  "independently_drawn_selected_frames": 40,
+  "mirrored_derived_frames": 24,
+  "drawing_tool": "built-in image_gen",
+  "postprocessing": "local Python, Pillow, NumPy; user authorized",
+  "recommended_preview_durations_ms": [
+    167,
+    166,
+    167,
+    167,
+    166,
+    167,
+    166,
+    167
+  ],
+  "source_pose": "Quaternius UAL1_Standard Walk_Loop; pose reference only, not character rendering",
+  "identity_reference": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "alignment": "Front/side sprites translated vertically to lowest shoe alpha bottom 1510; rear projections retained. No per-frame scaling or body deformation.",
+  "limitations": [
+    "Appearance and gait are generated approximations, not a pixel-identical or perfectly registered animation.",
+    "Hair contours, shading and some transitions still vary across frames.",
+    "Rear diagonal torso angle and foot trajectory especially require visual review.",
+    "Technical alpha/completeness validation is not motion-quality acceptance.",
+    "Mirrored directions also reflect asymmetric hair details and reverse anatomical phase sides."
+  ],
+  "assets": [
+    {
+      "file": "walk_front_01.png",
+      "direction": "front",
+      "frame_index": 1,
+      "sha256": "55bb2c0c10604893f1bf4ef4c1d3ceec35071f1080b156b28719bd7c94ae6cb0",
+      "source_frame": "front/walk_front_01.png",
+      "source_sha256": "c7942d8bcb47a6c6795be1990e1ec3f153636e8d6b954757a9cea1a13723d369",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -5
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_02.png",
+      "direction": "front",
+      "frame_index": 2,
+      "sha256": "73aa30722b9d9eebed54b8a1cfabe083ef9f13997c415a1b21016168afeb6e2a",
+      "source_frame": "front/walk_front_02.png",
+      "source_sha256": "faa8463e7e7f93a2a0642e11c1e1cde8c19eb7a553236cf0ae121f624785f47c",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -5
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_03.png",
+      "direction": "front",
+      "frame_index": 3,
+      "sha256": "25d87f76bd8b6683bb747866f75ebc010311934788c35f04be81472fa56398ac",
+      "source_frame": "front/walk_front_03.png",
+      "source_sha256": "84b061a4e39fd34ee4c5c85cb9d01a36b274fd5d164d0bb34e20e0aaf4467f30",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -6
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_04.png",
+      "direction": "front",
+      "frame_index": 4,
+      "sha256": "b22a21084ceb8b1137cbd635db97567c7e8d6880e18af78afdd4744fcc894268",
+      "source_frame": "front/walk_front_04.png",
+      "source_sha256": "e04bd0161d3528d8840e41e23330fcfce9386c9c8998930ce4d6214937006b03",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -5
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_05.png",
+      "direction": "front",
+      "frame_index": 5,
+      "sha256": "286240b9d1f77d12eaf341f1201252bf0e2e717350a67f40e3239d234d9af2c1",
+      "source_frame": "front/walk_front_05.png",
+      "source_sha256": "07d7d73d3f0ef6f767391dc924e0397aa430858329a86168687925fdd3d05d1b",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -6
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_06.png",
+      "direction": "front",
+      "frame_index": 6,
+      "sha256": "7e370f0c3e7cd9b334d711119a30c78bac6cdf1f58969addf645ba4334c67ab2",
+      "source_frame": "front/walk_front_06.png",
+      "source_sha256": "b19801917f3f285cf89286478c99d6c04a2b1d082301c0874acac3f300d448a5",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -3
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_07.png",
+      "direction": "front",
+      "frame_index": 7,
+      "sha256": "16d0d33ea0ba06a17ab8155d19abd8defad4c2ebd95a50f2989b3fca95f28d99",
+      "source_frame": "front/walk_front_07.png",
+      "source_sha256": "f94156b7b0ecf66df6c52e0951310062846e0d17cd30d787f7892526f3107495",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -2
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_08.png",
+      "direction": "front",
+      "frame_index": 8,
+      "sha256": "f96abf523874c54bba7eb69056615671856c92d4bdf2a604567256b800c7eb4b",
+      "source_frame": "front/walk_front_08.png",
+      "source_sha256": "abed153127337eca18e405255ec425a58ba22f62a009a4e3e31b7b52a2db7a23",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        25
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_01.png",
+      "direction": "front_right",
+      "frame_index": 1,
+      "sha256": "e0fdfc8664a3dbc06e48b2c0326a7f7fafa606e6b18f4f4f1e4fbfa910145f02",
+      "source_frame": "front_right/walk_front_right_01.png",
+      "source_sha256": "0035fcbb7f05e2f024f68c5d35ec610e42cc169afe51d7966ccbde6b27959077",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -2
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_02.png",
+      "direction": "front_right",
+      "frame_index": 2,
+      "sha256": "03067cf9597adb8e3f4818edbc592a24553f54fe4f52fd214117a8a2547a589e",
+      "source_frame": "front_right/walk_front_right_02.png",
+      "source_sha256": "03067cf9597adb8e3f4818edbc592a24553f54fe4f52fd214117a8a2547a589e",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_03.png",
+      "direction": "front_right",
+      "frame_index": 3,
+      "sha256": "498cceb08c44e8cad0387389cbb196c3a7b033e8e671cce9d594d4480351afba",
+      "source_frame": "front_right/walk_front_right_03.png",
+      "source_sha256": "151a4a4334311cdc5dd267494e4e168b5f65a8927cbf97b59510a5cb4e418a69",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -2
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_04.png",
+      "direction": "front_right",
+      "frame_index": 4,
+      "sha256": "861c187a997029fef6591b50ecae88d63b291ae329682ad30912384ea738e045",
+      "source_frame": "front_right/walk_front_right_04.png",
+      "source_sha256": "9936f24b8a22d574f3f25b02d6a3a2d28f15badc50a798172f43d2f3c531584a",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        30
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_05.png",
+      "direction": "front_right",
+      "frame_index": 5,
+      "sha256": "15b4529819c3f82d3b1b8cbb1f1a078693faf244ecc2282dcd2347277086fe01",
+      "source_frame": "front_right/walk_front_right_05.png",
+      "source_sha256": "6466ce361e7ff3d6b2e458cdff8ea2713257df00031607cd0cf2e79ebe71c70b",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        3
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_06.png",
+      "direction": "front_right",
+      "frame_index": 6,
+      "sha256": "dbefd571076ab582d529b296be4c86de890aa98d7bd62a584a322caecf5aedc4",
+      "source_frame": "front_right/walk_front_right_06.png",
+      "source_sha256": "0f2fc239642d83e837ce1f03acdfbf64d252a9dc3b188fb4cbe7e8509e534dbd",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        -5
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_07.png",
+      "direction": "front_right",
+      "frame_index": 7,
+      "sha256": "67096ac6f669dba3cf867fe5c71f2c5e51db173987e3ea02d9904a52fd395d32",
+      "source_frame": "front_right/walk_front_right_07.png",
+      "source_sha256": "17aab56c164bd946f5fe19a9aacfe884c3167d75fedacf0868e79898a37e3376",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        1
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_right_08.png",
+      "direction": "front_right",
+      "frame_index": 8,
+      "sha256": "de67ab990ffbb9078a4fa21571748154cb32076ee7ee027cc868ea216b5ff44d",
+      "source_frame": "front_right/walk_front_right_08.png",
+      "source_sha256": "21dfe21bc1c6877bc8e56934f3136e301d658494110646f396e806d898392e59",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        15
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_01.png",
+      "direction": "right",
+      "frame_index": 1,
+      "sha256": "f31e47c202643bfa372f2d050f480d5738df557f9bd753c36ac6a2511102d9d3",
+      "source_frame": "right/walk_right_01.png",
+      "source_sha256": "22976223f25185e04849815c0c24df0e3d81156947256488d5251bb40e3fe2bb",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        17
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_02.png",
+      "direction": "right",
+      "frame_index": 2,
+      "sha256": "a0b16996022113632b3219a819f3fb3aaac5e1ee376aa1f644d734a639f907f9",
+      "source_frame": "right/walk_right_02.png",
+      "source_sha256": "dcd1886dc66f07d74aa2986c7a3e43a941c92472ee843382a81b6abdd907d482",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        15
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_03.png",
+      "direction": "right",
+      "frame_index": 3,
+      "sha256": "a8c2f1342ba6bbebbdfc8e6b7b8e066917a88802bee3f3013c1da445ed068f86",
+      "source_frame": "right/walk_right_03.png",
+      "source_sha256": "b58315528e07b9ba74bf89b9c50aa697041fdd760f0122a2f2598c1d88731af4",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        12
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_04.png",
+      "direction": "right",
+      "frame_index": 4,
+      "sha256": "3333632aa46c7cd3e124f6ea656640383e3402eafdf90b47c692c058bff9d7a4",
+      "source_frame": "right/walk_right_04.png",
+      "source_sha256": "051a9aa7e08087ebc840b3873326c6c4096dc3c9f794afbb6e247d46b7ea6172",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        17
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_05.png",
+      "direction": "right",
+      "frame_index": 5,
+      "sha256": "fc82570cf5d578cfaad556a2887ab7a4850f87f9797eb9b245501ddb2d306c4c",
+      "source_frame": "right/walk_right_05.png",
+      "source_sha256": "3120c66b0c7db1ad6b41bfb9e0735d5e17251b229c2920d531ee4cfeefb8b4b3",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        39
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_06.png",
+      "direction": "right",
+      "frame_index": 6,
+      "sha256": "345606679c37920a96120b79ae2e3568a7b5c343ecacd69df687feb76f0222c0",
+      "source_frame": "right/walk_right_06.png",
+      "source_sha256": "b3f88dc51e9b61ca388ede7802e1de476ca4d3f78fe9f0d646f678ca024a4d1c",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        38
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_07.png",
+      "direction": "right",
+      "frame_index": 7,
+      "sha256": "fbcab432e2ab5e4f5870d40dcec0384b2359619c5387bedfb006cdd32d4ead35",
+      "source_frame": "right/walk_right_07.png",
+      "source_sha256": "a31ab62d3acae36278583e9b1bffbbc882515766d361ec4f7359e7379baf76e2",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        12
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_right_08.png",
+      "direction": "right",
+      "frame_index": 8,
+      "sha256": "ad499103aba48dce1a2be289d2caf1c2c989defae847e8008661d703155efea9",
+      "source_frame": "right/walk_right_08.png",
+      "source_sha256": "de4a4418cc9ba1ca7f4b084ed5b33a08218d3c2ee7f6b72b5a6960ea843278be",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        28
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_01.png",
+      "direction": "back_right",
+      "frame_index": 1,
+      "sha256": "4b437d776ab103c5e26a4546e255e4691404b09ff88cf44f846b01542c1c312e",
+      "source_frame": "back_right/walk_back_right_01.png",
+      "source_sha256": "4b437d776ab103c5e26a4546e255e4691404b09ff88cf44f846b01542c1c312e",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_02.png",
+      "direction": "back_right",
+      "frame_index": 2,
+      "sha256": "3960fa939b3ee4dfcc4c142a03ef9fa5e9de5531497369567970f8efa0a92a12",
+      "source_frame": "back_right/walk_back_right_02.png",
+      "source_sha256": "3960fa939b3ee4dfcc4c142a03ef9fa5e9de5531497369567970f8efa0a92a12",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_03.png",
+      "direction": "back_right",
+      "frame_index": 3,
+      "sha256": "3f8b9e8c3237b9e66ab87dd7d5ef74411d7580a7740087311c70d1000d12039b",
+      "source_frame": "back_right/walk_back_right_03.png",
+      "source_sha256": "3f8b9e8c3237b9e66ab87dd7d5ef74411d7580a7740087311c70d1000d12039b",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_04.png",
+      "direction": "back_right",
+      "frame_index": 4,
+      "sha256": "1fcc58691cc15cd3417862dc44121de8ea041c7d265658518c1d2913310e0a8b",
+      "source_frame": "back_right/walk_back_right_04.png",
+      "source_sha256": "1fcc58691cc15cd3417862dc44121de8ea041c7d265658518c1d2913310e0a8b",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_05.png",
+      "direction": "back_right",
+      "frame_index": 5,
+      "sha256": "9ffa793b07cfa65fb279e43955156e84475d8181f021d0f8a569aa93b91eabdc",
+      "source_frame": "back_right/walk_back_right_05.png",
+      "source_sha256": "9ffa793b07cfa65fb279e43955156e84475d8181f021d0f8a569aa93b91eabdc",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_06.png",
+      "direction": "back_right",
+      "frame_index": 6,
+      "sha256": "6bf76a3c55f1564ff6b999347250d7a19a18d17119ecd96641d899b6376b7979",
+      "source_frame": "back_right/walk_back_right_06.png",
+      "source_sha256": "6bf76a3c55f1564ff6b999347250d7a19a18d17119ecd96641d899b6376b7979",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_07.png",
+      "direction": "back_right",
+      "frame_index": 7,
+      "sha256": "88daf120202b2396313f1db06decb017989dfe0fb394df5f05d7e0e70e8eccef",
+      "source_frame": "back_right/walk_back_right_07.png",
+      "source_sha256": "88daf120202b2396313f1db06decb017989dfe0fb394df5f05d7e0e70e8eccef",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_right_08.png",
+      "direction": "back_right",
+      "frame_index": 8,
+      "sha256": "0c7017701fa4baa4aaf25789afc34068718b84bf362c201c37381c8a3cb2fb18",
+      "source_frame": "back_right/walk_back_right_08.png",
+      "source_sha256": "0c7017701fa4baa4aaf25789afc34068718b84bf362c201c37381c8a3cb2fb18",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_01.png",
+      "direction": "back",
+      "frame_index": 1,
+      "sha256": "612eb769e2a89aeb599e4de4f4aea3efcce4ca44638ba9ea6dadd04027ea6b29",
+      "source_frame": "back/walk_back_01.png",
+      "source_sha256": "612eb769e2a89aeb599e4de4f4aea3efcce4ca44638ba9ea6dadd04027ea6b29",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_02.png",
+      "direction": "back",
+      "frame_index": 2,
+      "sha256": "124579577be5a1e97bb93c1aacd1a5bd2e9e978426313f29364f7434d3c42da7",
+      "source_frame": "back/walk_back_02.png",
+      "source_sha256": "124579577be5a1e97bb93c1aacd1a5bd2e9e978426313f29364f7434d3c42da7",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_03.png",
+      "direction": "back",
+      "frame_index": 3,
+      "sha256": "a74bc9443beebd9a136915ca0f8755b86063b9417b586f94d14ba0a63d0b6afb",
+      "source_frame": "back/walk_back_03.png",
+      "source_sha256": "a74bc9443beebd9a136915ca0f8755b86063b9417b586f94d14ba0a63d0b6afb",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_04.png",
+      "direction": "back",
+      "frame_index": 4,
+      "sha256": "9a0ea9d35268c59b7f32fd9768b5c519ee0a9636db68b84a6b58054675794cec",
+      "source_frame": "back/walk_back_04.png",
+      "source_sha256": "9a0ea9d35268c59b7f32fd9768b5c519ee0a9636db68b84a6b58054675794cec",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_05.png",
+      "direction": "back",
+      "frame_index": 5,
+      "sha256": "3872ac6b1338e32e98776b02b6add234539aacab32a77b10bc150d350bd894be",
+      "source_frame": "back/walk_back_05.png",
+      "source_sha256": "3872ac6b1338e32e98776b02b6add234539aacab32a77b10bc150d350bd894be",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_06.png",
+      "direction": "back",
+      "frame_index": 6,
+      "sha256": "eb41895b5af30e1aa453109b6f6dc506ddb88af77971e157604900a8c56899c3",
+      "source_frame": "back/walk_back_06.png",
+      "source_sha256": "eb41895b5af30e1aa453109b6f6dc506ddb88af77971e157604900a8c56899c3",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_07.png",
+      "direction": "back",
+      "frame_index": 7,
+      "sha256": "1a36572a678e3558b32d4d52c2256abf0b2099585f4daccfdd71e743d008873d",
+      "source_frame": "back/walk_back_07.png",
+      "source_sha256": "1a36572a678e3558b32d4d52c2256abf0b2099585f4daccfdd71e743d008873d",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_08.png",
+      "direction": "back",
+      "frame_index": 8,
+      "sha256": "996f15121e59f170543a65319860b35a385a775e43f5003beba466f1b5e6176a",
+      "source_frame": "back/walk_back_08.png",
+      "source_sha256": "996f15121e59f170543a65319860b35a385a775e43f5003beba466f1b5e6176a",
+      "production": "imagegen_then_chroma_key",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_01.png",
+      "direction": "front_left",
+      "frame_index": 1,
+      "sha256": "f3171cf3d23f20df46d0e7a4bb95289ebe58ba910862539b95d4ef65499e9a12",
+      "source_frame": "front_right/walk_front_right_01.png",
+      "source_sha256": "0035fcbb7f05e2f024f68c5d35ec610e42cc169afe51d7966ccbde6b27959077",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        -2
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_02.png",
+      "direction": "front_left",
+      "frame_index": 2,
+      "sha256": "00c2c427f7a561b3c9ab5a32e6e0f9faa24ee9a6c4a933a6ba7de825e57d43ef",
+      "source_frame": "front_right/walk_front_right_02.png",
+      "source_sha256": "03067cf9597adb8e3f4818edbc592a24553f54fe4f52fd214117a8a2547a589e",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_03.png",
+      "direction": "front_left",
+      "frame_index": 3,
+      "sha256": "bb76c170b3127e1cf5b4cd2f1ee4968279d075c3b6efe99e16bffab3ac123158",
+      "source_frame": "front_right/walk_front_right_03.png",
+      "source_sha256": "151a4a4334311cdc5dd267494e4e168b5f65a8927cbf97b59510a5cb4e418a69",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        -2
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_04.png",
+      "direction": "front_left",
+      "frame_index": 4,
+      "sha256": "5cb513d96bd6c912f9ab9c29d5bbf211e6d2029d5099bfb9ec7b7174d6e34615",
+      "source_frame": "front_right/walk_front_right_04.png",
+      "source_sha256": "9936f24b8a22d574f3f25b02d6a3a2d28f15badc50a798172f43d2f3c531584a",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        30
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_05.png",
+      "direction": "front_left",
+      "frame_index": 5,
+      "sha256": "decbf85331f3e067a0d64c7cae910e36615ee2ebb5b8368fbfaba001f21ef2ae",
+      "source_frame": "front_right/walk_front_right_05.png",
+      "source_sha256": "6466ce361e7ff3d6b2e458cdff8ea2713257df00031607cd0cf2e79ebe71c70b",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        3
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_06.png",
+      "direction": "front_left",
+      "frame_index": 6,
+      "sha256": "6c6241f19ad9dbae5091c5e5edf78ca8595b3d9847b6e0d996af082c67823335",
+      "source_frame": "front_right/walk_front_right_06.png",
+      "source_sha256": "0f2fc239642d83e837ce1f03acdfbf64d252a9dc3b188fb4cbe7e8509e534dbd",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        -5
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_07.png",
+      "direction": "front_left",
+      "frame_index": 7,
+      "sha256": "63311c2b028da6adf302eb0e29c23fc991d08a9b9fd85fe8e9cac94bf69a65ea",
+      "source_frame": "front_right/walk_front_right_07.png",
+      "source_sha256": "17aab56c164bd946f5fe19a9aacfe884c3167d75fedacf0868e79898a37e3376",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        1
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_front_left_08.png",
+      "direction": "front_left",
+      "frame_index": 8,
+      "sha256": "d28eb73c263058c3e7ccaa905add79488f77402a324782a431776cb45f9ff116",
+      "source_frame": "front_right/walk_front_right_08.png",
+      "source_sha256": "21dfe21bc1c6877bc8e56934f3136e301d658494110646f396e806d898392e59",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        15
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_01.png",
+      "direction": "left",
+      "frame_index": 1,
+      "sha256": "962f9e1254223c2b5d32fd495138ff0ee714ddc936991e24b39863790c3b530e",
+      "source_frame": "right/walk_right_01.png",
+      "source_sha256": "22976223f25185e04849815c0c24df0e3d81156947256488d5251bb40e3fe2bb",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        17
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_02.png",
+      "direction": "left",
+      "frame_index": 2,
+      "sha256": "167325434386942c2c10e91faf31874b2f5fe487d53afd895b027ff99f1bea28",
+      "source_frame": "right/walk_right_02.png",
+      "source_sha256": "dcd1886dc66f07d74aa2986c7a3e43a941c92472ee843382a81b6abdd907d482",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        15
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_03.png",
+      "direction": "left",
+      "frame_index": 3,
+      "sha256": "319950c3d5cb4f78d9df092cebb45ee5e2c09c6c76711183e4b942baab8db213",
+      "source_frame": "right/walk_right_03.png",
+      "source_sha256": "b58315528e07b9ba74bf89b9c50aa697041fdd760f0122a2f2598c1d88731af4",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        12
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_04.png",
+      "direction": "left",
+      "frame_index": 4,
+      "sha256": "4016910ee4716b8241b503b3b909b22e45dcb60ac071b984e6f95fdf872d9110",
+      "source_frame": "right/walk_right_04.png",
+      "source_sha256": "051a9aa7e08087ebc840b3873326c6c4096dc3c9f794afbb6e247d46b7ea6172",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        17
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_05.png",
+      "direction": "left",
+      "frame_index": 5,
+      "sha256": "720c518c314ba9ade3c1e620c979dc2f66d4570d2380d087dd5aacdbd9c01f04",
+      "source_frame": "right/walk_right_05.png",
+      "source_sha256": "3120c66b0c7db1ad6b41bfb9e0735d5e17251b229c2920d531ee4cfeefb8b4b3",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        39
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_06.png",
+      "direction": "left",
+      "frame_index": 6,
+      "sha256": "4fe1cd2e03cedd1d0415e466e257a608831774396179f5be09cbd1c224a53a13",
+      "source_frame": "right/walk_right_06.png",
+      "source_sha256": "b3f88dc51e9b61ca388ede7802e1de476ca4d3f78fe9f0d646f678ca024a4d1c",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        38
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_07.png",
+      "direction": "left",
+      "frame_index": 7,
+      "sha256": "0a5e7d51abd727df9b99e03eba42f649ed4cb12d089d08b44bb26b4dd5b855ba",
+      "source_frame": "right/walk_right_07.png",
+      "source_sha256": "a31ab62d3acae36278583e9b1bffbbc882515766d361ec4f7359e7379baf76e2",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        12
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_left_08.png",
+      "direction": "left",
+      "frame_index": 8,
+      "sha256": "fa983f58c3c28d8c808ff471adb462dc7668c8ce17b569fd21ab7eaea0d436db",
+      "source_frame": "right/walk_right_08.png",
+      "source_sha256": "de4a4418cc9ba1ca7f4b084ed5b33a08218d3c2ee7f6b72b5a6960ea843278be",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        28
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_01.png",
+      "direction": "back_left",
+      "frame_index": 1,
+      "sha256": "44768a98ae3d79310c7b0aaabf3e64df92624263a84ddbc8d883723b521b5f5c",
+      "source_frame": "back_right/walk_back_right_01.png",
+      "source_sha256": "4b437d776ab103c5e26a4546e255e4691404b09ff88cf44f846b01542c1c312e",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_02.png",
+      "direction": "back_left",
+      "frame_index": 2,
+      "sha256": "e2ee7d18ca6625346499f9f3066352d2420f4c997f52965f4318197471511619",
+      "source_frame": "back_right/walk_back_right_02.png",
+      "source_sha256": "3960fa939b3ee4dfcc4c142a03ef9fa5e9de5531497369567970f8efa0a92a12",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_03.png",
+      "direction": "back_left",
+      "frame_index": 3,
+      "sha256": "f16e8563bb77700f38f5716421b4c64da3b72e997e1c2245894ab9bde3322104",
+      "source_frame": "back_right/walk_back_right_03.png",
+      "source_sha256": "3f8b9e8c3237b9e66ab87dd7d5ef74411d7580a7740087311c70d1000d12039b",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_04.png",
+      "direction": "back_left",
+      "frame_index": 4,
+      "sha256": "a6546991e543479ab1cd91fa9239223a51d34aaecff5b977aa72c14dd9530a57",
+      "source_frame": "back_right/walk_back_right_04.png",
+      "source_sha256": "1fcc58691cc15cd3417862dc44121de8ea041c7d265658518c1d2913310e0a8b",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_05.png",
+      "direction": "back_left",
+      "frame_index": 5,
+      "sha256": "12fa9ecab3f7f8c7f03b3ce9c13aaddef94f2196bca9e44090ced61dbd8983a0",
+      "source_frame": "back_right/walk_back_right_05.png",
+      "source_sha256": "9ffa793b07cfa65fb279e43955156e84475d8181f021d0f8a569aa93b91eabdc",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_06.png",
+      "direction": "back_left",
+      "frame_index": 6,
+      "sha256": "f903bcfdbef60cbe1e434d865ec7e38d96da3c2cfdc2dbd77a6f57ed6d30b9d3",
+      "source_frame": "back_right/walk_back_right_06.png",
+      "source_sha256": "6bf76a3c55f1564ff6b999347250d7a19a18d17119ecd96641d899b6376b7979",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_07.png",
+      "direction": "back_left",
+      "frame_index": 7,
+      "sha256": "6ddfcda6fdbac0b347d6fec67455e838d685fe366b55782ca8e78d631598bd01",
+      "source_frame": "back_right/walk_back_right_07.png",
+      "source_sha256": "88daf120202b2396313f1db06decb017989dfe0fb394df5f05d7e0e70e8eccef",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    },
+    {
+      "file": "walk_back_left_08.png",
+      "direction": "back_left",
+      "frame_index": 8,
+      "sha256": "7e8aaa788aa342e841c2646c91bc0830e248851d5faa2614cc228d646b59d979",
+      "source_frame": "back_right/walk_back_right_08.png",
+      "source_sha256": "0c7017701fa4baa4aaf25789afc34068718b84bf362c201c37381c8a3cb2fb18",
+      "production": "horizontal_mirror_of_complete_cycle",
+      "translation_px_before_mirroring": [
+        0,
+        0
+      ],
+      "rescaled": false
+    }
+  ]
+}

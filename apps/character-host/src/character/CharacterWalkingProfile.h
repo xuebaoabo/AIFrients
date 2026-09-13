@@ -7,6 +7,12 @@
 #include <optional>
 #include <utility>
 
+enum class CharacterWalkTimingPolicy
+{
+    UniformFrameDuration,
+    AuthoredFrameDurations
+};
+
 // A calibrated walk keeps its authored cycle and derives window travel from
 // the distance covered in source-image pixels over that complete cycle.
 struct CharacterWalkingProfile final
@@ -33,10 +39,13 @@ struct CharacterWalkingProfile final
 [[nodiscard]] inline CharacterAnimationClip CreateCharacterRoamPlaybackClip(
     const CharacterAnimationClip& source,
     const std::optional<CharacterWalkingProfile>& profile,
-    std::chrono::milliseconds legacyFrameDuration)
+    std::chrono::milliseconds legacyFrameDuration,
+    CharacterWalkTimingPolicy timingPolicy)
 {
     auto frames = source.GetFrames();
-    if (!profile)
+    // Authored landing phases can retain their rhythm without claiming a
+    // calibrated stride or changing the window's configured roaming speed.
+    if (!profile && timingPolicy == CharacterWalkTimingPolicy::UniformFrameDuration)
     {
         for (auto& frame : frames)
             frame.duration = legacyFrameDuration;

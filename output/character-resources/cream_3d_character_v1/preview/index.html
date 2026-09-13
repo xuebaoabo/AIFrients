@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奶油针织 · 三维外观试版</title>
+<style>
+:root{color-scheme:light;--ink:#493b36;--muted:#88766b;--edge:#e5d9ca;--accent:#98745d}
+*{box-sizing:border-box}body{margin:0;background:#f7f3ed;color:var(--ink);font:15px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}
+main{max-width:1160px;margin:auto;padding:32px 28px 80px}header{display:flex;justify-content:space-between;gap:20px;align-items:center}
+h1{font-size:28px;letter-spacing:.03em;margin:5px 0}p{margin:4px 0;color:var(--muted)}small,.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.09em}
+.tag{border:1px solid var(--edge);border-radius:30px;padding:7px 14px;white-space:nowrap;background:#fffaf3}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 18px}button{font:inherit;padding:9px 17px;border:1px solid var(--edge);border-radius:9px;color:var(--ink);background:white;cursor:pointer}
+button:hover{border-color:var(--accent)}button.selected,button.primary{background:var(--accent);border-color:var(--accent);color:white}.spacer{flex:1}
+.walkgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:#fffcf8}
+.cardtop{display:flex;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--edge);font-weight:600}.cardtop small{font-weight:400}
+.stage{background:#f0e8dc;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;height:clamp(280px,calc(100vh - 360px),680px)}.stage:after{content:'';position:absolute;bottom:4%;left:10%;right:10%;border-top:1px dashed #c7b9a8;pointer-events:none}
+.stage img{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;position:relative;z-index:1}.dark .stage{background:#30343e}.checker .stage{background-color:#eee8df;background-image:linear-gradient(45deg,#ddd5ca 25%,transparent 25%),linear-gradient(-45deg,#ddd5ca 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd5ca 75%),linear-gradient(-45deg,transparent 75%,#ddd5ca 75%);background-size:32px 32px;background-position:0 0,0 16px,16px -16px,-16px 0}
+.controls{margin:20px 0;background:#fffcf8;border:1px solid var(--edge);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px}.controls input{flex:1;min-width:70px;accent-color:var(--accent)}output{font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+.staticgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.refrow{display:grid;grid-template-columns:260px 1fr;gap:24px;margin-top:26px;align-items:center}.refrow img{width:100%;border-radius:12px;background:#ece3d8}.notes{padding:25px;background:#fffaf3;border:1px solid var(--edge);border-radius:14px}.notes h2{font-size:18px;margin:0 0 10px}.notes p{margin:8px 0}.notes a{color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:700px){main{padding:18px 14px 40px}h1{font-size:23px}header{align-items:flex-start}.tag{display:none}.walkgrid,.staticgrid{gap:8px}.cardtop{padding:9px;font-size:13px}.refrow{grid-template-columns:110px 1fr;gap:12px}.notes{padding:15px}.controls{gap:7px;padding:10px}.controls button{padding:8px 10px}output{min-width:62px;font-size:12px}}
+</style>
+<main><header><div><div class="eyebrow">AIFRIENDS / CHARACTER STUDY 01</div><h1>奶油针织 · 三维外观试版</h1><p>正面与侧面步态，可暂停逐帧查看。</p></div><span class="tag">外观预览 · 尚未替换桌宠</span></header>
+<div class="toolbar"><button class="selected" id="walkTab">走路</button><button id="stillTab">静态三视图</button><span class="spacer"></span><small>背景</small><button id="lightBg" class="selected">浅色</button><button id="darkBg">深色</button><button id="checkBg">透明格</button></div>
+<section id="walkPanel"><div class="walkgrid"><article class="card"><div class="cardtop">正面<small>FRONT</small></div><div class="stage"><img id="front" src="images/walk_front_01.png" alt="正面走路"></div></article><article class="card"><div class="cardtop">侧面<small>SIDE</small></div><div class="stage"><img id="side" src="images/walk_right_01.png" alt="侧面走路"></div></article></div>
+<div class="controls"><button id="play" class="primary">暂停</button><button id="previous" title="上一帧">←</button><input id="frame" type="range" min="0" value="0" aria-label="动画帧"><button id="next" title="下一帧">→</button><output id="counter"></output></div></section>
+<section id="stillPanel" hidden><div class="staticgrid"><article class="card"><div class="cardtop">正面</div><div class="stage"><img src="images/idle_front.png" alt="正面静态"></div></article><article class="card"><div class="cardtop">四分之三视角</div><div class="stage"><img src="images/idle_front_right.png" alt="斜侧静态"></div></article><article class="card"><div class="cardtop">侧面</div><div class="stage"><img src="images/idle_right.png" alt="侧面静态"></div></article></div></section>
+<div class="refrow"><img src="images/reference.png" alt="原奶油针织角色参考"><div class="notes"><h2>这轮主要看什么</h2><p>脸型、头身比例、棕色长发和针织裙是否适合角色；站姿与摆臂是否比演示人偶自然。</p><p>这是重新构建的简化三维外观，仍与原画有差距。现阶段使用有限的头发和裙摆运动，尚未完成精细表情与布料碰撞。</p><p>满意后再制作其余方向。原来的桌宠资源与回滚版本均保留。</p><small>右侧虚线为统一地面位置；所有帧使用同一相机，没有逐帧缩放或居中。</small></div></div>
+</main><script>
+const config={"count": 24, "duration": 1.33333337306976}, $=id=>document.getElementById(id);let index=0,playing=true,last=performance.now(),accum=0;
+$('frame').max=config.count-1;const names=['front','right'];const cache=names.map(direction=>Array.from({length:config.count},(_,i)=>{const image=new Image();image.src=`images/walk_${direction}_${String(i+1).padStart(2,'0')}.png`;return image}));
+function draw(){ $('front').src=cache[0][index].src;$('side').src=cache[1][index].src;$('frame').value=index;$('counter').textContent=`${index+1} / ${config.count}`;}
+function play(value){playing=value;$('play').textContent=value?'暂停':'播放';last=performance.now();accum=0;}
+function step(amount){play(false);index=(index+amount+config.count)%config.count;draw()}
+$('play').onclick=()=>play(!playing);$('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('frame').oninput=e=>{play(false);index=Number(e.target.value);draw()};
+function tab(walk){$('walkPanel').hidden=!walk;$('stillPanel').hidden=walk;$('walkTab').classList.toggle('selected',walk);$('stillTab').classList.toggle('selected',!walk);play(walk)}
+$('walkTab').onclick=()=>tab(true);$('stillTab').onclick=()=>tab(false);
+for(const [id,style] of [['lightBg',''],['darkBg','dark'],['checkBg','checker']])$(id).onclick=()=>{document.body.className=style;for(const other of ['lightBg','darkBg','checkBg'])$(other).classList.toggle('selected',other===id)};
+function tick(now){if(playing&&!document.hidden){accum+=Math.min(now-last,200);const length=config.duration*1000/config.count;while(accum>=length){index=(index+1)%config.count;accum-=length}draw()}last=now;requestAnimationFrame(tick)}
+document.addEventListener('visibilitychange',()=>{last=performance.now();accum=0});document.addEventListener('keydown',event=>{if(event.target.tagName==='INPUT')return;if(event.code==='Space'){event.preventDefault();play(!playing)}if(event.code==='ArrowLeft')step(-1);if(event.code==='ArrowRight')step(1)});draw();requestAnimationFrame(tick);
+</script></html>

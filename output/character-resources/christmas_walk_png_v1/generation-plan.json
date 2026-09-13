@@ -1,0 +1,117 @@
+{
+  "appearance_id": "christmas_v1",
+  "generator": "built-in imagegen",
+  "identity_reference": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "pose_reference": "accepted cream_knit_walk_png_v5 installed frames",
+  "baseline_jobs": [
+    {
+      "name": "walk_right_01",
+      "direction": "right",
+      "prompt_file": "output/character-resources/christmas_walk_png_v1/prompts/walk_right_01.txt",
+      "prompt_sha256": "f6ee37dcacf1975ac0476c5a19aa7568d611546e5fe03cdf586541d0e57ea861",
+      "references": [
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk_8dir_v1/walk_right_01.png",
+          "sha256": "5f8ca0990dcb259df91eaa2405127548ae6dcca2061cc6d8f9de7070b46e394b"
+        },
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+          "sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42"
+        }
+      ],
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-4a1f9ae8-d89a-43f8-9d48-67d5f27849cd.png",
+      "selected_original_sha256": "6fcffc7d1ad260dcf0b4be62f91435927bdd30affe486b29db4f3cdd594b9f91"
+    },
+    {
+      "name": "walk_front_01",
+      "direction": "front",
+      "prompt_file": "output/character-resources/christmas_walk_png_v1/prompts/walk_front_01.txt",
+      "prompt_sha256": "0937eff9d3a06b3198521f61d9350c56b76f52c5371ec7321d7df02b52172e37",
+      "references": [
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk_8dir_v1/walk_front_01.png",
+          "sha256": "3e189e1fa95947cea9e3e0d6b73cd16167b24eaa62f0f41a83c7ca6df5c78d46"
+        },
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+          "sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42"
+        },
+        {
+          "file": "output/character-resources/christmas_walk_png_v1/originals/walk_right_01.png",
+          "sha256": "6fcffc7d1ad260dcf0b4be62f91435927bdd30affe486b29db4f3cdd594b9f91"
+        }
+      ],
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-379ecc27-8d29-4278-874a-6ad0c336700f.png",
+      "selected_original_sha256": "57909073c8fbe6cdcfe41f283d8d4225bd36c2ac81a8a6aaaf003a9a3cdaa5dd"
+    },
+    {
+      "name": "walk_front_right_01",
+      "direction": "front_right",
+      "prompt_file": "output/character-resources/christmas_walk_png_v1/prompts/walk_front_right_01.txt",
+      "prompt_sha256": "6061f945b5fbc90c43b705b2d13e580ef9ba06d0c28fa622263dba58a41bcec6",
+      "references": [
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk_8dir_v1/walk_front_right_01.png",
+          "sha256": "a019aedbba716306bf7aedc73b02f84be0eb2ade2e982ee76ee813e8d47d485f"
+        },
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+          "sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42"
+        },
+        {
+          "file": "output/character-resources/christmas_walk_png_v1/originals/walk_right_01.png",
+          "sha256": "6fcffc7d1ad260dcf0b4be62f91435927bdd30affe486b29db4f3cdd594b9f91"
+        }
+      ],
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-d1a77df2-eb95-4356-802f-3146dda577a3.png",
+      "selected_original_sha256": "96ff2b03223dd19f88fa4f538079017252d27004b0448a2af39984826404a260"
+    },
+    {
+      "name": "walk_back_right_01",
+      "direction": "back_right",
+      "prompt_file": "output/character-resources/christmas_walk_png_v1/prompts/walk_back_right_01.txt",
+      "prompt_sha256": "ccf6584b26dc3b4323dd861c8825eb0ea5a61eb4ea0942ec3486e84099af9d67",
+      "references": [
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk_8dir_v1/walk_back_right_01.png",
+          "sha256": "d342b8b36a51f9f32ef46a86c67fef584e50928479e7f9f3c88b9efa08891833"
+        },
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+          "sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42"
+        },
+        {
+          "file": "output/character-resources/christmas_walk_png_v1/originals/walk_right_01.png",
+          "sha256": "6fcffc7d1ad260dcf0b4be62f91435927bdd30affe486b29db4f3cdd594b9f91"
+        }
+      ],
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-a8b7a5b1-42f9-416a-aa62-4a178dbab480.png",
+      "selected_original_sha256": "e51dda6b86ba27a28e187020f83432e4fde7613c23d58e03ac58dd3ffa9d72bd"
+    },
+    {
+      "name": "walk_back_01",
+      "direction": "back",
+      "prompt_file": "output/character-resources/christmas_walk_png_v1/prompts/walk_back_01.txt",
+      "prompt_sha256": "f8b56c0a5e89e0534e90468f39d615fc5cdeede45cce2c11b60a98c6b269d860",
+      "references": [
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/walk_8dir_v1/walk_back_01.png",
+          "sha256": "304cca1c08c55474ad3644d65f924552321b769d2d4b2cd594a2c3d97ebfd869"
+        },
+        {
+          "file": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+          "sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42"
+        },
+        {
+          "file": "output/character-resources/christmas_walk_png_v1/originals/walk_right_01.png",
+          "sha256": "6fcffc7d1ad260dcf0b4be62f91435927bdd30affe486b29db4f3cdd594b9f91"
+        }
+      ],
+      "generated_source": "C:\\Users\\13959\\.codex\\generated_images\\01a086ab-30cd-75a3-bb07-8d56e7332280\\exec-79773a5c-f278-41cc-900b-29c4cbabec99.png",
+      "selected_original_sha256": "b3d254b650f59458358988b4167543a3e82e888bb39ec2c724a6f9762b27668d"
+    }
+  ],
+  "remaining_jobs": "remaining-jobs.json",
+  "original_frame_count": 40,
+  "mirrored_derived_frame_count": 24
+}
