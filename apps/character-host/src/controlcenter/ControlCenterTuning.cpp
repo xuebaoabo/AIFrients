@@ -448,12 +448,29 @@ void VoiceFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenter
         ? L"尚未配置语音模型" : context.savedVoiceModel.wstring());
     form.ReadOnly("voice.voiceProfile", L"克隆音色", voice.voiceProfile.displayName,
         kind == TtsModelKind::BaseVoiceClone ? L"当前使用已配置的小棉克隆音色。" : L"仅 Base 模型使用克隆音色。");
-    Options speakers;
-    for (const auto* speaker : {L"Vivian", L"Serena", L"Uncle_Fu", L"Dylan", L"Eric", L"Ryan", L"Aiden", L"Ono_Anna", L"Sohee"})
+    Options speakers{{L"Serena", L"Serena · 温柔女声"}, {L"Vivian", L"Vivian · 明亮女声"}};
+    for (const auto* speaker : {L"Uncle_Fu", L"Dylan", L"Eric", L"Ryan", L"Aiden", L"Ono_Anna", L"Sohee"})
         speakers.emplace_back(speaker, speaker);
     form.Choice("voice.customVoiceSpeaker", L"预置声线", voice.customVoiceSpeaker, std::move(speakers), kind == TtsModelKind::CustomVoice);
+    const bool supportsInstruction = TtsModelRegistry::SupportsCustomVoiceInstruction(
+        ResolveInstallRelativePath(context.installRoot, voice.modelDir));
     form.Text("voice.customVoiceInstruct", L"风格指令", voice.customVoiceInstruct,
-        kind == TtsModelKind::CustomVoice, L"描述希望听到的语气和风格，仅 CustomVoice 模型支持。", 4096);
+        supportsInstruction, supportsInstruction
+            ? L"描述希望听到的语气和风格，例如：语气轻快、温柔，像面对面聊天。"
+            : L"风格指令需要 1.7B CustomVoice 模型；当前模型不支持，已填写内容会保留。", 4096);
+    auto styleModel = supportsInstruction ? voice.modelDir : std::filesystem::path{};
+    if (styleModel.empty())
+    {
+        const auto available = std::find_if(context.ttsModels.begin(), context.ttsModels.end(),
+            [&](const SupportedTtsModel& model)
+            {
+                return TtsModelRegistry::SupportsCustomVoiceInstruction(
+                    ResolveInstallRelativePath(context.installRoot, model.modelDir));
+            });
+        if (available != context.ttsModels.end())
+            styleModel = StoredModelPath(context.installRoot, available->modelDir);
+    }
+    form.ReadOnly("voice.styleModelDir", L"可用的风格模型", styleModel.wstring());
 
     form.Group("playback", L"播放效果", L"调整音量、语速与音高，让小棉的声音更适合你。");
     form.Numeric("voice.volume", L"音量（%）", voice.volume,
@@ -465,14 +482,15 @@ void VoiceFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenter
         VoiceRuntimeConfig::MinimumPitchSemitones, VoiceRuntimeConfig::MaximumPitchSemitones, 0.1, 1,
         context.playbackCapabilities.supportsPitch, L"软件处理", true);
 
-    form.Group("sampling", L"采样与表现力", L"调整语音的变化程度。固定随机种子有助于获得相近的语音效果。");
+    form.Group("sampling", L"生成采样", L"控制生成时的随机变化。固定随机种子有助于比较同一句话的效果。");
     std::wstring seedMode = voice.seedMode == VoiceRuntimeConfig::SeedMode::Random ? L"random" : L"fixed";
     form.Choice("voice.seedMode", L"随机种子模式", seedMode, {{L"fixed", L"固定"}, {L"random", L"随机"}});
     voice.seedMode = seedMode == L"random" ? VoiceRuntimeConfig::SeedMode::Random : VoiceRuntimeConfig::SeedMode::Fixed;
     form.Numeric("voice.seed", L"固定随机种子", voice.seed, 0,
         static_cast<double>(std::numeric_limits<std::int64_t>::max()), 1, 1, voice.seedMode == VoiceRuntimeConfig::SeedMode::Fixed);
-    form.Numeric("voice.temperature", L"Temperature / 表现力", voice.temperature,
-        VoiceRuntimeConfig::MinimumTemperature, VoiceRuntimeConfig::MaximumTemperature, 0.01, 1, true, {}, true);
+    form.Numeric("voice.temperature", L"采样随机度（Temperature）", voice.temperature,
+        VoiceRuntimeConfig::MinimumTemperature, VoiceRuntimeConfig::MaximumTemperature, 0.01, 1, true,
+        L"提高后生成更随机，也可能更不稳定；不直接控制可爱程度或自然度。", true);
     form.Numeric("voice.topK", L"Top-K", voice.topK,
         VoiceRuntimeConfig::MinimumTopK, VoiceRuntimeConfig::MaximumTopK, 1);
     form.Numeric("voice.topP", L"Top-P", voice.topP,
@@ -486,11 +504,12 @@ void VoiceFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenter
     form.Numeric("voice.subtalkerTopP", L"Subtalker Top-P", voice.subtalkerTopP,
         VoiceRuntimeConfig::MinimumSubtalkerTopP, VoiceRuntimeConfig::MaximumSubtalkerTopP, 0.01);
 
-    form.Group("streaming", L"流式播放", L"调整语音分块大小与播放前的缓冲时间。");
+    form.Group("streaming", L"生成分块", L"生成时分块传输，整条语音准备完成后才开始播放。旧流式预缓冲不控制当前开口时间。");
     form.Numeric("voice.codecChunkFrames", L"Codec Chunk Frames", voice.codecChunkFrames,
         VoiceRuntimeConfig::MinimumCodecChunkFrames, VoiceRuntimeConfig::MaximumCodecChunkFrames, 1);
-    form.Numeric("voice.playbackPrebufferMs", L"播放预缓冲（毫秒）", voice.playbackPrebufferMs,
-        VoiceRuntimeConfig::MinimumPlaybackPrebufferMs, VoiceRuntimeConfig::MaximumPlaybackPrebufferMs, 1);
+    form.Numeric("voice.playbackPrebufferMs", L"旧流式预缓冲（毫秒）", voice.playbackPrebufferMs,
+        VoiceRuntimeConfig::MinimumPlaybackPrebufferMs, VoiceRuntimeConfig::MaximumPlaybackPrebufferMs, 1, 1, false,
+        L"仅保留旧流式路径的兼容配置；当前整条语音准备完成后开播，不使用此值。");
     form.Group("segmentation", L"文本分段", L"需满足：最小字数 ≤ 目标字数 ≤ 软最大字数 ≤ 短尾合并最大字数。");
     form.Numeric("voice.segmentationMinChars", L"最小分段字数", voice.segmentationMinChars,
         VoiceRuntimeConfig::MinimumSegmentationMinChars, VoiceRuntimeConfig::MaximumSegmentationMinChars, 1);

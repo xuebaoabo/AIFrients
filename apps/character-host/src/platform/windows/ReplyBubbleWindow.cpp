@@ -242,7 +242,8 @@ void ReplyBubbleWindow::Destroy() noexcept
 void ReplyBubbleWindow::Show(
     std::wstring_view text,
     HWND characterWindow,
-    RECT characterClientRectangle) noexcept
+    RECT characterClientRectangle,
+    bool autoHide) noexcept
 {
     if (windowHandle_ == nullptr
         || characterWindow == nullptr
@@ -257,6 +258,7 @@ void ReplyBubbleWindow::Show(
     try
     {
         KillTimer(windowHandle_, HideTimerId);
+        hideDeadlineTick_ = 0;
         text_.assign(text);
         characterWindow_ = characterWindow;
         characterClientRectangle_ = characterClientRectangle;
@@ -265,12 +267,29 @@ void ReplyBubbleWindow::Show(
         ApplyWindowRegion();
         InvalidateRect(windowHandle_, nullptr, FALSE);
         ShowWindow(windowHandle_, SW_SHOWNOACTIVATE);
-        SetTimer(windowHandle_, HideTimerId, CalculateDisplayDurationMs(), nullptr);
+        if (autoHide)
+        {
+            HideAfter(CalculateDisplayDurationMs());
+        }
     }
     catch (...)
     {
         Hide();
         OutputDebugStringW(L"ReplyBubbleWindow could not show the completed reply.\n");
+    }
+}
+
+void ReplyBubbleWindow::HideAfter(unsigned int delayMs) noexcept
+{
+    if (!IsVisible())
+    {
+        return;
+    }
+    KillTimer(windowHandle_, HideTimerId);
+    hideDeadlineTick_ = delayMs == 0 ? 0 : GetTickCount64() + delayMs;
+    if (delayMs != 0)
+    {
+        SetTimer(windowHandle_, HideTimerId, delayMs, nullptr);
     }
 }
 
@@ -304,6 +323,7 @@ void ReplyBubbleWindow::Reposition(
 
 void ReplyBubbleWindow::Hide() noexcept
 {
+    hideDeadlineTick_ = 0;
     if (windowHandle_ != nullptr)
     {
         KillTimer(windowHandle_, HideTimerId);
@@ -372,7 +392,12 @@ LRESULT ReplyBubbleWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPa
     case WM_TIMER:
         if (wParam == HideTimerId)
         {
-            Hide();
+            // KillTimer cannot retract an already queued WM_TIMER. A previous
+            // reply's timer must not hide a new sentence that is still spoken.
+            if (hideDeadlineTick_ != 0 && GetTickCount64() >= hideDeadlineTick_)
+            {
+                Hide();
+            }
             return 0;
         }
         break;

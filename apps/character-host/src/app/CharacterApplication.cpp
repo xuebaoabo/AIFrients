@@ -763,6 +763,8 @@ CharacterApplication::~CharacterApplication()
     proactiveCompanionService_.Shutdown();
     proactiveCompanionAvailable_ = false;
     ttsCoordinator_.SetStatusChangedCallback({});
+    ttsCoordinator_.SetSpeechEventCallback({});
+    ttsCoordinator_.SetSpeechTextCallback({});
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
@@ -1076,7 +1078,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 pendingReplyPose_ = requestedPose;
                 previewExpressionOverride_.reset();
                 NotifyMeaningfulInteraction();
-                replyBubbleWindow_.Hide();
+                DismissReplyBubble();
                 ttsCoordinator_.Interrupt();
             }
             return submitted;
@@ -1155,10 +1157,6 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             {
                 CancelFloatingRoam(true);
                 characterRoamController_.CancelAutoRoamSchedule();
-                replyBubbleWindow_.Show(
-                    completeReply,
-                    characterWindow_.GetHwnd(),
-                    renderer_.GetCharacterClientRectangle());
             }
             const auto requestedExpression = requestedPose
                 && HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId())
@@ -1172,6 +1170,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 characterVisualController_.TriggerPose(*requestedPose, std::chrono::seconds(6),
                     CharacterRuntime::Clock::now());
             const auto speechId = SpeakWithExpression(completeReply, requestedExpression);
+            if (!presentationController_.IsDesktopActive())
+            {
+                PresentReplyBubble(completeReply, speechId);
+            }
             if (requestedPose && !requestedExpression)
             {
                 if (speechId != 0)
@@ -1250,6 +1252,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     ttsCoordinator_.SetSpeechEventCallback(
         [this](const TtsSpeechEvent& event)
         {
+            HandleSpeechReplyEvent(event);
             if (event.type == TtsSpeechEventType::PlaybackStarted)
             {
                 characterVisualController_.BeginSpeech(event.requestId);
@@ -1295,6 +1298,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 event.requestId,
                 ToFirstRunVoicePreviewEvent(event.type),
                 event.diagnostic);
+        });
+    ttsCoordinator_.SetSpeechTextCallback(
+        [this](std::uint64_t speechId, std::wstring_view text)
+        {
+            HandleSpeechReplyText(speechId, text);
         });
     ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
@@ -1530,6 +1538,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     proactiveCompanionAvailable_ = false;
     ttsCoordinator_.SetStatusChangedCallback({});
     ttsCoordinator_.SetSpeechEventCallback({});
+    ttsCoordinator_.SetSpeechTextCallback({});
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
@@ -2122,7 +2131,7 @@ void CharacterApplication::ShowChatComposerForInteraction() noexcept
     characterInteractionController_.Cancel();
     headTouchBlockedForPointerSequence_ = false;
     NotifyMeaningfulInteraction();
-    replyBubbleWindow_.Hide();
+    DismissReplyBubble();
     if (!presentationController_.IsDesktopActive())
     {
         CancelFloatingRoam(true);
@@ -2236,7 +2245,7 @@ void CharacterApplication::TogglePresentation() noexcept
     NotifyMeaningfulInteraction();
     if (!presentationController_.IsDesktopActive())
     {
-        replyBubbleWindow_.Hide();
+        DismissReplyBubble();
     }
 
     DesktopPresentationDebugLog::Write(
@@ -2278,7 +2287,7 @@ bool CharacterApplication::ApplyDisplayMode(
     }
     if (mode == DisplayMode::Desktop)
     {
-        replyBubbleWindow_.Hide();
+        DismissReplyBubble();
     }
 
     const bool applied = mode == DisplayMode::Desktop
@@ -2722,6 +2731,117 @@ std::uint64_t CharacterApplication::SpeakWithExpression(std::wstring_view text,
     return id;
 }
 
+void CharacterApplication::PresentReplyBubble(std::wstring_view text,
+    std::uint64_t speechId, std::function<void()> shownCallback) noexcept
+{
+    DismissReplyBubble();
+    if (text.empty() || chatWindow_.IsVisible())
+    {
+        return;
+    }
+    try
+    {
+        speechBubbleFullText_.assign(text);
+        speechBubbleRequestId_ = speechId;
+        replyBubbleShownCallback_ = std::move(shownCallback);
+        if (speechId == 0)
+        {
+            replyBubbleWindow_.Show(text, characterWindow_.GetHwnd(),
+                renderer_.GetCharacterClientRectangle());
+            NotifyReplyBubbleShown();
+            speechBubbleFullText_.clear();
+            replyBubbleShownCallback_ = {};
+        }
+    }
+    catch (...)
+    {
+        DismissReplyBubble();
+        DesktopPresentationDebugLog::Write(L"Reply bubble preparation failed.");
+    }
+}
+
+void CharacterApplication::HandleSpeechReplyText(
+    std::uint64_t speechId, std::wstring_view text) noexcept
+{
+    if (speechId == 0 || speechId != speechBubbleRequestId_ || text.empty())
+    {
+        return;
+    }
+    // The cue is emitted from the playback cursor, so the visible sentence
+    // follows audible audio even when synthesis runs ahead or buffers drain.
+    replyBubbleWindow_.Show(text, characterWindow_.GetHwnd(),
+        renderer_.GetCharacterClientRectangle(), false);
+    if (replyBubbleWindow_.IsVisible())
+    {
+        speechBubbleStarted_ = true;
+        speechBubbleCueShown_ = true;
+        NotifyReplyBubbleShown();
+    }
+}
+
+void CharacterApplication::HandleSpeechReplyEvent(const TtsSpeechEvent& event) noexcept
+{
+    if (event.requestId == 0 || event.requestId != speechBubbleRequestId_)
+    {
+        return;
+    }
+    switch (event.type)
+    {
+    case TtsSpeechEventType::PlaybackStarted:
+        speechBubbleStarted_ = true;
+        return;
+    case TtsSpeechEventType::Cancelled:
+        DismissReplyBubble();
+        return;
+    case TtsSpeechEventType::PlaybackCompleted:
+        if (speechBubbleStarted_ && speechBubbleCueShown_)
+        {
+            replyBubbleWindow_.HideAfter(1500);
+            break;
+        }
+        // A stream without usable cues still has a readable text fallback.
+        [[fallthrough]];
+    case TtsSpeechEventType::Failed:
+        replyBubbleWindow_.Show(speechBubbleFullText_, characterWindow_.GetHwnd(),
+            renderer_.GetCharacterClientRectangle());
+        NotifyReplyBubbleShown();
+        break;
+    }
+    speechBubbleRequestId_ = 0;
+    speechBubbleFullText_.clear();
+    replyBubbleShownCallback_ = {};
+    speechBubbleStarted_ = false;
+    speechBubbleCueShown_ = false;
+}
+
+void CharacterApplication::NotifyReplyBubbleShown() noexcept
+{
+    if (!replyBubbleWindow_.IsVisible() || !replyBubbleShownCallback_)
+    {
+        return;
+    }
+    auto callback = std::move(replyBubbleShownCallback_);
+    replyBubbleShownCallback_ = {};
+    try
+    {
+        callback();
+    }
+    catch (...)
+    {
+        DesktopPresentationDebugLog::Write(L"Reply bubble delivery bookkeeping failed.");
+    }
+}
+
+void CharacterApplication::DismissReplyBubble() noexcept
+{
+    speechBubbleRequestId_ = 0;
+    speechBubbleFullText_.clear();
+    replyBubbleShownCallback_ = {};
+    speechBubbleStarted_ = false;
+    speechBubbleCueShown_ = false;
+    replyBubbleWindow_.Hide();
+}
+
 void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression expression)
 {
     const auto now = CharacterRuntime::Clock::now();
@@ -3163,44 +3283,38 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
         characterRuntime_.OnAssistantReplyCompleted(expression);
         CancelFloatingRoam(true);
         characterRoamController_.CancelAutoRoamSchedule();
-        replyBubbleWindow_.Show(
-            *result.text,
-            characterWindow_.GetHwnd(),
-            renderer_.GetCharacterClientRectangle());
-        if (!replyBubbleWindow_.IsVisible())
+        const auto speechId = runtimeConfig_.proactive.voiceEnabled
+            ? SpeakWithExpression(*result.text) : 0;
+        PresentReplyBubble(*result.text, speechId,
+            [this, text = *result.text, triggerType = result.triggerType]
+            {
+                static_cast<void>(
+                    conversationCoordinator_.RecordProactiveAssistantMessage(text));
+                proactiveCompanionService_.RecordShownMessage(text);
+                ResetProactiveDailyStateIfNeeded();
+                ++proactiveState_.dailyCount;
+                proactiveState_.lastShownFileTime = GetCurrentUtcFileTime();
+                static_cast<void>(ProactiveCompanionStateStore::Save(
+                    proactiveStatePath_, proactiveState_));
+                NotifyMeaningfulInteraction();
+
+                std::wostringstream message;
+                message << L"Proactive message shown; dailyCount="
+                        << proactiveState_.dailyCount << L".";
+                DesktopPresentationDebugLog::Write(message.str());
+                if (triggerType == ProactiveTriggerType::ReturnedRecently)
+                {
+                    characterVisualController_.TriggerPose(CharacterPose::Welcome,
+                        std::chrono::seconds(4), CharacterRuntime::Clock::now());
+                    DesktopPresentationDebugLog::Write(L"Return proactive displayed.");
+                }
+            });
+        if (speechBubbleRequestId_ == 0 && !replyBubbleWindow_.IsVisible())
         {
             nextProactiveAttemptNotBefore_ =
                 std::chrono::steady_clock::now() + ProactiveFailureBackoff;
             DesktopPresentationDebugLog::Write(
                 L"Proactive generation discarded because the reply bubble did not show.");
-            return;
-        }
-
-        static_cast<void>(
-            conversationCoordinator_.RecordProactiveAssistantMessage(
-                *result.text));
-        proactiveCompanionService_.RecordShownMessage(*result.text);
-        if (runtimeConfig_.proactive.voiceEnabled)
-        {
-            static_cast<void>(SpeakWithExpression(*result.text));
-        }
-        ResetProactiveDailyStateIfNeeded();
-        ++proactiveState_.dailyCount;
-        proactiveState_.lastShownFileTime = GetCurrentUtcFileTime();
-        static_cast<void>(ProactiveCompanionStateStore::Save(
-            proactiveStatePath_, proactiveState_));
-        NotifyMeaningfulInteraction();
-
-        std::wostringstream message;
-        message << L"Proactive message shown; dailyCount="
-                << proactiveState_.dailyCount << L".";
-        DesktopPresentationDebugLog::Write(message.str());
-        if (result.triggerType == ProactiveTriggerType::ReturnedRecently)
-        {
-            characterVisualController_.TriggerPose(CharacterPose::Welcome, std::chrono::seconds(4),
-                CharacterRuntime::Clock::now());
-            DesktopPresentationDebugLog::Write(
-                L"Return proactive displayed.");
         }
     }
     catch (...)
@@ -3225,6 +3339,7 @@ void CharacterApplication::HandleReminderTick() noexcept
         || !rendererInitialized_
         || presentationTransitionInProgress_
         || replyBubbleWindow_.IsVisible()
+        || speechBubbleRequestId_ != 0
         || chatWindow_.IsVisible()
         || conversationCoordinator_.IsSending()
         || !IsUserRecentlyPresent()
@@ -3251,28 +3366,20 @@ void CharacterApplication::HandleReminderTick() noexcept
             CancelFloatingRoam(true);
             characterRoamController_.CancelAutoRoamSchedule();
         }
-        replyBubbleWindow_.Show(
-            deliveryText,
-            characterWindow_.GetHwnd(),
-            characterRectangle);
-        if (!replyBubbleWindow_.IsVisible())
-        {
-            return;
-        }
-
-        NotifyMeaningfulInteraction();
-        if (!conversationCoordinator_.MarkReminderDelivered(reminder->id))
-        {
-            return;
-        }
-        characterVisualController_.TriggerPose(CharacterPose::Remind, std::chrono::seconds(5),
-            CharacterRuntime::Clock::now());
-        static_cast<void>(
-            conversationCoordinator_.RecordLocalAssistantMessage(deliveryText));
-        if (runtimeConfig_.reminder.voiceEnabled)
-        {
-            static_cast<void>(SpeakWithExpression(deliveryText));
-        }
+        const auto speechId = runtimeConfig_.reminder.voiceEnabled
+            ? SpeakWithExpression(deliveryText) : 0;
+        PresentReplyBubble(deliveryText, speechId,
+            [this, text = deliveryText, reminderId = reminder->id]
+            {
+                NotifyMeaningfulInteraction();
+                if (!conversationCoordinator_.MarkReminderDelivered(reminderId))
+                {
+                    return;
+                }
+                characterVisualController_.TriggerPose(CharacterPose::Remind,
+                    std::chrono::seconds(5), CharacterRuntime::Clock::now());
+                static_cast<void>(conversationCoordinator_.RecordLocalAssistantMessage(text));
+            });
     }
     catch (...)
     {
@@ -3305,6 +3412,7 @@ bool CharacterApplication::IsProactiveEligible(
         || !rendererInitialized_
         || presentationTransitionInProgress_
         || presentationController_.IsDesktopActive()
+        || speechBubbleRequestId_ != 0
         || chatWindow_.IsVisible()
         || conversationCoordinator_.IsSending()
         || (isReturnTrigger
@@ -3619,7 +3727,7 @@ bool CharacterApplication::ClearConversationHistory() noexcept
     const bool cleared = conversationCoordinator_.ClearConversationHistory();
     if (cleared)
     {
-        replyBubbleWindow_.Hide();
+        DismissReplyBubble();
         DesktopPresentationDebugLog::Write(
             L"Recent conversation history cleared by the user.");
     }
@@ -4162,7 +4270,7 @@ void CharacterApplication::CompletePresentationTransition() noexcept
     presentationTransitionInProgress_ = false;
     if (presentationController_.IsDesktopActive())
     {
-        replyBubbleWindow_.Hide();
+        DismissReplyBubble();
     }
     else
     {

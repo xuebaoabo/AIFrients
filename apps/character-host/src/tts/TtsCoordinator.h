@@ -48,6 +48,7 @@ public:
         const std::filesystem::path& effectiveModel,
         std::wstring_view diagnostic)>;
     using SpeechEventCallback = std::function<void(const TtsSpeechEvent&)>;
+    using SpeechTextCallback = std::function<void(std::uint64_t, std::wstring_view)>;
 
     TtsCoordinator();
     ~TtsCoordinator();
@@ -69,6 +70,7 @@ public:
         const TtsWorkerStartOptions& options) noexcept;
     void SetStatusChangedCallback(StatusChangedCallback callback) noexcept;
     void SetSpeechEventCallback(SpeechEventCallback callback) noexcept;
+    void SetSpeechTextCallback(SpeechTextCallback callback) noexcept;
     [[nodiscard]] bool IsMuted() const noexcept;
     [[nodiscard]] bool IsReady() const noexcept;
     // Read on the UI thread. Actual device playback telemetry, not generation state.
@@ -110,6 +112,7 @@ private:
     std::atomic_bool lifecycleInProgress_ = false;
     StatusChangedCallback statusChangedCallback_;
     SpeechEventCallback speechEventCallback_;
+    SpeechTextCallback speechTextCallback_;
     TtsRuntimeStatus status_ = TtsRuntimeStatus::NotStarted;
     VoiceRuntimeConfig voiceTuning_;
     std::wstring statusDiagnostic_;

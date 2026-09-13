@@ -6,6 +6,7 @@ import importlib.util
 import sys
 from types import ModuleType
 
+from production_fast_predictor import UnpaddedFastCodePredictorPatch
 from production_fast_talker import RuntimeSamplingFastTalkerPatch
 from tts_config import BENCHMARK_DIR
 
@@ -31,7 +32,15 @@ _streaming_codec = _load_module(
     "aifriends_next_streaming_codec", "streaming_codec.py"
 )
 
-FastCodePredictorPatch = _fast_code_predictor.FastCodePredictorPatch
+class FastCodePredictorPatch(UnpaddedFastCodePredictorPatch):
+    """Production adapter around the externally verified Fast Predictor."""
+
+    def __init__(self, predictor: object, num_code_groups: int) -> None:
+        super().__init__(
+            predictor,
+            num_code_groups=num_code_groups,
+            verified_patch_type=_fast_code_predictor.FastCodePredictorPatch,
+        )
 
 
 class FastTalkerPatch(RuntimeSamplingFastTalkerPatch):

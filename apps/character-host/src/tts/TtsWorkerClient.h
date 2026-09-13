@@ -31,6 +31,7 @@ public:
         Ready,
         GenerationStarted,
         Pcm,
+        SpeechText,
         Completed,
         Cancelled,
         Error,
@@ -43,6 +44,7 @@ public:
         std::uint64_t requestId = 0;
         std::vector<std::uint8_t> payload;
         std::string diagnostic;
+        std::wstring speechText;
     };
 
     struct GenerationOptions final
@@ -74,6 +76,7 @@ public:
     using EventCallback = std::function<void(Event)>;
     using PcmCallback =
         std::function<void(std::uint64_t, std::vector<std::uint8_t>)>;
+    using SpeechTextCallback = std::function<void(std::uint64_t, std::wstring)>;
 
     TtsWorkerClient();
     ~TtsWorkerClient();
@@ -83,10 +86,15 @@ public:
 
     void SetEventCallback(EventCallback callback) noexcept;
     void SetPcmCallback(PcmCallback callback) noexcept;
+    // Configure before Start(); invoked in order with PCM on the pipe reader.
+    void SetSpeechTextCallback(SpeechTextCallback callback) noexcept;
     void Start(
         DWORD uiThreadId,
         const ApplicationPaths& applicationPaths,
         const TtsWorkerStartOptions& options) noexcept;
+    // Call on the UI thread before an asynchronous restart so an old worker's
+    // queued notifications cannot change the next model's loading state.
+    void RetireWorker() noexcept;
     void Shutdown() noexcept;
     [[nodiscard]] bool Speak(
         std::uint64_t requestId,

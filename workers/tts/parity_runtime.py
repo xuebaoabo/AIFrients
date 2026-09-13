@@ -28,6 +28,7 @@ from tts_config import (
     REF_TEXT,
     SAMPLE_FORMAT,
     SAMPLE_RATE,
+    SEED,
     VOICE_WAV,
 )
 
@@ -231,6 +232,50 @@ class ParityRuntime:
         self._torch.manual_seed(seed)
         self._torch.cuda.manual_seed_all(seed)
 
+    def warm_up(self) -> None:
+        """Prime generation and codec kernels before advertising readiness."""
+        started_at = time.perf_counter()
+        print("TTS warmup begin", file=sys.stderr, flush=True)
+        speaker = ""
+        if self._model_kind == "custom_voice":
+            speaker = self._supported_speaker_by_casefold.get("serena") or next(
+                iter(self._supported_speaker_by_casefold.values())
+            )
+        options = GenerationOptions(
+            seed_mode="fixed",
+            seed=SEED,
+            temperature=GENERATION_ARGUMENTS["temperature"],
+            top_k=GENERATION_ARGUMENTS["top_k"],
+            top_p=GENERATION_ARGUMENTS["top_p"],
+            repetition_penalty=GENERATION_ARGUMENTS["repetition_penalty"],
+            subtalker_temperature=GENERATION_ARGUMENTS["subtalker_temperature"],
+            subtalker_top_k=GENERATION_ARGUMENTS["subtalker_top_k"],
+            subtalker_top_p=GENERATION_ARGUMENTS["subtalker_top_p"],
+            speaker=speaker,
+        )
+        completed = False
+        try:
+            self.begin_speak(SEED)
+            # Prefill emits no audio frame. Forty subsequent frames fill five
+            # eight-frame chunks, including CustomVoice's 25+8 context window.
+            # Every real Speak resets its seed, so warmup cannot advance its RNG.
+            self.generate(
+                "你好，我已经准备好了，很高兴陪你一起度过今天，我们可以慢慢聊一聊。",
+                options,
+                threading.Event(),
+                lambda _payload: None,
+                lambda _stage: None,
+                max_new_tokens=41,
+            )
+            completed = True
+        finally:
+            print(
+                f"TTS warmup end: status={'ready' if completed else 'failed'} "
+                f"elapsed_ms={(time.perf_counter() - started_at) * 1000.0:.1f}",
+                file=sys.stderr,
+                flush=True,
+            )
+
     def generate(
         self,
         text: str,
@@ -238,6 +283,8 @@ class ParityRuntime:
         cancel_event: threading.Event,
         emit_pcm: Callable[[bytes], None],
         on_stage: Callable[[str], None],
+        *,
+        max_new_tokens: int | None = None,
     ) -> None:
         if not text.strip():
             raise ValueError("Speak text must not be blank.")
@@ -252,7 +299,12 @@ class ParityRuntime:
             input_ids,
             generation_options,
         )
-        generation_kwargs = self._model._merge_generate_kwargs(**GENERATION_ARGUMENTS)
+        generation_arguments = dict(GENERATION_ARGUMENTS)
+        if max_new_tokens is not None:
+            if max_new_tokens <= 0:
+                raise ValueError("The internal generation limit must be positive.")
+            generation_arguments["max_new_tokens"] = max_new_tokens
+        generation_kwargs = self._model._merge_generate_kwargs(**generation_arguments)
         pipeline = StreamingCodecPipeline(
             self._root.speech_tokenizer,
             reference_codes=self._reference_codes,
@@ -316,3 +368,29 @@ class ParityRuntime:
             raise RuntimeError("Root model returned an invalid Talker code tensor.")
         if int(talker_codes_list[0].shape[0]) != metrics.generated_frames:
             raise RuntimeError("Streamed and returned Talker frame counts differ.")
+
+        generation_seconds = time.perf_counter() - started_at
+        generation_rtf = (
+            generation_seconds / metrics.audio_seconds
+            if metrics.audio_seconds > 0.0
+            else float("inf")
+        )
+        first_code_chunk_ms = (
+            f"{metrics.first_code_chunk_seconds * 1000.0:.1f}"
+            if metrics.first_code_chunk_seconds is not None
+            else "none"
+        )
+        first_pcm_ms = (
+            f"{metrics.first_pcm_seconds * 1000.0:.1f}"
+            if metrics.first_pcm_seconds is not None
+            else "none"
+        )
+        on_stage(
+            f"segment metrics first_code_chunk_ms={first_code_chunk_ms} "
+            f"first_pcm_ms={first_pcm_ms} "
+            f"generation_ms={generation_seconds * 1000.0:.1f} "
+            f"audio_ms={metrics.audio_seconds * 1000.0:.1f} "
+            f"generation_rtf={generation_rtf:.3f} "
+            f"codec_chunks={metrics.chunk_count} "
+            f"generated_frames={metrics.generated_frames}"
+        )

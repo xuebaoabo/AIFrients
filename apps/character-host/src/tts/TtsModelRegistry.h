@@ -39,4 +39,6 @@ public:
         const std::filesystem::path& modelDir) noexcept;
     [[nodiscard]] static TtsModelKind GetModelKind(
         const std::filesystem::path& modelDir) noexcept;
+    [[nodiscard]] static bool SupportsCustomVoiceInstruction(
+        const std::filesystem::path& modelDir) noexcept;
 };

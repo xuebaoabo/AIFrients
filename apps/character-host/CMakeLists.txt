@@ -2,9 +2,11 @@ add_executable(AIFriendsCharacterHost WIN32
     src/main.cpp
     src/audio/PcmAudioProcessor.cpp
     src/audio/PcmAudioProcessor.h
+    src/audio/PcmBufferingPolicy.h
     src/audio/PcmPlayer.cpp
     src/audio/PcmPlayer.h
     src/audio/PcmSpeechEnvelope.h
+    src/audio/PcmSpeechTimeline.h
     src/app/CharacterApplication.cpp
     src/app/CharacterApplication.h
     src/chat/ChatClient.cpp
@@ -489,6 +491,26 @@ add_executable(AIFriendsCharacterAssetAnimatorTests
     src/character/CharacterRoamController.cpp
 )
 add_executable(AIFriendsPcmSpeechEnvelopeTests tests/PcmSpeechEnvelopeTests.cpp)
+add_executable(AIFriendsPcmBufferingPolicyTests tests/PcmBufferingPolicyTests.cpp)
+add_executable(AIFriendsPcmSpeechTimelineTests tests/PcmSpeechTimelineTests.cpp)
+add_executable(AIFriendsPcmPlayerContinuityTests
+    tests/PcmPlayerContinuityTests.cpp
+    src/audio/PcmPlayer.cpp
+    src/audio/PcmAudioProcessor.cpp
+)
+# The test supplies an in-memory WinMM device; it never opens real audio output.
+target_compile_definitions(AIFriendsPcmPlayerContinuityTests PRIVATE _WINMM_)
+target_link_libraries(AIFriendsPcmPlayerContinuityTests PRIVATE user32)
+add_executable(AIFriendsTtsWorkerRetirementTests
+    tests/TtsWorkerRetirementTests.cpp
+    src/tts/TtsModelRegistry.cpp
+    src/memory/MemoryJson.cpp
+    src/platform/windows/ApplicationPaths.cpp
+)
+# The test includes the real worker implementation for queue access but never
+# starts a worker process or opens a pipe/audio device.
+target_include_directories(AIFriendsTtsWorkerRetirementTests PRIVATE "${PROJECT_SOURCE_DIR}/shared/protocol")
+target_link_libraries(AIFriendsTtsWorkerRetirementTests PRIVATE user32)
 add_executable(AIFriendsAssistantExpressionInferenceTests
     tests/AssistantExpressionInferenceTests.cpp
     src/character/AssistantExpressionInference.cpp
@@ -504,7 +526,8 @@ add_executable(AIFriendsCharacterDirectionalWalkTests
     src/character/CharacterRoamController.cpp
 )
 foreach(character_test IN ITEMS AIFriendsCharacterVisualTests AIFriendsCharacterPackRenderTests
-    AIFriendsCharacterAssetAnimatorTests AIFriendsPcmSpeechEnvelopeTests
+    AIFriendsCharacterAssetAnimatorTests AIFriendsPcmSpeechEnvelopeTests AIFriendsPcmBufferingPolicyTests
+    AIFriendsPcmSpeechTimelineTests AIFriendsPcmPlayerContinuityTests AIFriendsTtsWorkerRetirementTests
     AIFriendsAssistantExpressionInferenceTests AIFriendsCharacterExpressionPresentationTests
     AIFriendsCharacterDirectionalWalkTests)
     target_compile_features(${character_test} PRIVATE cxx_std_20)

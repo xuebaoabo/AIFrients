@@ -27,7 +27,9 @@ public:
     void Create(HINSTANCE instance);
     void SetAvatarAsset(const std::filesystem::path& path) noexcept;
     void Destroy() noexcept;
-    void Show(std::wstring_view text, HWND characterWindow, RECT characterClientRectangle) noexcept;
+    void Show(std::wstring_view text, HWND characterWindow, RECT characterClientRectangle,
+        bool autoHide = true) noexcept;
+    void HideAfter(unsigned int delayMs) noexcept;
     void Reposition(HWND characterWindow, RECT characterClientRectangle) noexcept;
     void Hide() noexcept;
     void SetClickCallback(ClickCallback callback) noexcept;
@@ -64,6 +66,7 @@ private:
     ClickCallback clickCallback_;
     SIZE windowSizePx_{};
     unsigned int layoutDpi_ = USER_DEFAULT_SCREEN_DPI;
+    ULONGLONG hideDeadlineTick_ = 0;
     TailSide tailSide_ = TailSide::Left;
     bool windowClassRegistered_ = false;
     std::vector<std::uint8_t> avatarPixels_;

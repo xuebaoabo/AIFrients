@@ -10,7 +10,7 @@ using System.Windows.Threading;
 namespace AIFriendsControlCenter;
 
 /// <summary>Owns editable presentation state while the native host validates, applies and persists tuning.</summary>
-internal sealed class TuningViewModel : INotifyPropertyChanged
+internal sealed partial class TuningViewModel : INotifyPropertyChanged
 {
     #region Page state
 
@@ -137,6 +137,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
     public void Deactivate()
     {
         _isActive = false;
+        CancelQueuedVoicePreview();
         _previewTimer.Stop();
         _statusTimer.Stop();
         NotifyPageChanged();
@@ -187,6 +188,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         CancellationToken cancellationToken,
         Func<CancellationToken, Task<bool>>? saveGeneral = null)
     {
+        if (method is "tuning.reload" or "tuning.defaults") CancelQueuedVoicePreview();
         IsBusy = true;
         bool ownsGlobalOperation = false;
         Dictionary<TuningViewModel, Dictionary<string, long>>? draftRevisions = null;
@@ -412,6 +414,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         {
             page._previewTimer.Stop();
             page._statusTimer.Stop();
+            page.CancelPendingVoiceAudition();
             page._defaultsAreUnsaved = hasUnsavedDefaults;
             foreach (TuningFieldViewModel field in page._fieldDictionary.Values)
             {
@@ -436,6 +439,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         }
 
         FailureMessage = string.Empty;
+        OnVoiceMixerFieldEdited(field);
         if (field.CanLiveApply && !field.IsSecret)
         {
             _pendingPreviewKeys.Add(field.Key);
@@ -513,12 +517,12 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
 
     private async void OnStatusTimerTick(object? sender, EventArgs e)
     {
-        if (!_isActive || (_remainingStatusPolls <= 0 && !IsLoadingModels && !_isVoicePreviewRunning))
+        if (!_isActive || (_remainingStatusPolls <= 0 && !IsLoadingModels && !_isVoicePreviewRunning && !_voicePreviewQueued))
         {
             _statusTimer.Stop();
             return;
         }
-        if (IsBusy || IsPreviewing || !_statusTask.IsCompleted)
+        if (!CanEdit || IsPreviewing || !_statusTask.IsCompleted)
         {
             return;
         }
@@ -526,6 +530,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         if (_remainingStatusPolls > 0) _remainingStatusPolls--;
         _statusTask = RefreshStatusAsync(_pageToken);
         await _statusTask;
+        await CompleteQueuedVoicePreviewAsync();
     }
 
     private async Task RefreshStatusAsync(CancellationToken cancellationToken)
@@ -814,6 +819,7 @@ internal sealed class TuningViewModel : INotifyPropertyChanged
         NotifyStateValue(SelectedCharacterExtra, nameof(SelectedCharacterExtra));
         NotifyStateValue(IsVoiceEnabled, nameof(IsVoiceEnabled));
         NotifyStateValue(HasCredential, nameof(HasCredential));
+        NotifyVoiceMixerChanged();
     }
 
     private void NotifyStateValue<T>(T value, string name)

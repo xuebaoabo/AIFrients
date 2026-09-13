@@ -20,7 +20,7 @@ os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 from streaming_types import GenerationCancelled
-from semantic_segmentation import segment_text
+from semantic_segmentation import segment_speech_text
 from tts_config import (
     CHANNELS,
     SAMPLE_FORMAT,
@@ -334,6 +334,9 @@ class Worker:
             raise RuntimeError("The TTS runtime PCM format is not the frozen parity format.")
         if (SAMPLE_RATE, CHANNELS) != (PROTOCOL_SAMPLE_RATE, PROTOCOL_CHANNELS):
             raise RuntimeError("The worker and IPC PCM formats disagree.")
+        # A failed warmup follows the existing initialization-error path. Do
+        # not report READY after the real generation/codec path has failed.
+        self._runtime.warm_up()
         self._pipe.send(Frame(MessageType.READY))
         print("TTS runtime ready; ready frame sent.", file=sys.stderr, flush=True)
 
@@ -434,6 +437,12 @@ class Worker:
     ) -> None:
         resolved_generation_options = generation_options
         segments = [text]
+        pcm_chunk_count = 0
+        pcm_bytes = 0
+        first_pcm_elapsed_ms: float | None = None
+        last_pcm_completed_at: float | None = None
+        max_pcm_gap_ms = 0.0
+        max_pipe_write_ms = 0.0
         try:
             runtime = self._runtime
             if runtime is None:
@@ -449,7 +458,7 @@ class Worker:
                 generation_options,
                 seed=resolved_seed,
             )
-            segments = segment_text(
+            segments = segment_speech_text(
                 text,
                 min_chars=resolved_generation_options.segmentation_min_chars,
                 target_chars=resolved_generation_options.segmentation_target_chars,
@@ -490,15 +499,16 @@ class Worker:
             )
             runtime.begin_speak(resolved_seed)
             self._pipe.send(Frame(MessageType.GENERATION_STARTED, request_id))
-            first_pcm_emitted = False
 
             def emit_pcm(payload: bytes) -> None:
-                nonlocal first_pcm_emitted
+                nonlocal pcm_chunk_count, pcm_bytes, first_pcm_elapsed_ms
+                nonlocal last_pcm_completed_at, max_pcm_gap_ms, max_pipe_write_ms
                 if cancel_event.is_set():
                     raise GenerationCancelled("Generation cancelled")
-                is_first_pcm = not first_pcm_emitted
+                is_first_pcm = first_pcm_elapsed_ms is None
                 if is_first_pcm:
                     log_generation_stage("PCM pipe write begin", request_id, started_at)
+                pipe_write_started_at = time.perf_counter()
                 self._pipe.send(
                     Frame(
                         MessageType.PCM,
@@ -509,13 +519,33 @@ class Worker:
                         SAMPLE_FORMAT_S16LE,
                     )
                 )
+                pcm_completed_at = time.perf_counter()
+                max_pipe_write_ms = max(
+                    max_pipe_write_ms,
+                    (pcm_completed_at - pipe_write_started_at) * 1000.0,
+                )
+                if last_pcm_completed_at is not None:
+                    # Completion intervals describe the supply seen by Native,
+                    # including pauses between independently generated segments.
+                    max_pcm_gap_ms = max(
+                        max_pcm_gap_ms,
+                        (pcm_completed_at - last_pcm_completed_at) * 1000.0,
+                    )
+                last_pcm_completed_at = pcm_completed_at
+                pcm_chunk_count += 1
+                pcm_bytes += len(payload)
                 if is_first_pcm:
-                    first_pcm_emitted = True
+                    first_pcm_elapsed_ms = (pcm_completed_at - started_at) * 1000.0
                     log_generation_stage("PCM pipe write completed", request_id, started_at)
                     log_generation_stage("First PCM emitted", request_id, started_at)
 
             def on_stage(stage: str) -> None:
-                log_generation_stage(stage, request_id, started_at)
+                log_generation_stage(
+                    stage,
+                    request_id,
+                    started_at,
+                    detail=f"segment={segment_index}/{segment_count}",
+                )
 
             log_generation_stage("Generation call begin", request_id, started_at)
             segment_count = len(segments)
@@ -526,9 +556,15 @@ class Worker:
                     )
                 print(
                     f"TTS: segment_start request_id={request_id} "
-                    f"segment={segment_index}/{segment_count} chars={len(segment)}",
+                    f"segment={segment_index}/{segment_count} chars={len(segment)} "
+                    f"elapsed_ms={(time.perf_counter() - started_at) * 1000.0:.1f}",
                     file=sys.stderr,
                     flush=True,
+                )
+                # The previous generate() has drained its codec thread. Keep
+                # each text cue on the pipe immediately before its own PCM.
+                self._pipe.send(
+                    Frame(MessageType.SPEECH_TEXT, request_id, segment.encode("utf-8"))
                 )
                 runtime.generate(
                     segment,
@@ -580,6 +616,23 @@ class Worker:
             )
             self._send_error(request_id, error_reason)
         finally:
+            first_pcm_detail = (
+                f"{first_pcm_elapsed_ms:.1f}"
+                if first_pcm_elapsed_ms is not None
+                else "none"
+            )
+            log_generation_stage(
+                "PCM stream summary",
+                request_id,
+                started_at,
+                detail=(
+                    f"first_pcm_ms={first_pcm_detail} "
+                    f"audio_ms={pcm_bytes * 1000.0 / (SAMPLE_RATE * CHANNELS * 2):.1f} "
+                    f"pcm_chunks={pcm_chunk_count} "
+                    f"max_pcm_gap_ms={max_pcm_gap_ms:.1f} "
+                    f"max_pipe_write_ms={max_pipe_write_ms:.1f}"
+                ),
+            )
             log_generation_stage("generation thread exiting", request_id, started_at)
             with self._state_lock:
                 if self._active_request_id == request_id:

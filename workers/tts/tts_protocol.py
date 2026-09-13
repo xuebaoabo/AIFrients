@@ -9,7 +9,7 @@ import struct
 
 
 MAGIC = 0x53545441
-VERSION = 2
+VERSION = 3
 SAMPLE_RATE = 24000
 CHANNELS = 1
 SAMPLE_FORMAT_S16LE = 1
@@ -55,6 +55,7 @@ class MessageType(IntEnum):
     COMPLETED = 8
     CANCELLED = 9
     ERROR = 10
+    SPEECH_TEXT = 11
 
 
 @dataclass(frozen=True)

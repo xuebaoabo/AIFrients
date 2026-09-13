@@ -38,6 +38,7 @@
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 
 class CharacterApplication final
@@ -113,6 +114,12 @@ private:
     void HandleCharacterVisualAction(std::string_view action);
     [[nodiscard]] std::uint64_t SpeakWithExpression(std::wstring_view text,
         std::optional<CharacterExpression> expression = std::nullopt) noexcept;
+    void PresentReplyBubble(std::wstring_view text, std::uint64_t speechId,
+        std::function<void()> shownCallback = {}) noexcept;
+    void HandleSpeechReplyText(std::uint64_t speechId, std::wstring_view text) noexcept;
+    void HandleSpeechReplyEvent(const TtsSpeechEvent& event) noexcept;
+    void NotifyReplyBubbleShown() noexcept;
+    void DismissReplyBubble() noexcept;
     void HandleTuningPlacementChanged(
         const CharacterPlacementTuning& placement) noexcept;
     void HandleDesktopChanged(const DesktopRuntimeConfig& desktop) noexcept;
@@ -233,6 +240,11 @@ private:
     TrayIcon trayIcon_;
     ChatWindow chatWindow_;
     ReplyBubbleWindow replyBubbleWindow_;
+    std::uint64_t speechBubbleRequestId_ = 0;
+    std::wstring speechBubbleFullText_;
+    std::function<void()> replyBubbleShownCallback_;
+    bool speechBubbleStarted_ = false;
+    bool speechBubbleCueShown_ = false;
     ControlCenterIpcServer controlCenterIpcServer_;
     ControlCenterManagement controlCenterManagement_;
     ControlCenterTuningContext controlCenterTuningContext_;

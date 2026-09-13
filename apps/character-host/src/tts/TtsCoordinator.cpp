@@ -58,6 +58,19 @@ TtsCoordinator::TtsCoordinator()
         {
             HandlePlaybackCompleted(requestId);
         });
+    workerClient_.SetSpeechTextCallback(
+        [this](std::uint64_t requestId, std::wstring text)
+        {
+            pcmPlayer_.SubmitText(requestId, std::move(text));
+        });
+    pcmPlayer_.SetSpeechTextCallback(
+        [this](std::uint64_t requestId, std::wstring_view text)
+        {
+            if (requestId == currentRequestId_ && speechTextCallback_)
+            {
+                speechTextCallback_(requestId, text);
+            }
+        });
     pcmPlayer_.SetPlaybackStartedCallback(
         [this](std::uint64_t requestId)
         {
@@ -241,6 +254,8 @@ std::uint64_t TtsCoordinator::Speak(
         ? TtsModelRegistry::GetModelKind(effectiveOptions_->modelDir)
         : TtsModelKind::Unsupported;
     const bool isCustomVoice = modelKind == TtsModelKind::CustomVoice;
+    const bool supportsInstruction = effectiveOptions_
+        && TtsModelRegistry::SupportsCustomVoiceInstruction(effectiveOptions_->modelDir);
     const TtsWorkerClient::GenerationOptions generationSnapshot{
         voiceTuning_.seedMode == VoiceRuntimeConfig::SeedMode::Fixed
             ? TtsWorkerClient::GenerationOptions::SeedMode::Fixed
@@ -259,7 +274,7 @@ std::uint64_t TtsCoordinator::Speak(
         static_cast<std::uint32_t>(voiceTuning_.segmentationSoftMaxChars),
         static_cast<std::uint32_t>(voiceTuning_.segmentationTailMergeMaxChars),
         isCustomVoice ? voiceTuning_.customVoiceSpeaker : std::wstring{},
-        isCustomVoice ? voiceTuning_.customVoiceInstruct : std::wstring{}};
+        supportsInstruction ? voiceTuning_.customVoiceInstruct : std::wstring{}};
     std::wostringstream snapshotMessage;
     snapshotMessage << L"Generation options snapshot: seed_mode="
                     << (voiceTuning_.seedMode == VoiceRuntimeConfig::SeedMode::Fixed
@@ -643,6 +658,11 @@ void TtsCoordinator::NotifySpeechEvent(
     }
 }
 
+void TtsCoordinator::SetSpeechTextCallback(SpeechTextCallback callback) noexcept
+{
+    speechTextCallback_ = std::move(callback);
+}
+
 void TtsCoordinator::ClearCurrentRequest() noexcept
 {
     currentRequestId_ = 0;
@@ -675,6 +695,9 @@ void TtsCoordinator::SetStatus(
 void TtsCoordinator::BeginWorkerRestart(
     const TtsWorkerStartOptions& options) noexcept
 {
+    // Retire the old worker on the UI thread before the background shutdown.
+    // Its expected pipe closure must not fail or roll back the pending model.
+    workerClient_.RetireWorker();
     if (lifecycleThread_.joinable())
     {
         lifecycleThread_.join();

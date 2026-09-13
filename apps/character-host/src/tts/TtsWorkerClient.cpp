@@ -578,6 +578,36 @@ bool ReadWorkerEvent(
     case TtsIpcProtocol::MessageType::Completed:
         event.type = TtsWorkerClient::EventType::Completed;
         break;
+    case TtsIpcProtocol::MessageType::SpeechText:
+    {
+        if (header.requestId == 0 || event.payload.empty()
+            || header.sampleRate != 0 || header.channels != 0
+            || header.sampleFormat != TtsIpcProtocol::SampleFormat::None)
+        {
+            protocolError = "Invalid speech text frame metadata.";
+            return false;
+        }
+        const char* text = reinterpret_cast<const char*>(event.payload.data());
+        const int textBytes = static_cast<int>(event.payload.size());
+        const int textChars = MultiByteToWideChar(
+            CP_UTF8, MB_ERR_INVALID_CHARS, text, textBytes, nullptr, 0);
+        if (textChars <= 0)
+        {
+            protocolError = "Invalid UTF-8 in speech text frame.";
+            return false;
+        }
+        event.speechText.resize(static_cast<std::size_t>(textChars));
+        if (MultiByteToWideChar(
+                CP_UTF8, MB_ERR_INVALID_CHARS, text, textBytes,
+                event.speechText.data(), textChars) != textChars)
+        {
+            protocolError = "Decoding speech text frame failed.";
+            return false;
+        }
+        event.payload.clear();
+        event.type = TtsWorkerClient::EventType::SpeechText;
+        break;
+    }
     case TtsIpcProtocol::MessageType::Cancelled:
         event.type = TtsWorkerClient::EventType::Cancelled;
         break;
@@ -600,6 +630,12 @@ bool ReadWorkerEvent(
 
 struct TtsWorkerClient::State final
 {
+    struct QueuedEvent final
+    {
+        std::uint64_t generation = 0;
+        Event event;
+    };
+
     struct OutgoingFrame final
     {
         TtsIpcProtocol::MessageType type = TtsIpcProtocol::MessageType::Hello;
@@ -610,6 +646,10 @@ struct TtsWorkerClient::State final
     };
 
     std::atomic_bool stopping = false;
+    // Retirement suppresses callbacks immediately, while the sender is still
+    // alive long enough to deliver the graceful Shutdown frame.
+    std::atomic_bool retired = false;
+    std::atomic_uint64_t generation = 0;
     std::atomic_bool connected = false;
     std::atomic<HANDLE> pipe = INVALID_HANDLE_VALUE;
     std::mutex pipeLifecycleMutex;
@@ -622,8 +662,9 @@ struct TtsWorkerClient::State final
     std::condition_variable logQueueChanged;
     std::deque<std::wstring> debugLogLines;
     std::mutex eventMutex;
-    std::deque<Event> events;
+    std::deque<QueuedEvent> events;
     PcmCallback pcmCallback;
+    SpeechTextCallback speechTextCallback;
     std::mutex timingMutex;
     std::unordered_map<std::uint64_t, ULONGLONG> requestStartedAtTicks;
     std::mutex processMutex;
@@ -680,7 +721,12 @@ struct TtsWorkerClient::State final
     {
         {
             const std::scoped_lock lock(eventMutex);
-            events.push_back(std::move(event));
+            if (retired.load(std::memory_order_acquire))
+            {
+                return;
+            }
+            events.push_back(QueuedEvent{
+                generation.load(std::memory_order_acquire), std::move(event)});
         }
         if (!PostThreadMessageW(uiThreadId, EventMessage, 0, 0))
         {
@@ -691,6 +737,8 @@ struct TtsWorkerClient::State final
     bool QueueFrame(OutgoingFrame frame) noexcept
     {
         if (stopping.load(std::memory_order_acquire)
+            || (retired.load(std::memory_order_acquire)
+                && frame.type != TtsIpcProtocol::MessageType::Shutdown)
             || !connected.load(std::memory_order_acquire))
         {
             return false;
@@ -869,6 +917,11 @@ void TtsWorkerClient::SetPcmCallback(PcmCallback callback) noexcept
     state_->pcmCallback = std::move(callback);
 }
 
+void TtsWorkerClient::SetSpeechTextCallback(SpeechTextCallback callback) noexcept
+{
+    state_->speechTextCallback = std::move(callback);
+}
+
 void TtsWorkerClient::Start(
     DWORD uiThreadId,
     const ApplicationPaths& applicationPaths,
@@ -880,6 +933,14 @@ void TtsWorkerClient::Start(
     }
 
     state_->uiThreadId = uiThreadId;
+    {
+        const std::scoped_lock lock(state_->eventMutex);
+        // Shutdown joined both producers before this State can be reused. A
+        // generation also invalidates any batch already taken by DrainEvents.
+        state_->generation.fetch_add(1, std::memory_order_acq_rel);
+        state_->events.clear();
+        state_->retired.store(false, std::memory_order_release);
+    }
     state_->stopping.store(false, std::memory_order_release);
     state_->logStopping.store(false, std::memory_order_release);
     {
@@ -932,6 +993,13 @@ void TtsWorkerClient::Start(
     }
 }
 
+void TtsWorkerClient::RetireWorker() noexcept
+{
+    const std::scoped_lock lock(state_->eventMutex);
+    state_->retired.store(true, std::memory_order_release);
+    state_->events.clear();
+}
+
 void TtsWorkerClient::Shutdown() noexcept
 {
     if (!started_)
@@ -939,6 +1007,9 @@ void TtsWorkerClient::Shutdown() noexcept
         return;
     }
 
+    // The worker normally closes its pipe before its process handle signals.
+    // Mark that closure intentional before asking it to exit or waiting for it.
+    RetireWorker();
     static_cast<void>(state_->QueueFrame(State::OutgoingFrame{
         TtsIpcProtocol::MessageType::Shutdown}));
 
@@ -1063,18 +1134,23 @@ bool TtsWorkerClient::HandleThreadMessage(const MSG& message) noexcept
 
 void TtsWorkerClient::DrainEvents() noexcept
 {
-    std::deque<Event> events;
+    std::deque<State::QueuedEvent> events;
     {
         const std::scoped_lock lock(state_->eventMutex);
         events.swap(state_->events);
     }
-    for (Event& event : events)
+    for (State::QueuedEvent& queued : events)
     {
+        if (state_->retired.load(std::memory_order_acquire)
+            || queued.generation != state_->generation.load(std::memory_order_acquire))
+        {
+            continue;
+        }
         if (eventCallback_)
         {
             try
             {
-                eventCallback_(std::move(event));
+                eventCallback_(std::move(queued.event));
             }
             catch (...)
             {
@@ -1941,11 +2017,33 @@ void TtsWorkerClient::WorkerThreadMain(
                 break;
             }
 
+            if (state->retired.load(std::memory_order_acquire))
+            {
+                // PCM and text cues bypass the UI event queue, so discard them
+                // here as well once a model switch has retired this worker.
+                continue;
+            }
+
             if (event.type == EventType::GenerationStarted)
             {
                 state->QueueTimingLog(
                     L"generation_started received",
                     event.requestId);
+            }
+            else if (event.type == EventType::SpeechText)
+            {
+                try
+                {
+                    if (state->speechTextCallback)
+                    {
+                        state->speechTextCallback(event.requestId, std::move(event.speechText));
+                    }
+                }
+                catch (...)
+                {
+                    Log(L"Speech text callback failed.");
+                }
+                continue;
             }
             else if (event.type == EventType::Pcm)
             {

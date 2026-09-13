@@ -168,7 +168,7 @@ public sealed class AiPage : TuningPage
 }
 
 /// <summary>Navigation target for voice tuning.</summary>
-public sealed class VoicePage : TuningPage
+public sealed class VoicePage : VoiceMixerPage
 {
     internal VoicePage(TuningViewModel viewModel) : base(viewModel) { }
 }

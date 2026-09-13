@@ -184,7 +184,8 @@ std::optional<std::string> ReadTopLevelJsonStringMember(
     return std::nullopt;
 }
 
-TtsModelKind ReadConfiguredModelKind(const std::filesystem::path& modelDir)
+TtsModelKind ReadConfiguredModelKind(
+    const std::filesystem::path& modelDir, bool* supportsInstruction = nullptr)
 {
     const std::filesystem::path configPath = modelDir / L"config.json";
     if (!std::filesystem::is_regular_file(configPath)
@@ -215,6 +216,8 @@ TtsModelKind ReadConfiguredModelKind(const std::filesystem::path& modelDir)
     }
     if (*ttsModelType == "custom_voice")
     {
+        if (supportsInstruction)
+            *supportsInstruction = ReadTopLevelJsonStringMember(json, "tts_model_size") == "1b7";
         return TtsModelKind::CustomVoice;
     }
     return TtsModelKind::Unsupported;
@@ -245,6 +248,21 @@ TtsModelKind TtsModelRegistry::GetModelKind(
     catch (...)
     {
         return TtsModelKind::Unsupported;
+    }
+}
+
+bool TtsModelRegistry::SupportsCustomVoiceInstruction(
+    const std::filesystem::path& modelDir) noexcept
+{
+    try
+    {
+        bool supportsInstruction = false;
+        return ReadConfiguredModelKind(modelDir, &supportsInstruction) == TtsModelKind::CustomVoice
+            && supportsInstruction;
+    }
+    catch (...)
+    {
+        return false;
     }
 }
 

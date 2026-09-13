@@ -7,7 +7,7 @@
 namespace TtsIpcProtocol
 {
 constexpr std::uint32_t Magic = 0x53545441; // "ATTS" in little-endian byte order.
-constexpr std::uint16_t Version = 2;
+constexpr std::uint16_t Version = 3;
 constexpr std::uint32_t SampleRate = 24000;
 constexpr std::uint16_t Channels = 1;
 constexpr std::uint32_t SpeakPayloadVersion = 5;
@@ -53,6 +53,8 @@ enum class MessageType : std::uint16_t
     Completed = 8,
     Cancelled = 9,
     Error = 10,
+    // UTF-8 text for the following sentence's PCM, ordered on the same pipe.
+    SpeechText = 11,
 };
 
 enum class SampleFormat : std::uint16_t
