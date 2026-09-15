@@ -20,7 +20,8 @@ void Check(HRESULT result)
 class Outline final
 {
 public:
-    Outline(HDC dc, int width, int height) noexcept : dc_(dc), sx_(width / 1137.0f), sy_(height / 1383.0f) {}
+    Outline(HDC dc, int width, int height) noexcept
+        : dc_(dc), sx_(width / 1137.0f), sy_(height / 1383.0f) {}
     POINT Point(float x, float y) const noexcept
     {
         return {static_cast<LONG>(std::lround(x * sx_)), static_cast<LONG>(std::lround(y * sy_))};

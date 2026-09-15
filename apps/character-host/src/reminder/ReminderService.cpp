@@ -977,6 +977,84 @@ std::vector<ReminderItem> ReminderService::GetPendingSnapshot() const
     return snapshot;
 }
 
+ReminderOperationResult ReminderService::CreateDirect(std::wstring_view text,
+    std::uint64_t dueAtFileTime) noexcept
+{
+    return ApplyDirect(ReminderOperation::Create, 0, text, dueAtFileTime);
+}
+
+ReminderOperationResult ReminderService::RescheduleDirect(std::uint64_t id,
+    std::uint64_t dueAtFileTime) noexcept
+{
+    return ApplyDirect(ReminderOperation::Reschedule, id, {}, dueAtFileTime);
+}
+
+ReminderOperationResult ReminderService::CancelDirect(std::uint64_t id) noexcept
+{
+    return ApplyDirect(ReminderOperation::CancelSpecific, id, {}, 0);
+}
+
+ReminderOperationResult ReminderService::ApplyDirect(ReminderOperation operation,
+    std::uint64_t id, std::wstring_view text, std::uint64_t dueAtFileTime) noexcept
+{
+    ReminderOperationResult result;
+    result.operation = operation;
+    result.executed = true;
+    try
+    {
+        const std::scoped_lock mutationLock(mutationMutex_);
+        if (GetLastLoadStatus() == StoreLoadStatus::Error
+            || GetLastLoadStatus() == StoreLoadStatus::NotLoaded)
+        {
+            result.failure = ReminderOperationFailure::StoreSaveFailed;
+            return result;
+        }
+        auto candidate = GetPendingSnapshot();
+        const auto now = GetCurrentReminderUtcFileTime();
+        if (operation != ReminderOperation::CancelSpecific && (!now || dueAtFileTime <= now))
+        {
+            result.failure = dueAtFileTime ? ReminderOperationFailure::PastTime
+                                          : ReminderOperationFailure::InvalidTime;
+            return result;
+        }
+        std::optional<std::uint64_t> next;
+        if (operation == ReminderOperation::Create)
+        {
+            auto trimmed = TrimReminderText(text);
+            if (!IsSafeReminderText(trimmed)) result.failure = ReminderOperationFailure::ValidationFailed;
+            else if (candidate.size() >= MaximumPendingReminders) result.failure = ReminderOperationFailure::CapacityReached;
+            else if (!nextId_ || nextId_ > MaximumStoredId) result.failure = ReminderOperationFailure::IdExhausted;
+            if (result.failure != ReminderOperationFailure::None) return result;
+            id = nextId_;
+            candidate.push_back({id, std::move(trimmed), dueAtFileTime, now});
+            next = id < MaximumStoredId ? id + 1 : 0;
+        }
+        else
+        {
+            const auto found = std::find_if(candidate.begin(), candidate.end(),
+                [id](const ReminderItem& item) { return item.id == id; });
+            if (found == candidate.end())
+            {
+                result.failure = ReminderOperationFailure::TargetUnavailable;
+                return result;
+            }
+            if (operation == ReminderOperation::CancelSpecific) candidate.erase(found);
+            else found->dueAtFileTime = dueAtFileTime;
+        }
+        if (!SaveAndCommitPendingCandidate(candidate, OperationName(operation), next))
+        {
+            result.failure = ReminderOperationFailure::StoreSaveFailed;
+            return result;
+        }
+        result.success = true;
+        result.reminderId = id;
+        if (dueAtFileTime) result.dueAtFileTime = dueAtFileTime;
+        result.affectedCount = 1;
+    }
+    catch (...) { result.failure = ReminderOperationFailure::InternalFailure; }
+    return result;
+}
+
 bool ReminderService::SaveAndCommitPendingCandidate(
     std::vector<ReminderItem>& candidate,
     std::wstring_view operation,
@@ -1569,11 +1647,7 @@ bool ReminderService::MarkDelivered(std::uint64_t id) noexcept
             return false;
         }
         updated.erase(delivered);
-        static_cast<void>(ReminderStore::Save(storePath_, updated));
-        {
-            const std::scoped_lock remindersLock(remindersMutex_);
-            reminders_ = std::move(updated);
-        }
+        if (!SaveAndCommitPendingCandidate(updated, L"deliver")) return false;
         LogId(L"delivered", id);
         return true;
     }

@@ -13,7 +13,15 @@ namespace FloatingToolVisuals
 inline constexpr int MemoWidth = 432;
 inline constexpr int MemoHeight = 504;
 inline constexpr int MenuWidth = 176;
-inline constexpr int MenuHeight = 384;
+inline constexpr int MenuHeight = 396;
+inline constexpr int ReminderWidth = MemoWidth;
+inline constexpr int ReminderHeight = MemoHeight;
+inline constexpr float ReminderRowHeight = 60.0f;
+inline constexpr int ReminderTimePickerWidth = 196;
+inline constexpr int ReminderTimePickerHeight = 232;
+inline constexpr int ReminderTimePickerRowHeight = 28;
+inline constexpr int ReminderToastWidth = 410;
+inline constexpr int ReminderToastHeight = 132;
 inline constexpr int FocusWidth = 520;
 inline constexpr int FocusHeight = 88;
 inline constexpr int FocusNarrowHeight = 128;
@@ -56,6 +64,9 @@ struct MemoLayout final
 void ShapeWindow(HWND window, UINT dpi, bool notebook, float radiusDip = 22.0f) noexcept;
 void PrepareMemoArt();
 void PrepareFocusArt();
+void PrepareReminderToastArt();
+// Call on the UI thread after destroying the tools, before CoUninitialize.
+void ReleaseResources() noexcept;
 void StyleButton(HWND button);
 
 void PaintMemo(HDC dc, const RECT& bounds, UINT dpi, const MemoLayout& layout, bool inputFocused) noexcept;
@@ -66,8 +77,31 @@ void PaintLabel(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& layout,
 void PaintMemoRow(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& layout,
     std::wstring_view title, std::wstring_view summary, std::wstring_view time, bool completed = false) noexcept;
 void PaintMenu(HDC dc, const RECT& bounds, UINT dpi) noexcept;
-void PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index) noexcept;
+void PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool active = false) noexcept;
 void PaintInputPlaceholder(HWND input, HDC dc, UINT dpi, bool todoPage = false) noexcept;
+
+enum class ReminderButton { Close, Create, Reschedule, Cancel, TenMinutes, ThirtyMinutes,
+    OneHour, Today, Tomorrow, TimeDropdown };
+struct ReminderLayout final
+{
+    float width = 0, height = 0;
+    D2D1_RECT_F title{}, subtitle{}, close{}, list{}, listRail{}, inputFrame{}, input{}, timeFrame{}, timeInput{};
+    D2D1_RECT_F create{}, reschedule{}, cancel{}, footer{}, dropdown{};
+    D2D1_RECT_F presets[5]{};
+};
+[[nodiscard]] ReminderLayout ArrangeReminder(float width, float height) noexcept;
+void PaintReminder(HDC dc, const RECT& bounds, UINT dpi, const ReminderLayout& layout,
+    std::wstring_view status, bool error, bool inputFocused = false, bool timeFocused = false) noexcept;
+void PaintReminderPaper(HWND child, HDC dc, const RECT& bounds, UINT dpi, const ReminderLayout& layout) noexcept;
+void PaintReminderButton(const DRAWITEMSTRUCT& item, UINT dpi, const ReminderLayout& layout,
+    ReminderButton button, bool active) noexcept;
+void PaintReminderRow(const DRAWITEMSTRUCT& item, UINT dpi, const ReminderLayout& layout,
+    std::wstring_view text, std::wstring_view due) noexcept;
+void PaintReminderTimePicker(HDC dc, const RECT& bounds, UINT dpi) noexcept;
+void PaintReminderTimePickerItem(const DRAWITEMSTRUCT& item, UINT dpi, int value) noexcept;
+void PaintReminderTimePickerConfirm(const DRAWITEMSTRUCT& item, UINT dpi) noexcept;
+void PaintReminderToast(HDC dc, const RECT& bounds, UINT dpi, std::wstring_view text,
+    std::wstring_view due) noexcept;
 
 enum class FocusButton { Primary, End, Compact, Close };
 struct FocusLayout final

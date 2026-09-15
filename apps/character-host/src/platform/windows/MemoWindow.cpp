@@ -535,14 +535,14 @@ LRESULT CALLBACK MemoWindow::InputProcedure(HWND window, UINT message, WPARAM wP
         return 0;
     }
     const auto result = DefSubclassProc(window, message, wParam, lParam);
-    if (message == WM_PAINT && GetWindowTextLengthW(window) == 0 && !self->imeComposing_)
+    if ((message == WM_PAINT || message == WM_PRINTCLIENT) && GetWindowTextLengthW(window) == 0 && !self->imeComposing_)
     {
         const bool focused = GetFocus() == window;
-        if (focused) HideCaret(window);
-        HDC dc = GetDC(window);
+        if (focused && message == WM_PAINT) HideCaret(window);
+        HDC dc = message == WM_PRINTCLIENT ? reinterpret_cast<HDC>(wParam) : GetDC(window);
         FloatingToolVisuals::PaintInputPlaceholder(window, dc, self->dpi_, self->service_.IsTodo());
-        ReleaseDC(window, dc);
-        if (focused) ShowCaret(window);
+        if (message != WM_PRINTCLIENT) ReleaseDC(window, dc);
+        if (focused && message == WM_PAINT) ShowCaret(window);
     }
     if (message == WM_KEYUP || message == WM_LBUTTONUP || message == WM_IME_ENDCOMPOSITION)
         self->inputRail_.Refresh();
@@ -594,7 +594,7 @@ LRESULT CALLBACK MemoWindow::ListProcedure(HWND window, UINT message, WPARAM wPa
         return 0;
     }
     const auto result = DefSubclassProc(window, message, wParam, lParam);
-    if (message == WM_PAINT)
+    if (message == WM_PAINT || message == WM_PRINTCLIENT)
     {
         RECT rest{}; GetClientRect(window, &rest);
         const int top = static_cast<int>(SendMessageW(window, LB_GETTOPINDEX, 0, 0));
@@ -603,9 +603,9 @@ LRESULT CALLBACK MemoWindow::ListProcedure(HWND window, UINT message, WPARAM wPa
         rest.top = std::clamp((count - top) * std::max(1, row), 0, static_cast<int>(rest.bottom));
         if (rest.top < rest.bottom)
         {
-            HDC dc = GetDC(window);
+            HDC dc = message == WM_PRINTCLIENT ? reinterpret_cast<HDC>(wParam) : GetDC(window);
             FloatingToolVisuals::PaintPaperControl(window, dc, rest, self->dpi_, self->layout_);
-            ReleaseDC(window, dc);
+            if (message != WM_PRINTCLIENT) ReleaseDC(window, dc);
         }
     }
     if (message == WM_KEYUP || message == WM_LBUTTONUP) self->listRail_.Refresh();
@@ -725,6 +725,12 @@ LRESULT MemoWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
         }
         ClampToWorkArea(); Layout(); return 0;
     case WM_ERASEBKGND: return 1;
+    case WM_PRINTCLIENT:
+        {
+            RECT client{}; GetClientRect(window_, &client);
+            FloatingToolVisuals::PaintMemo(reinterpret_cast<HDC>(wParam), client, dpi_, layout_, GetFocus() == input_);
+        }
+        return 0;
     case WM_PAINT: Paint(); return 0;
     case WM_MEASUREITEM:
         reinterpret_cast<MEASUREITEMSTRUCT*>(lParam)->itemHeight = RuntimeUiTheme::Scale(

@@ -6,7 +6,7 @@
 #include <dwmapi.h>
 #include <imm.h>
 
-// Shared only by the two F1 surfaces; existing companion/chat palettes stay intact.
+// Shared by the native floating tools.
 namespace FloatingToolStyle
 {
 constexpr COLORREF Paper = FloatingToolVisuals::PaperColor;
@@ -81,6 +81,26 @@ inline bool ImeActive(HWND input) noexcept
         || ImmGetCandidateListW(context, 0, nullptr, 0) > 0;
     ImmReleaseContext(input, context);
     return active;
+}
+
+// Borderless list boxes do not provide stock wheel scrolling without
+// WS_VSCROLL. Keep that chrome hidden and drive their native top index instead.
+inline void ScrollListWheel(HWND list, WPARAM wheel, int& remainder) noexcept
+{
+    remainder += GET_WHEEL_DELTA_WPARAM(wheel);
+    const int steps = remainder / WHEEL_DELTA;
+    remainder %= WHEEL_DELTA;
+    if (!steps) return;
+    UINT lines = 3;
+    SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, &lines, 0);
+    RECT r{}; GetClientRect(list, &r);
+    const int row = static_cast<int>(SendMessageW(list, LB_GETITEMHEIGHT, 0, 0));
+    const int page = std::max(1, static_cast<int>(r.bottom) / std::max(1, row));
+    const int count = static_cast<int>(SendMessageW(list, LB_GETCOUNT, 0, 0));
+    const int top = static_cast<int>(SendMessageW(list, LB_GETTOPINDEX, 0, 0));
+    const int distance = lines == WHEEL_PAGESCROLL ? page : static_cast<int>(std::min(lines, 100U));
+    SendMessageW(list, LB_SETTOPINDEX, std::clamp(top - steps * distance, 0, std::max(0, count - page)), 0);
+    InvalidateRect(list, nullptr, FALSE);
 }
 
 }

@@ -1,4 +1,5 @@
 #include "app/CharacterApplication.h"
+#include "platform/windows/FloatingToolVisuals.h"
 
 #include <Windows.h>
 #include <objbase.h>
@@ -52,6 +53,7 @@ public:
     {
         if (initialized_)
         {
+            FloatingToolVisuals::ReleaseResources();
             CoUninitialize();
         }
     }

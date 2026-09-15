@@ -19,6 +19,8 @@
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/FloatingMenuWindow.h"
+#include "platform/windows/ReminderWindow.h"
+#include "platform/windows/ReminderToastWindow.h"
 #include "platform/windows/FocusWindow.h"
 #include "platform/windows/MemoWindow.h"
 #include "todo/TodoService.h"
@@ -273,6 +275,8 @@ private:
     CharacterRenderer renderer_;
     SceneRenderer sceneRenderer_;
     ConversationCoordinator conversationCoordinator_;
+    ReminderWindow reminderWindow_{conversationCoordinator_.GetReminderService()};
+    ReminderToastWindow reminderToastWindow_;
     ProactiveCompanionService proactiveCompanionService_;
     ProactiveCompanionState proactiveState_;
     bool companionBoundaryPersisted_ = true;

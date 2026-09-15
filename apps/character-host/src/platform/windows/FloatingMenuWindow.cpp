@@ -24,7 +24,7 @@ void FloatingMenuWindow::Show(HWND owner, const RECT& anchor, const RECT& work,
                 type.hInstance, this))
             throw std::runtime_error("Floating menu creation failed");
         constexpr const wchar_t* labels[]{L"备忘录", L"待办",
-            L"专注", L"提醒 · 后续接入", L"聊天", L"更多"};
+            L"专注", L"提醒", L"聊天", L"更多"};
         for (int index = 0; index < 6; ++index)
         {
             buttons_[index] = CreateWindowExW(0, L"BUTTON", labels[index],
@@ -36,7 +36,6 @@ void FloatingMenuWindow::Show(HWND owner, const RECT& anchor, const RECT& work,
                 Destroy();
                 throw std::runtime_error("Floating menu control creation failed");
             }
-            EnableWindow(buttons_[index], index != 3);
             try { FloatingToolVisuals::StyleButton(buttons_[index]); }
             catch (...) { Destroy(); throw; }
         }
@@ -49,7 +48,7 @@ void FloatingMenuWindow::Show(HWND owner, const RECT& anchor, const RECT& work,
     ShowWindow(window_, SW_SHOW);
     shadow_.Update(window_, dpi_, false);
     SetForegroundWindow(window_);
-    SetFocus(buttons_[0]);
+    SetFocus(buttons_[activeIndex_]);
 }
 
 void FloatingMenuWindow::Hide() noexcept
@@ -170,6 +169,12 @@ LRESULT FloatingMenuWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
     case WM_DISPLAYCHANGE:
     case WM_SETTINGCHANGE: ClampToWorkArea(); return 0;
     case WM_ERASEBKGND: return 1;
+    case WM_PRINTCLIENT:
+        {
+            RECT client{}; GetClientRect(window_, &client);
+            FloatingToolVisuals::PaintMenu(reinterpret_cast<HDC>(wParam), client, dpi_);
+        }
+        return 0;
     case WM_PAINT:
         {
             PAINTSTRUCT paint{};
@@ -181,18 +186,20 @@ LRESULT FloatingMenuWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
         }
         return 0;
     case WM_DRAWITEM:
-        FloatingToolVisuals::PaintMenuButton(*reinterpret_cast<DRAWITEMSTRUCT*>(lParam), dpi_, LOWORD(wParam) - 100);
+        FloatingToolVisuals::PaintMenuButton(*reinterpret_cast<DRAWITEMSTRUCT*>(lParam), dpi_,
+            LOWORD(wParam) - 100, LOWORD(wParam) - 100 == activeIndex_);
         return TRUE;
     case WM_COMMAND:
         if (HIWORD(wParam) == BN_CLICKED
-            && (LOWORD(wParam) == 100 || LOWORD(wParam) == 101 || LOWORD(wParam) == 102
-                || LOWORD(wParam) == 104 || LOWORD(wParam) == 105))
+            && LOWORD(wParam) >= 100 && LOWORD(wParam) <= 105)
         {
             const int id = LOWORD(wParam);
+            activeIndex_ = id - 100;
             Hide(); // Hide before dispatch, so deactivation cannot close the new card.
             if (onAction) onAction(id == 100 ? FloatingMenuAction::Memo
                 : id == 101 ? FloatingMenuAction::Todo
                 : id == 102 ? FloatingMenuAction::Focus
+                : id == 103 ? FloatingMenuAction::Reminder
                 : id == 104 ? FloatingMenuAction::Chat : FloatingMenuAction::More);
         }
         return 0;

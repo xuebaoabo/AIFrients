@@ -5,7 +5,7 @@
 #include <functional>
 #include "platform/windows/FloatingToolVisuals.h"
 
-enum class FloatingMenuAction { Memo, Todo, Focus, Chat, More };
+enum class FloatingMenuAction { Memo, Todo, Focus, Reminder, Chat, More };
 
 class FloatingMenuWindow final
 {
@@ -33,5 +33,6 @@ private:
     HFONT font_ = nullptr;
     UINT dpi_ = 96;
     bool layingOut_ = false;
+    int activeIndex_ = 0;
     FloatingToolVisuals::Shadow shadow_;
 };

@@ -757,6 +757,8 @@ CharacterApplication::~CharacterApplication()
     memoWindow_.Destroy();
     todoWindow_.Destroy();
     focusWindow_.Destroy();
+    reminderWindow_.Destroy();
+    reminderToastWindow_.Destroy();
     focusSession_.End();
     StopControlCenterIpc();
     if (trayIconAvailable_)
@@ -1523,7 +1525,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         if (floatingMenuWindow_.PreTranslateMessage(message)
             || memoWindow_.PreTranslateMessage(message)
             || todoWindow_.PreTranslateMessage(message)
-            || focusWindow_.PreTranslateMessage(message))
+            || focusWindow_.PreTranslateMessage(message)
+            || reminderWindow_.PreTranslateMessage(message))
         {
             if (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE)
                 floatingToolEscapePendingRelease_ = true;
@@ -1610,6 +1613,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     todoWindow_.Destroy();
     focusWindow_.Destroy();
     focusSession_.End();
+    reminderWindow_.Destroy();
+    reminderToastWindow_.Destroy();
     characterWindow_.Destroy();
 
     if (pendingException_)
@@ -2200,7 +2205,7 @@ void CharacterApplication::ShowChatComposerForInteraction() noexcept
 bool CharacterApplication::FloatingToolsVisible() const noexcept
 {
     return floatingMenuWindow_.IsVisible() || memoWindow_.IsVisible() || todoWindow_.IsVisible()
-        || focusWindow_.IsVisible();
+        || focusWindow_.IsVisible() || reminderWindow_.IsVisible() || reminderToastWindow_.IsVisible();
 }
 
 void CharacterApplication::HideFloatingTools() noexcept
@@ -2209,10 +2214,19 @@ void CharacterApplication::HideFloatingTools() noexcept
     memoWindow_.Hide(); // In-process draft stays in the single editor instance.
     todoWindow_.Hide(); // Its independent draft is retained as well.
     focusWindow_.Hide(); // The countdown continues while its bar is hidden.
+    reminderWindow_.Hide();
+    reminderToastWindow_.Hide();
 }
 
 bool CharacterApplication::ConsumeFloatingToolEscape() noexcept
 {
+    if (reminderWindow_.IsVisible() || reminderToastWindow_.IsVisible())
+    {
+        reminderWindow_.Hide();
+        reminderToastWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
     if (floatingMenuWindow_.IsVisible())
     {
         floatingMenuWindow_.Hide();
@@ -2244,6 +2258,8 @@ bool CharacterApplication::ConfirmFloatingToolExit() noexcept
 {
     if (memoWindow_.IsBusy() || todoWindow_.IsBusy()) return false;
     focusWindow_.Hide(); // Do not end the session if a notebook cancels exit.
+    reminderWindow_.Hide();
+    reminderToastWindow_.Hide();
     // Prompt one notebook at a time. Cancel/save failure leaves that page open;
     // the other page retains its own in-process draft until the next attempt.
     todoWindow_.Hide();
@@ -2259,10 +2275,14 @@ void CharacterApplication::SynchronizeFloatingTools() noexcept
     memoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     todoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     focusWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    reminderWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    reminderToastWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     floatingMenuWindow_.ClampToWorkArea();
     memoWindow_.ClampToWorkArea();
     todoWindow_.ClampToWorkArea();
     focusWindow_.ClampToWorkArea();
+    reminderWindow_.ClampToWorkArea();
+    reminderToastWindow_.ClampToWorkArea();
 }
 
 void CharacterApplication::ToggleFloatingMenu() noexcept
@@ -2313,7 +2333,16 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
         RECT anchor{}, work{};
         UINT dpi = USER_DEFAULT_SCREEN_DPI;
         if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
-        if (action == FloatingMenuAction::Focus)
+        if (action != FloatingMenuAction::Reminder) reminderWindow_.Hide();
+        if (action == FloatingMenuAction::Reminder)
+        {
+            reminderWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop);
+            memoWindow_.Hide();
+            todoWindow_.Hide();
+            focusWindow_.Hide();
+        }
+        else if (action == FloatingMenuAction::Focus)
         {
             focusWindow_.onSessionChanged = [this](bool completed) noexcept
             {
@@ -2351,7 +2380,8 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
     catch (...)
     {
         MessageBoxW(characterWindow_.GetHwnd(), action == FloatingMenuAction::Focus
-            ? L"专注条暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Todo
+            ? L"专注条暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Reminder
+            ? L"提醒页暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Todo
             ? L"待办窗口暂时无法打开，请稍后重试。" : L"备忘录窗口暂时无法打开，请稍后重试。",
             L"小棉", MB_OK | MB_ICONWARNING);
     }
@@ -3540,7 +3570,7 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
 
 void CharacterApplication::HandleReminderTick() noexcept
 {
-    if (firstRunActive_)
+    if (firstRunActive_ || reminderToastWindow_.IsVisible())
     {
         return;
     }
@@ -3577,6 +3607,34 @@ void CharacterApplication::HandleReminderTick() noexcept
         {
             CancelFloatingRoam(true);
             characterRoamController_.CancelAutoRoamSchedule();
+        }
+        if (!presentationController_.IsDesktopActive())
+        {
+            RECT anchor{}, work{};
+            UINT dpi = USER_DEFAULT_SCREEN_DPI;
+            if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
+            RECT page{};
+            if (reminderWindow_.IsVisible() && reminderWindow_.GetBounds(page))
+            {
+                anchor = page;
+                anchor.left -= MulDiv(12, dpi, USER_DEFAULT_SCREEN_DPI);
+                anchor.right += MulDiv(12, dpi, USER_DEFAULT_SCREEN_DPI);
+                anchor.bottom = page.top + (page.bottom - page.top) * 65 / 100;
+            }
+            reminderToastWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop, *reminder);
+            if (!conversationCoordinator_.MarkReminderDelivered(reminder->id))
+            {
+                reminderToastWindow_.Hide();
+                return;
+            }
+            NotifyMeaningfulInteraction();
+            characterVisualController_.TriggerPose(CharacterPose::Remind,
+                std::chrono::seconds(5), CharacterRuntime::Clock::now());
+            static_cast<void>(conversationCoordinator_.RecordLocalAssistantMessage(deliveryText));
+            reminderWindow_.Refresh();
+            if (runtimeConfig_.reminder.voiceEnabled) static_cast<void>(SpeakWithExpression(deliveryText));
+            return;
         }
         const auto speechId = runtimeConfig_.reminder.voiceEnabled
             ? SpeakWithExpression(deliveryText) : 0;
@@ -3985,6 +4043,8 @@ CharacterApplication::ResetUserData() noexcept
     memoWindow_.DiscardForReset();
     todoWindow_.DiscardForReset();
     focusWindow_.Destroy();
+    reminderWindow_.Destroy();
+    reminderToastWindow_.Destroy();
     focusSession_.End();
     runtimeConfigWritesAllowed_ = false;
     autoStartupReconciliationAllowed_ = false;

@@ -73,12 +73,20 @@ public:
         const std::wstring& userMessage,
         const ChatRequestOptions& requestOptions) noexcept;
     [[nodiscard]] std::vector<ReminderItem> GetPendingSnapshot() const;
+    // Explicit local actions from the floating page; no model request is needed.
+    [[nodiscard]] ReminderOperationResult CreateDirect(std::wstring_view text,
+        std::uint64_t dueAtFileTime) noexcept;
+    [[nodiscard]] ReminderOperationResult RescheduleDirect(std::uint64_t id,
+        std::uint64_t dueAtFileTime) noexcept;
+    [[nodiscard]] ReminderOperationResult CancelDirect(std::uint64_t id) noexcept;
 
     [[nodiscard]] std::optional<ReminderItem> GetDueCandidate(
         std::uint64_t nowFileTime) noexcept;
     [[nodiscard]] bool MarkDelivered(std::uint64_t id) noexcept;
 
 private:
+    [[nodiscard]] ReminderOperationResult ApplyDirect(ReminderOperation operation,
+        std::uint64_t id, std::wstring_view text, std::uint64_t dueAtFileTime) noexcept;
     [[nodiscard]] bool SaveAndCommitPendingCandidate(
         std::vector<ReminderItem>& candidate,
         std::wstring_view operation,

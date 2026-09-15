@@ -99,6 +99,12 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/FloatingMenuWindow.h
     src/platform/windows/FocusWindow.cpp
     src/platform/windows/FocusWindow.h
+    src/platform/windows/ReminderWindow.cpp
+    src/platform/windows/ReminderWindow.h
+    src/platform/windows/ReminderTimePicker.cpp
+    src/platform/windows/ReminderTimePicker.h
+    src/platform/windows/ReminderToastWindow.cpp
+    src/platform/windows/ReminderToastWindow.h
     src/platform/windows/MemoWindow.cpp
     src/platform/windows/MemoWindow.h
     src/platform/windows/CharacterWindow.cpp
@@ -143,6 +149,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/recovery/StartupRecoveryManager.h
     src/reminder/ReminderItem.cpp
     src/reminder/ReminderItem.h
+    src/reminder/ReminderSchedule.cpp
+    src/reminder/ReminderSchedule.h
     src/reminder/ReminderService.cpp
     src/reminder/ReminderService.h
     src/reminder/ReminderStore.cpp
@@ -571,4 +579,42 @@ foreach(character_test IN ITEMS AIFriendsCharacterVisualTests AIFriendsCharacter
 endforeach()
 target_link_libraries(AIFriendsCharacterPackRenderTests PRIVATE
     d3d11 dxgi d2d1 dcomp windowscodecs ole32 user32 uuid dwrite
+)
+
+add_executable(AIFriendsFloatingReminderTests
+    tests/FloatingReminderTests.cpp
+    src/memo/MemoService.cpp
+    src/memo/MemoStore.cpp
+    src/todo/TodoService.cpp
+    src/todo/TodoStore.cpp
+    src/todo/MemoTodoCopy.cpp
+    src/memory/LongTermMemoryItem.cpp
+    src/platform/windows/MemoWindow.cpp
+    src/platform/windows/NotebookPageSource.cpp
+    src/reminder/ReminderItem.cpp
+    src/reminder/ReminderSchedule.cpp
+    src/reminder/ReminderService.cpp
+    src/reminder/ReminderStore.cpp
+    src/memory/MemoryJson.cpp
+    src/platform/windows/ReminderWindow.cpp
+    src/platform/windows/ReminderTimePicker.cpp
+    src/platform/windows/ReminderToastWindow.cpp
+    src/platform/windows/FloatingMenuWindow.cpp
+    src/platform/windows/FloatingToolVisuals.cpp
+    src/platform/windows/FloatingPaperArt.cpp
+    src/platform/windows/ApplicationPaths.cpp
+    src/platform/windows/DesktopPresentationDebugLog.cpp
+)
+target_compile_features(AIFriendsFloatingReminderTests PRIVATE cxx_std_20)
+target_include_directories(AIFriendsFloatingReminderTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(AIFriendsFloatingReminderTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+if(MSVC)
+    target_compile_options(AIFriendsFloatingReminderTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+endif()
+target_link_libraries(AIFriendsFloatingReminderTests PRIVATE
+    d2d1 dwrite dwmapi windowscodecs ole32 user32 gdi32 shell32 uuid imm32 comctl32
+)
+add_custom_command(TARGET AIFriendsFloatingReminderTests POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${PROJECT_SOURCE_DIR}/assets/ui" "$<TARGET_FILE_DIR:AIFriendsFloatingReminderTests>/assets/ui"
 )

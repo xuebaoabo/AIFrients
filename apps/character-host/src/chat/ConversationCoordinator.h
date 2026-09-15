@@ -76,6 +76,7 @@ public:
     [[nodiscard]] std::optional<ReminderItem> GetDueReminder(
         std::uint64_t nowFileTime) noexcept;
     [[nodiscard]] bool MarkReminderDelivered(std::uint64_t id) noexcept;
+    [[nodiscard]] ReminderService& GetReminderService() noexcept { return *reminderService_; }
     [[nodiscard]] bool RecordLocalAssistantMessage(std::wstring text) noexcept;
     [[nodiscard]] bool RecordProactiveAssistantMessage(std::wstring text) noexcept;
     [[nodiscard]] bool ClearConversationHistory() noexcept;
