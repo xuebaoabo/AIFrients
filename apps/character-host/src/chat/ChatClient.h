@@ -86,7 +86,8 @@ public:
     [[nodiscard]] const std::wstring& GetModel() const noexcept;
     [[nodiscard]] ChatRequestOptions GetRequestOptions() const;
     [[nodiscard]] static std::vector<std::wstring> DiscoverModels(
-        const std::wstring& endpointUrl);
+        const std::wstring& endpointUrl,
+        ChatProvider provider = ChatProvider::Ollama);
     // Headers only, loopback only, no credentials, inference or usage recording.
     [[nodiscard]] static LocalEndpointStatus ProbeLocalEndpoint(
         const std::wstring& endpointUrl) noexcept;

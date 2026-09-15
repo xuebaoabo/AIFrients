@@ -1,4 +1,5 @@
 #include "settings/ConsumerSettings.h"
+#include "chat/DeepSeekModelList.h"
 #include "platform/windows/AutoStartup.h"
 #include "presentation/FloatingZOrderPolicy.h"
 #include "tuning/RuntimeTuningStore.h"
@@ -104,6 +105,50 @@ std::string ReadTextFile(const std::filesystem::path& path)
     std::ostringstream output;
     output << input.rdbuf();
     return output.str();
+}
+
+void VerifyDeepSeekModelDiscovery(int& failures)
+{
+    const auto models = ParseDeepSeekModelList(R"({"object":"list","id":"ignored-root-id","data":[
+        {"id":"deepseek-v4-pro","object":"model","owned_by":"deepseek"},
+        {"id":"deepseek-flash","metadata":{"id":"ignored-nested-id"}},
+        {"id":"future-model-id"},{"id":"deepseek-flash"}]})");
+    Expect(models == std::vector<std::wstring>{L"deepseek-flash", L"deepseek-v4-pro", L"future-model-id"},
+        "discovery reads new API ids, ignores metadata and removes duplicates", failures);
+    Expect(ParseDeepSeekModelList(R"({"data":[]})").empty(),
+        "empty successful API lists do not invent models", failures);
+    for (const auto response : {R"({"error":{"message":"unauthorized"}})", R"({"data":{}})",
+        R"({"data":[{"id":42}]})", R"({"data":[{"id":""}]})", R"({"data":[{}]})",
+        R"({"data":[{"id":"bad\u0000id"}]})", R"({"data":[{"id":"bad\nid"}]})", "invalid json"})
+    {
+        bool rejected = false;
+        try { (void)ParseDeepSeekModelList(response); }
+        catch (const std::exception&) { rejected = true; }
+        Expect(rejected, "malformed API responses fail instead of replacing the model list", failures);
+    }
+
+    TemporaryDirectory directory;
+    const auto configPath = directory.GetPath() / L"deepseek_runtime.json";
+    const auto legacyPath = directory.GetPath() / L"character_tuning.json";
+    AIFriendsRuntimeConfig config;
+    config.dialogue.provider = ChatProvider::DeepSeek;
+    for (const auto model : {L"deepseek-flash", L"future-model-id", L"deepseek-v4-flash", L"deepseek-v4-pro"})
+    {
+        config.dialogue.deepSeek.model = model;
+        config.Validate();
+        Expect(config.dialogue.deepSeek.model == model,
+            "validation preserves current, future and legacy model selections", failures);
+        Expect(RuntimeTuningStore::Save(configPath, config), "DeepSeek model settings save", failures);
+        const auto loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, {});
+        Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+            && loaded.config.dialogue.provider == ChatProvider::DeepSeek
+            && loaded.config.dialogue.deepSeek.model == model,
+            "discovered DeepSeek models survive saving and restarting", failures);
+    }
+    config.dialogue.deepSeek.model.clear();
+    config.Validate();
+    Expect(config.dialogue.deepSeek.model == L"deepseek-flash",
+        "missing model names use the current Flash alias", failures);
 }
 
 void VerifyCharacterAppearancePersistence(int& failures)
@@ -588,6 +633,7 @@ int main()
         failures);
 
     VerifyDisplayPersistence(failures);
+    VerifyDeepSeekModelDiscovery(failures);
     VerifyCharacterAppearancePersistence(failures);
     VerifyAutoStartup(failures);
 

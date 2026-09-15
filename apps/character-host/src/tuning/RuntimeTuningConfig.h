@@ -20,7 +20,7 @@ struct DialogueRuntimeConfig final
 
     struct DeepSeekConfig final
     {
-        static constexpr wchar_t DefaultModel[] = L"deepseek-v4-flash";
+        static constexpr wchar_t DefaultModel[] = L"deepseek-flash";
 
         std::wstring model = DefaultModel;
     };

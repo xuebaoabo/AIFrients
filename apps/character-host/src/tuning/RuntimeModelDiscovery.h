@@ -1,5 +1,6 @@
 #pragma once
 
+#include "chat/ChatProvider.h"
 #include "tts/TtsModelRegistry.h"
 
 #include <Windows.h>
@@ -13,12 +14,12 @@
 class RuntimeModelDiscovery final
 {
 public:
-    static constexpr UINT OllamaCompletionMessage = WM_APP + 0x140;
+    static constexpr UINT DialogueCompletionMessage = WM_APP + 0x140;
     static constexpr UINT TtsCompletionMessage = WM_APP + 0x141;
     static constexpr UINT TtsValidationMessage = WM_APP + 0x142;
     using ValidationCallback = std::function<void(TtsModelValidation)>;
 
-    using OllamaCallback =
+    using DialogueCallback =
         std::function<void(std::vector<std::wstring> models, std::wstring error)>;
     using TtsCallback =
         std::function<void(std::vector<SupportedTtsModel> models, std::wstring error)>;
@@ -31,7 +32,8 @@ public:
 
     void Start(DWORD uiThreadId);
     void Shutdown() noexcept;
-    void RefreshOllama(std::wstring endpoint, OllamaCallback callback) noexcept;
+    void RefreshDialogue(ChatProvider provider, std::wstring endpoint,
+        DialogueCallback callback) noexcept;
     void RefreshTts(
         std::filesystem::path modelsRoot,
         TtsCallback callback) noexcept;
@@ -44,7 +46,7 @@ private:
     struct State;
     std::shared_ptr<State> state_;
     DWORD uiThreadId_ = 0;
-    OllamaCallback ollamaCallback_;
+    DialogueCallback dialogueCallback_;
     TtsCallback ttsCallback_;
     ValidationCallback validationCallback_;
 };

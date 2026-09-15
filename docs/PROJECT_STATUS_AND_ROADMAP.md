@@ -1,5 +1,15 @@
 # AI Friends Next — Project Status & Roadmap
 
+> F3 update · 2026-09-14：基础专注条、25 分钟计时与临时安静条件已接入源码；本轮补充 72 DIP 轻量圆球、点击展开、完全隐藏、横条/圆球拖动及进程内位置保留，切换形态不重置计时。保留手动聊天、原有提醒、语音/字幕、F1/F2 数据及工作区已有聊天/模型配置改动。未执行构建、运行或测试，等待用户实机验收；未扩展统计、循环休息、自定义时长、待办绑定或提醒快捷卡。当前范围见 [F3_FLOATING_FOCUS.md](F3_FLOATING_FOCUS.md)，以下为历史记录。
+
+> 纸页对照修正 · 2026-09-14：按用户原图局部继续校准两页圆形标记、间距和字号；取消转换按钮第二行小字，辅助编辑操作移到页脚，并修正用户报告的字号 C4244。按用户澄清将“记一下”改名“备忘录”，保留独立待办页。未重新构建、运行或测试，待用户新截图验收。最新视觉参数见 [F1_FLOATING_MEMOS.md](F1_FLOATING_MEMOS.md) 开头与 [素材说明](../assets/ui/floating/README.md)。
+
+> F2 update · 2026-09-14：用户认可当前 F1 视觉并授权继续。待办小页、新增/编辑/删除、完成/恢复、备忘录转待办及来源 ID 防重复已完成源码接入；沿用当前纸页，独立保存待办与草稿，补齐双草稿退出及导出/重置。未执行构建、运行或测试，待用户实机验收；不进入专注或提醒快捷卡。当前范围见 [F2_FLOATING_TODOS.md](F2_FLOATING_TODOS.md)，以下 F1 条目为历史记录。
+
+> F1 视觉返工 · 2026-09-14：用户第二张运行截图仍未达到原图目标；已继续将无文字纸页素材接入实际窗口，统一素材裁剪与轮廓阴影，调整为 432 × 524 DIP 纸页和更大字体，取消绿色整块选中底并修正卡片比例。业务与草稿流程沿用前轮；本轮未构建、运行或测试，等待下一张真实截图，尚未完成视觉验收。详见 [F1_FLOATING_MEMOS.md](F1_FLOATING_MEMOS.md)。
+
+> F1 update · 2026-09-14: Floating 右键轻量菜单、备忘录小书页 CRUD、本地持久化、进程内草稿保护及导出/重置接入已完成源码实现，待用户 Build / Run / 实机验收。保留既有左键交互、多外观、行走、语音连续播放和字幕路径。待办、专注及新的提醒快捷卡入口禁用；本轮不进入下一阶段。范围、数据边界与人工验收步骤见 [F1_FLOATING_MEMOS.md](F1_FLOATING_MEMOS.md)。以下原更新时间与稳定提交记录为历史记录。
+
 > Updated: 2026-09-06
 >
 > This document records the current agreed development state of **AI Friends Next / 赛博女友系统** and should be treated as the project continuation baseline.

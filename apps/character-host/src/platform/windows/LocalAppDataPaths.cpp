@@ -55,6 +55,10 @@ AIFriendsAppDataLayout CreateAIFriendsAppDataLayout(
         layout.dataDirectory / L"proactive_state.json";
     layout.onlineApiUsagePath =
         layout.dataDirectory / L"online_api_usage.jsonl";
+    layout.memosPath = layout.dataDirectory / L"memos.json";
+    layout.memosTemporaryPath = layout.dataDirectory / L"memos.json.tmp";
+    layout.todosPath = layout.dataDirectory / L"todos.json";
+    layout.todosTemporaryPath = layout.dataDirectory / L"todos.json.tmp";
     layout.legacyMigrationMarkerPath =
         layout.rootDirectory / L"legacy_data_migration_v1.completed";
     return layout;

@@ -297,9 +297,11 @@ void DialogueFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCen
     for (const auto& model : context.ollamaModels) models.emplace_back(model, model);
     form.Choice("dialogue.ollama.model", L"Ollama 模型", config.dialogue.ollama.model,
         std::move(models), config.dialogue.provider == ChatProvider::Ollama);
+    Options deepSeekModels;
+    for (const auto& model : context.deepSeekModels) deepSeekModels.emplace_back(model, model);
     form.Choice("dialogue.deepSeek.model", L"DeepSeek 模型", config.dialogue.deepSeek.model,
-        {{L"deepseek-v4-flash", L"deepseek-v4-flash"}, {L"deepseek-v4-pro", L"deepseek-v4-pro"}},
-        config.dialogue.provider == ChatProvider::DeepSeek);
+        std::move(deepSeekModels), config.dialogue.provider == ChatProvider::DeepSeek,
+        L"保存 API 密钥后，点击刷新可获取当前可用的模型列表。");
     form.Secret(context.hasDeepSeekKey);
     form.ReadOnly("dialogue.effectiveModel", L"当前对话模型", config.dialogue.provider == ChatProvider::DeepSeek
         ? config.dialogue.deepSeek.model : config.dialogue.ollama.model);
@@ -657,7 +659,10 @@ std::string ControlCenterTuning::Serialize(std::string_view page,
         loading = loading || context.voiceModelChecking;
     }
     else if (page == "ai" && status.empty())
-        status = context.modelsLoading ? L"正在发现本地模型" : L"配置由小棉管理";
+        status = context.modelsLoading
+            ? (config.dialogue.provider == ChatProvider::DeepSeek
+                ? L"正在获取 DeepSeek 模型列表" : L"正在发现本地模型")
+            : L"配置由小棉管理";
     std::string json = "{\"page\":" + Quoted(page) + ",\"title\":" + Quoted(title)
         + ",\"description\":" + Quoted(L"修改后可实时体验效果。保存、重新加载和恢复默认会一并处理 AI、声音与角色参数。")
         + ",\"groups\":" + groups + ",\"actions\":" + Actions(page, config, context)

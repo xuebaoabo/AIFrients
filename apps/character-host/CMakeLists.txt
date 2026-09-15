@@ -11,6 +11,7 @@ add_executable(AIFriendsCharacterHost WIN32
     src/app/CharacterApplication.h
     src/chat/ChatClient.cpp
     src/chat/ChatClient.h
+    src/chat/DeepSeekModelList.h
     src/chat/ChatProvider.h
     src/chat/DialogueCredentialStore.cpp
     src/chat/DialogueCredentialStore.h
@@ -31,6 +32,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/data/UserDataManager.cpp
     src/data/UserDataManager.h
     src/data/StoreLoadStatus.h
+    src/focus/FocusSession.cpp
+    src/focus/FocusSession.h
     src/diagnostics/RuntimeDiagnosticsService.cpp
     src/diagnostics/RuntimeDiagnosticsService.h
     src/context/PresenceTracker.cpp
@@ -73,6 +76,31 @@ add_executable(AIFriendsCharacterHost WIN32
     src/memory/LongTermMemoryStore.h
     src/memory/MemoryJson.cpp
     src/memory/MemoryJson.h
+    src/memo/MemoService.cpp
+    src/memo/MemoItem.h
+    src/memo/MemoService.h
+    src/memo/MemoStore.cpp
+    src/memo/MemoStore.h
+    src/todo/TodoItem.h
+    src/todo/TodoService.h
+    src/todo/TodoService.cpp
+    src/todo/TodoStore.h
+    src/todo/TodoStore.cpp
+    src/todo/MemoTodoCopy.h
+    src/todo/MemoTodoCopy.cpp
+    src/platform/windows/NotebookPageSource.h
+    src/platform/windows/NotebookPageSource.cpp
+    src/platform/windows/FloatingToolStyle.h
+    src/platform/windows/FloatingPaperArt.h
+    src/platform/windows/FloatingPaperArt.cpp
+    src/platform/windows/FloatingToolVisuals.h
+    src/platform/windows/FloatingToolVisuals.cpp
+    src/platform/windows/FloatingMenuWindow.cpp
+    src/platform/windows/FloatingMenuWindow.h
+    src/platform/windows/FocusWindow.cpp
+    src/platform/windows/FocusWindow.h
+    src/platform/windows/MemoWindow.cpp
+    src/platform/windows/MemoWindow.h
     src/platform/windows/CharacterWindow.cpp
     src/platform/windows/CharacterWindow.h
     src/platform/windows/ChatWindow.cpp
@@ -182,6 +210,7 @@ target_link_libraries(AIFriendsCharacterHost PRIVATE
     d2d1
     dwrite
     dcomp
+    dwmapi
     windowscodecs
     ole32
     user32
@@ -230,6 +259,9 @@ install(DIRECTORY "${PROJECT_SOURCE_DIR}/workers/tts/"
 
 add_executable(AIFriendsConsumerSettingsCoreTests
     tests/ConsumerSettingsTests.cpp
+    src/chat/DeepSeekModelList.h
+    src/memory/MemoryJson.cpp
+    src/memory/MemoryJson.h
     src/platform/windows/AutoStartup.cpp
     src/platform/windows/AutoStartup.h
     src/platform/windows/DesktopPresentationDebugLog.cpp

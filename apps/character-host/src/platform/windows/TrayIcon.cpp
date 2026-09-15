@@ -112,6 +112,17 @@ void TrayIcon::Destroy() noexcept
     instance_ = nullptr;
 }
 
+void TrayIcon::NotifyFocusCompleted() noexcept
+{
+    if (!iconAdded_ || !windowHandle_) return;
+    auto data = CreateIconData(windowHandle_);
+    data.uFlags = NIF_INFO;
+    data.dwInfoFlags = NIIF_INFO | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
+    wcscpy_s(data.szInfoTitle, L"专注完成");
+    wcscpy_s(data.szInfo, L"25 分钟专注已完成，休息一下吧。可以从小棉菜单重新打开专注条。");
+    static_cast<void>(Shell_NotifyIconW(NIM_MODIFY, &data));
+}
+
 LRESULT CALLBACK TrayIcon::WindowProcedure(
     HWND windowHandle,
     UINT message,

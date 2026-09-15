@@ -253,8 +253,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
         dialogue.ollama.model =
             DialogueRuntimeConfig::OllamaConfig::DefaultModel;
     }
-    if (dialogue.deepSeek.model != L"deepseek-v4-flash"
-        && dialogue.deepSeek.model != L"deepseek-v4-pro")
+    if (dialogue.deepSeek.model.empty())
     {
         dialogue.deepSeek.model =
             DialogueRuntimeConfig::DeepSeekConfig::DefaultModel;

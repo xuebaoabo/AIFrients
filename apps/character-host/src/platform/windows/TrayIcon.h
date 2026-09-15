@@ -27,6 +27,7 @@ public:
 
     void Create(HINSTANCE instance, CommandCallback commandCallback);
     void Destroy() noexcept;
+    void NotifyFocusCompleted() noexcept;
 
 private:
     static LRESULT CALLBACK WindowProcedure(

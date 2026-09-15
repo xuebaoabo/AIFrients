@@ -190,6 +190,8 @@ std::string SerializeData(const AIFriendsAppDataLayout& layout, bool busy)
         std::pair{L"最近对话", layout.conversationHistoryPath},
         std::pair{L"长期记忆", layout.longTermMemoryPath},
         std::pair{L"提醒", layout.remindersPath},
+        std::pair{L"备忘录", layout.memosPath},
+        std::pair{L"待办", layout.todosPath},
         std::pair{L"主动陪伴状态", layout.proactiveStatePath},
         std::pair{L"API 用量", layout.onlineApiUsagePath}};
     std::string entries = "[";

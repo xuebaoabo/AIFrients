@@ -750,6 +750,14 @@ CharacterApplication::CharacterApplication()
 
 CharacterApplication::~CharacterApplication()
 {
+    characterWindow_.SetRightClickCallback({});
+    characterWindow_.SetConsumeEscapeCallback({});
+    characterWindow_.SetCloseRequestedCallback({});
+    floatingMenuWindow_.Destroy();
+    memoWindow_.Destroy();
+    todoWindow_.Destroy();
+    focusWindow_.Destroy();
+    focusSession_.End();
     StopControlCenterIpc();
     if (trayIconAvailable_)
     {
@@ -1048,6 +1056,9 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 ShowChatComposerForInteraction();
             }
         });
+    characterWindow_.SetRightClickCallback([this] { ToggleFloatingMenu(); });
+    characterWindow_.SetConsumeEscapeCallback([this] { return ConsumeFloatingToolEscape(); });
+    characterWindow_.SetCloseRequestedCallback([this] { return ConfirmFloatingToolExit(); });
     characterWindow_.SetPointerSequenceCompletedCallback(
         [this](
             POINT pressedClientPosition,
@@ -1310,7 +1321,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         GetCurrentThreadId(),
         applicationPaths_,
         CreateTtsStartOptions(runtimeConfig_.voice));
-    RefreshOllamaModels();
+    RefreshDialogueModels();
     RefreshTtsModels();
     RegisterGlobalHotKeys();
 
@@ -1500,6 +1511,24 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             continue;
         }
 
+        if (message.message == WM_KEYUP && message.wParam == VK_ESCAPE)
+            floatingToolEscapePendingRelease_ = false;
+        if (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE)
+        {
+            if ((message.lParam & (static_cast<LPARAM>(1) << 30)) == 0)
+                floatingToolEscapePendingRelease_ = false;
+            else if (floatingToolEscapePendingRelease_)
+                continue; // Holding the tool's Esc must not repeat into host exit.
+        }
+        if (floatingMenuWindow_.PreTranslateMessage(message)
+            || memoWindow_.PreTranslateMessage(message)
+            || todoWindow_.PreTranslateMessage(message)
+            || focusWindow_.PreTranslateMessage(message))
+        {
+            if (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE)
+                floatingToolEscapePendingRelease_ = true;
+            continue;
+        }
         if (chatWindow_.PreTranslateMessage(message))
         {
             continue;
@@ -1573,6 +1602,14 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     rendererInitialized_ = false;
     sceneRenderer_.Shutdown();
     renderer_.Shutdown();
+    characterWindow_.SetRightClickCallback({});
+    characterWindow_.SetConsumeEscapeCallback({});
+    characterWindow_.SetCloseRequestedCallback({});
+    floatingMenuWindow_.Destroy();
+    memoWindow_.Destroy();
+    todoWindow_.Destroy();
+    focusWindow_.Destroy();
+    focusSession_.End();
     characterWindow_.Destroy();
 
     if (pendingException_)
@@ -1682,8 +1719,8 @@ std::string CharacterApplication::HandleControlCenterCommand(
         controlCenterTuningContext_.installRoot = applicationPaths_.installRoot;
         controlCenterTuningContext_.hasDeepSeekKey = DialogueCredentialStore::HasDeepSeekApiKey();
         controlCenterTuningContext_.playbackCapabilities = ttsCoordinator_.GetPlaybackCapabilities();
-        controlCenterTuningContext_.modelError = page == "ai" ? ollamaModelError_ : ttsModelError_;
-        controlCenterTuningContext_.modelsLoading = page == "ai" ? ollamaModelsLoading_ : ttsModelsLoading_;
+        controlCenterTuningContext_.modelError = page == "ai" ? dialogueModelError_ : ttsModelError_;
+        controlCenterTuningContext_.modelsLoading = page == "ai" ? dialogueModelsLoading_ : ttsModelsLoading_;
         controlCenterTuningContext_.savedVoiceModel = savedVoiceModel_;
         controlCenterTuningContext_.voiceModelChecking = voiceModelChecking_;
         controlCenterTuningContext_.selectedVoiceModelReady = IsSelectedVoiceModelReady();
@@ -1736,6 +1773,8 @@ std::string CharacterApplication::HandleControlCenterCommand(
                 throw std::runtime_error("参数保存失败，密钥已更新但未能回退。请重试保存；当前预览仍然有效。");
             throw std::runtime_error("参数保存失败，密钥保持原值。当前预览仍然有效，请重试保存。");
         }
+        if (credentialChanged && runtimeConfig_.dialogue.provider == ChatProvider::DeepSeek)
+            RefreshDialogueModels();
     }
     else if (method == "tuning.reload")
     {
@@ -1750,8 +1789,8 @@ std::string CharacterApplication::HandleControlCenterCommand(
     else if (method == "tuning.models")
     {
         applyValues();
-        if (!modelDiscoveryAvailable_) throw std::runtime_error("本机模型发现服务暂时不可用。");
-        if (page == "ai") RefreshOllamaModels();
+        if (!modelDiscoveryAvailable_) throw std::runtime_error("模型发现服务暂时不可用。");
+        if (page == "ai") RefreshDialogueModels();
         else if (page == "voice") RefreshTtsModels();
     }
     else if (method == "tuning.action")
@@ -2128,6 +2167,7 @@ void CharacterApplication::HandleTrayIconCommand(
 
 void CharacterApplication::ShowChatComposerForInteraction() noexcept
 {
+    HideFloatingTools();
     characterInteractionController_.Cancel();
     headTouchBlockedForPointerSequence_ = false;
     NotifyMeaningfulInteraction();
@@ -2155,6 +2195,178 @@ void CharacterApplication::ShowChatComposerForInteraction() noexcept
         }
     }
     chatWindow_.Show();
+}
+
+bool CharacterApplication::FloatingToolsVisible() const noexcept
+{
+    return floatingMenuWindow_.IsVisible() || memoWindow_.IsVisible() || todoWindow_.IsVisible()
+        || focusWindow_.IsVisible();
+}
+
+void CharacterApplication::HideFloatingTools() noexcept
+{
+    floatingMenuWindow_.Hide();
+    memoWindow_.Hide(); // In-process draft stays in the single editor instance.
+    todoWindow_.Hide(); // Its independent draft is retained as well.
+    focusWindow_.Hide(); // The countdown continues while its bar is hidden.
+}
+
+bool CharacterApplication::ConsumeFloatingToolEscape() noexcept
+{
+    if (floatingMenuWindow_.IsVisible())
+    {
+        floatingMenuWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
+    if (memoWindow_.IsVisible())
+    {
+        memoWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
+    if (todoWindow_.IsVisible())
+    {
+        todoWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
+    if (focusWindow_.IsVisible())
+    {
+        focusWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
+    return false;
+}
+
+bool CharacterApplication::ConfirmFloatingToolExit() noexcept
+{
+    if (memoWindow_.IsBusy() || todoWindow_.IsBusy()) return false;
+    focusWindow_.Hide(); // Do not end the session if a notebook cancels exit.
+    // Prompt one notebook at a time. Cancel/save failure leaves that page open;
+    // the other page retains its own in-process draft until the next attempt.
+    todoWindow_.Hide();
+    if (!memoWindow_.ConfirmExit()) return false;
+    memoWindow_.Hide();
+    return todoWindow_.ConfirmExit();
+}
+
+void CharacterApplication::SynchronizeFloatingTools() noexcept
+{
+    if (presentationController_.IsDesktopActive()) HideFloatingTools();
+    floatingMenuWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    memoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    todoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    focusWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    floatingMenuWindow_.ClampToWorkArea();
+    memoWindow_.ClampToWorkArea();
+    todoWindow_.ClampToWorkArea();
+    focusWindow_.ClampToWorkArea();
+}
+
+void CharacterApplication::ToggleFloatingMenu() noexcept
+{
+    if (firstRunActive_ || memoService_.IsStopped() || todoService_.IsStopped()
+        || memoWindow_.IsBusy() || todoWindow_.IsBusy()
+        || !rendererInitialized_ || presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive()) return;
+    if (floatingMenuWindow_.IsVisible()) { floatingMenuWindow_.Hide(); return; }
+    try
+    {
+        CancelFloatingRoam(true);
+        characterRoamController_.ScheduleNextAutoRoam(CharacterRuntime::Clock::now());
+        RECT anchor{}, work{};
+        UINT dpi = USER_DEFAULT_SCREEN_DPI;
+        if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
+        floatingMenuWindow_.onAction = [this](FloatingMenuAction action) { OpenFloatingTool(action); };
+        floatingMenuWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+            runtimeConfig_.display.floatingAlwaysOnTop);
+        NotifyMeaningfulInteraction();
+    }
+    catch (...)
+    {
+        floatingMenuWindow_.Hide();
+        MessageBoxW(characterWindow_.GetHwnd(), L"轻量菜单暂时无法打开，请稍后重试。",
+            L"小棉", MB_OK | MB_ICONWARNING);
+    }
+}
+
+void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
+{
+    if (memoService_.IsStopped() || todoService_.IsStopped() || memoWindow_.IsBusy()
+        || todoWindow_.IsBusy() || presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive()) return;
+    floatingMenuWindow_.Hide();
+    if (action == FloatingMenuAction::Chat) { ShowChatComposerForInteraction(); return; }
+    if (action == FloatingMenuAction::More)
+    {
+        HideFloatingTools();
+        chatWindow_.Hide();
+        OpenControlCenter(L"general");
+        return;
+    }
+    try
+    {
+        CancelFloatingRoam(true);
+        characterRoamController_.ScheduleNextAutoRoam(CharacterRuntime::Clock::now());
+        RECT anchor{}, work{};
+        UINT dpi = USER_DEFAULT_SCREEN_DPI;
+        if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
+        if (action == FloatingMenuAction::Focus)
+        {
+            focusWindow_.onSessionChanged = [this](bool completed) noexcept
+            {
+                HandleFocusSessionChanged(completed);
+            };
+            focusWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop);
+            memoWindow_.Hide();
+            todoWindow_.Hide();
+        }
+        else if (action == FloatingMenuAction::Todo)
+        {
+            todoService_.Initialize(appDataLayout_.todosPath);
+            todoWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop);
+            memoWindow_.Hide();
+            focusWindow_.Hide();
+        }
+        else
+        {
+            memoService_.Initialize(appDataLayout_.memosPath);
+            memoWindow_.onCopyToTodo = [this](std::wstring_view id, std::wstring_view text)
+            {
+                todoService_.Initialize(appDataLayout_.todosPath);
+                return CopyMemoToTodo(memoService_, todoService_, id, text);
+            };
+            memoWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop);
+            todoWindow_.Hide();
+            focusWindow_.Hide();
+        }
+        chatWindow_.Hide(); // ChatWindow::Hide preserves its own input text.
+        NotifyMeaningfulInteraction();
+    }
+    catch (...)
+    {
+        MessageBoxW(characterWindow_.GetHwnd(), action == FloatingMenuAction::Focus
+            ? L"专注条暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Todo
+            ? L"待办窗口暂时无法打开，请稍后重试。" : L"备忘录窗口暂时无法打开，请稍后重试。",
+            L"小棉", MB_OK | MB_ICONWARNING);
+    }
+}
+
+void CharacterApplication::HandleFocusSessionChanged(bool completed) noexcept
+{
+    // A temporary eligibility gate, separate from the user's persisted quiet
+    // hours / Companion Pause / roam settings. Manual chat and reminders keep
+    // their existing paths; starting a timer never interrupts current speech.
+    NotifyMeaningfulInteraction();
+    returnProactiveOpportunity_.reset();
+    CancelFloatingRoam(true);
+    characterRoamController_.ScheduleNextAutoRoam(CharacterRuntime::Clock::now());
+    if (completed && trayIconAvailable_) trayIcon_.NotifyFocusCompleted();
 }
 
 bool CharacterApplication::TryGetCharacterScreenPlacement(
@@ -2234,6 +2446,7 @@ void CharacterApplication::ShowDesktopPresentation() noexcept
 
 void CharacterApplication::TogglePresentation() noexcept
 {
+    if (!presentationController_.IsDesktopActive()) HideFloatingTools();
     DesktopPresentationDebugLog::LogWindowState(
         L"Presentation toggle BEFORE",
         characterWindow_.GetHwnd());
@@ -2270,6 +2483,7 @@ bool CharacterApplication::ApplyDisplayMode(
     bool forceFloating,
     bool notifyInteraction) noexcept
 {
+    if (mode == DisplayMode::Desktop) HideFloatingTools();
     const bool desktopActive = presentationController_.IsDesktopActive();
     if ((mode == DisplayMode::Desktop && desktopActive)
         || (mode == DisplayMode::Floating && !desktopActive && !forceFloating))
@@ -2498,6 +2712,7 @@ FirstRunCompletionResult CharacterApplication::CompleteFirstRun(
 
         runtimeConfig_.onboardingCompleted = true;
         runtimeConfig_.display = candidate.display;
+        SynchronizeFloatingTools();
         runtimeConfig_.startup = candidate.startup;
         HandleDialogueChanged(candidate.dialogue);
         HandleProactiveChanged(candidate.proactive);
@@ -2964,10 +3179,7 @@ void CharacterApplication::HandleDialogueChanged(
         runtimeConfig_.Validate();
         conversationCoordinator_.SetRequestOptions(
             CreateChatRequestOptions(runtimeConfig_.dialogue));
-        if (runtimeConfig_.dialogue.provider == ChatProvider::Ollama)
-        {
-            RefreshOllamaModels();
-        }
+        RefreshDialogueModels();
     }
     catch (...)
     {
@@ -3394,7 +3606,8 @@ bool CharacterApplication::IsProactiveEligible(
 {
     // Shared by Idle, Return Greeting and the final generation display check.
     // Expiry is inactive naturally; no timer or periodic writes are needed.
-    if (proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime())
+    if (focusSession_.IsActive()
+        || proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime())
     {
         return false;
     }
@@ -3498,30 +3711,36 @@ void CharacterApplication::HandleVoiceChanged(
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
 }
 
-void CharacterApplication::RefreshOllamaModels() noexcept
+void CharacterApplication::RefreshDialogueModels() noexcept
 {
-    if (!modelDiscoveryAvailable_
-        || runtimeConfig_.dialogue.provider != ChatProvider::Ollama)
+    if (!modelDiscoveryAvailable_)
     {
         return;
     }
     localAiAvailable_.reset();
-    ollamaModelsLoading_ = true;
-    ollamaModelError_.clear();
+    dialogueModelsLoading_ = true;
+    dialogueModelError_.clear();
+    const ChatProvider provider = runtimeConfig_.dialogue.provider;
     const std::wstring expectedModel = runtimeConfig_.dialogue.ollama.model;
-    modelDiscovery_.RefreshOllama(
+    modelDiscovery_.RefreshDialogue(
+        provider,
         runtimeConfig_.dialogue.ollama.endpoint,
-        [this, expectedModel](
+        [this, provider, expectedModel](
             std::vector<std::wstring> models,
             std::wstring error)
         {
-            localAiAvailable_ = error.empty()
-                && std::find(
-                    models.begin(), models.end(), expectedModel)
-                    != models.end();
-            controlCenterTuningContext_.ollamaModels = std::move(models);
-            ollamaModelError_ = std::move(error);
-            ollamaModelsLoading_ = false;
+            if (provider != runtimeConfig_.dialogue.provider) return;
+            if (provider == ChatProvider::Ollama)
+                localAiAvailable_ = error.empty()
+                    && std::find(models.begin(), models.end(), expectedModel) != models.end();
+            if (error.empty())
+            {
+                auto& availableModels = provider == ChatProvider::DeepSeek
+                    ? controlCenterTuningContext_.deepSeekModels : controlCenterTuningContext_.ollamaModels;
+                availableModels = std::move(models);
+            }
+            dialogueModelError_ = std::move(error);
+            dialogueModelsLoading_ = false;
         });
 }
 
@@ -3753,7 +3972,7 @@ bool CharacterApplication::ClearLongTermMemory() noexcept
 std::optional<UserDataOperationReport>
 CharacterApplication::ResetUserData() noexcept
 {
-    if (conversationCoordinator_.IsSending()
+    if (memoWindow_.IsBusy() || todoWindow_.IsBusy() || conversationCoordinator_.IsSending()
         || (proactiveCompanionAvailable_
             && proactiveCompanionService_.IsGenerationInFlight()))
     {
@@ -3762,6 +3981,11 @@ CharacterApplication::ResetUserData() noexcept
 
     // The response is delivered before quitting. Position/presentation messages
     // in that short interval must not recreate the configuration just removed.
+    floatingMenuWindow_.Hide();
+    memoWindow_.DiscardForReset();
+    todoWindow_.DiscardForReset();
+    focusWindow_.Destroy();
+    focusSession_.End();
     runtimeConfigWritesAllowed_ = false;
     autoStartupReconciliationAllowed_ = false;
     ++interactionEpoch_;
@@ -3872,6 +4096,7 @@ bool CharacterApplication::SaveConsumerSettings(
         }
 
         runtimeConfig_.display = candidate.display;
+        SynchronizeFloatingTools();
         runtimeConfig_.startup = candidate.startup;
         HandleDialogueChanged(candidate.dialogue);
         HandleProactiveChanged(candidate.proactive);
@@ -4083,6 +4308,7 @@ void CharacterApplication::HandleFloatingWindowPositionChanged() noexcept
 
 void CharacterApplication::HandleManualMoveDragStarted() noexcept
 {
+    floatingMenuWindow_.Hide();
     if (presentationTransitionInProgress_
         || presentationController_.IsDesktopActive())
     {
@@ -4268,6 +4494,7 @@ void CharacterApplication::CompletePresentationTransition() noexcept
 
     characterWindow_.SetVisible(true);
     presentationTransitionInProgress_ = false;
+    SynchronizeFloatingTools();
     if (presentationController_.IsDesktopActive())
     {
         DismissReplyBubble();
@@ -4632,6 +4859,8 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
     const bool interactionSuppressesRoam =
         characterInteractionController_.IsActive(now);
     const bool uiSuppressesRoam = replyBubbleWindow_.IsVisible()
+        || FloatingToolsVisible()
+        || focusSession_.IsActive()
         || chatWindow_.IsVisible() || characterVisualController_.IsSpeaking()
         || characterAssetAnimator_.IsPreviewActive();
 
@@ -4814,7 +5043,9 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
         || characterVisualController_.IsSpeaking()
         || characterVisualController_.IsPosePreviewActive(now)
         || replyBubbleWindow_.IsVisible()
-        || chatWindow_.IsVisible())
+        || chatWindow_.IsVisible()
+        || FloatingToolsVisible()
+        || focusSession_.IsActive())
     {
         return false;
     }

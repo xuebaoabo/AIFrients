@@ -20,6 +20,10 @@ std::wstring ExceptionMessage() noexcept
     {
         throw;
     }
+    catch (const ChatServiceException& exception)
+    {
+        return exception.GetUserMessage();
+    }
     catch (const std::exception& exception)
     {
         wchar_t converted[1024]{};
@@ -40,7 +44,7 @@ std::wstring ExceptionMessage() noexcept
 
 struct RuntimeModelDiscovery::State final
 {
-    struct OllamaResult final
+    struct DialogueResult final
     {
         std::vector<std::wstring> models;
         std::wstring error;
@@ -54,11 +58,11 @@ struct RuntimeModelDiscovery::State final
     };
 
     std::atomic_bool acceptsResults = false;
-    std::atomic_uint64_t ollamaSerial = 0;
+    std::atomic_uint64_t dialogueSerial = 0;
     std::atomic_uint64_t ttsSerial = 0;
     std::atomic_uint64_t validationSerial = 0;
     std::mutex mutex;
-    std::optional<OllamaResult> ollamaResult;
+    std::optional<DialogueResult> dialogueResult;
     std::optional<TtsResult> ttsResult;
     std::optional<std::pair<std::uint64_t, TtsModelValidation>> validationResult;
     DWORD uiThreadId = 0;
@@ -91,49 +95,48 @@ void RuntimeModelDiscovery::Shutdown() noexcept
     state_->acceptsResults.store(false, std::memory_order_release);
     {
         const std::scoped_lock lock(state_->mutex);
-        state_->ollamaResult.reset();
+        state_->dialogueResult.reset();
         state_->ttsResult.reset();
     }
-    ollamaCallback_ = {};
+    dialogueCallback_ = {};
     ttsCallback_ = {};
     uiThreadId_ = 0;
 }
 
-void RuntimeModelDiscovery::RefreshOllama(
+void RuntimeModelDiscovery::RefreshDialogue(
+    ChatProvider provider,
     std::wstring endpoint,
-    OllamaCallback callback) noexcept
+    DialogueCallback callback) noexcept
 {
     if (uiThreadId_ == 0)
     {
         return;
     }
-    ollamaCallback_ = std::move(callback);
+    dialogueCallback_ = std::move(callback);
     const std::shared_ptr<State> state = state_;
-    const std::uint64_t serial = state->ollamaSerial.fetch_add(1) + 1;
+    const std::uint64_t serial = state->dialogueSerial.fetch_add(1) + 1;
     std::thread(
-        [state, endpoint = std::move(endpoint), serial]() mutable
+        [state, provider, endpoint = std::move(endpoint), serial]() mutable
         {
-            State::OllamaResult result;
+            State::DialogueResult result;
             result.serial = serial;
             try
             {
-                result.models = ChatClient::DiscoverModels(endpoint);
+                result.models = ChatClient::DiscoverModels(endpoint, provider);
             }
             catch (...)
             {
                 result.error = ExceptionMessage();
             }
-            if (!state->acceptsResults.load(std::memory_order_acquire)
-                || serial != state->ollamaSerial.load(std::memory_order_acquire))
-            {
-                return;
-            }
             {
                 const std::scoped_lock lock(state->mutex);
-                state->ollamaResult = std::move(result);
+                if (!state->acceptsResults.load(std::memory_order_acquire)
+                    || serial != state->dialogueSerial.load(std::memory_order_acquire))
+                    return;
+                state->dialogueResult = std::move(result);
             }
             static_cast<void>(PostThreadMessageW(
-                state->uiThreadId, OllamaCompletionMessage, 0, 0));
+                state->uiThreadId, DialogueCompletionMessage, 0, 0));
         }).detach();
 }
 
@@ -223,17 +226,18 @@ bool RuntimeModelDiscovery::HandleThreadMessage(const MSG& message) noexcept
         }
         return true;
     }
-    if (message.message == OllamaCompletionMessage)
+    if (message.message == DialogueCompletionMessage)
     {
-        std::optional<State::OllamaResult> result;
+        std::optional<State::DialogueResult> result;
         {
             const std::scoped_lock lock(state_->mutex);
-            result = std::move(state_->ollamaResult);
-            state_->ollamaResult.reset();
+            result = std::move(state_->dialogueResult);
+            state_->dialogueResult.reset();
         }
-        if (result && ollamaCallback_)
+        if (result && result->serial == state_->dialogueSerial.load(std::memory_order_acquire)
+            && dialogueCallback_)
         {
-            ollamaCallback_(std::move(result->models), std::move(result->error));
+            dialogueCallback_(std::move(result->models), std::move(result->error));
         }
         return true;
     }

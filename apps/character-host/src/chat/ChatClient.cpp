@@ -1,6 +1,7 @@
 #include "chat/ChatClient.h"
 
 #include "character/XiaomianPrompt.h"
+#include "chat/DeepSeekModelList.h"
 #include "chat/DialogueCredentialStore.h"
 #include "memory/MemoryJson.h"
 #include "tuning/RuntimeTuningConfig.h"
@@ -1215,63 +1216,90 @@ ChatRequestOptions ChatClient::GetRequestOptions() const
 }
 
 std::vector<std::wstring> ChatClient::DiscoverModels(
-    const std::wstring& endpointUrl)
+    const std::wstring& endpointUrl, ChatProvider provider)
 {
-    const std::wstring tagsUrl = ResolveChatEndpoint(endpointUrl);
+    const bool deepSeek = provider == ChatProvider::DeepSeek;
+    // Online discovery always uses the official HTTPS origin, never the local endpoint.
+    const std::wstring modelsUrl = deepSeek
+        ? DeepSeekChatEndpoint : ResolveChatEndpoint(endpointUrl);
     URL_COMPONENTSW urlComponents{};
     urlComponents.dwStructSize = sizeof(urlComponents);
     urlComponents.dwSchemeLength = static_cast<DWORD>(-1);
     urlComponents.dwHostNameLength = static_cast<DWORD>(-1);
     urlComponents.dwUrlPathLength = static_cast<DWORD>(-1);
     if (!WinHttpCrackUrl(
-            tagsUrl.c_str(), static_cast<DWORD>(tagsUrl.size()), 0, &urlComponents))
+            modelsUrl.c_str(), static_cast<DWORD>(modelsUrl.size()), 0, &urlComponents))
     {
-        ThrowLastError("WinHttpCrackUrl for Ollama tags endpoint failed");
+        ThrowLastError("WinHttpCrackUrl for model discovery failed");
     }
     if (urlComponents.nScheme != INTERNET_SCHEME_HTTP
         && urlComponents.nScheme != INTERNET_SCHEME_HTTPS)
     {
-        throw std::invalid_argument("Ollama endpoint must use HTTP or HTTPS.");
+        throw std::invalid_argument("Model discovery endpoint must use HTTP or HTTPS.");
     }
     const std::wstring hostName(
         urlComponents.lpszHostName, urlComponents.dwHostNameLength);
     WinHttpHandle session(WinHttpOpen(
         L"AIFriendsNext/RuntimeTuning",
-        WINHTTP_ACCESS_TYPE_NO_PROXY,
+        deepSeek ? WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY : WINHTTP_ACCESS_TYPE_NO_PROXY,
         WINHTTP_NO_PROXY_NAME,
         WINHTTP_NO_PROXY_BYPASS,
         0));
     if (!session)
     {
-        ThrowLastError("WinHttpOpen for Ollama tags failed");
+        ThrowLastError("WinHttpOpen for model discovery failed");
     }
     if (!WinHttpSetTimeouts(
             session.Get(), ResolveTimeoutMilliseconds, ConnectTimeoutMilliseconds,
             SendTimeoutMilliseconds, 10000))
     {
-        ThrowLastError("WinHttpSetTimeouts for Ollama tags failed");
+        ThrowLastError("WinHttpSetTimeouts for model discovery failed");
     }
     WinHttpHandle connection(WinHttpConnect(
         session.Get(), hostName.c_str(), urlComponents.nPort, 0));
     if (!connection)
     {
-        ThrowLastError("WinHttpConnect for Ollama tags failed");
+        ThrowLastError("WinHttpConnect for model discovery failed");
     }
     const DWORD flags = urlComponents.nScheme == INTERNET_SCHEME_HTTPS
         ? WINHTTP_FLAG_SECURE : 0;
     WinHttpHandle request(WinHttpOpenRequest(
-        connection.Get(), L"GET", L"/api/tags", nullptr,
+        connection.Get(), L"GET", deepSeek ? L"/models" : L"/api/tags", nullptr,
         WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, flags));
     if (!request)
     {
-        ThrowLastError("WinHttpOpenRequest for Ollama tags failed");
+        ThrowLastError("WinHttpOpenRequest for model discovery failed");
+    }
+    if (deepSeek)
+    {
+        DWORD disabled = WINHTTP_DISABLE_REDIRECTS | WINHTTP_DISABLE_COOKIES
+            | WINHTTP_DISABLE_AUTHENTICATION;
+        if (!WinHttpSetOption(request.Get(), WINHTTP_OPTION_DISABLE_FEATURE,
+                &disabled, sizeof(disabled)))
+            ThrowLastError("WinHttpSetOption for DeepSeek model discovery failed");
+
+        auto storedApiKey = DialogueCredentialStore::ReadDeepSeekApiKey();
+        if (!storedApiKey || storedApiKey->empty())
+            throw ChatServiceException("DeepSeek API credential is not configured.",
+                L"请先保存 DeepSeek API 密钥，再刷新模型列表。");
+        SecureWideString apiKey(std::move(*storedApiKey));
+        if (!storedApiKey->empty())
+            SecureZeroMemory(storedApiKey->data(), storedApiKey->size() * sizeof(wchar_t));
+        storedApiKey.reset();
+        SecureWideString authorization(L"Authorization: Bearer ");
+        authorization.Reserve(authorization.View().size() + apiKey.View().size() + 2);
+        authorization.Append(apiKey.View());
+        authorization.Append(L"\r\n");
+        if (!WinHttpAddRequestHeaders(request.Get(), authorization.Data(), authorization.Size(),
+                WINHTTP_ADDREQ_FLAG_ADD))
+            ThrowLastError("WinHttpAddRequestHeaders for DeepSeek model discovery failed");
     }
     if (!WinHttpSendRequest(
             request.Get(), AcceptHeader, static_cast<DWORD>(-1L),
             WINHTTP_NO_REQUEST_DATA, 0, 0, 0)
         || !WinHttpReceiveResponse(request.Get(), nullptr))
     {
-        ThrowLastError("Ollama tags request failed");
+        ThrowLastError("Model discovery request failed");
     }
     DWORD statusCode = 0;
     DWORD statusSize = sizeof(statusCode);
@@ -1283,14 +1311,19 @@ std::vector<std::wstring> ChatClient::DiscoverModels(
             &statusSize,
             WINHTTP_NO_HEADER_INDEX))
     {
-        ThrowLastError("WinHttpQueryHeaders for Ollama tags failed");
+        ThrowLastError("WinHttpQueryHeaders for model discovery failed");
     }
-    const std::string response = ReadResponseBody(request.Get());
     if (statusCode < 200 || statusCode >= 300)
     {
+        if (deepSeek)
+            throw ChatServiceException("DeepSeek /models returned a non-success status.",
+                statusCode == 401 || statusCode == 403
+                    ? L"DeepSeek 密钥无效或无权获取模型列表，请检查并重新保存密钥。"
+                    : L"DeepSeek 模型列表刷新失败（HTTP " + std::to_wstring(statusCode) + L"），请稍后重试。");
         throw std::runtime_error("Ollama /api/tags returned a non-success status.");
     }
-    return ExtractOllamaModelNames(response);
+    const std::string response = ReadResponseBody(request.Get());
+    return deepSeek ? ParseDeepSeekModelList(response) : ExtractOllamaModelNames(response);
 }
 
 LocalEndpointStatus ChatClient::ProbeLocalEndpoint(

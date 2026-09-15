@@ -13,6 +13,8 @@ struct ControlCenterTuningContext final
 {
     std::filesystem::path installRoot;
     std::vector<std::wstring> ollamaModels;
+    std::vector<std::wstring> deepSeekModels{
+        DialogueRuntimeConfig::DeepSeekConfig::DefaultModel, L"deepseek-v4-pro"};
     std::vector<SupportedTtsModel> ttsModels;
     std::wstring modelError;
     bool modelsLoading = false;

@@ -18,6 +18,10 @@
 #include "data/UserDataManager.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/ChatWindow.h"
+#include "platform/windows/FloatingMenuWindow.h"
+#include "platform/windows/FocusWindow.h"
+#include "platform/windows/MemoWindow.h"
+#include "todo/TodoService.h"
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/FirstRunWindow.h"
 #include "platform/windows/ReplyBubbleWindow.h"
@@ -82,6 +86,14 @@ private:
     void HandleGlobalHotKey(int hotKeyId) noexcept;
     void HandleTrayIconCommand(TrayIconCommand command) noexcept;
     void ShowChatComposerForInteraction() noexcept;
+    void ToggleFloatingMenu() noexcept;
+    void OpenFloatingTool(FloatingMenuAction action) noexcept;
+    void HandleFocusSessionChanged(bool completed) noexcept;
+    void HideFloatingTools() noexcept;
+    void SynchronizeFloatingTools() noexcept;
+    [[nodiscard]] bool ConsumeFloatingToolEscape() noexcept;
+    [[nodiscard]] bool ConfirmFloatingToolExit() noexcept;
+    [[nodiscard]] bool FloatingToolsVisible() const noexcept;
     [[nodiscard]] bool TryGetCharacterScreenPlacement(
         RECT& characterRectangle,
         RECT& workRectangle,
@@ -145,7 +157,7 @@ private:
         ProactiveTriggerType triggerType,
         bool includeAttemptBackoff) noexcept;
     void ResetProactiveDailyStateIfNeeded() noexcept;
-    void RefreshOllamaModels() noexcept;
+    void RefreshDialogueModels() noexcept;
     void RefreshTtsModels() noexcept;
     [[nodiscard]] bool ApplyVoiceModel() noexcept;
     [[nodiscard]] bool IsSelectedVoiceModelReady() const noexcept;
@@ -239,6 +251,13 @@ private:
     CharacterWindow characterWindow_;
     TrayIcon trayIcon_;
     ChatWindow chatWindow_;
+    MemoService memoService_;
+    TodoService todoService_;
+    FloatingMenuWindow floatingMenuWindow_;
+    MemoWindow memoWindow_{memoService_};
+    MemoWindow todoWindow_{todoService_};
+    FocusSession focusSession_;
+    FocusWindow focusWindow_{focusSession_};
     ReplyBubbleWindow replyBubbleWindow_;
     std::uint64_t speechBubbleRequestId_ = 0;
     std::wstring speechBubbleFullText_;
@@ -248,7 +267,7 @@ private:
     ControlCenterIpcServer controlCenterIpcServer_;
     ControlCenterManagement controlCenterManagement_;
     ControlCenterTuningContext controlCenterTuningContext_;
-    std::wstring ollamaModelError_;
+    std::wstring dialogueModelError_;
     std::wstring ttsModelError_;
     FirstRunWindow firstRunWindow_;
     CharacterRenderer renderer_;
@@ -279,7 +298,7 @@ private:
     std::uint64_t lastHandledReturnEventId_ = 0;
     std::uint64_t interactionEpoch_ = 1;
     bool rendererInitialized_ = false;
-    bool ollamaModelsLoading_ = false;
+    bool dialogueModelsLoading_ = false;
     bool ttsModelsLoading_ = false;
     bool modelDiscoveryAvailable_ = false;
     bool proactiveCompanionAvailable_ = false;
@@ -298,4 +317,5 @@ private:
     bool isApplyingRoamWindowPosition_ = false;
     bool headTouchBlockedForPointerSequence_ = false;
     bool firstRunActive_ = false;
+    bool floatingToolEscapePendingRelease_ = false;
 };

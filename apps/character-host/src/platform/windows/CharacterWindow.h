@@ -64,6 +64,9 @@ public:
     void SetMoveDragStartedCallback(MoveDragStartedCallback callback) noexcept;
     void SetClientHitTestCallback(ClientHitTestCallback callback) noexcept;
     void SetKeyDownCallback(KeyDownCallback callback) noexcept;
+    void SetRightClickCallback(std::function<void()> callback) noexcept;
+    void SetConsumeEscapeCallback(std::function<bool()> callback) noexcept;
+    void SetCloseRequestedCallback(std::function<bool()> callback) noexcept;
     void SetHotKeyCallback(HotKeyCallback callback) noexcept;
     void SetDoubleClickCallback(DoubleClickCallback callback) noexcept;
     void SetPointerPressedCallback(PointerPressedCallback callback) noexcept;
@@ -100,6 +103,9 @@ private:
     MoveDragStartedCallback moveDragStartedCallback_;
     ClientHitTestCallback clientHitTestCallback_;
     KeyDownCallback keyDownCallback_;
+    std::function<void()> rightClickCallback_;
+    std::function<bool()> consumeEscapeCallback_;
+    std::function<bool()> closeRequestedCallback_;
     HotKeyCallback hotKeyCallback_;
     DoubleClickCallback doubleClickCallback_;
     PointerPressedCallback pointerPressedCallback_;

@@ -18,6 +18,10 @@ struct AIFriendsAppDataLayout final
     std::filesystem::path remindersPath;
     std::filesystem::path proactiveStatePath;
     std::filesystem::path onlineApiUsagePath;
+    std::filesystem::path memosPath;
+    std::filesystem::path memosTemporaryPath;
+    std::filesystem::path todosPath;
+    std::filesystem::path todosTemporaryPath;
     std::filesystem::path legacyMigrationMarkerPath;
 };
 

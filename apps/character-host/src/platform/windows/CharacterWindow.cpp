@@ -143,6 +143,9 @@ void CharacterWindow::Destroy() noexcept
     displayChangedCallback_ = {};
     clientHitTestCallback_ = {};
     keyDownCallback_ = {};
+    rightClickCallback_ = {};
+    consumeEscapeCallback_ = {};
+    closeRequestedCallback_ = {};
     hotKeyCallback_ = {};
     doubleClickCallback_ = {};
     pointerPressedCallback_ = {};
@@ -385,6 +388,21 @@ void CharacterWindow::SetKeyDownCallback(KeyDownCallback callback) noexcept
     keyDownCallback_ = std::move(callback);
 }
 
+void CharacterWindow::SetRightClickCallback(std::function<void()> callback) noexcept
+{
+    rightClickCallback_ = std::move(callback);
+}
+
+void CharacterWindow::SetConsumeEscapeCallback(std::function<bool()> callback) noexcept
+{
+    consumeEscapeCallback_ = std::move(callback);
+}
+
+void CharacterWindow::SetCloseRequestedCallback(std::function<bool()> callback) noexcept
+{
+    closeRequestedCallback_ = std::move(callback);
+}
+
 void CharacterWindow::SetHotKeyCallback(HotKeyCallback callback) noexcept
 {
     hotKeyCallback_ = std::move(callback);
@@ -599,7 +617,8 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
     case WM_KEYDOWN:
         if (wParam == VK_ESCAPE)
         {
-            DestroyWindow(windowHandle_);
+            if (consumeEscapeCallback_ && consumeEscapeCallback_()) return 0;
+            if (!closeRequestedCallback_ || closeRequestedCallback_()) DestroyWindow(windowHandle_);
             return 0;
         }
 
@@ -659,6 +678,19 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
             }
         }
         break;
+
+    case WM_RBUTTONUP:
+        if (!pointerSequenceActive_ && (GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0
+            && rightClickCallback_ && clientHitTestCallback_
+            && clientHitTestCallback_(POINT{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)}))
+        {
+            rightClickCallback_();
+        }
+        return 0;
+
+    case WM_CONTEXTMENU:
+        // Only WM_RBUTTONUP toggles the tool menu; never dispatch the gesture twice.
+        return 0;
 
     case WM_LBUTTONDOWN:
         if (pointerPressedCallback_)
@@ -773,7 +805,7 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
     }
 
     case WM_CLOSE:
-        DestroyWindow(windowHandle_);
+        if (!closeRequestedCallback_ || closeRequestedCallback_()) DestroyWindow(windowHandle_);
         return 0;
 
     case WM_DESTROY:
