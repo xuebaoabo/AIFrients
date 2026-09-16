@@ -71,7 +71,7 @@ void ReminderTimePicker::Show(HWND owner, HWND input, const RECT& anchor, UINT d
 
 void ReminderTimePicker::CreateControls()
 {
-    brush_ = CreateSolidBrush(RGB(250, 251, 246));
+    brush_ = CreateSolidBrush(V::InputColor);
     if (!brush_) throw std::runtime_error("Reminder clock surface unavailable");
     auto create = [this](const wchar_t* type, const wchar_t* text, DWORD style, int id)
     {

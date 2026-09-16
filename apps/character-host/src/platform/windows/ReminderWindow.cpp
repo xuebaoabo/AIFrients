@@ -92,7 +92,7 @@ void ReminderWindow::CreateControls()
             throw std::runtime_error("Reminder input routing unavailable");
     SendMessageW(input_, EM_SETLIMITTEXT, MaximumReminderTextCharacters * 2 + 1, 0);
     SendMessageW(time_, EM_SETLIMITTEXT, 6, 0);
-    SendMessageW(input_, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"提醒内容……"));
+    SendMessageW(input_, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"提醒内容"));
     SendMessageW(time_, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"HH:mm"));
     for (const HWND child : {input_, time_})
         SendMessageW(child, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, 0);
@@ -170,6 +170,7 @@ void ReminderWindow::Layout() noexcept
     place(buttons_[9], layout_.dropdown);
     SendMessageW(list_, LB_SETITEMHEIGHT, 0, RuntimeUiTheme::Scale(static_cast<int>(V::ReminderRowHeight), dpi_));
     rail_.Place(V::Pixels(layout_.listRail, dpi_), dpi_);
+    RefreshActions();
     V::ShapeWindow(window_, dpi_, true);
     shadow_.Update(window_, dpi_, true);
     InvalidateRect(window_, nullptr, TRUE);
@@ -216,6 +217,16 @@ void ReminderWindow::RefreshActions() noexcept
     EnableWindow(buttons_[1], writable);
     EnableWindow(buttons_[2], writable && selectedId_ != 0);
     EnableWindow(buttons_[3], writable && selectedId_ != 0);
+    ShowWindow(buttons_[2], selectedId_ ? SW_SHOWNA : SW_HIDE);
+    ShowWindow(buttons_[3], selectedId_ ? SW_SHOWNA : SW_HIDE);
+    auto create = layout_.create;
+    if (!selectedId_) create.right = layout_.cancel.right;
+    const auto bounds = V::Pixels(create, dpi_);
+    RECT current{};
+    GetClientRect(buttons_[1], &current);
+    if (current.right != bounds.right - bounds.left || current.bottom != bounds.bottom - bounds.top)
+        SetWindowPos(buttons_[1], nullptr, 0, 0, std::max(1L, bounds.right - bounds.left),
+            std::max(1L, bounds.bottom - bounds.top), SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     for (int i = 4; i < 9; ++i) InvalidateRect(buttons_[i], nullptr, FALSE);
 }
 
@@ -280,8 +291,7 @@ void ReminderWindow::Execute(V::ReminderButton action)
     SetWindowTextW(input_, L""); SetWindowTextW(time_, L"");
     updating_ = false;
     Refresh();
-    SetStatus(action == V::ReminderButton::Create ? L"提醒已创建 ♡"
-        : action == V::ReminderButton::Reschedule ? L"提醒已改期 ♡" : L"提醒已取消");
+    SetStatus({});
     SetFocus(input_);
 }
 
@@ -359,8 +369,8 @@ LRESULT CALLBACK ReminderWindow::ControlProcedure(HWND window, UINT message, WPA
         RECT r{}; GetClientRect(window, &r);
         FillRect(dc, &r, self->inputBrush_);
         SelectObject(dc, self->font_);
-        SetBkMode(dc, TRANSPARENT); SetTextColor(dc, RGB(151, 158, 170));
-        DrawTextW(dc, window == self->time_ ? L"HH:mm" : L"提醒内容……", -1, &r,
+        SetBkMode(dc, TRANSPARENT); SetTextColor(dc, RGB(105, 119, 107));
+        DrawTextW(dc, window == self->time_ ? L"HH:mm" : L"提醒内容", -1, &r,
             DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
         if (saved) RestoreDC(dc, saved);
         if (message != WM_PRINTCLIENT) ReleaseDC(window, dc);
@@ -379,6 +389,17 @@ LRESULT CALLBACK ReminderWindow::ControlProcedure(HWND window, UINT message, WPA
             {
                 HDC dc = message == WM_PRINTCLIENT ? reinterpret_cast<HDC>(wParam) : GetDC(window);
                 V::PaintReminderPaper(window, dc, r, self->dpi_, self->layout_);
+                if (count == 0)
+                {
+                    const int saved = SaveDC(dc);
+                    SelectObject(dc, self->font_);
+                    SetBkMode(dc, TRANSPARENT);
+                    SetTextColor(dc, RGB(105, 119, 107));
+                    DrawTextW(dc, self->service_.GetLastLoadStatus() == StoreLoadStatus::Error
+                        ? L"提醒暂不可用" : L"暂无提醒", -1, &r,
+                        DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                    if (saved) RestoreDC(dc, saved);
+                }
                 if (message != WM_PRINTCLIENT) ReleaseDC(window, dc);
             }
         }
@@ -434,7 +455,7 @@ LRESULT ReminderWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
             ScreenToClient(window_, &p);
             const auto close = V::Pixels(layout_.close, dpi_);
             if (PtInRect(&close, p)) return HTCLIENT;
-            if (p.y < RuntimeUiTheme::Scale(94, dpi_)) return HTCAPTION;
+            if (p.y < RuntimeUiTheme::Scale(60, dpi_)) return HTCAPTION;
         }
         return HTCLIENT;
     case WM_TIMER:
@@ -463,7 +484,7 @@ LRESULT ReminderWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
     case WM_CTLCOLOREDIT:
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLORLISTBOX:
-        SetTextColor(reinterpret_cast<HDC>(wParam), RGB(40, 61, 77));
+        SetTextColor(reinterpret_cast<HDC>(wParam), V::InkColor);
         SetBkColor(reinterpret_cast<HDC>(wParam), V::InputColor);
         return reinterpret_cast<LRESULT>(inputBrush_);
     case WM_COMMAND:

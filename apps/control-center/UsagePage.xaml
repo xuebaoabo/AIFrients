@@ -4,9 +4,9 @@
              xmlns:local="clr-namespace:AIFriendsControlCenter" Loaded="OnLoaded" Unloaded="OnUnloaded">
     <UserControl.Resources>
         <DataTemplate x:Key="UsageMetricTemplate">
-            <Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="1.1*" /></Grid.ColumnDefinitions>
                 <TextBlock Text="{Binding Label}" Style="{StaticResource CaptionTextStyle}" Margin="0,0,14,0" />
-                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" MaxWidth="220" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" TextAlignment="Right" />
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
@@ -40,20 +40,31 @@
                     <TextBlock Text="{Binding BalanceAmount}" FontSize="25" FontWeight="SemiBold" Margin="0,12,0,6" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding BalanceStatus}" Style="{StaticResource CaptionTextStyle}" />
                     <Button Content="刷新余额" Click="OnRefreshBalance" IsEnabled="{Binding CanRefreshBalance}" Style="{StaticResource LinkButtonStyle}" FontSize="12" />
+                    <TextBlock Text="{Binding BalanceDetail}" Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,0" />
                 </StackPanel></Border>
             </local:AdaptiveColumns>
-            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="本月调用来源" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,16" />
-                    <ItemsControl ItemsSource="{Binding Sources}"><ItemsControl.ItemTemplate><DataTemplate>
-                        <Grid Margin="0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="100" /><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding Label}" FontSize="12" />
-                            <ProgressBar Grid.Column="1" Value="{Binding CallCount}" Maximum="{Binding DataContext.SourceMaximum, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource DiagnosticProgressBarStyle}" VerticalAlignment="Center" Height="7" />
-                            <TextBlock Grid.Column="2" Text="{Binding CallCount, StringFormat={}{0:N0} 次}" TextAlignment="Right" FontSize="12" />
-                        </Grid>
-                    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-                </StackPanel>
-            </Border>
+            <local:AdaptiveColumns Columns="3" MinimumColumnWidth="260" Margin="0,0,0,24">
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel><TextBlock Text="今日统计" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,16" /><ItemsControl ItemsSource="{Binding Today}" ItemTemplate="{StaticResource UsageMetricTemplate}" /></StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel><TextBlock Text="本月统计" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,16" /><ItemsControl ItemsSource="{Binding Month}" ItemTemplate="{StaticResource UsageMetricTemplate}" /></StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="本月调用来源" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,12" />
+                        <ItemsControl ItemsSource="{Binding Sources}"><ItemsControl.ItemTemplate><DataTemplate>
+                            <StackPanel Margin="0,8">
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CallCount, StringFormat={}{0:N0} 次}" Style="{StaticResource CaptionTextStyle}" />
+                                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                                </DockPanel>
+                                <ProgressBar Value="{Binding CallCount}" Maximum="{Binding DataContext.SourceMaximum, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource DiagnosticProgressBarStyle}" Height="7" />
+                            </StackPanel>
+                        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                    </StackPanel>
+                </Border>
+            </local:AdaptiveColumns>
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="最近调用" Style="{StaticResource SectionTitleTextStyle}" />
@@ -92,15 +103,6 @@
                         <Button Content="下一页" Click="OnNext" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="{Binding CanNext}" Margin="0,0,16,8" />
                         <TextBlock Text="{Binding PageText}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="0,0,0,8" />
                     </WrapPanel>
-                    <Expander Header="查看完整统计与余额详情" Style="{StaticResource SectionExpanderStyle}">
-                        <StackPanel>
-                            <local:AdaptiveColumns MinimumColumnWidth="280" Margin="0,12">
-                                <StackPanel><TextBlock Text="今日" FontWeight="SemiBold" Margin="0,0,0,8" /><ItemsControl ItemsSource="{Binding Today}" ItemTemplate="{StaticResource UsageMetricTemplate}" /></StackPanel>
-                                <StackPanel><TextBlock Text="本月" FontWeight="SemiBold" Margin="0,0,0,8" /><ItemsControl ItemsSource="{Binding Month}" ItemTemplate="{StaticResource UsageMetricTemplate}" /></StackPanel>
-                            </local:AdaptiveColumns>
-                            <TextBlock Text="{Binding BalanceDetail}" Style="{StaticResource CaptionTextStyle}" />
-                        </StackPanel>
-                    </Expander>
                 </StackPanel>
             </Border>
             <TextBlock Text="ⓘ  费用来自本地调用记录估算，不等同于服务商账单。余额仅在手动刷新时查询。" Style="{StaticResource CaptionTextStyle}" />

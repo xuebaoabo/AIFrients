@@ -47,22 +47,22 @@ void LanguagePracticeWindow::Show(HWND owner, const RECT& anchor, const RECT& wo
         FloatingToolStyle::Place(window_, anchor, work, dpi_, 424, 498, topmost);
     }
     SetTopmost(topmost);
-    SetView(session_.Active() ? V::PracticeView::Compact : V::PracticeView::Setup);
+    SetView(!session_.Active() ? V::PracticeView::Setup
+        : session_.Keyboard() ? V::PracticeView::Expanded : V::PracticeView::Compact);
     Refresh();
     ShowWindow(window_, SW_SHOW);
     shadow_.Update(window_, dpi_, false, 20);
     SetForegroundWindow(window_);
-    SetFocus(controls_[session_.Active() ? Pause : English]);
+    SetFocus(controls_[!session_.Active() ? English : session_.Keyboard() ? Input : Pause]);
 }
 
 void LanguagePracticeWindow::CreateControls()
 {
-    V::PrepareReminderToastArt(); // Reuse the existing chibi Xiaomian portrait.
     constexpr const wchar_t* labels[]{L"关闭", L"暂停", L"结束", L"展开", L"设置",
-        L"English  英语", L"Русский  俄语", L"难度", L"话题", L"需要时用中文解释",
+        L"English  英语", L"Русский  俄语", L"难度", L"话题", L"中文辅助：按需",
         L"朗读：开", L"开始练习", L"练习字幕", L"输入练习内容", L"发送",
         L"麦克风：关", L"键盘输入", L"字幕：开", L"慢一点", L"再说一遍", L"什么意思",
-        L"重试上一条", L"练习说明"};
+        L"重试上一条", L"语音对话", L"练习状态"};
     for (int i = 0; i < Count; ++i)
     {
         const bool combo = i == Level || i == Topic;
@@ -125,7 +125,7 @@ void LanguagePracticeWindow::SetView(V::PracticeView view)
     view_ = view;
     const bool compact = view == V::PracticeView::Compact;
     SetWindowPos(window_, nullptr, 0, 0, RuntimeUiTheme::Scale(compact ? 408 : 424, dpi_),
-        RuntimeUiTheme::Scale(compact ? 80 : view == V::PracticeView::Setup ? 498 : 444, dpi_),
+        RuntimeUiTheme::Scale(compact ? 80 : view == V::PracticeView::Setup ? 498 : captions_ ? 520 : 360, dpi_),
         SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     ClampToWorkArea(); Layout(); revision_ = 0; Refresh();
 }
@@ -144,6 +144,7 @@ void LanguagePracticeWindow::Layout()
     }
     RECT client{}; GetClientRect(window_, &client);
     const float width = static_cast<float>(client.right) * 96.0f / dpi_;
+    const float height = static_cast<float>(client.bottom) * 96.0f / dpi_;
     const auto place = [&](Control id, float x, float y, float w, float h)
     {
         const auto r = V::Pixels({x, y, x + w, y + h}, dpi_);
@@ -152,16 +153,20 @@ void LanguagePracticeWindow::Layout()
     };
     if (view_ == V::PracticeView::Setup)
     {
-        place(Close, width - 58, 18, 38, 32);
-        place(English, 24, 130, (width - 58) / 2, 38);
-        place(Russian, width / 2 + 5, 130, (width - 58) / 2, 38);
-        place(Level, 24, 206, width - 48, 180);
-        place(Topic, 24, 278, width - 48, 190);
-        place(Chinese, 24, 323, width - 48, 32);
-        place(ReadAloud, 24, 361, (width - 58) / 2, 32);
-        place(Microphone, width / 2 + 5, 361, (width - 58) / 2, 32);
-        place(Notice, 24, 401, width - 48, 36);
-        place(Start, 54, 443, width - 108, 40);
+        const float column = (width - 60) / 2;
+        const float gap = std::clamp((height - 406.0f) / 92.0f, 0.0f, 1.0f);
+        place(Close, width - 62, 16, 38, 32);
+        place(English, 24, 108, column, 40);
+        place(Russian, width / 2 + 6, 108, column, 40);
+        place(Level, 24, 169 + 29 * gap, column, 180);
+        place(Topic, width / 2 + 6, 169 + 29 * gap, column, 190);
+        place(VoiceMode, 24, 220 + 54 * gap, column, 40);
+        place(Keyboard, width / 2 + 6, 220 + 54 * gap, column, 40);
+        place(Chinese, 24, 260 + 69 * gap, width - 48, 32);
+        place(ReadAloud, 24, 292 + 77 * gap, column, 34);
+        place(Microphone, width / 2 + 6, 292 + 77 * gap, column, 34);
+        place(Notice, 24, 326 + 84 * gap, width - 48, 24);
+        place(Start, 24, 350 + 92 * gap, width - 48, 40);
         SetWindowTextW(controls_[Start], session_.Active() ? L"返回练习" : L"开始练习");
     }
     else
@@ -175,19 +180,19 @@ void LanguagePracticeWindow::Layout()
             place(Pause, width - 126, 9, 50, 31);
             place(End, width - 72, 9, 42, 31);
             place(Expand, width - 29, 9, 24, 31);
-            if (captions_) place(Transcript, 24, 101, width - 48, 133);
-            place(Slow, 20, 247, 76, 30);
-            place(Repeat, 103, 247, 86, 30);
-            place(Meaning, 196, 247, 90, 30);
-            place(Retry, 293, 247, width - 313, 30);
-            place(Input, 24, 294, width - 121, 45);
-            place(Send, width - 80, 286, 60, 62);
-            place(Microphone, 20, 356, 116, 32);
-            place(ReadAloud, 143, 356, 104, 32);
-            place(Keyboard, 254, 356, width - 274, 32);
-            place(Captions, 20, 399, 87, 30);
-            place(Settings, width - 70, 399, 50, 30);
-            place(Notice, 114, 399, width - 191, 34);
+            if (captions_) place(Transcript, 26, 106, width - 52, std::max(1.0f, height - 364));
+            place(Slow, 20, height - 238, 72, 32);
+            place(Repeat, 100, height - 238, 86, 32);
+            place(Meaning, 194, height - 238, 90, 32);
+            place(Retry, 292, height - 238, width - 312, 32);
+            place(Input, 26, height - 186, width - 128, 54);
+            place(Send, width - 84, height - 196, 64, 74);
+            place(VoiceMode, 20, height - 110, 124, 34);
+            place(Keyboard, 152, height - 110, 124, 34);
+            place(Microphone, 284, height - 110, width - 304, 34);
+            place(Captions, 20, height - 66, 90, 30);
+            place(ReadAloud, 118, height - 66, 110, 30);
+            place(Settings, width - 76, height - 66, 56, 30);
         }
     }
     SendMessageW(controls_[Notice], WM_SETFONT, reinterpret_cast<WPARAM>(smallFont_), TRUE);
@@ -208,22 +213,19 @@ void LanguagePracticeWindow::Refresh()
     caption(ReadAloud, session_.ReadAloud() ? L"朗读：开" : L"朗读：关");
     caption(Microphone, !session_.Microphone() ? L"麦克风：关"
         : session_.MicrophoneBlocked() ? L"麦克风：未就绪" : L"麦克风：开");
-    caption(Keyboard, session_.Keyboard() ? L"回到语音" : L"键盘输入");
     caption(Captions, captions_ ? L"字幕：开" : L"字幕：关");
-    caption(Chinese, draftSettings_.chineseHelp ? L"✓ 需要时用中文解释" : L"中文辅助：仅在求助时");
+    caption(Chinese, draftSettings_.chineseHelp ? L"中文辅助：按需" : L"中文辅助：仅求助");
     EnableWindow(controls_[Send], session_.CanSubmit());
     EnableWindow(controls_[Retry], session_.CanRetry());
     EnableWindow(controls_[Microphone], TRUE); // Selection/retry never pretends capture has opened.
     for (const auto id : {Slow, Repeat, Meaning}) EnableWindow(controls_[id], session_.CanSubmit());
     for (const auto id : {English, Russian, Level, Topic, Chinese}) EnableWindow(controls_[id], !session_.Active());
-    std::wstring notice = L"Enter 发送 · Shift+Enter 换行\r\n未发送草稿会保留";
+    std::wstring notice;
     if (view_ == V::PracticeView::Setup)
     {
-        if (session_.Active()) notice = session_.ProviderNotice() + L"；返回后可继续。";
-        else if (session_.HasPendingRequest()) notice = L"上一条请求仍在结束，完成后可开始新练习。";
-        else notice = options_.provider == ChatProvider::DeepSeek
-            ? L"DeepSeek 计入原有用量；识别在本机。不存录音与个人记忆。"
-            : L"Ollama 对话、本地语音识别。不存录音与个人记忆。";
+        if (session_.Active()) notice = L"结束当前练习后，可更换语言与话题。";
+        else if (session_.HasPendingRequest()) notice = L"正在结束上一条请求…";
+        else notice.clear();
     }
     SetWindowTextW(controls_[Notice], notice.c_str());
     const auto transcript = session_.Transcript();
@@ -267,15 +269,21 @@ void LanguagePracticeWindow::Action(Control control)
     case Start:
         if (!session_.Active())
         {
+            const bool keyboard = session_.Keyboard();
             draftSettings_.level = static_cast<int>(SendMessageW(controls_[Level], CB_GETCURSEL, 0, 0));
             draftSettings_.topic = static_cast<int>(SendMessageW(controls_[Topic], CB_GETCURSEL, 0, 0));
-            if (!session_.Start(draftSettings_, options_))
+            const bool started = session_.Start(draftSettings_, options_);
+            session_.SetKeyboard(keyboard);
+            if (!started)
             {
+                if (session_.Active()) SetView(V::PracticeView::Expanded);
                 MessageBoxW(window_, session_.Status().c_str(), L"外语练习", MB_OK | MB_ICONINFORMATION);
+                if (session_.CanRetry()) SetFocus(controls_[Retry]);
                 break;
             }
         }
-        SetView(V::PracticeView::Compact); SetFocus(controls_[Expand]); break;
+        SetView(session_.Keyboard() ? V::PracticeView::Expanded : V::PracticeView::Compact);
+        SetFocus(controls_[session_.Keyboard() ? Input : Expand]); break;
     case Pause: if (session_.Paused()) session_.Resume(); else session_.Pause(); break;
     case End: session_.End(); SetView(V::PracticeView::Setup); break;
     case Expand:
@@ -283,10 +291,11 @@ void LanguagePracticeWindow::Action(Control control)
         SetFocus(controls_[Expand]); break;
     case Settings: session_.Pause(); SetView(V::PracticeView::Setup); break;
     case Send: SendDraft(); break;
+    case VoiceMode: session_.SetKeyboard(false); break;
     case Keyboard:
-        session_.SetKeyboard(!session_.Keyboard());
-        SetFocus(controls_[session_.Keyboard() ? Input : Keyboard]); break;
-    case Captions: captions_ = !captions_; Layout(); break;
+        session_.SetKeyboard(true);
+        SetFocus(controls_[view_ == V::PracticeView::Expanded ? Input : Keyboard]); break;
+    case Captions: captions_ = !captions_; SetView(view_); break;
     case Slow: static_cast<void>(session_.Submit(L"慢一点")); break;
     case Repeat: static_cast<void>(session_.Submit(L"再说一遍")); break;
     case Meaning: static_cast<void>(session_.Submit(L"这句话什么意思")); break;
@@ -372,7 +381,7 @@ LRESULT CALLBACK LanguagePracticeWindow::InputProcedure(HWND window, UINT messag
             const int saved = SaveDC(dc);
             RECT r{}; SendMessageW(window, EM_GETRECT, 0, reinterpret_cast<LPARAM>(&r));
             if (self->font_) SelectObject(dc, self->font_);
-            SetTextColor(dc, RGB(152, 154, 146)); SetBkMode(dc, TRANSPARENT);
+            SetTextColor(dc, RGB(105, 119, 107)); SetBkMode(dc, TRANSPARENT);
             DrawTextW(dc, L"输入内容…", -1, &r, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
             if (saved) RestoreDC(dc, saved);
             ReleaseDC(window, dc);
@@ -420,15 +429,20 @@ LRESULT LanguagePracticeWindow::Handle(UINT message, WPARAM wParam, LPARAM lPara
         return 0;
     case WM_CTLCOLOREDIT:
     case WM_CTLCOLORSTATIC:
-        SetTextColor(reinterpret_cast<HDC>(wParam), RGB(61, 63, 55));
-        SetBkColor(reinterpret_cast<HDC>(wParam), V::InputColor);
-        SetDCBrushColor(reinterpret_cast<HDC>(wParam), V::InputColor);
-        return reinterpret_cast<LRESULT>(GetStockObject(DC_BRUSH));
+    case WM_CTLCOLORLISTBOX:
+        {
+            const bool notice = reinterpret_cast<HWND>(lParam) == controls_[Notice];
+            const COLORREF background = notice ? RGB(244, 245, 240) : RGB(255, 255, 255);
+            SetTextColor(reinterpret_cast<HDC>(wParam), notice ? RGB(105, 119, 107) : RGB(38, 60, 49));
+            SetBkColor(reinterpret_cast<HDC>(wParam), background);
+            SetDCBrushColor(reinterpret_cast<HDC>(wParam), background);
+            return reinterpret_cast<LRESULT>(GetStockObject(DC_BRUSH));
+        }
     case WM_PAINT:
         {
             PAINTSTRUCT p{}; HDC dc = BeginPaint(window_, &p);
             RECT bounds{}; GetClientRect(window_, &bounds);
-            V::PaintPractice(dc, bounds, dpi_, view_, session_.Title(), session_.Status(), session_.SpeechLevel());
+            V::PaintPractice(dc, bounds, dpi_, view_, session_.Title(), session_.Status(), session_.SpeechLevel(), captions_);
             EndPaint(window_, &p);
         }
         return 0;
@@ -438,7 +452,8 @@ LRESULT LanguagePracticeWindow::Handle(UINT message, WPARAM wParam, LPARAM lPara
             const int id = static_cast<int>(item.CtlID) - FirstId;
             if (id < 0 || id >= Count) break;
             const bool selected = (id == English && draftSettings_.language == PracticeLanguage::English)
-                || (id == Russian && draftSettings_.language == PracticeLanguage::Russian);
+                || (id == Russian && draftSettings_.language == PracticeLanguage::Russian)
+                || (id == VoiceMode && !session_.Keyboard()) || (id == Keyboard && session_.Keyboard());
             V::PaintPracticeButton(item, dpi_, WindowText(item.hwndItem), id == Start || id == Send || selected, id == End);
         }
         return TRUE;

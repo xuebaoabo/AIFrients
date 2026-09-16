@@ -26,6 +26,11 @@ public partial class TuningPage : UserControl
 
     #region User actions
 
+    private void OnCategoryChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is ScrollViewer scrollViewer) scrollViewer.ScrollToTop();
+    }
+
     private async void OnReconnectClick(object sender, RoutedEventArgs e)
     {
         if (_viewModel.Settings is SettingsSession settings) await settings.RefreshAsync();

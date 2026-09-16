@@ -27,8 +27,7 @@ void ReminderToastWindow::Show(HWND owner, const RECT& anchor, const RECT& work,
         FloatingToolStyle::Decorate(window_);
     }
     dpi_ = dpi;
-    const auto split = reminder.text.find_first_of(L"，；。\n");
-    text_ = reminder.text.substr(0, split);
+    text_ = reminder.text;
     due_ = FormatReminderDue(reminder.dueAtFileTime, GetCurrentReminderUtcFileTime());
     SetWindowTextW(window_, (L"提醒：" + reminder.text + L" · " + due_).c_str());
     FloatingToolStyle::Place(window_, anchor, work, dpi_, V::ReminderToastWidth, V::ReminderToastHeight, topmost);
@@ -56,22 +55,7 @@ void ReminderToastWindow::SetTopmost(bool topmost) noexcept
 void ReminderToastWindow::ClampToWorkArea() noexcept { FloatingToolStyle::Clamp(window_); }
 void ReminderToastWindow::Shape() noexcept
 {
-    RECT client{}; GetClientRect(window_, &client);
-    auto s = [this](int value) { return RuntimeUiTheme::Scale(value, dpi_); };
-    HRGN region = CreateRoundRectRgn(0, s(12), client.right + 1, s(111), s(96), s(96));
-    HRGN footer = CreateRoundRectRgn(s(177), s(93), client.right - s(29), s(132), s(38), s(38));
-    if (region && footer)
-    {
-        CombineRgn(region, region, footer, RGN_OR);
-        if (const HRGN sprout = CreateEllipticRgn(s(44), 0, s(88), s(34)))
-        {
-            CombineRgn(region, region, sprout, RGN_OR);
-            DeleteObject(sprout);
-        }
-        if (!SetWindowRgn(window_, region, TRUE)) DeleteObject(region);
-    }
-    else if (region) DeleteObject(region);
-    if (footer) DeleteObject(footer);
+    V::ShapeWindow(window_, dpi_, false, 16);
 }
 void ReminderToastWindow::Paint(HDC dc) noexcept
 {

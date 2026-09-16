@@ -15,6 +15,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private readonly SettingsSession _settings;
     private bool _dialogOpen;
     private bool _closeConfirmed;
+    private WindowState _lastWindowState = WindowState.Maximized;
     public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(nameof(IsCompact), typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
     public bool IsCompact { get => (bool)GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
 
@@ -29,10 +30,14 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         VersionLabel.Text = string.IsNullOrWhiteSpace(productVersion) ? "AI Friends Next" : $"版本 {productVersion}";
         Loaded += async (_, _) => { ActivatePage(initialPage); await _settings.InitializeAsync(); };
+        StateChanged += (_, _) =>
+        {
+            if (WindowState != WindowState.Minimized) _lastWindowState = WindowState;
+        };
         SizeChanged += (_, _) =>
         {
             IsCompact = ActualWidth < 1000;
-            SidebarColumn.Width = new GridLength(IsCompact ? 76 : 206);
+            SidebarColumn.Width = new GridLength(IsCompact ? 76 : 232);
             BrandLabel.Visibility = PreferenceLabel.Visibility = ConnectionDetails.Visibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
         };
     }
@@ -57,7 +62,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     internal void ActivatePage(string page)
     {
         if (_windowCancellation.IsCancellationRequested) return;
-        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        if (WindowState == WindowState.Minimized) WindowState = _lastWindowState;
         Show();
         Activate();
         string targetPage = ControlCenterActivation.NormalizePage(page);

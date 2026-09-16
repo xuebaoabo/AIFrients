@@ -5,92 +5,81 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <DockPanel>
-                <TextBlock Text="{Binding ChangeStatus}" DockPanel.Dock="Right" Style="{StaticResource DraftStatusTextStyle}" VerticalAlignment="Center" />
-                <TextBlock Text="常规" Style="{StaticResource PageTitleTextStyle}" />
-            </DockPanel>
-            <TextBlock Text="把日常调成你喜欢的模样。" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,24" />
+            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="16" Padding="24,20" Margin="0,0,0,24">
+                <DockPanel>
+                    <Border DockPanel.Dock="Right" Width="64" Height="64" Background="{DynamicResource SurfaceBrush}" CornerRadius="20" Margin="24,0,0,0">
+                        <Image Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="小棉头像">
+                            <Image.Source><BitmapImage UriSource="pack://application:,,,/Resources/CharacterPack/avatar.png" DecodePixelWidth="192" /></Image.Source>
+                        </Image>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="常规" Style="{StaticResource PageTitleTextStyle}" />
+                        <TextBlock Text="从桌面到声音，把日常调成你喜欢的模样。" Style="{StaticResource SubtitleTextStyle}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
             <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,16"
                     Visibility="{Binding HasFailure, Converter={StaticResource BooleanVisibilityConverter}}">
                 <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
             </Border>
-            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="24" Margin="0,0,0,20">
-                <Grid>
-                    <Border Width="180" HorizontalAlignment="Right" Opacity="0.18" IsHitTestVisible="False">
-                        <Border.Background>
-                            <ImageBrush Viewbox="0.60,0,0.40,1" ViewboxUnits="RelativeToBoundingBox" Stretch="UniformToFill">
-                                <ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/Resources/CharacterPack/banner.png" DecodePixelWidth="840" /></ImageBrush.ImageSource>
-                            </ImageBrush>
-                        </Border.Background>
-                    </Border>
-                <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="76" Height="76" Background="{DynamicResource SurfaceBrush}" CornerRadius="24" Margin="20,0,0,0">
-                        <Image Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="小棉头像">
-                            <Image.Source><BitmapImage UriSource="pack://application:,,,/Resources/CharacterPack/avatar.png" DecodePixelWidth="228" /></Image.Source>
-                        </Image>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="小棉，与你相伴" FontSize="21" FontWeight="SemiBold" />
-                        <TextBlock Text="日常偏好，在这里刚刚好。" Style="{StaticResource SubtitleTextStyle}" Margin="0,6,0,0" />
-                    </StackPanel>
-                </DockPanel>
-                </Grid>
-            </Border>
-            <local:AdaptiveColumns Margin="0,0,0,24">
-                <Border Style="{StaticResource CardStyle}" Padding="20">
+            <local:AdaptiveColumns MinimumColumnWidth="360" Margin="0,0,0,16">
+                <Border Style="{StaticResource CardStyle}" IsEnabled="{Binding CanEdit}">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <Border DockPanel.Dock="Right" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding ServiceSeverity}" Margin="12,0,0,0"><TextBlock Text="{Binding ServiceBadge}" Style="{StaticResource StatusBadgeTextStyle}" /></Border>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><ui:SymbolIcon Symbol="Chat24" FontSize="17" /><TextBlock Text="对话服务" FontWeight="SemiBold" Margin="8,0,0,0" /></StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <ui:SymbolIcon Symbol="Desktop24" DockPanel.Dock="Right" Foreground="{DynamicResource AccentBrush}" />
+                            <TextBlock Text="桌面与启动" Style="{StaticResource SectionTitleTextStyle}" />
                         </DockPanel>
-                        <TextBlock Text="{Binding ServiceName}" FontSize="16" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding ServiceModel}" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,6" />
-                        <Button Content="管理模型与密钥 ↗" Tag="ai" Click="OnOpenPage" Style="{StaticResource LinkButtonStyle}" />
+                        <TextBlock Text="选择小棉的显示方式与启动习惯。" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,20" />
+                        <TextBlock Text="显示方式" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <Border Background="{DynamicResource CanvasBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
+                            <UniformGrid Columns="2">
+                                <RadioButton IsChecked="{Binding General.IsDesktop, Mode=TwoWay}" GroupName="DisplayMode" Style="{StaticResource NavigationButtonStyle}" Padding="14,12" Margin="0,0,4,0" AutomationProperties.Name="桌面模式">
+                                    <StackPanel><TextBlock Text="桌面" FontWeight="SemiBold" /><TextBlock Text="在桌面上陪伴" FontSize="12" Opacity="0.8" Margin="0,4,0,0" /></StackPanel>
+                                </RadioButton>
+                                <RadioButton IsChecked="{Binding General.UseFloating, Mode=TwoWay}" GroupName="DisplayMode" Style="{StaticResource NavigationButtonStyle}" Padding="14,12" Margin="0" AutomationProperties.Name="浮窗模式">
+                                    <StackPanel><TextBlock Text="浮窗" FontWeight="SemiBold" /><TextBlock Text="独立的小窗口" FontSize="12" Opacity="0.8" Margin="0,4,0,0" /></StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+                        </Border>
+                        <StackPanel Visibility="{Binding General.IsFloating, Converter={StaticResource BooleanVisibilityConverter}}">
+                            <Separator Style="{StaticResource DividerStyle}" Margin="0,20,0,16" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,16,0"><TextBlock Text="浮窗始终置顶" /><TextBlock Text="在其他窗口上方显示小棉" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
+                                <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding General.FloatingAlwaysOnTop, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="浮窗始终置顶" />
+                            </Grid>
+                        </StackPanel>
+                        <Separator Style="{StaticResource DividerStyle}" Margin="0,20,0,16" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0"><TextBlock Text="开机启动" /><TextBlock Text="登录 Windows 后自动启动小棉" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
+                            <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding General.StartupEnabled, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="开机启动" />
+                        </Grid>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource CardStyle}" Padding="20">
+                <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <Border DockPanel.Dock="Right" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding VoiceSeverity}" Margin="12,0,0,0"><TextBlock Text="{Binding VoiceBadge}" Style="{StaticResource StatusBadgeTextStyle}" /></Border>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><ui:SymbolIcon Symbol="Speaker224" FontSize="17" /><TextBlock Text="小棉的声音" FontWeight="SemiBold" Margin="8,0,0,0" /></StackPanel>
+                        <TextBlock Text="陪伴服务" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock Text="当前使用的模型与声音，集中在这里查看。" Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,20" />
+                        <DockPanel Margin="0,0,0,10">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding ServiceSeverity}" Margin="12,0,0,0"><TextBlock Text="{Binding ServiceBadge}" Style="{StaticResource StatusBadgeTextStyle}" /></Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><ui:SymbolIcon Symbol="Chat24" FontSize="17" Foreground="{DynamicResource AccentBrush}" /><TextBlock Text="对话服务" FontWeight="SemiBold" Margin="8,0,0,0" /></StackPanel>
                         </DockPanel>
-                        <TextBlock Text="{Binding VoiceName}" FontSize="16" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding VoiceStatus}" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,6" MaxHeight="57" TextTrimming="CharacterEllipsis" ToolTip="{Binding VoiceStatus}" />
-                        <Button Content="设置声音 ↗" Tag="voice" Click="OnOpenPage" Style="{StaticResource LinkButtonStyle}" />
+                        <TextBlock Text="{Binding ServiceName}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ServiceModel}" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,6" />
+                        <Button Content="管理模型与密钥 →" Tag="ai" Click="OnOpenPage" Style="{StaticResource LinkButtonStyle}" />
+                        <Separator Style="{StaticResource DividerStyle}" Margin="0,16" />
+                        <DockPanel Margin="0,0,0,10">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding VoiceSeverity}" Margin="12,0,0,0"><TextBlock Text="{Binding VoiceBadge}" Style="{StaticResource StatusBadgeTextStyle}" /></Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><ui:SymbolIcon Symbol="Speaker224" FontSize="17" Foreground="{DynamicResource AccentBrush}" /><TextBlock Text="小棉的声音" FontWeight="SemiBold" Margin="8,0,0,0" /></StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding VoiceName}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding VoiceStatus}" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,6" />
+                        <Button Content="设置声音 →" Tag="voice" Click="OnOpenPage" Style="{StaticResource LinkButtonStyle}" />
                     </StackPanel>
                 </Border>
             </local:AdaptiveColumns>
-            <Border Style="{StaticResource CardStyle}" IsEnabled="{Binding CanEdit}" Margin="0,0,0,16">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
-                        <ui:SymbolIcon Symbol="Desktop24" DockPanel.Dock="Right" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Text="桌面与启动" Style="{StaticResource SectionTitleTextStyle}" />
-                    </DockPanel>
-                    <local:SettingRow Margin="0,16">
-                        <StackPanel VerticalAlignment="Center"><TextBlock Text="显示方式" /><TextBlock Text="选择小棉陪伴你的方式" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
-                        <Border HorizontalAlignment="Right" Background="{DynamicResource CanvasBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="3">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton Content="桌面" IsChecked="{Binding General.IsDesktop, Mode=TwoWay}" GroupName="DisplayMode" Style="{StaticResource NavigationButtonStyle}" Padding="18,7" MinHeight="30" Margin="0" />
-                                <RadioButton Content="浮窗" IsChecked="{Binding General.UseFloating, Mode=TwoWay}" GroupName="DisplayMode" Style="{StaticResource NavigationButtonStyle}" Padding="18,7" MinHeight="30" Margin="0" />
-                            </StackPanel>
-                        </Border>
-                    </local:SettingRow>
-                    <StackPanel Visibility="{Binding General.IsFloating, Converter={StaticResource BooleanVisibilityConverter}}">
-                        <Separator Style="{StaticResource DividerStyle}" />
-                        <local:SettingRow Margin="0,16">
-                            <StackPanel VerticalAlignment="Center"><TextBlock Text="浮窗始终置顶" /><TextBlock Text="在其他窗口上方显示小棉" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
-                            <ui:ToggleSwitch IsChecked="{Binding General.FloatingAlwaysOnTop, Mode=TwoWay}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="浮窗始终置顶" />
-                        </local:SettingRow>
-                    </StackPanel>
-                    <Separator Style="{StaticResource DividerStyle}" />
-                    <local:SettingRow Margin="0,16,0,8">
-                        <StackPanel VerticalAlignment="Center"><TextBlock Text="开机启动" /><TextBlock Text="登录 Windows 后自动启动小棉" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
-                        <ui:ToggleSwitch IsChecked="{Binding General.StartupEnabled, Mode=TwoWay}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="开机启动" />
-                    </local:SettingRow>
-                </StackPanel>
-            </Border>
-            <Button Content="ⓘ  陪伴频率、免打扰时间可在「对话与陪伴」中调整。" Tag="ai" Click="OnOpenPage" Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+            <Button Content="陪伴频率与免打扰时间 →" Tag="ai" Click="OnOpenPage" Style="{StaticResource LinkButtonStyle}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
-

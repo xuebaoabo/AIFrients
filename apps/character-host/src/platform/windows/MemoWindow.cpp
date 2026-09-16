@@ -81,7 +81,7 @@ void MemoWindow::CreateControls()
     buttons_[2] = control(L"BUTTON", L"删除", WS_TABSTOP | BS_OWNERDRAW, DeleteId);
     list_ = control(L"LISTBOX", service_.IsTodo() ? L"待办（空格切换完成状态）" : L"已保存的备忘录", WS_TABSTOP
         | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT, ListId);
-    emptyState_ = control(L"STATIC", L"还没有备忘录。\n在下面记下第一件小事吧。", SS_OWNERDRAW, 204);
+    emptyState_ = control(L"STATIC", L"暂无备忘录", SS_OWNERDRAW, 204);
     mode_ = control(L"STATIC", L"", SS_OWNERDRAW, 202);
     input_ = control(L"EDIT", L"", WS_TABSTOP
         | ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL, InputId);
@@ -95,10 +95,10 @@ void MemoWindow::CreateControls()
     SendMessageW(input_, EM_SETLIMITTEXT, MaximumMemoCharacters + 1, 0);
     SendMessageW(input_, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, 0);
     buttons_[3] = control(L"BUTTON", L"保存", WS_TABSTOP | BS_OWNERDRAW, SaveId);
-    buttons_[4] = control(L"BUTTON", service_.IsTodo() ? L"标记完成" : L"存成待办（保留备忘录）",
+    buttons_[4] = control(L"BUTTON", service_.IsTodo() ? L"标记完成" : L"添加到待办（保留备忘录）",
         WS_TABSTOP | BS_OWNERDRAW, TodoId);
     status_ = control(L"STATIC", L"", SS_OWNERDRAW, 203);
-    SetStatus(L"小事也值得被记住。草稿仅在本次运行中保留。" );
+    SetStatus({});
 }
 
 void MemoWindow::CompleteComposition() noexcept
@@ -177,12 +177,8 @@ void MemoWindow::SetStatus(std::wstring text, bool information) noexcept
 {
     if (!status_) return;
     KillTimer(window_, StatusTimerId);
-    // Mode and subtitle already convey these hints; no permanent toolbar/status
-    // rows are allocated for them in the reference notebook.
-    if (text.starts_with(L"小事也值得") || text.starts_with(L"新建一条")
-        || text.starts_with(L"正在编辑")) text.clear();
-    statusError_ = !information && !text.empty() && text != L"已保存到本机。" && text != L"已删除。";
-    statusLines_ = text.empty() ? 0 : statusError_ || text.size() > 25 ? 3 : 1;
+    statusError_ = !information && !text.empty();
+    statusLines_ = text.empty() ? 0 : statusError_ || text.size() > 28 ? 3 : 1;
     SetWindowTextW(status_, text.c_str());
     ShowWindow(status_, text.empty() ? SW_HIDE : SW_SHOWNA);
     if (!text.empty() && !statusError_) SetTimer(window_, StatusTimerId, text.size() > 25 ? 6500 : 3500, nullptr);
@@ -216,6 +212,7 @@ void MemoWindow::Layout() noexcept
     layout_ = FloatingToolVisuals::ArrangeMemo(client.right * 96.0f / dpi_,
         viewportHeight, expandedInput_, statusLines_, scrollOffset_ * 96.0f / dpi_);
     layout_.todoPage = service_.IsTodo();
+    if (layout_.todoPage) layout_.save.right = layout_.todo.right;
     const int selected = service_.Find(editingId_);
     layout_.hasSelection = selected >= 0;
     layout_.selectedCompleted = selected >= 0 && service_.At(selected).completed;
@@ -272,16 +269,14 @@ void MemoWindow::RefreshActions() noexcept
         ? selected >= 0 : onCopyToTodo && IsValidMemoText(draft_)));
     SetWindowTextW(buttons_[4], service_.IsTodo()
         ? layout_.selectedCompleted ? L"恢复待办" : L"标记完成"
-        : L"存成待办（保留备忘录）");
-    const wchar_t* label = editingId_.empty()
-        ? Dirty() ? L"未保存草稿" : L""
-        : Dirty() ? L"编辑 · 未保存" : service_.IsTodo()
-            ? layout_.selectedCompleted ? L"编辑已完成待办" : L"编辑待办"
-            : L"编辑已有备忘录";
+        : L"添加到待办（保留备忘录）");
+    const wchar_t* label = !Dirty() ? L"" : editingId_.empty() ? L"未保存" : L"修改未保存";
     SetWindowTextW(mode_, label);
     SetWindowTextW(buttons_[3], editingId_.empty() ? L"保存" : L"保存修改");
     ShowWindow(buttons_[1], editingId_.empty() && !Dirty() ? SW_HIDE : SW_SHOWNA);
     ShowWindow(buttons_[2], editingId_.empty() ? SW_HIDE : SW_SHOWNA);
+    // Todo completion is available on each row, including Space on the list.
+    ShowWindow(buttons_[4], service_.IsTodo() ? SW_HIDE : SW_SHOWNA);
     const bool expanded = SendMessageW(input_, EM_GETLINECOUNT, 0, 0) > 1
         || draft_.find_first_of(L"\r\n") != std::wstring::npos;
     if (expandedInput_ != expanded)
@@ -303,7 +298,7 @@ void MemoWindow::RefreshList()
     const LRESULT top = SendMessageW(list_, LB_GETTOPINDEX, 0, 0);
     const bool empty = service_.Count() == 0;
     SetWindowTextW(emptyState_, service_.CanWrite()
-        ? service_.IsTodo() ? L"还没有待办。\n在下面写下要做的第一件事吧。" : L"还没有备忘录。\n在下面记下第一件小事吧。"
+        ? service_.IsTodo() ? L"暂无待办" : L"暂无备忘录"
         : service_.IsTodo() ? L"待办暂时无法读取。\n原文件已保留，当前禁止写入。"
             : L"备忘录暂时无法读取。\n原文件已保留，当前禁止写入。" );
     SendMessageW(list_, WM_SETREDRAW, FALSE, 0);
@@ -348,7 +343,7 @@ bool MemoWindow::SaveDraft() noexcept
         }
         else original_ = draft_;
         RefreshList();
-        SetStatus(L"已保存到本机。" );
+        SetStatus({});
     }
     else SetStatus(service_.Error());
     saving_ = false;
@@ -366,7 +361,7 @@ bool MemoWindow::ProtectDraft() noexcept
         service_.IsTodo()
             ? L"有尚未保存的待办内容。\n\n是：保存后继续\n否：放弃草稿\n取消：留在当前内容"
             : L"有尚未保存的备忘录内容。\n\n是：保存后继续\n否：放弃草稿\n取消：留在当前内容",
-        L"保留这段小事吗？", MB_YESNOCANCEL | MB_ICONQUESTION | MB_DEFBUTTON3);
+        L"保存修改？", MB_YESNOCANCEL | MB_ICONQUESTION | MB_DEFBUTTON3);
     prompting_ = false;
     if (choice == IDYES) return SaveDraft();
     if (choice != IDNO) return false;
@@ -405,8 +400,7 @@ void MemoWindow::SelectMemo(std::wstring id)
     updating_ = false;
     RestoreSelection();
     RefreshActions();
-    SetStatus(editingId_.empty() ? service_.IsTodo() ? L"新建一条待办。" : L"新建一条备忘录。"
-        : L"正在编辑原记录；保存修改不会新增一条。" );
+    SetStatus({});
     SetFocus(input_);
 }
 
@@ -432,7 +426,7 @@ void MemoWindow::DeleteSelected() noexcept
     updating_ = false;
     RefreshList();
     RefreshActions();
-    SetStatus(L"已删除。" );
+    SetStatus({});
 }
 
 bool MemoWindow::PreTranslateMessage(const MSG& message) noexcept
@@ -485,7 +479,7 @@ void MemoWindow::ToggleTodo(std::wstring_view id) noexcept
         LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction, ProductEventSource::Todo,
             completed ? ProductEventAction::Completed : ProductEventAction::Restored);
         RefreshList();
-        SetStatus(completed ? L"已完成。" : L"已恢复为未完成。", true);
+        SetStatus({});
     }
     else SetStatus(service_.Error());
     RefreshActions();
@@ -689,6 +683,15 @@ LRESULT MemoWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
     switch (message)
     {
     case WM_CLOSE: Hide(); return 0;
+    case WM_NCHITTEST:
+        {
+            POINT point{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+            ScreenToClient(window_, &point);
+            const auto close = FloatingToolVisuals::Pixels(layout_.close, dpi_);
+            if (PtInRect(&close, point)) return HTCLIENT;
+            if (point.y >= 0 && point.y < RuntimeUiTheme::Scale(60, dpi_)) return HTCAPTION;
+        }
+        return HTCLIENT;
     case WM_WINDOWPOSCHANGED:
         shadow_.Update(window_, dpi_, true);
         break;

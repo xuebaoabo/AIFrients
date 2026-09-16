@@ -106,14 +106,18 @@ public partial class App : Application
     {
         ApplicationThemeManager.Apply(dark ? ApplicationTheme.Dark : ApplicationTheme.Light, Wpf.Ui.Controls.WindowBackdropType.None, false);
         string[] brushNames = ["Canvas", "Surface", "Sidebar", "Accent", "AccentHover", "AccentSoft", "TextPrimary", "TextSecondary", "Border", "Warning", "WarningSoft", "WarningBorder", "Error", "ErrorSoft", "NeutralSoft"];
-        string[] lightColors = ["#F5F8F7", "#FFFFFF", "#EFF5F3", "#247F76", "#1D6A63", "#E1F1EB", "#243D39", "#61766F", "#DCE7E2", "#86601D", "#FFF5E0", "#EBD8A9", "#AD4E4B", "#FCEDEA", "#EDF1EF"];
-        string[] darkColors = ["#151E1B", "#202C27", "#1B2622", "#8BCFBB", "#A7DECF", "#2B453A", "#E4F0E9", "#B0C4BA", "#3A4C43", "#F0C879", "#3D331B", "#675632", "#F0AAA3", "#492D2C", "#26362F"];
+        string[] lightColors = ["#F4F5F0", "#FFFFFF", "#E9EDE5", "#376653", "#294F40", "#E5EDDF", "#263C31", "#69776B", "#DFE5DA", "#86601D", "#FFF5E0", "#EBD8A9", "#AD4E4B", "#FCEDEA", "#EDF0E9"];
+        string[] darkColors = ["#171E1A", "#232E27", "#1D2721", "#A3CEAD", "#C1DEC4", "#304735", "#EBF1E7", "#AEBFAC", "#3D4D40", "#F0C879", "#3D331B", "#675632", "#F0AAA3", "#492D2C", "#2B382D"];
         for (int index = 0; index < brushNames.Length; index++)
             Current.Resources[brushNames[index] + "Brush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? darkColors[index] : lightColors[index]));
         string[] accentBrushes = ["SystemAccentColorPrimaryBrush", "SystemAccentColorSecondaryBrush", "TextControlFocusedBorderBrush", "SystemFillColorSuccessBrush"];
         foreach (string name in accentBrushes) Current.Resources[name] = Current.Resources["AccentBrush"];
         Current.Resources["TextFillColorPrimaryBrush"] = Current.Resources["TextPrimaryBrush"];
         Current.Resources["TextFillColorSecondaryBrush"] = Current.Resources["TextSecondaryBrush"];
+        Current.Resources["ApplicationBackgroundBrush"] = Current.Resources["CanvasBrush"];
+        Current.Resources["NavigationViewItemBackgroundSelected"] = Current.Resources["AccentSoftBrush"];
+        Current.Resources["NavigationViewItemBackgroundPointerOver"] = Current.Resources["NeutralSoftBrush"];
+        Current.Resources["SystemFillColorSuccessBackgroundBrush"] = Current.Resources["AccentSoftBrush"];
         Current.Resources["AccentTextBrush"] = new SolidColorBrush(dark ? Color.FromRgb(21, 30, 27) : Colors.White);
     }
 }

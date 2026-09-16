@@ -15,23 +15,23 @@ namespace
 {
 constexpr wchar_t WindowClassName[] = L"AIFriendsChatWindow";
 constexpr wchar_t WindowTitle[] = L"与小棉聊聊";
-constexpr wchar_t ComposerTitle[] = L"和小棉说说话";
-constexpr wchar_t PlaceholderText[] = L"想和我说什么？";
+constexpr wchar_t PlaceholderText[] = L"输入消息…";
 constexpr wchar_t SendButtonText[] = L"发送";
+constexpr wchar_t SendingButtonText[] = L"等待回复";
 constexpr int InputControlId = 1002;
 constexpr int SendButtonControlId = 1003;
 constexpr UINT_PTR InputSubclassId = 1;
-constexpr unsigned int InitialWidthDip = 540;
-constexpr unsigned int InitialClientHeightDip = 138;
+constexpr unsigned int InitialWidthDip = 520;
+constexpr unsigned int InitialClientHeightDip = 126;
 constexpr unsigned int MinimumWidthDip = 420;
 constexpr unsigned int MinimumClientHeightDip = 126;
-constexpr unsigned int WindowMarginDip = 16;
-constexpr unsigned int HeaderHeightDip = 34;
-constexpr unsigned int ComposerHeightDip = 78;
-constexpr unsigned int ComposerRadiusDip = 16;
+constexpr unsigned int WindowMarginDip = 14;
+constexpr unsigned int StatusHeightDip = 40;
+constexpr unsigned int StatusGapDip = 8;
+constexpr unsigned int ComposerRadiusDip = 12;
 constexpr unsigned int InputPaddingDip = 12;
-constexpr unsigned int SendButtonWidthDip = 68;
-constexpr unsigned int SendButtonHeightDip = 40;
+constexpr unsigned int SendButtonWidthDip = 88;
+constexpr unsigned int SendButtonHeightDip = 36;
 constexpr unsigned int CharacterGapDip = 16;
 constexpr LRESULT InputTextLimit = 4000;
 constexpr WPARAM EditSelectionEndWParam = static_cast<WPARAM>(-1);
@@ -51,6 +51,17 @@ int ScaleDip(unsigned int valueDip, unsigned int dpi) noexcept
         static_cast<int>(valueDip),
         static_cast<int>(dpi),
         USER_DEFAULT_SCREEN_DPI);
+}
+
+RECT ComposerRectangle(int widthPx, int heightPx, unsigned int dpi, bool hasStatus) noexcept
+{
+    const int margin = ScaleDip(WindowMarginDip, dpi);
+    const int statusSpace = hasStatus ? ScaleDip(StatusHeightDip + StatusGapDip, dpi) : 0;
+    return RECT{
+        margin,
+        margin,
+        std::max(margin + 1, widthPx - margin),
+        std::max(margin + 1, heightPx - margin - statusSpace)};
 }
 
 std::wstring TrimMessage(std::wstring message)
@@ -176,10 +187,6 @@ void ChatWindow::Destroy() noexcept
     {
         DeleteObject(controlFont_);
     }
-    if (titleFont_ != nullptr)
-    {
-        DeleteObject(titleFont_);
-    }
     if (backgroundBrush_ != nullptr)
     {
         DeleteObject(backgroundBrush_);
@@ -189,7 +196,6 @@ void ChatWindow::Destroy() noexcept
         DeleteObject(inputBrush_);
     }
     controlFont_ = nullptr;
-    titleFont_ = nullptr;
     backgroundBrush_ = nullptr;
     inputBrush_ = nullptr;
 
@@ -300,13 +306,11 @@ void ChatWindow::SetSending(bool isSending) noexcept
     isSending_ = isSending;
     if (sendButton_ != nullptr)
     {
+        SetWindowTextW(sendButton_, isSending ? SendingButtonText : SendButtonText);
         EnableWindow(sendButton_, isSending ? FALSE : TRUE);
+        InvalidateRect(sendButton_, nullptr, TRUE);
     }
-    if (isSending)
-    {
-        SetStatusMessage(L"小棉正在想……", false);
-    }
-    else if (!statusIsError_)
+    if (isSending || !statusIsError_)
     {
         SetStatusMessage({}, false);
     }
@@ -469,6 +473,7 @@ LRESULT ChatWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam)
             {
                 SetStatusMessage({}, false);
             }
+            UpdateInputViewport();
             InvalidateRect(inputEdit_, nullptr, TRUE);
         }
         break;
@@ -494,6 +499,10 @@ LRESULT ChatWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam)
 
     case WM_PAINT:
         PaintWindow();
+        return 0;
+
+    case WM_PRINTCLIENT:
+        PaintWindow(reinterpret_cast<HDC>(wParam));
         return 0;
 
     case WM_CLOSE:
@@ -560,37 +569,55 @@ void ChatWindow::LayoutControls(int widthPx, int heightPx) noexcept
     }
 
     const unsigned int dpi = GetDpiForWindow(windowHandle_);
-    const int margin = ScaleDip(WindowMarginDip, dpi);
-    const int headerHeight = ScaleDip(HeaderHeightDip, dpi);
-    const int desiredComposerHeight = ScaleDip(ComposerHeightDip, dpi);
-    const int composerTop = margin + headerHeight;
-    const int composerHeight = std::max(
-        1,
-        std::min(desiredComposerHeight, heightPx - composerTop - margin));
+    const RECT composer = ComposerRectangle(widthPx, heightPx, dpi, !statusMessage_.empty());
     const int padding = ScaleDip(InputPaddingDip, dpi);
     const int buttonWidth = ScaleDip(SendButtonWidthDip, dpi);
     const int buttonHeight = ScaleDip(SendButtonHeightDip, dpi);
-    const int contentWidth = std::max(1, widthPx - (margin * 2));
-    const int buttonLeft = margin + contentWidth - padding - buttonWidth;
-    const int buttonTop = composerTop + ((composerHeight - buttonHeight) / 2);
-    const int inputWidth = std::max(1, buttonLeft - padding - (margin + padding));
+    const int composerHeight = static_cast<int>(composer.bottom - composer.top);
+    const int verticalPadding = std::min(padding, std::max(0, (composerHeight - buttonHeight) / 2));
+    const int buttonLeft = static_cast<int>(composer.right) - padding - buttonWidth;
+    const int buttonTop = static_cast<int>(composer.bottom) - verticalPadding - buttonHeight;
+    const int inputWidth = std::max(1, buttonLeft - padding - (static_cast<int>(composer.left) + padding));
 
     MoveWindow(
         inputEdit_,
-        margin + padding,
-        composerTop + padding,
+        composer.left + padding,
+        composer.top + verticalPadding,
         inputWidth,
-        std::max(1, composerHeight - (padding * 2)),
+        std::max(1, composerHeight - (verticalPadding * 2)),
         TRUE);
     MoveWindow(sendButton_, buttonLeft, buttonTop, buttonWidth, buttonHeight, TRUE);
 
+    UpdateInputViewport();
+    InvalidateRect(windowHandle_, nullptr, TRUE);
+}
+
+void ChatWindow::UpdateInputViewport() noexcept
+{
+    if (inputEdit_ == nullptr) return;
+
     RECT inputRectangle{};
     GetClientRect(inputEdit_, &inputRectangle);
-    const int horizontalPadding = ScaleDip(3, dpi);
+    const int horizontalPadding = ScaleDip(3, GetDpiForWindow(windowHandle_));
     inputRectangle.left += horizontalPadding;
     inputRectangle.right -= horizontalPadding;
     SendMessageW(inputEdit_, EM_SETRECTNP, 0, reinterpret_cast<LPARAM>(&inputRectangle));
-    InvalidateRect(windowHandle_, nullptr, TRUE);
+
+    const HDC deviceContext = GetDC(inputEdit_);
+    const HGDIOBJ previousFont = SelectObject(deviceContext, controlFont_);
+    TEXTMETRICW metrics{};
+    GetTextMetricsW(deviceContext, &metrics);
+    SelectObject(deviceContext, previousFont);
+    ReleaseDC(inputEdit_, deviceContext);
+    const LONG visibleLines = std::max(1L, (inputRectangle.bottom - inputRectangle.top) / std::max(1L, metrics.tmHeight));
+    const LRESULT lineCount = SendMessageW(inputEdit_, EM_GETLINECOUNT, 0, 0);
+    ShowScrollBar(inputEdit_, SB_VERT, lineCount > visibleLines);
+
+    // Showing or hiding the scrollbar changes the available wrapping width.
+    GetClientRect(inputEdit_, &inputRectangle);
+    inputRectangle.left += horizontalPadding;
+    inputRectangle.right -= horizontalPadding;
+    SendMessageW(inputEdit_, EM_SETRECTNP, 0, reinterpret_cast<LPARAM>(&inputRectangle));
 }
 
 void ChatWindow::PositionInitialWindow()
@@ -666,6 +693,7 @@ void ChatWindow::SubmitInput() noexcept
         }
 
         SetWindowTextW(inputEdit_, L"");
+        UpdateInputViewport();
         SetStatusMessage({}, false);
         Hide();
     }
@@ -678,73 +706,51 @@ void ChatWindow::SubmitInput() noexcept
     }
 }
 
-void ChatWindow::PaintWindow() noexcept
+void ChatWindow::PaintWindow(HDC targetDeviceContext) noexcept
 {
     PAINTSTRUCT paint{};
-    const HDC deviceContext = BeginPaint(windowHandle_, &paint);
+    const HDC deviceContext = targetDeviceContext != nullptr
+        ? targetDeviceContext : BeginPaint(windowHandle_, &paint);
     RECT clientRectangle{};
     GetClientRect(windowHandle_, &clientRectangle);
     FillRect(deviceContext, &clientRectangle, backgroundBrush_);
 
     const unsigned int dpi = GetDpiForWindow(windowHandle_);
     const int margin = ScaleDip(WindowMarginDip, dpi);
-    const int headerHeight = ScaleDip(HeaderHeightDip, dpi);
-    const int composerTop = margin + headerHeight;
-    const int clientHeight = static_cast<int>(
-        clientRectangle.bottom - clientRectangle.top);
-    const int composerHeight = std::max(
-        1,
-        std::min(
-            ScaleDip(ComposerHeightDip, dpi),
-            clientHeight - composerTop - margin));
-    const RECT composerRectangle{
-        margin,
-        composerTop,
-        clientRectangle.right - margin,
-        composerTop + composerHeight};
+    const RECT composerRectangle = ComposerRectangle(
+        static_cast<int>(clientRectangle.right),
+        static_cast<int>(clientRectangle.bottom),
+        dpi,
+        !statusMessage_.empty());
     FillRoundedRectangle(
         deviceContext,
         composerRectangle,
         ScaleDip(ComposerRadiusDip, dpi),
         CompanionUiPalette::Surface,
-        CompanionUiPalette::Border);
-
-    SetBkMode(deviceContext, TRANSPARENT);
-    SetTextColor(deviceContext, CompanionUiPalette::Text);
-    const HGDIOBJ previousFont = SelectObject(deviceContext, titleFont_);
-    RECT titleRectangle{
-        margin + ScaleDip(2, dpi),
-        margin,
-        clientRectangle.right / 2,
-        composerTop};
-    DrawTextW(
-        deviceContext,
-        ComposerTitle,
-        -1,
-        &titleRectangle,
-        DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        GetFocus() == inputEdit_ ? CompanionUiPalette::Accent : CompanionUiPalette::Border);
 
     if (!statusMessage_.empty())
     {
-        SelectObject(deviceContext, controlFont_);
+        const HGDIOBJ previousFont = SelectObject(deviceContext, controlFont_);
+        SetBkMode(deviceContext, TRANSPARENT);
         SetTextColor(
             deviceContext,
             statusIsError_ ? CompanionUiPalette::ErrorText : CompanionUiPalette::MutedText);
         RECT statusRectangle{
-            clientRectangle.right / 3,
-            margin,
+            margin + ScaleDip(2, dpi),
+            composerRectangle.bottom + ScaleDip(StatusGapDip, dpi),
             clientRectangle.right - margin - ScaleDip(2, dpi),
-            composerTop};
+            clientRectangle.bottom - margin};
         DrawTextW(
             deviceContext,
             statusMessage_.c_str(),
             -1,
             &statusRectangle,
-            DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+            DT_LEFT | DT_TOP | DT_WORDBREAK | DT_END_ELLIPSIS | DT_NOPREFIX);
+        SelectObject(deviceContext, previousFont);
     }
 
-    SelectObject(deviceContext, previousFont);
-    EndPaint(windowHandle_, &paint);
+    if (targetDeviceContext == nullptr) EndPaint(windowHandle_, &paint);
 }
 
 void ChatWindow::DrawSendButton(const DRAWITEMSTRUCT& drawItem) noexcept
@@ -765,20 +771,27 @@ void ChatWindow::DrawSendButton(const DRAWITEMSTRUCT& drawItem) noexcept
     FillRoundedRectangle(
         drawItem.hDC,
         drawItem.rcItem,
-        ScaleDip(14, dpi),
+        ScaleDip(10, dpi),
         fillColor,
         fillColor);
     SetBkMode(drawItem.hDC, TRANSPARENT);
-    SetTextColor(drawItem.hDC, CompanionUiPalette::Surface);
+    SetTextColor(drawItem.hDC, disabled ? CompanionUiPalette::MutedText : CompanionUiPalette::Surface);
     const HGDIOBJ previousFont = SelectObject(drawItem.hDC, controlFont_);
     RECT textRectangle = drawItem.rcItem;
     DrawTextW(
         drawItem.hDC,
-        SendButtonText,
+        isSending_ ? SendingButtonText : SendButtonText,
         -1,
         &textRectangle,
         DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(drawItem.hDC, previousFont);
+    if ((drawItem.itemState & ODS_FOCUS) != 0)
+    {
+        RECT focusRectangle = drawItem.rcItem;
+        const int focusInset = ScaleDip(4, dpi);
+        InflateRect(&focusRectangle, -focusInset, -focusInset);
+        DrawFocusRect(drawItem.hDC, &focusRectangle);
+    }
 }
 
 void ChatWindow::RecreateUiResources() noexcept
@@ -786,10 +799,6 @@ void ChatWindow::RecreateUiResources() noexcept
     if (controlFont_ != nullptr)
     {
         DeleteObject(controlFont_);
-    }
-    if (titleFont_ != nullptr)
-    {
-        DeleteObject(titleFont_);
     }
     if (backgroundBrush_ != nullptr)
     {
@@ -804,11 +813,7 @@ void ChatWindow::RecreateUiResources() noexcept
         ? GetDpiForWindow(windowHandle_)
         : USER_DEFAULT_SCREEN_DPI;
     controlFont_ = CreateFontW(
-        -ScaleDip(15, dpi), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
-        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Microsoft YaHei UI");
-    titleFont_ = CreateFontW(
-        -ScaleDip(14, dpi), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+        -ScaleDip(14, dpi), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
         CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Microsoft YaHei UI");
     backgroundBrush_ = CreateSolidBrush(CompanionUiPalette::Background);
@@ -824,16 +829,25 @@ void ChatWindow::RecreateUiResources() noexcept
     }
     if (windowHandle_ != nullptr)
     {
-        InvalidateRect(windowHandle_, nullptr, TRUE);
+        RECT clientRectangle{};
+        GetClientRect(windowHandle_, &clientRectangle);
+        LayoutControls(static_cast<int>(clientRectangle.right), static_cast<int>(clientRectangle.bottom));
     }
 }
 
 void ChatWindow::SetStatusMessage(std::wstring message, bool isError) noexcept
 {
+    const bool hadStatus = !statusMessage_.empty();
     statusMessage_ = std::move(message);
     statusIsError_ = isError && !statusMessage_.empty();
     if (windowHandle_ != nullptr)
     {
+        if (hadStatus != !statusMessage_.empty())
+        {
+            RECT clientRectangle{};
+            GetClientRect(windowHandle_, &clientRectangle);
+            LayoutControls(static_cast<int>(clientRectangle.right), static_cast<int>(clientRectangle.bottom));
+        }
         InvalidateRect(windowHandle_, nullptr, FALSE);
     }
 }
@@ -880,14 +894,19 @@ LRESULT CALLBACK ChatWindow::InputSubclassProcedure(
         {
             window->imeComposing_ = false;
         }
+        else if (message == WM_SETFOCUS || message == WM_KILLFOCUS)
+        {
+            InvalidateRect(window->windowHandle_, nullptr, FALSE);
+        }
     }
 
     const LRESULT result = DefSubclassProc(windowHandle, message, wParam, lParam);
     if (window != nullptr
-        && message == WM_PAINT
+        && (message == WM_PAINT || message == WM_PRINTCLIENT)
         && GetWindowTextLengthW(windowHandle) == 0)
     {
-        const HDC deviceContext = GetDC(windowHandle);
+        const HDC deviceContext = message == WM_PRINTCLIENT
+            ? reinterpret_cast<HDC>(wParam) : GetDC(windowHandle);
         RECT textRectangle{};
         GetClientRect(windowHandle, &textRectangle);
         const int inset = ScaleDip(3, GetDpiForWindow(windowHandle));
@@ -903,7 +922,7 @@ LRESULT CALLBACK ChatWindow::InputSubclassProcedure(
             &textRectangle,
             DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
         SelectObject(deviceContext, previousFont);
-        ReleaseDC(windowHandle, deviceContext);
+        if (message != WM_PRINTCLIENT) ReleaseDC(windowHandle, deviceContext);
     }
 
     if (message == WM_NCDESTROY)

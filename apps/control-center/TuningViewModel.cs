@@ -60,6 +60,18 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
     public ObservableCollection<TuningGroupViewModel> Groups { get; } = [];
     public ObservableCollection<TuningSectionViewModel> PrimarySections { get; } = [];
     public ObservableCollection<TuningSectionViewModel> AdvancedSections { get; } = [];
+    public ObservableCollection<TuningCategoryViewModel> EditorCategories { get; } = [];
+    private TuningCategoryViewModel? _selectedCategory;
+    public TuningCategoryViewModel? SelectedCategory
+    {
+        get => _selectedCategory;
+        set
+        {
+            if (ReferenceEquals(_selectedCategory, value)) return;
+            _selectedCategory = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedCategory)));
+        }
+    }
     public ObservableCollection<TuningActionMetadata> Actions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterExpressionActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterExtraActions { get; } = [];
@@ -569,6 +581,7 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
 
     private void BuildPresentationSections()
     {
+        string? selectedTitle = SelectedCategory?.Title;
         PrimarySections.Clear();
         AdvancedSections.Clear();
         foreach (TuningGroupViewModel group in Groups)
@@ -642,6 +655,14 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
                 PrimarySections.Add(new TuningSectionViewModel(group.Title, group.Description, fields));
             }
         }
+
+        // Tabs expose every section directly; reuse the existing editors so drafts and previews survive navigation.
+        EditorCategories.Clear();
+        foreach (TuningSectionViewModel section in PrimarySections)
+            EditorCategories.Add(new TuningCategoryViewModel(section.Title, [section, .. section.Details]));
+        if (AdvancedSections.Count != 0)
+            EditorCategories.Add(new TuningCategoryViewModel(IsCharacter ? "动作与互动" : "高级参数", AdvancedSections.ToArray()));
+        SelectedCategory = EditorCategories.FirstOrDefault(category => category.Title == selectedTitle) ?? EditorCategories.FirstOrDefault();
     }
 
     private TuningSnapshot ApplySnapshot(
@@ -867,6 +888,8 @@ internal sealed class TuningSectionViewModel(string title, string description, I
     public bool HasHeaderToggle => HeaderToggle is not null;
 }
 
+internal sealed record TuningCategoryViewModel(string Title, TuningSectionViewModel[] Sections);
+
 /// <summary>Adapts one metadata value to WPF editors without knowing any runtime configuration keys.</summary>
 internal sealed class TuningFieldViewModel : INotifyPropertyChanged
 {
@@ -942,6 +965,8 @@ internal sealed class TuningFieldViewModel : INotifyPropertyChanged
     public ObservableCollection<TuningOptionMetadata> Options { get; } = [];
     public int? NextOptionsOffset => _nextOptionsOffset;
     public bool HasMoreOptions => _nextOptionsOffset.HasValue;
+    public bool UsesInlineChoices => Kind == "choice" && !HasMoreOptions && Options.Count is > 0 and <= 6
+        && Options.All(option => option.Label.Length <= 24);
 
     public string TextValue
     {
@@ -1011,6 +1036,7 @@ internal sealed class TuningFieldViewModel : INotifyPropertyChanged
         string previousText = _textValue;
         bool previousBoolean = _booleanValue;
         bool wasDirty = IsDirty;
+        bool usedInlineChoices = UsesInlineChoices;
         _isUpdating = true;
         try
         {
@@ -1044,6 +1070,7 @@ internal sealed class TuningFieldViewModel : INotifyPropertyChanged
                 IsDirty = false;
             }
             NotifyMetadataChanged(previousMetadata);
+            NotifyIfChanged(usedInlineChoices, UsesInlineChoices, nameof(UsesInlineChoices));
             if (previousText != _textValue || optionsChanged) NotifyTextChanged();
             NotifyIfChanged(previousBoolean, _booleanValue, nameof(BooleanValue));
             NotifyIfChanged(wasDirty, IsDirty, nameof(IsDirty));

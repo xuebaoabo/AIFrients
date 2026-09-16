@@ -133,6 +133,12 @@ void CompareNotebookPages(const std::filesystem::path& root, HWND reminder, UINT
     const auto memoHwnd = Window(L"AIFriends.Memo.F1", L"备忘录 · 小棉");
     const auto todoHwnd = Window(L"AIFriends.Memo.F1", L"待办 · 小棉");
     Expect(memoHwnd && todoHwnd, "Real memo and todo windows open for comparison");
+    Expect(!IsWindowVisible(GetDlgItem(todoHwnd, 214)), "Todo completion uses the list rather than a redundant footer action");
+    SendMessageW(GetDlgItem(todoHwnd, 200), LB_SETCURSEL, 0, 0);
+    SendMessageW(todoHwnd, WM_COMMAND, MAKEWPARAM(200, LBN_SELCHANGE), reinterpret_cast<LPARAM>(GetDlgItem(todoHwnd, 200)));
+    MSG todoKey{}; todoKey.hwnd = GetDlgItem(todoHwnd, 200); todoKey.message = WM_KEYDOWN; todoKey.wParam = VK_SPACE;
+    Expect(todo.PreTranslateMessage(todoKey) && todos.Items().front().completed,
+        "Space still completes a todo after removing the duplicate footer action");
     SetFocus(nullptr);
     RECT reference{}; GetClientRect(memoHwnd, &reference);
     const HRGN paper = CreateRectRgn(0, 0, 0, 0), other = CreateRectRgn(0, 0, 0, 0);
@@ -204,11 +210,16 @@ void WindowTests(const std::filesystem::path& root)
     const HWND window = Window(L"AIFriends.Reminder.F4");
     Expect(window != nullptr, "Real reminder window opens");
     Expect(!IsWindowEnabled(GetDlgItem(window, 412)) && !IsWindowEnabled(GetDlgItem(window, 413)), "Selection actions disabled without a selection");
+    Expect(!IsWindowVisible(GetDlgItem(window, 412)) && !IsWindowVisible(GetDlgItem(window, 413)),
+        "Reminder selection actions do not clutter the empty form");
     SetWindowTextW(GetDlgItem(window, 401), L"下午回邮件，处理合作方的方案");
     Click(window, 414); Click(window, 411);
     Expect(service.GetPendingSnapshot().size() == 1, "Create button persists a reminder");
     const auto id = service.GetPendingSnapshot().front().id;
-    Select(window, 0); Click(window, 415); Click(window, 412);
+    Select(window, 0);
+    Expect(IsWindowVisible(GetDlgItem(window, 412)) && IsWindowVisible(GetDlgItem(window, 413)),
+        "Selecting a reminder exposes reschedule and cancel actions");
+    Click(window, 415); Click(window, 412);
     Expect(service.GetPendingSnapshot().front().id == id, "Reschedule button preserves reminder identity");
     Expect(service.GetPendingSnapshot().front().dueAtFileTime > GetCurrentReminderUtcFileTime() + 29 * 600000000ULL, "Reschedule button applies chosen time");
     Select(window, 0); Click(window, 413);
@@ -318,6 +329,17 @@ void WindowTests(const std::filesystem::path& root)
     Expect(opened, "Menu dispatches reminder page");
     menu.Show(nullptr, anchor, work, 96, false);
     SaveWindow(menuWindow, root / "reminder-menu.png");
+    Expect(Value(GetDlgItem(menuWindow, 106)) == L"设置", "Settings entry names its destination");
+    MSG menuKey{}; menuKey.hwnd = GetDlgItem(menuWindow, 100); menuKey.message = WM_KEYDOWN; menuKey.wParam = VK_UP;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 106), "Up wraps to the last menu action");
+    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_DOWN;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 100), "Down wraps to the first menu action");
+    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_END;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 106), "End reaches settings directly");
+    bool settingsOpened = false;
+    menu.onAction = [&](FloatingMenuAction action) { settingsOpened = action == FloatingMenuAction::More; };
+    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_RETURN;
+    Expect(menu.PreTranslateMessage(menuKey) && settingsOpened && !menu.IsVisible(), "Enter dispatches settings and dismisses the menu");
     menu.Destroy();
     Expect(!IsWindow(menuWindow), "Menu window is released after use");
     toast.Destroy();

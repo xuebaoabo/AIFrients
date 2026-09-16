@@ -7,7 +7,6 @@ namespace AIFriendsControlCenter;
 public sealed class SettingRow : Panel
 {
     private const double StackedWidth = 560;
-    private const double EditorWidth = 320;
     private const double ColumnGap = 24;
     private const double RowGap = 12;
 
@@ -16,8 +15,9 @@ public sealed class SettingRow : Panel
         if (InternalChildren.Count != 2) return base.MeasureOverride(availableSize);
         double width = double.IsFinite(availableSize.Width) ? availableSize.Width : StackedWidth;
         bool stacked = width < StackedWidth;
-        InternalChildren[0].Measure(new Size(stacked ? width : width - EditorWidth - ColumnGap, double.PositiveInfinity));
-        InternalChildren[1].Measure(new Size(stacked ? width : EditorWidth, double.PositiveInfinity));
+        double editorWidth = GetEditorWidth(width);
+        InternalChildren[0].Measure(new Size(stacked ? width : width - editorWidth - ColumnGap, double.PositiveInfinity));
+        InternalChildren[1].Measure(new Size(stacked ? width : editorWidth, double.PositiveInfinity));
         double height = stacked ? InternalChildren[0].DesiredSize.Height + RowGap + InternalChildren[1].DesiredSize.Height
             : Math.Max(InternalChildren[0].DesiredSize.Height, InternalChildren[1].DesiredSize.Height);
         return new Size(width, height);
@@ -34,11 +34,14 @@ public sealed class SettingRow : Panel
         }
         else
         {
-            InternalChildren[0].Arrange(new Rect(0, 0, finalSize.Width - EditorWidth - ColumnGap, finalSize.Height));
-            InternalChildren[1].Arrange(new Rect(finalSize.Width - EditorWidth, 0, EditorWidth, finalSize.Height));
+            double editorWidth = GetEditorWidth(finalSize.Width);
+            InternalChildren[0].Arrange(new Rect(0, 0, finalSize.Width - editorWidth - ColumnGap, finalSize.Height));
+            InternalChildren[1].Arrange(new Rect(finalSize.Width - editorWidth, 0, editorWidth, finalSize.Height));
         }
         return finalSize;
     }
+
+    private static double GetEditorWidth(double width) => Math.Clamp(width * 0.48, 320, 560);
 }
 
 /// <summary>Keeps summary cards equal in width and wraps them without scaling their text.</summary>
@@ -89,5 +92,6 @@ public sealed class AdaptiveColumns : Panel
         return finalSize;
     }
 
-    private int GetColumnCount(double width) => Math.Clamp((int)((width + Gap) / (MinimumColumnWidth + Gap)), 1, Math.Max(1, Columns));
+    private int GetColumnCount(double width) => Math.Clamp((int)((width + Gap) / (MinimumColumnWidth + Gap)), 1,
+        Math.Max(1, Math.Min(Columns, InternalChildren.Count)));
 }

@@ -4,15 +4,15 @@
                     xmlns:local="clr-namespace:AIFriendsControlCenter"
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <!-- Shared visual foundation for the control center's management pages. -->
-    <Color x:Key="CanvasColor">#F5F8F7</Color>
+    <Color x:Key="CanvasColor">#F4F5F0</Color>
     <Color x:Key="SurfaceColor">#FFFFFF</Color>
-    <Color x:Key="SidebarColor">#EFF5F3</Color>
-    <Color x:Key="AccentColor">#247F76</Color>
-    <Color x:Key="AccentHoverColor">#1D6A63</Color>
-    <Color x:Key="AccentSoftColor">#E1F1EB</Color>
-    <Color x:Key="TextPrimaryColor">#243D39</Color>
-    <Color x:Key="TextSecondaryColor">#61766F</Color>
-    <Color x:Key="BorderColor">#DCE7E2</Color>
+    <Color x:Key="SidebarColor">#E9EDE5</Color>
+    <Color x:Key="AccentColor">#376653</Color>
+    <Color x:Key="AccentHoverColor">#294F40</Color>
+    <Color x:Key="AccentSoftColor">#E5EDDF</Color>
+    <Color x:Key="TextPrimaryColor">#263C31</Color>
+    <Color x:Key="TextSecondaryColor">#69776B</Color>
+    <Color x:Key="BorderColor">#DFE5DA</Color>
     <Color x:Key="WarningColor">#86601D</Color>
     <Color x:Key="WarningSoftColor">#FFF5E0</Color>
     <Color x:Key="WarningBorderColor">#EBD8A9</Color>
@@ -63,14 +63,14 @@
     <sys:Double x:Key="CaptionFontSize">12</sys:Double>
     <sys:Double x:Key="PageTitleFontSize">28</sys:Double>
     <sys:Double x:Key="SectionTitleFontSize">16</sys:Double>
-    <Thickness x:Key="PagePadding">32,32,32,24</Thickness>
+    <Thickness x:Key="PagePadding">36,28,36,24</Thickness>
     <Thickness x:Key="SidebarPadding">20,20,20,16</Thickness>
-    <Thickness x:Key="CardPadding">22</Thickness>
+    <Thickness x:Key="CardPadding">24</Thickness>
     <Thickness x:Key="ButtonPadding">14,9</Thickness>
     <Thickness x:Key="NavigationPadding">14,12</Thickness>
     <Thickness x:Key="BadgePadding">10,4</Thickness>
-    <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
-    <CornerRadius x:Key="ControlCornerRadius">7</CornerRadius>
+    <CornerRadius x:Key="CardCornerRadius">16</CornerRadius>
+    <CornerRadius x:Key="ControlCornerRadius">9</CornerRadius>
     <BooleanToVisibilityConverter x:Key="BooleanVisibilityConverter" />
 
     <Style x:Key="PageTitleTextStyle" TargetType="TextBlock">
@@ -260,9 +260,92 @@
         </Setter>
     </Style>
     <Style x:Key="PageContentStyle" TargetType="StackPanel">
-        <Setter Property="MaxWidth" Value="1080" />
+        <Setter Property="MaxWidth" Value="1440" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Margin" Value="{StaticResource PagePadding}" />
+    </Style>
+
+    <!-- Shared, keyboard-accessible choices and page tabs keep common settings one click away. -->
+    <Style x:Key="ChoiceItemStyle" TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template"><Setter.Value>
+            <ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="ChoiceSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter VerticalAlignment="Center" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ChoiceSurface" Property="BorderThickness" Value="2" /></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="ChoiceListStyle" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ChoiceItemStyle}" />
+        <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></Setter.Value></Setter>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBox"><ItemsPresenter /></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="SectionTabItemStyle" TargetType="TabItem">
+        <Setter Property="Padding" Value="20,12" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Template"><Setter.Value>
+            <ControlTemplate TargetType="TabItem">
+                <Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter x:Name="TabHeader" ContentSource="Header" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource AccentBrush}" />
+                        <Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="{DynamicResource AccentTextBrush}" />
+                        <Setter TargetName="TabHeader" Property="TextElement.FontWeight" Value="SemiBold" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" /></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="SectionTabsStyle" TargetType="TabControl">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource SectionTabItemStyle}" />
+        <Setter Property="Template"><Setter.Value>
+            <ControlTemplate TargetType="TabControl">
+                <Grid KeyboardNavigation.TabNavigation="Local">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <WrapPanel IsItemsHost="True" Margin="0,0,0,12" KeyboardNavigation.TabIndex="0" />
+                    <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent"
+                                      Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                </Grid>
+            </ControlTemplate>
+        </Setter.Value></Setter>
     </Style>
 
     <!-- Status values are presentation mappings of the native protocol severity. -->

@@ -12,40 +12,40 @@ namespace FloatingToolVisuals
 {
 inline constexpr int MemoWidth = 432;
 inline constexpr int MemoHeight = 504;
-inline constexpr int MenuWidth = 176;
-inline constexpr int MenuHeight = 458; // Seventh entry; preserve the existing row geometry.
+inline constexpr int MenuWidth = 204;
+inline constexpr int MenuHeight = 340;
 inline constexpr int ReminderWidth = MemoWidth;
 inline constexpr int ReminderHeight = MemoHeight;
 inline constexpr float ReminderRowHeight = 60.0f;
 inline constexpr int ReminderTimePickerWidth = 196;
 inline constexpr int ReminderTimePickerHeight = 232;
 inline constexpr int ReminderTimePickerRowHeight = 28;
-inline constexpr int ReminderToastWidth = 410;
-inline constexpr int ReminderToastHeight = 132;
+inline constexpr int ReminderToastWidth = 360;
+inline constexpr int ReminderToastHeight = 112;
 inline constexpr int FocusWidth = 520;
 inline constexpr int FocusHeight = 88;
 inline constexpr int FocusNarrowHeight = 128;
 inline constexpr int FocusOrbSize = 72;
 inline constexpr float FocusWideMinimum = 512.0f;
-inline constexpr float RowHeight = 80.0f;
-inline constexpr float BodyFontSize = 20.0f;
-inline constexpr float CardTilt = -2.0f;
+inline constexpr float RowHeight = 68.0f;
+inline constexpr float BodyFontSize = 16.0f;
+inline constexpr float CardTilt = 0.0f;
 // Notebook type sizes are DIPs, shared by both live pages. The native editor
 // and its placeholder use the same HFONT; DPI scaling happens only once.
-inline constexpr float TitleFontSize = 26.0f;
-inline constexpr float SubtitleFontSize = 16.0f;
-inline constexpr float RowTitleFontSize = 20.0f;
-inline constexpr float RowSummaryFontSize = 16.0f;
-inline constexpr float RowTimeFontSize = 14.0f;
-inline constexpr float ButtonFontSize = 20.0f;
+inline constexpr float TitleFontSize = 22.0f;
+inline constexpr float SubtitleFontSize = 14.0f;
+inline constexpr float RowTitleFontSize = 16.0f;
+inline constexpr float RowSummaryFontSize = 13.0f;
+inline constexpr float RowTimeFontSize = 11.0f;
+inline constexpr float ButtonFontSize = 16.0f;
 inline constexpr float AuxiliaryFontSize = 12.0f;
-inline constexpr float StatusFontSize = 13.0f;
+inline constexpr float StatusFontSize = 12.0f;
 inline constexpr D2D1_POINT_2F RowMarkerCenter{23.0f, 35.0f};
 inline constexpr float RowMarkerRadius = 8.5f;
 inline constexpr D2D1_RECT_F RowMarkerHitArea{8.0f, 18.0f, 42.0f, 54.0f};
-inline constexpr COLORREF PaperColor = RGB(250, 247, 241);
-inline constexpr COLORREF InputColor = RGB(252, 250, 246);
-inline constexpr COLORREF InkColor = RGB(34, 72, 66);
+inline constexpr COLORREF PaperColor = RGB(244, 245, 240);
+inline constexpr COLORREF InputColor = RGB(255, 255, 255);
+inline constexpr COLORREF InkColor = RGB(38, 60, 49);
 
 enum class Button { Close, New, Delete, Save, Todo };
 enum class Label { Mode, Status, Empty };
@@ -61,7 +61,7 @@ struct MemoLayout final
 [[nodiscard]] MemoLayout ArrangeMemo(float width, float height, bool expanded,
     int statusLines, float scrollOffset) noexcept;
 [[nodiscard]] RECT Pixels(D2D1_RECT_F rectangle, UINT dpi) noexcept;
-void ShapeWindow(HWND window, UINT dpi, bool notebook, float radiusDip = 22.0f) noexcept;
+void ShapeWindow(HWND window, UINT dpi, bool notebook, float radiusDip = 16.0f) noexcept;
 void PrepareMemoArt();
 void PrepareFocusArt();
 void PrepareReminderToastArt();
@@ -81,7 +81,7 @@ void PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool activ
 // Separate practice states, never a composite of the eight reference panels.
 enum class PracticeView { Setup, Compact, Expanded };
 void PaintPractice(HDC dc, const RECT& bounds, UINT dpi, PracticeView view,
-    std::wstring_view title, std::wstring_view status, float speechLevel) noexcept;
+    std::wstring_view title, std::wstring_view status, float speechLevel, bool captions = true) noexcept;
 void PaintPracticeButton(const DRAWITEMSTRUCT& item, UINT dpi,
     std::wstring_view text, bool primary = false, bool danger = false) noexcept;
 void PaintInputPlaceholder(HWND input, HDC dc, UINT dpi, bool todoPage = false) noexcept;
@@ -132,7 +132,7 @@ public:
     ~Shadow();
     Shadow(const Shadow&) = delete;
     Shadow& operator=(const Shadow&) = delete;
-    void Update(HWND tool, UINT dpi, bool notebook, float radiusDip = 22.0f) noexcept;
+    void Update(HWND tool, UINT dpi, bool notebook, float radiusDip = 16.0f) noexcept;
     void Destroy() noexcept;
 private:
     HWND window_ = nullptr;

@@ -24,7 +24,7 @@ public:
 private:
     enum Control { Close, Pause, End, Expand, Settings, English, Russian, Level, Topic,
         Chinese, ReadAloud, Start, Transcript, Input, Send, Microphone, Keyboard,
-        Captions, Slow, Repeat, Meaning, Retry, Notice, Count };
+        Captions, Slow, Repeat, Meaning, Retry, VoiceMode, Notice, Count };
     static LRESULT CALLBACK Procedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
     static LRESULT CALLBACK InputProcedure(HWND window, UINT message, WPARAM wParam,
         LPARAM lParam, UINT_PTR subclassId, DWORD_PTR data);

@@ -18,13 +18,13 @@ void FloatingMenuWindow::Show(HWND owner, const RECT& anchor, const RECT& work,
         type.lpszClassName = L"AIFriends.FloatingMenu.F1";
         if (!RegisterClassW(&type) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
             throw std::runtime_error("Floating menu registration failed");
-        if (!CreateWindowExW(WS_EX_TOOLWINDOW, type.lpszClassName, L"小棉轻量菜单",
+        if (!CreateWindowExW(WS_EX_TOOLWINDOW, type.lpszClassName, L"小棉",
                 WS_POPUP | WS_CLIPCHILDREN, 0, 0, FloatingToolVisuals::MenuWidth,
                 FloatingToolVisuals::MenuHeight, owner, nullptr,
                 type.hInstance, this))
             throw std::runtime_error("Floating menu creation failed");
         constexpr const wchar_t* labels[]{L"备忘录", L"待办",
-            L"专注", L"提醒", L"聊天", L"外语练习", L"更多"};
+            L"专注", L"提醒", L"聊天", L"外语练习", L"设置"};
         for (int index = 0; index < 7; ++index)
         {
             buttons_[index] = CreateWindowExW(0, L"BUTTON", labels[index],
@@ -46,15 +46,16 @@ void FloatingMenuWindow::Show(HWND owner, const RECT& anchor, const RECT& work,
         FloatingToolVisuals::MenuWidth, FloatingToolVisuals::MenuHeight, topmost);
     Layout();
     ShowWindow(window_, SW_SHOW);
-    shadow_.Update(window_, dpi_, false);
+    shadow_.Update(window_, dpi_, false, 12);
     SetForegroundWindow(window_);
+    activeIndex_ = 0;
     SetFocus(buttons_[activeIndex_]);
 }
 
 void FloatingMenuWindow::Hide() noexcept
 {
     if (window_) ShowWindow(window_, SW_HIDE);
-    shadow_.Update(window_, dpi_, false);
+    shadow_.Update(window_, dpi_, false, 12);
 }
 void FloatingMenuWindow::Destroy() noexcept
 {
@@ -85,6 +86,16 @@ bool FloatingMenuWindow::PreTranslateMessage(const MSG& message) noexcept
         return false;
     }
     if (!inside) return false;
+    if (message.message == WM_KEYDOWN && (message.wParam == VK_UP || message.wParam == VK_DOWN
+            || message.wParam == VK_HOME || message.wParam == VK_END))
+    {
+        const auto focused = std::find(buttons_.begin(), buttons_.end(), GetFocus());
+        const int current = focused == buttons_.end() ? 0 : static_cast<int>(focused - buttons_.begin());
+        activeIndex_ = message.wParam == VK_HOME ? 0 : message.wParam == VK_END ? 6
+            : (current + (message.wParam == VK_DOWN ? 1 : 6)) % 7;
+        SetFocus(buttons_[activeIndex_]);
+        return true;
+    }
     if (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE)
     {
         Hide();
@@ -104,21 +115,22 @@ void FloatingMenuWindow::Layout() noexcept
     if (!window_ || layingOut_) return;
     layingOut_ = true;
     HFONT previous = font_;
-    font_ = FloatingToolStyle::Font(dpi_, 19);
+    font_ = FloatingToolStyle::Font(dpi_, 15);
     RECT client{};
     GetClientRect(window_, &client);
-    const int pad = RuntimeUiTheme::Scale(14, dpi_);
-    const int step = std::max(1, (static_cast<int>(client.bottom) - 2 * pad) / 7);
+    const int pad = RuntimeUiTheme::Scale(8, dpi_);
+    const int groupGap = RuntimeUiTheme::Scale(8, dpi_);
+    const int step = std::max(1, (static_cast<int>(client.bottom) - 2 * pad - 2 * groupGap) / 7);
     for (int index = 0; index < 7; ++index)
     {
-        MoveWindow(buttons_[index], pad, pad + index * step,
+        MoveWindow(buttons_[index], pad, pad + index * step + (index >= 4 ? groupGap : 0) + (index >= 6 ? groupGap : 0),
             std::max(1, static_cast<int>(client.right) - pad * 2),
-            std::max(1, step - RuntimeUiTheme::Scale(6, dpi_)), TRUE);
+            std::max(1, step - RuntimeUiTheme::Scale(2, dpi_)), TRUE);
         SendMessageW(buttons_[index], WM_SETFONT, reinterpret_cast<WPARAM>(font_), TRUE);
     }
     if (previous) DeleteObject(previous);
-    FloatingToolVisuals::ShapeWindow(window_, dpi_, false);
-    shadow_.Update(window_, dpi_, false);
+    FloatingToolVisuals::ShapeWindow(window_, dpi_, false, 12);
+    shadow_.Update(window_, dpi_, false, 12);
     InvalidateRect(window_, nullptr, TRUE);
     layingOut_ = false;
 }
@@ -149,7 +161,7 @@ LRESULT FloatingMenuWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
     {
     case WM_CLOSE: Hide(); return 0;
     case WM_WINDOWPOSCHANGED:
-        shadow_.Update(window_, dpi_, false);
+        shadow_.Update(window_, dpi_, false, 12);
         break;
     case WM_ACTIVATE:
         if (LOWORD(wParam) == WA_INACTIVE && reinterpret_cast<HWND>(lParam) != owner_) Hide();

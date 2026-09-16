@@ -218,14 +218,14 @@ void TrayIcon::ShowContextMenu() noexcept
         return;
     }
 
-    AppendMenuW(menu, MF_STRING, ChatCommandId, L"Chat");
-    AppendMenuW(menu, MF_STRING, SettingsCommandId, L"Settings...");
-    AppendMenuW(menu, MF_STRING, OnlineApiUsageCommandId, L"在线 API 用量");
+    AppendMenuW(menu, MF_STRING, ChatCommandId, L"聊天");
+    AppendMenuW(menu, MF_STRING, SettingsCommandId, L"设置");
+    AppendMenuW(menu, MF_STRING, OnlineApiUsageCommandId, L"用量与费用");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, FloatingCommandId, L"Floating");
-    AppendMenuW(menu, MF_STRING, DesktopCommandId, L"Desktop");
+    AppendMenuW(menu, MF_STRING, FloatingCommandId, L"浮窗模式");
+    AppendMenuW(menu, MF_STRING, DesktopCommandId, L"桌面模式");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, ExitCommandId, L"Exit");
+    AppendMenuW(menu, MF_STRING, ExitCommandId, L"退出");
 
     POINT cursorPosition{};
     GetCursorPos(&cursorPosition);

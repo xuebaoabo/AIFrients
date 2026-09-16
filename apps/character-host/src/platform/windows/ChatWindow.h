@@ -44,9 +44,10 @@ private:
     LRESULT HandleMessage(UINT message, WPARAM wParam, LPARAM lParam);
     void CreateControls();
     void LayoutControls(int widthPx, int heightPx) noexcept;
+    void UpdateInputViewport() noexcept;
     void PositionInitialWindow();
     void SubmitInput() noexcept;
-    void PaintWindow() noexcept;
+    void PaintWindow(HDC targetDeviceContext = nullptr) noexcept;
     void DrawSendButton(const DRAWITEMSTRUCT& drawItem) noexcept;
     void RecreateUiResources() noexcept;
     void SetStatusMessage(std::wstring message, bool isError) noexcept;
@@ -64,7 +65,6 @@ private:
     HWND inputEdit_ = nullptr;
     HWND sendButton_ = nullptr;
     HFONT controlFont_ = nullptr;
-    HFONT titleFont_ = nullptr;
     HBRUSH backgroundBrush_ = nullptr;
     HBRUSH inputBrush_ = nullptr;
     SubmitCallback submitCallback_;
