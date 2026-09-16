@@ -24,6 +24,8 @@ CharacterTuningConfig CharacterTuningConfig::Defaults() noexcept
 
 void CharacterTuningConfig::Validate() noexcept
 {
+    floatingScale = ValidatedValue(floatingScale, MinimumFloatingScale,
+        MaximumFloatingScale, DefaultFloatingScale);
     if (!IsKnownCharacterAppearance(appearanceId))
     {
         appearanceId = L"chibi_v1";

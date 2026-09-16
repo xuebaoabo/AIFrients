@@ -1255,11 +1255,12 @@ void TtsWorkerClient::SenderThreadMain(const std::shared_ptr<State>& state) noex
                     > frame.generationOptions.segmentationSoftMaxChars
                 || frame.generationOptions.segmentationSoftMaxChars
                     > frame.generationOptions.segmentationTailMergeMaxChars
+                || frame.generationOptions.language > 3U
                 || speakerPayload.size() > std::numeric_limits<std::uint32_t>::max()
                 || instructPayload.size() > std::numeric_limits<std::uint32_t>::max()
                 || variablePayloadBytes
                     > TtsIpcProtocol::MaximumControlPayloadBytes
-                        - TtsIpcProtocol::SpeakPayloadHeaderBytes)
+                        - TtsIpcProtocol::MultilingualSpeakPayloadHeaderBytes)
             {
                 state->QueueEvent(Event{
                     EventType::Error,
@@ -1270,10 +1271,11 @@ void TtsWorkerClient::SenderThreadMain(const std::shared_ptr<State>& state) noex
                 continue;
             }
             payload.reserve(
-                TtsIpcProtocol::SpeakPayloadHeaderBytes + variablePayloadBytes);
+                TtsIpcProtocol::MultilingualSpeakPayloadHeaderBytes + variablePayloadBytes);
             AppendUint32LittleEndian(
                 payload,
-                TtsIpcProtocol::SpeakPayloadVersion);
+                frame.generationOptions.language == 0
+                    ? TtsIpcProtocol::SpeakPayloadVersion : TtsIpcProtocol::MultilingualSpeakPayloadVersion);
             AppendUint32LittleEndian(
                 payload,
                 static_cast<std::uint32_t>(frame.generationOptions.seedMode));
@@ -1318,6 +1320,8 @@ void TtsWorkerClient::SenderThreadMain(const std::shared_ptr<State>& state) noex
             AppendUint32LittleEndian(
                 payload,
                 frame.generationOptions.segmentationTailMergeMaxChars);
+            if (frame.generationOptions.language != 0)
+                AppendUint32LittleEndian(payload, frame.generationOptions.language);
             payload.insert(
                 payload.end(),
                 speakerPayload.begin(),

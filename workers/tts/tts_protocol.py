@@ -20,6 +20,8 @@ SPEAK_PAYLOAD_V2_HEADER = struct.Struct("<IIQ7I")
 SPEAK_PAYLOAD_V3_HEADER = struct.Struct("<IIQ9I")
 SPEAK_PAYLOAD_V4_HEADER = struct.Struct("<IIQ10I")
 SPEAK_PAYLOAD_HEADER = struct.Struct("<IIQ14I")
+SPEAK_PAYLOAD_V6_HEADER = struct.Struct("<IIQ15I")
+MULTILINGUAL_SPEAK_PAYLOAD_VERSION = 6
 SPEAK_PAYLOAD_VERSION_2 = 2
 SPEAK_PAYLOAD_VERSION_3 = 3
 SPEAK_PAYLOAD_VERSION_4 = 4
@@ -88,6 +90,7 @@ class GenerationOptions:
     segmentation_tail_merge_max_chars: int = (
         DEFAULT_SEGMENTATION_TAIL_MERGE_MAX_CHARS
     )
+    language: str = "Chinese"
 
 
 def decode_speak_payload(payload: bytes) -> tuple[str, GenerationOptions]:
@@ -102,6 +105,8 @@ def decode_speak_payload(payload: bytes) -> tuple[str, GenerationOptions]:
         header = SPEAK_PAYLOAD_V4_HEADER
     elif version == SPEAK_PAYLOAD_VERSION:
         header = SPEAK_PAYLOAD_HEADER
+    elif version == MULTILINGUAL_SPEAK_PAYLOAD_VERSION:
+        header = SPEAK_PAYLOAD_V6_HEADER
     else:
         raise ValueError("Unsupported TTS Speak payload version.")
     if len(payload) <= header.size:
@@ -159,10 +164,17 @@ def decode_speak_payload(payload: bytes) -> tuple[str, GenerationOptions]:
     segmentation_soft_max_chars = DEFAULT_SEGMENTATION_SOFT_MAX_CHARS
     segmentation_tail_merge_max_chars = DEFAULT_SEGMENTATION_TAIL_MERGE_MAX_CHARS
     text_offset = header.size
+    language = "Chinese"
+    if version == MULTILINGUAL_SPEAK_PAYLOAD_VERSION:
+        language_id = variable_lengths.pop()
+        if language_id not in (0, 1, 2, 3):
+            raise ValueError("Unsupported TTS speech language.")
+        language = ("Chinese", "English", "Russian", "Auto")[language_id]
     if version in (
         SPEAK_PAYLOAD_VERSION_3,
         SPEAK_PAYLOAD_VERSION_4,
         SPEAK_PAYLOAD_VERSION,
+        MULTILINGUAL_SPEAK_PAYLOAD_VERSION,
     ):
         if version == SPEAK_PAYLOAD_VERSION_3:
             speaker_length, instruct_length = variable_lengths
@@ -240,6 +252,7 @@ def decode_speak_payload(payload: bytes) -> tuple[str, GenerationOptions]:
         subtalker_top_p=subtalker_top_p,
         speaker=speaker,
         instruct=instruct,
+        language=language,
         codec_chunk_frames=codec_chunk_frames,
         segmentation_min_chars=segmentation_min_chars,
         segmentation_target_chars=segmentation_target_chars,

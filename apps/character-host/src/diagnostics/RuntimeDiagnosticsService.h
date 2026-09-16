@@ -13,6 +13,7 @@
 #include <vector>
 
 enum class DiagnosticSeverity { Normal, Warning, Error };
+class LanguagePracticeSession;
 
 struct DiagnosticItem final
 {
@@ -45,6 +46,7 @@ struct RuntimeDiagnosticsContext final
     const ConversationCoordinator& conversation;
     const TtsCoordinator& tts;
     bool presentationReady = false;
+    const LanguagePracticeSession* practice = nullptr;
 };
 
 struct DiagnosticsRun final
@@ -57,7 +59,10 @@ struct DiagnosticsRun final
 class RuntimeDiagnosticsService final
 {
 public:
-    static constexpr std::size_t ItemCount = 13;
+    // Keep the frozen support bundle's original IDs/indices unchanged. New
+    // live-only checks are appended, never silently added to its export schema.
+    static constexpr std::size_t SupportBundleItemCount = 13;
+    static constexpr std::size_t ItemCount = SupportBundleItemCount + 4;
     [[nodiscard]] static const wchar_t* GetItemName(std::size_t index) noexcept;
     // Execute one real check on the UI thread; Ollama retains its separate async probe.
     [[nodiscard]] static DiagnosticsRun CollectItem(

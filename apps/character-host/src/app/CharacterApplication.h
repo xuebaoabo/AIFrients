@@ -24,6 +24,7 @@
 #include "platform/windows/ReminderWindow.h"
 #include "platform/windows/ReminderToastWindow.h"
 #include "platform/windows/FocusWindow.h"
+#include "platform/windows/LanguagePracticeWindow.h"
 #include "platform/windows/MemoWindow.h"
 #include "todo/TodoService.h"
 #include "platform/windows/CharacterWindow.h"
@@ -138,6 +139,7 @@ private:
     void DismissReplyBubble() noexcept;
     void HandleTuningPlacementChanged(
         const CharacterPlacementTuning& placement) noexcept;
+    void HandleFloatingScaleChanged(float scale) noexcept;
     void HandleDesktopChanged(const DesktopRuntimeConfig& desktop) noexcept;
     void HandleMotionChanged(const MotionRuntimeConfig& motion) noexcept;
     void HandleLifeChanged(const CharacterLifeRuntimeConfig& life) noexcept;
@@ -288,6 +290,8 @@ private:
     std::optional<StartupRecoveryManager> startupRecoveryManager_;
     RuntimeConfigRecoveryResult runtimeConfigRecoveryResult_;
     TtsCoordinator ttsCoordinator_;
+    LanguagePracticeSession practiceSession_{ttsCoordinator_};
+    LanguagePracticeWindow practiceWindow_{practiceSession_};
     std::filesystem::path savedVoiceModel_;
     std::filesystem::path applyingVoiceModel_;
     bool voiceModelChecking_ = false;

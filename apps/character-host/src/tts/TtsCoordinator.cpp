@@ -5,6 +5,7 @@
 
 #include <Windows.h>
 
+#include <algorithm>
 #include <sstream>
 #include <utility>
 
@@ -143,7 +144,7 @@ void TtsCoordinator::Shutdown() noexcept
 }
 
 std::uint64_t TtsCoordinator::Speak(
-    std::wstring_view completeAssistantReply) noexcept
+    std::wstring_view completeAssistantReply, TtsSpeechOptions options) noexcept
 {
     const ULONGLONG startedAtTick = GetTickCount64();
     std::uint64_t requestId = nextRequestId_ + 1;
@@ -181,7 +182,7 @@ std::uint64_t TtsCoordinator::Speak(
             startedAtTick);
         return 0;
     }
-    if (muted_)
+    if (muted_ && !options.allowWhenMuted)
     {
         workerClient_.LogTiming(
             L"TTS Speak skipped: muted",
@@ -247,7 +248,8 @@ std::uint64_t TtsCoordinator::Speak(
         startedAtTick);
     const PcmPlayer::PlaybackSettings playbackSnapshot{
         voiceTuning_.volume,
-        voiceTuning_.playbackRate,
+        std::clamp(voiceTuning_.playbackRate * options.rateScale,
+            VoiceRuntimeConfig::MinimumPlaybackRate, VoiceRuntimeConfig::MaximumPlaybackRate),
         voiceTuning_.pitchSemitones,
         voiceTuning_.playbackPrebufferMs};
     const TtsModelKind modelKind = effectiveOptions_
@@ -274,7 +276,8 @@ std::uint64_t TtsCoordinator::Speak(
         static_cast<std::uint32_t>(voiceTuning_.segmentationSoftMaxChars),
         static_cast<std::uint32_t>(voiceTuning_.segmentationTailMergeMaxChars),
         isCustomVoice ? voiceTuning_.customVoiceSpeaker : std::wstring{},
-        supportsInstruction ? voiceTuning_.customVoiceInstruct : std::wstring{}};
+        supportsInstruction ? voiceTuning_.customVoiceInstruct : std::wstring{},
+        static_cast<std::uint32_t>(options.language)};
     std::wostringstream snapshotMessage;
     snapshotMessage << L"Generation options snapshot: seed_mode="
                     << (voiceTuning_.seedMode == VoiceRuntimeConfig::SeedMode::Fixed
@@ -451,12 +454,14 @@ bool TtsCoordinator::IsReady() const noexcept
 
 float TtsCoordinator::GetSpeechLevel() const noexcept
 {
-    return muted_ ? 0.0f : pcmPlayer_.GetPlaybackLevel(currentRequestId_);
+    // SetMuted already interrupts normal speech. Explicit practice read-aloud
+    // may play while the normal-chat preference is muted; report actual PCM.
+    return pcmPlayer_.GetPlaybackLevel(currentRequestId_);
 }
 
 bool TtsCoordinator::IsSpeechPlaying() const noexcept
 {
-    return !muted_ && pcmPlayer_.IsPlaying(currentRequestId_);
+    return pcmPlayer_.IsPlaying(currentRequestId_);
 }
 
 PcmPlayer::Capabilities TtsCoordinator::GetPlaybackCapabilities() const noexcept

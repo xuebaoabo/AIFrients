@@ -66,6 +66,18 @@ void PresentationController::SetFloatingAlwaysOnTop(bool enabled) noexcept
     floatingPresentation_.SetAlwaysOnTop(enabled);
 }
 
+void PresentationController::SetFloatingScale(float scale) noexcept
+{
+    floatingPresentation_.SetScale(scale);
+}
+
+bool PresentationController::ApplyFloatingScale(CharacterWindow& window) noexcept
+{
+    if (!entered_ || desktopPresentation_.IsActive()) return true;
+    try { floatingPresentation_.ApplyScale(window); return true; }
+    catch (...) { DebugTransitionFailure(L"ApplyFloatingScale"); return false; }
+}
+
 bool PresentationController::ApplyFloatingZOrder(
     CharacterWindow& window) noexcept
 {

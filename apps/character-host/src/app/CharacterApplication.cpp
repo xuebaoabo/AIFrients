@@ -761,6 +761,8 @@ CharacterApplication::CharacterApplication()
 
 CharacterApplication::~CharacterApplication()
 {
+    practiceWindow_.Destroy();
+    practiceSession_.Shutdown();
     characterWindow_.SetRightClickCallback({});
     characterWindow_.SetConsumeEscapeCallback({});
     characterWindow_.SetCloseRequestedCallback({});
@@ -921,6 +923,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 runtimeConfig_.desktop.targetMonitorDevice);
             presentationController_.SetFloatingAlwaysOnTop(
                 runtimeConfig_.display.floatingAlwaysOnTop);
+            presentationController_.SetFloatingScale(runtimeConfig_.character.floatingScale);
             if (!TtsModelRegistry::IsSupported(
                     CreateTtsStartOptions(runtimeConfig_.voice).modelDir))
             {
@@ -1279,6 +1282,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     ttsCoordinator_.SetSpeechEventCallback(
         [this](const TtsSpeechEvent& event)
         {
+            practiceSession_.OnSpeechEvent(event);
             HandleSpeechReplyEvent(event);
             if (event.type == TtsSpeechEventType::PlaybackStarted)
             {
@@ -1538,6 +1542,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 continue; // Holding the tool's Esc must not repeat into host exit.
         }
         if (floatingMenuWindow_.PreTranslateMessage(message)
+            || practiceWindow_.PreTranslateMessage(message)
             || memoWindow_.PreTranslateMessage(message)
             || todoWindow_.PreTranslateMessage(message)
             || focusWindow_.PreTranslateMessage(message)
@@ -1561,6 +1566,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         DispatchMessageW(&message);
     }
 
+    practiceWindow_.Destroy();
+    practiceSession_.Shutdown();
     StopControlCenterIpc();
     runtimeTickTimer->Stop();
     animationTickTimer->Stop();
@@ -1941,6 +1948,7 @@ void CharacterApplication::ApplyControlCenterTuning(
         runtimeConfig_.character.effectsEnabled = config.character.effectsEnabled;
         runtimeConfig_.character.ambientMotionEnabled = config.character.ambientMotionEnabled;
         HandleTuningPlacementChanged(config.character.placement);
+        HandleFloatingScaleChanged(config.character.floatingScale);
         if (runtimeConfig_.desktop.targetMonitorDevice != config.desktop.targetMonitorDevice)
             HandleDesktopChanged(config.desktop);
         HandleMotionChanged(config.motion);
@@ -1963,7 +1971,8 @@ LRESULT CALLBACK CharacterApplication::ControlCenterSubclassProcedure(
             self->characterDefinition_, self->presentationController_, self->sceneRenderer_,
             self->conversationCoordinator_, self->ttsCoordinator_,
             self->presentationController_.IsEntered() && self->rendererInitialized_
-                && self->renderer_.IsPresentationReady() && IsWindow(window) != FALSE});
+                && self->renderer_.IsPresentationReady() && IsWindow(window) != FALSE,
+            &self->practiceSession_});
         return 0;
     }
     if (message == WM_NCDESTROY)
@@ -2242,11 +2251,13 @@ void CharacterApplication::ShowChatComposerForInteraction() noexcept
 bool CharacterApplication::FloatingToolsVisible() const noexcept
 {
     return floatingMenuWindow_.IsVisible() || memoWindow_.IsVisible() || todoWindow_.IsVisible()
+        || practiceWindow_.IsVisible()
         || focusWindow_.IsVisible() || reminderWindow_.IsVisible() || reminderToastWindow_.IsVisible();
 }
 
 void CharacterApplication::HideFloatingTools() noexcept
 {
+    practiceWindow_.Hide(); // Hidden practice pauses; its draft/context remain in memory.
     floatingMenuWindow_.Hide();
     memoWindow_.Hide(); // In-process draft stays in the single editor instance.
     todoWindow_.Hide(); // Its independent draft is retained as well.
@@ -2257,6 +2268,12 @@ void CharacterApplication::HideFloatingTools() noexcept
 
 bool CharacterApplication::ConsumeFloatingToolEscape() noexcept
 {
+    if (practiceWindow_.IsVisible())
+    {
+        practiceWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
     if (reminderWindow_.IsVisible() || reminderToastWindow_.IsVisible())
     {
         reminderWindow_.Hide();
@@ -2294,6 +2311,7 @@ bool CharacterApplication::ConsumeFloatingToolEscape() noexcept
 bool CharacterApplication::ConfirmFloatingToolExit() noexcept
 {
     if (memoWindow_.IsBusy() || todoWindow_.IsBusy()) return false;
+    if (!practiceWindow_.ConfirmExit()) return false;
     focusWindow_.Hide(); // Do not end the session if a notebook cancels exit.
     reminderWindow_.Hide();
     reminderToastWindow_.Hide();
@@ -2308,6 +2326,8 @@ bool CharacterApplication::ConfirmFloatingToolExit() noexcept
 void CharacterApplication::SynchronizeFloatingTools() noexcept
 {
     if (presentationController_.IsDesktopActive()) HideFloatingTools();
+    practiceWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    practiceWindow_.ClampToWorkArea();
     floatingMenuWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     memoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     todoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
@@ -2355,6 +2375,7 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
         || todoWindow_.IsBusy() || presentationTransitionInProgress_
         || presentationController_.IsDesktopActive()) return;
     floatingMenuWindow_.Hide();
+    if (action != FloatingMenuAction::Practice) practiceWindow_.Hide();
     if (action == FloatingMenuAction::Chat) { ShowChatComposerForInteraction(); return; }
     if (action == FloatingMenuAction::More)
     {
@@ -2371,7 +2392,13 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
         UINT dpi = USER_DEFAULT_SCREEN_DPI;
         if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
         if (action != FloatingMenuAction::Reminder) reminderWindow_.Hide();
-        if (action == FloatingMenuAction::Reminder)
+        if (action == FloatingMenuAction::Practice)
+        {
+            practiceWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop, conversationCoordinator_.GetRequestOptions());
+            memoWindow_.Hide(); todoWindow_.Hide(); focusWindow_.Hide();
+        }
+        else if (action == FloatingMenuAction::Reminder)
         {
             reminderWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
                 runtimeConfig_.display.floatingAlwaysOnTop);
@@ -2416,7 +2443,8 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
     }
     catch (...)
     {
-        MessageBoxW(characterWindow_.GetHwnd(), action == FloatingMenuAction::Focus
+        MessageBoxW(characterWindow_.GetHwnd(), action == FloatingMenuAction::Practice
+            ? L"外语练习暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Focus
             ? L"专注条暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Reminder
             ? L"提醒页暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Todo
             ? L"待办窗口暂时无法打开，请稍后重试。" : L"备忘录窗口暂时无法打开，请稍后重试。",
@@ -2886,6 +2914,8 @@ void CharacterApplication::HandleRuntimeTick() noexcept
     {
         const auto now = CharacterRuntime::Clock::now();
         conversationCoordinator_.ProcessPendingCompletion();
+        practiceSession_.Tick();
+        practiceWindow_.Refresh();
         characterRuntime_.Tick(now);
         if (now >= nextReturnOpportunityCheck_)
         {
@@ -3008,6 +3038,7 @@ void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
 std::uint64_t CharacterApplication::SpeakWithExpression(std::wstring_view text,
     std::optional<CharacterExpression> expression) noexcept
 {
+    practiceSession_.BeforeOtherSpeech();
     const auto id = ttsCoordinator_.Speak(text);
     characterSpeechExpression_.Prepare(id, expression.value_or(InferAssistantExpression(text)));
     return id;
@@ -3178,6 +3209,27 @@ void CharacterApplication::HandleTuningPlacementChanged(
     {
         HandleCallbackFailure();
     }
+}
+
+void CharacterApplication::HandleFloatingScaleChanged(float scale) noexcept
+{
+    const float previous = runtimeConfig_.character.floatingScale;
+    runtimeConfig_.character.floatingScale = scale;
+    runtimeConfig_.character.Validate();
+    if (previous == runtimeConfig_.character.floatingScale) return;
+    presentationController_.SetFloatingScale(runtimeConfig_.character.floatingScale);
+    if (!rendererInitialized_ || presentationTransitionInProgress_ || presentationController_.IsDesktopActive()) return;
+    try
+    {
+        CancelFloatingRoam(true);
+        if (!presentationController_.ApplyFloatingScale(characterWindow_))
+            throw std::runtime_error("Floating character size could not be applied.");
+        SynchronizeFloatingRootPosition(true);
+        characterRoamController_.ScheduleAfterManualMove(CharacterRuntime::Clock::now());
+        replyBubbleWindow_.Reposition(characterWindow_.GetHwnd(), renderer_.GetCharacterClientRectangle());
+        SynchronizeFloatingTools();
+    }
+    catch (...) { HandleCallbackFailure(); }
 }
 
 void CharacterApplication::HandleDesktopChanged(
@@ -3771,6 +3823,8 @@ bool CharacterApplication::IsProactiveEligible(
         || presentationTransitionInProgress_
         || presentationController_.IsDesktopActive()) return reject(ProductEventReason::RuntimeNotReady);
     if (speechBubbleRequestId_ != 0
+        || practiceWindow_.IsVisible()
+        || (practiceSession_.Active() && !practiceSession_.Paused())
         || chatWindow_.IsVisible()
         || conversationCoordinator_.IsSending()
         || (isReturnTrigger
@@ -4117,6 +4171,7 @@ std::optional<UserDataOperationReport>
 CharacterApplication::ResetUserData() noexcept
 {
     if (memoWindow_.IsBusy() || todoWindow_.IsBusy() || conversationCoordinator_.IsSending()
+        || practiceSession_.HasPendingRequest()
         || (proactiveCompanionAvailable_
             && proactiveCompanionService_.IsGenerationInFlight()))
     {
@@ -4125,6 +4180,9 @@ CharacterApplication::ResetUserData() noexcept
 
     // The response is delivered before quitting. Position/presentation messages
     // in that short interval must not recreate the configuration just removed.
+    practiceWindow_.Destroy();
+    practiceSession_.Shutdown();
+    practiceSession_.SetDraft({});
     floatingMenuWindow_.Hide();
     memoWindow_.DiscardForReset();
     todoWindow_.DiscardForReset();
@@ -4295,6 +4353,7 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
         runtimeConfig_.desktop.targetMonitorDevice);
     presentationController_.SetFloatingAlwaysOnTop(
         runtimeConfig_.display.floatingAlwaysOnTop);
+    presentationController_.SetFloatingScale(runtimeConfig_.character.floatingScale);
     ReconcileAutoStartup();
     if (!ApplyDisplayMode(runtimeConfig_.display.mode, false, false))
     {
@@ -4349,6 +4408,7 @@ void CharacterApplication::ResetCharacterTuning() noexcept
     runtimeConfig_.display = previousDisplay;
     runtimeConfig_.startup = previousStartup;
     HandleProactiveChanged(defaultProactive);
+    presentationController_.SetFloatingScale(runtimeConfig_.character.floatingScale);
     presentationController_.SetDesktopTargetMonitorDevice(
         runtimeConfig_.desktop.targetMonitorDevice);
     HandleDialogueChanged(runtimeConfig_.dialogue);

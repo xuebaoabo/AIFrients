@@ -23,7 +23,7 @@ struct CapturedPayload final { std::vector<Entry> entries; bool incomplete = fal
 constexpr std::array BundleNames{"manifest.json", "product-events.json", "diagnostics.json", "README.txt"};
 constexpr std::array DiagnosticIds{"application", "config", "recovery", "assets", "data", "chat",
     "ollama", "tts", "history", "memory", "reminder", "presentation", "startup"};
-static_assert(DiagnosticIds.size() == RuntimeDiagnosticsService::ItemCount);
+static_assert(DiagnosticIds.size() == RuntimeDiagnosticsService::SupportBundleItemCount);
 std::int64_t Now() noexcept
 { return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count(); }
 void String(std::string& json, const char* key, std::string_view value)

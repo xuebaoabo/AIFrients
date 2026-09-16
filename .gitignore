@@ -1,6 +1,11 @@
 # Build
 build/
+build-asr/
 out/
+
+# User-prepared, pinned offline ASR source and large runtime/model payloads.
+third_party/whisper.cpp/
+runtime/asr/
 
 # .NET intermediate output (including direct IDE builds)
 apps/control-center/bin/

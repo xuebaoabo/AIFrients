@@ -356,13 +356,18 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
             L"原地预览和自动散步使用相同的落脚节奏，落脚前后稍作停留；窗口移动速度仍可在高级设置中调整。");
     }
 
-    form.Group("placement", L"位置与显示器", L"调整小棉的位置、大小和桌面模式使用的显示器，修改实时生效。");
+    form.Group("floatingPlacement", L"悬浮模式", L"单独调整 Floating 桌宠大小；1× 保持原来的大小，保存后下次启动沿用。");
+    form.Numeric("character.floatingScale", L"悬浮角色大小", config.character.floatingScale,
+        CharacterTuningConfig::MinimumFloatingScale, CharacterTuningConfig::MaximumFloatingScale,
+        0.05, 1, true, L"只影响悬浮模式；桌面模式下修改，切回悬浮后显示。放大受屏幕可用区域限制，位置仍通过拖动调整。", true);
+
+    form.Group("placement", L"桌面位置与显示器", L"只调整桌面模式的位置、大小和目标显示器，修改实时生效。");
     auto& placement = config.character.placement;
     form.Numeric("character.placement.x", L"水平位置 X", placement.x,
         CharacterPlacementTuning::MinimumX, CharacterPlacementTuning::MaximumX, 1, 1, true, {}, true);
     form.Numeric("character.placement.y", L"垂直位置 Y", placement.y,
         CharacterPlacementTuning::MinimumY, CharacterPlacementTuning::MaximumY, 1, 1, true, {}, true);
-    form.Numeric("character.placement.scale", L"缩放", placement.scale,
+    form.Numeric("character.placement.scale", L"桌面角色大小", placement.scale,
         CharacterPlacementTuning::MinimumScale, CharacterPlacementTuning::MaximumScale, 0.01, 1, true, {}, true);
     Options monitors{{L"primary", L"主显示器"}};
     for (const auto& monitor : EnumerateDisplayMonitorInfo())

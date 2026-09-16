@@ -1,6 +1,7 @@
 #include "platform/windows/CharacterWindow.h"
 
 #include "platform/windows/DesktopPresentationDebugLog.h"
+#include "platform/windows/FloatingScaleGeometry.h"
 
 #include <Windowsx.h>
 
@@ -203,6 +204,12 @@ void CharacterWindow::SetWindowBounds(const RECT& bounds)
         nullptr,
         bounds,
         SWP_NOACTIVATE | SWP_NOZORDER);
+}
+
+void CharacterWindow::SetFloatingViewportSizeDip(unsigned int width, unsigned int height) noexcept
+{
+    floatingWidthDip_ = width;
+    floatingHeightDip_ = height;
 }
 
 void CharacterWindow::SetWindowPosition(
@@ -792,14 +799,22 @@ LRESULT CharacterWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lPara
             return 0;
         }
 
-        const auto* suggestedRectangle = reinterpret_cast<RECT*>(lParam);
+        RECT next = *reinterpret_cast<RECT*>(lParam);
+        if (floatingWidthDip_ && floatingHeightDip_)
+        {
+            MONITORINFO monitor{sizeof(MONITORINFO)};
+            if (GetMonitorInfoW(MonitorFromRect(&next, MONITOR_DEFAULTTONEAREST), &monitor))
+                next = FloatingScaleGeometry::FitToWorkArea(next, monitor.rcWork,
+                    static_cast<double>(floatingWidthDip_) * LOWORD(wParam) / USER_DEFAULT_SCREEN_DPI,
+                    static_cast<double>(floatingHeightDip_) * HIWORD(wParam) / USER_DEFAULT_SCREEN_DPI);
+        }
         SetWindowPos(
             windowHandle_,
             nullptr,
-            suggestedRectangle->left,
-            suggestedRectangle->top,
-            suggestedRectangle->right - suggestedRectangle->left,
-            suggestedRectangle->bottom - suggestedRectangle->top,
+            next.left,
+            next.top,
+            next.right - next.left,
+            next.bottom - next.top,
             SWP_NOACTIVATE | SWP_NOZORDER);
         return 0;
     }

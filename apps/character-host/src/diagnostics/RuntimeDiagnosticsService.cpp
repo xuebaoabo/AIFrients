@@ -3,6 +3,8 @@
 #include "Version.h"
 #include "chat/DialogueCredentialStore.h"
 #include "platform/windows/AutoStartup.h"
+#include "practice/LanguagePracticeSession.h"
+#include "PracticeAsrApi.h"
 
 #include <array>
 #include <string_view>
@@ -118,6 +120,143 @@ std::wstring TtsReason(std::wstring_view diagnostic)
         return L"语音所需的辅助资源目录不可用。";
     return L"语音服务启动或运行失败，文字聊天仍可使用。";
 }
+
+PathStatus InspectSpeechFile(const std::filesystem::path& path, std::uint64_t& bytes) noexcept
+{
+    bytes = 0;
+    const DWORD attributes = GetFileAttributesW(path.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+        return IsMissing(GetLastError()) ? PathStatus::Missing : PathStatus::Unavailable;
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return PathStatus::Unavailable;
+    const HANDLE file = CreateFileW(path.c_str(), GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return PathStatus::Unavailable;
+    LARGE_INTEGER size{};
+    const bool readableSize = GetFileSizeEx(file, &size) != FALSE && size.QuadPart >= 0;
+    CloseHandle(file);
+    if (!readableSize) return PathStatus::Unavailable;
+    bytes = static_cast<std::uint64_t>(size.QuadPart);
+    return PathStatus::Available;
+}
+
+std::wstring SpeechPathText(const std::filesystem::path& path)
+{
+    // Visible only in the live diagnostics UI, never in the frozen support ZIP.
+    auto text = path.wstring();
+    if (text.size() > 2048) text = text.substr(0, 2048) + L"…（路径过长，显示已截断）";
+    return text;
+}
+
+DiagnosticItem SpeechFileItem(const char* id, const wchar_t* name,
+    const std::filesystem::path& path, std::optional<std::uint64_t> expectedBytes,
+    const PracticeSpeechDiagnostics& observed)
+{
+    DiagnosticItem item{id, name, Severity::Normal, {}, L"位置：" + SpeechPathText(path)};
+    std::uint64_t bytes = 0;
+    const auto state = InspectSpeechFile(path, bytes);
+    if (state == PathStatus::Missing)
+    {
+        item.severity = Severity::Warning;
+        item.summary = L"文件缺失，语音识别尚未准备好";
+        item.detail += L"\r\n请按上方路径放置该文件，再重新运行诊断。键盘练习仍可使用。";
+    }
+    else if (state == PathStatus::Unavailable)
+    {
+        item.severity = Severity::Warning;
+        item.summary = L"文件不可访问";
+        item.detail += L"\r\n请确认该位置是可读文件，并检查权限或占用；键盘练习仍可使用。";
+    }
+    else if (bytes == 0 || (expectedBytes && bytes != *expectedBytes))
+    {
+        item.severity = Severity::Warning;
+        item.summary = L"文件大小不符，可能尚未下载完整";
+        item.detail += L"\r\n当前大小：" + std::to_wstring(bytes) + L" 字节。";
+        if (expectedBytes) item.detail += L"固定文件应为 " + std::to_wstring(*expectedBytes) + L" 字节。";
+    }
+    else
+    {
+        item.summary = expectedBytes ? L"文件可读，大小符合固定模型" : L"识别模块文件可读";
+        item.detail += L"\r\n文件大小：" + std::to_wstring(bytes) + L" 字节。";
+    }
+
+    if (expectedBytes)
+    {
+        item.detail += L"\r\n本次仅检查文件信息，未读取模型内容或计算 SHA-256。实际开始语音练习时会校验并加载。";
+        if (observed.runtimeLoaded)
+            item.detail += L"\r\n当前进程已有通过校验的模型副本；本次未重新验证磁盘文件是否与该副本一致。";
+    }
+    else
+    {
+        const std::wstring engine(PracticeAsr::EngineVersion,
+            PracticeAsr::EngineVersion + sizeof(PracticeAsr::EngineVersion) - 1);
+        item.detail += L"\r\n要求 whisper.cpp " + engine + L" / 桥接接口 v" + std::to_wstring(PracticeAsr::ApiVersion) + L"。";
+        item.detail += observed.apiVerified ? L"本进程已实际验证桥接接口。" : L"桥接接口尚未实际加载验证。";
+        item.detail += observed.runtimeLoaded ? L"当前已加载的引擎通过版本核对。" : L"引擎版本尚未完成实际加载核对。";
+        if (observed.lastError == PracticeInputError::VersionMismatch)
+        {
+            item.severity = Severity::Warning;
+            item.detail += L"\r\n最近一次加载报告版本不匹配，请使用固定源码生成配套 DLL 后重试。";
+        }
+        item.detail += L"\r\n本次诊断不加载 DLL；文件可读不代表模块已就绪。";
+    }
+    return item;
+}
+
+DiagnosticItem SpeechRuntimeItem(const LanguagePracticeSession* practice)
+{
+    DiagnosticItem item{"asr_runtime", L"语音识别运行状态", Severity::Warning,
+        L"尚未取得语音识别状态", L"此项只读取已观察到的状态，不会开启麦克风、加载模型或执行识别。"};
+    if (!practice) return item;
+    const auto observed = practice->GetSpeechDiagnostics();
+    item.severity = Severity::Normal;
+    item.detail += observed.runtimeLoaded ? L"\r\n模型：当前已加载。" : L"\r\n模型：当前未加载。";
+    item.detail += !practice->Active() ? L"练习尚未开始或已结束。" : practice->Paused() ? L"练习已暂停。" : L"练习进行中。";
+    item.detail += practice->Keyboard() ? L"\r\n输入方式：键盘。" : L"\r\n输入方式：语音。";
+    item.detail += practice->Microphone() ? L"麦克风选项：开启（不等于正在收音）。" : L"麦克风选项：关闭。";
+    item.detail += practice->ReadAloud() ? L"朗读选项：开启。" : L"朗读选项：关闭。";
+    if (observed.captureCloseFailed)
+    {
+        item.severity = Severity::Error;
+        item.summary = L"驱动未确认麦克风已关闭";
+        item.detail += L"\r\n" + PracticeSpeechInput::Describe(PracticeInputError::CaptureStopFailed);
+    }
+    else if (observed.lastError != PracticeInputError::None)
+    {
+        item.severity = Severity::Warning;
+        item.summary = L"最近一次语音输入未完成，等待明确重试";
+        item.detail += L"\r\n最近一次尝试：" + PracticeSpeechInput::Describe(observed.lastError)
+            + L"\r\n准备好文件或设备后，在练习中关闭再开启麦克风；重新诊断只更新检查结果，不会重试识别。";
+    }
+    else
+    {
+        switch (observed.phase)
+        {
+        case PracticeInputPhase::Loading:
+            item.summary = L"练习正在校验并加载本地识别模型"; break;
+        case PracticeInputPhase::Opening:
+            item.summary = L"练习正在尝试打开麦克风，尚未确认开始收音"; break;
+        case PracticeInputPhase::Listening:
+            item.summary = L"设备已打开，当前正在收音"; break;
+        case PracticeInputPhase::Hearing:
+            item.summary = L"当前正在收音，Silero 已检测到语音"; break;
+        case PracticeInputPhase::Transcribing:
+            item.summary = L"正在转写上一段原话，当前已停止收音"; break;
+        case PracticeInputPhase::Fault:
+            item.severity = Severity::Warning;
+            item.summary = L"语音输入出现故障，请查看练习提示"; break;
+        case PracticeInputPhase::Idle:
+            item.summary = practice->Paused() ? L"练习已暂停，当前未收音"
+                : practice->Keyboard() ? L"键盘输入中，自动收音已暂停"
+                : !practice->Microphone() ? L"麦克风已关闭"
+                : observed.runtimeLoaded ? L"识别模型已加载，当前未收音"
+                : L"识别模型尚未加载，当前未收音";
+            break;
+        }
+    }
+    item.detail += L"\r\n文件就绪、模型加载成功及一次转写均不代表识别准确率、连续对话或防回录已通过实机验收。";
+    return item;
+}
 }
 
 const wchar_t* RuntimeDiagnosticsService::GetItemName(std::size_t index) noexcept
@@ -125,7 +264,8 @@ const wchar_t* RuntimeDiagnosticsService::GetItemName(std::size_t index) noexcep
     static constexpr std::array<const wchar_t*, ItemCount> names{
         L"应用运行", L"运行配置", L"启动恢复", L"程序资源", L"用户数据目录",
         L"聊天服务", L"Ollama", L"本地语音", L"最近对话", L"长期记忆",
-        L"提醒存储", L"角色显示", L"开机启动"};
+        L"提醒存储", L"角色显示", L"开机启动", L"语音识别模块",
+        L"语音转写模型", L"Silero 语音检测模型", L"语音识别运行状态"};
     return index < names.size() ? names[index] : L"系统诊断";
 }
 
@@ -365,6 +505,27 @@ DiagnosticsRun RuntimeDiagnosticsService::CollectItem(
         items.push_back(std::move(autoStartup));
         break;
     }
+    case 13:
+    case 14:
+    case 15:
+    {
+        // Same executable-relative locations and fixed filenames as the loader.
+        const auto root = context.paths.executablePath.parent_path() / PracticeAsr::RuntimeDirectory;
+        const auto observed = context.practice ? context.practice->GetSpeechDiagnostics() : PracticeSpeechDiagnostics{};
+        if (itemIndex == 13)
+            items.push_back(SpeechFileItem("asr_module", GetItemName(itemIndex), root / PracticeAsr::RuntimeName,
+                std::nullopt, observed));
+        else if (itemIndex == 14)
+            items.push_back(SpeechFileItem("asr_model", GetItemName(itemIndex),
+                root / PracticeAsr::ModelsDirectory / PracticeAsr::ModelName, PracticeAsr::ModelBytes, observed));
+        else
+            items.push_back(SpeechFileItem("asr_vad", GetItemName(itemIndex),
+                root / PracticeAsr::ModelsDirectory / PracticeAsr::VadName, PracticeAsr::VadBytes, observed));
+        break;
+    }
+    case 16:
+        items.push_back(SpeechRuntimeItem(context.practice));
+        break;
     default:
         throw std::out_of_range("Unknown diagnostic item.");
     }

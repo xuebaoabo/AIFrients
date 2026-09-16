@@ -13,7 +13,7 @@ namespace FloatingToolVisuals
 inline constexpr int MemoWidth = 432;
 inline constexpr int MemoHeight = 504;
 inline constexpr int MenuWidth = 176;
-inline constexpr int MenuHeight = 396;
+inline constexpr int MenuHeight = 458; // Seventh entry; preserve the existing row geometry.
 inline constexpr int ReminderWidth = MemoWidth;
 inline constexpr int ReminderHeight = MemoHeight;
 inline constexpr float ReminderRowHeight = 60.0f;
@@ -78,6 +78,12 @@ void PaintMemoRow(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& layout
     std::wstring_view title, std::wstring_view summary, std::wstring_view time, bool completed = false) noexcept;
 void PaintMenu(HDC dc, const RECT& bounds, UINT dpi) noexcept;
 void PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool active = false) noexcept;
+// Separate practice states, never a composite of the eight reference panels.
+enum class PracticeView { Setup, Compact, Expanded };
+void PaintPractice(HDC dc, const RECT& bounds, UINT dpi, PracticeView view,
+    std::wstring_view title, std::wstring_view status, float speechLevel) noexcept;
+void PaintPracticeButton(const DRAWITEMSTRUCT& item, UINT dpi,
+    std::wstring_view text, bool primary = false, bool danger = false) noexcept;
 void PaintInputPlaceholder(HWND input, HDC dc, UINT dpi, bool todoPage = false) noexcept;
 
 enum class ReminderButton { Close, Create, Reschedule, Cancel, TenMinutes, ThirtyMinutes,

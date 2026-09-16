@@ -24,8 +24,8 @@ void FloatingMenuWindow::Show(HWND owner, const RECT& anchor, const RECT& work,
                 type.hInstance, this))
             throw std::runtime_error("Floating menu creation failed");
         constexpr const wchar_t* labels[]{L"备忘录", L"待办",
-            L"专注", L"提醒", L"聊天", L"更多"};
-        for (int index = 0; index < 6; ++index)
+            L"专注", L"提醒", L"聊天", L"外语练习", L"更多"};
+        for (int index = 0; index < 7; ++index)
         {
             buttons_[index] = CreateWindowExW(0, L"BUTTON", labels[index],
                 WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
@@ -108,8 +108,8 @@ void FloatingMenuWindow::Layout() noexcept
     RECT client{};
     GetClientRect(window_, &client);
     const int pad = RuntimeUiTheme::Scale(14, dpi_);
-    const int step = std::max(1, (static_cast<int>(client.bottom) - 2 * pad) / 6);
-    for (int index = 0; index < 6; ++index)
+    const int step = std::max(1, (static_cast<int>(client.bottom) - 2 * pad) / 7);
+    for (int index = 0; index < 7; ++index)
     {
         MoveWindow(buttons_[index], pad, pad + index * step,
             std::max(1, static_cast<int>(client.right) - pad * 2),
@@ -191,7 +191,7 @@ LRESULT FloatingMenuWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
         return TRUE;
     case WM_COMMAND:
         if (HIWORD(wParam) == BN_CLICKED
-            && LOWORD(wParam) >= 100 && LOWORD(wParam) <= 105)
+            && LOWORD(wParam) >= 100 && LOWORD(wParam) <= 106)
         {
             const int id = LOWORD(wParam);
             activeIndex_ = id - 100;
@@ -200,7 +200,8 @@ LRESULT FloatingMenuWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
                 : id == 101 ? FloatingMenuAction::Todo
                 : id == 102 ? FloatingMenuAction::Focus
                 : id == 103 ? FloatingMenuAction::Reminder
-                : id == 104 ? FloatingMenuAction::Chat : FloatingMenuAction::More);
+                : id == 104 ? FloatingMenuAction::Chat
+                : id == 105 ? FloatingMenuAction::Practice : FloatingMenuAction::More);
         }
         return 0;
     }

@@ -19,6 +19,8 @@ public:
 
     void SetDesktopTargetMonitorDevice(std::wstring targetMonitorDevice);
     void SetFloatingAlwaysOnTop(bool enabled) noexcept;
+    void SetFloatingScale(float scale) noexcept;
+    [[nodiscard]] bool ApplyFloatingScale(CharacterWindow& window) noexcept;
     [[nodiscard]] bool ApplyFloatingZOrder(CharacterWindow& window) noexcept;
     [[nodiscard]] CharacterWindowCreateOptions GetInitialWindowOptions() const noexcept;
     void EnterInitial(CharacterWindow& window);

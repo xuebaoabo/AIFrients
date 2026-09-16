@@ -600,6 +600,7 @@ bool ValidationLeftParsedValuesUnchanged(
         && before.character.placement.x == after.character.placement.x
         && before.character.placement.y == after.character.placement.y
         && before.character.placement.scale == after.character.placement.scale
+        && before.character.floatingScale == after.character.floatingScale
         && sameLoop(before.motion.idle, after.motion.idle)
         && sameLoop(before.motion.thinking, after.motion.thinking)
         && before.motion.reacting.liftRatio
@@ -723,6 +724,7 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
             Find(root, "character"), "character"))
     {
         AssignString(Find(*character, "appearanceId"), config.character.appearanceId);
+        AssignFloat(Find(*character, "floatingScale"), config.character.floatingScale);
         AssignBool(Find(*character, "posesEnabled"), config.character.posesEnabled);
         AssignBool(Find(*character, "effectsEnabled"), config.character.effectsEnabled);
         AssignBool(Find(*character, "ambientMotionEnabled"), config.character.ambientMotionEnabled);
@@ -1589,7 +1591,8 @@ bool RuntimeTuningStore::Save(
                << (config.startup.enabled ? "true" : "false")
                << "\n  },\n  \"character\": {\n    \"appearanceId\": ";
         WriteJsonString(output, config.character.appearanceId);
-        output << ",\n    \"posesEnabled\": " << (config.character.posesEnabled ? "true" : "false")
+        output << ",\n    \"floatingScale\": " << config.character.floatingScale
+               << ",\n    \"posesEnabled\": " << (config.character.posesEnabled ? "true" : "false")
                << ",\n    \"effectsEnabled\": " << (config.character.effectsEnabled ? "true" : "false")
                << ",\n    \"ambientMotionEnabled\": " << (config.character.ambientMotionEnabled ? "true" : "false")
                << ",\n    \"placement\": {\n"

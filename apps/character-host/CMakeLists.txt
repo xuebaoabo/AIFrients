@@ -34,6 +34,10 @@ add_executable(AIFriendsCharacterHost WIN32
     src/data/StoreLoadStatus.h
     src/focus/FocusSession.cpp
     src/focus/FocusSession.h
+    src/practice/LanguagePracticeSession.cpp
+    src/practice/LanguagePracticeSession.h
+    src/practice/PracticeSpeechInput.cpp
+    src/practice/PracticeSpeechInput.h
     src/diagnostics/RuntimeDiagnosticsService.cpp
     src/diagnostics/RuntimeDiagnosticsService.h
     src/diagnostics/LocalProductEvents.cpp
@@ -103,6 +107,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/FloatingMenuWindow.h
     src/platform/windows/FocusWindow.cpp
     src/platform/windows/FocusWindow.h
+    src/platform/windows/LanguagePracticeWindow.cpp
+    src/platform/windows/LanguagePracticeWindow.h
     src/platform/windows/ReminderWindow.cpp
     src/platform/windows/ReminderWindow.h
     src/platform/windows/ReminderTimePicker.cpp
@@ -113,6 +119,7 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/MemoWindow.h
     src/platform/windows/CharacterWindow.cpp
     src/platform/windows/CharacterWindow.h
+    src/platform/windows/FloatingScaleGeometry.h
     src/platform/windows/ChatWindow.cpp
     src/platform/windows/ChatWindow.h
     src/platform/windows/CompanionUiPalette.h

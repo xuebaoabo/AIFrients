@@ -895,7 +895,7 @@ internal sealed class TuningFieldViewModel : INotifyPropertyChanged
     {
         get
         {
-            if (Key == "character.placement.scale") return "角色大小";
+            if (Key == "character.placement.scale") return "桌面角色大小";
             if (Key == "desktop.targetMonitorDevice") return "显示器";
             int unitStart = IsNumber ? Label.LastIndexOf('（') : -1;
             return unitStart > 0 && Label.EndsWith('）') ? Label[..unitStart] : Label;
@@ -905,7 +905,7 @@ internal sealed class TuningFieldViewModel : INotifyPropertyChanged
     {
         get
         {
-            if (Key is "character.placement.scale" or "voice.playbackRate") return "×";
+            if (Key is "character.placement.scale" or "character.floatingScale" or "voice.playbackRate") return "×";
             int unitStart = IsNumber ? Label.LastIndexOf('（') : -1;
             return unitStart > 0 && Label.EndsWith('）') ? Label[(unitStart + 1)..^1] : string.Empty;
         }

@@ -44,6 +44,9 @@ public:
 
     void SetWindowStyles(DWORD style, DWORD extendedStyle);
     void SetWindowBounds(const RECT& bounds);
+    // Nonzero only for an explicitly customized Floating size. Desktop child
+    // windows and the default size keep the original DPI handling path.
+    void SetFloatingViewportSizeDip(unsigned int width, unsigned int height) noexcept;
     void SetWindowPosition(HWND insertAfter, const RECT& bounds, UINT flags);
     void SetWindowZOrder(HWND insertAfter);
     void SetParentWindow(HWND parentWindow);
@@ -117,4 +120,5 @@ private:
     bool pointerSequenceActive_ = false;
     bool pointerSequenceWindowMoved_ = false;
     bool windowClassRegistered_ = false;
+    unsigned int floatingWidthDip_ = 0, floatingHeightDip_ = 0;
 };

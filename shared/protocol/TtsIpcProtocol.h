@@ -11,6 +11,7 @@ constexpr std::uint16_t Version = 3;
 constexpr std::uint32_t SampleRate = 24000;
 constexpr std::uint16_t Channels = 1;
 constexpr std::uint32_t SpeakPayloadVersion = 5;
+constexpr std::uint32_t MultilingualSpeakPayloadVersion = 6;
 constexpr std::uint32_t SpeakPayloadScalarScale = 100;
 constexpr std::uint32_t MinimumCodecChunkFrames = 4;
 constexpr std::uint32_t MaximumCodecChunkFrames = 24;
@@ -40,6 +41,9 @@ static_assert(SpeakPayloadV2HeaderBytes == 44U);
 static_assert(SpeakPayloadV3HeaderBytes == 52U);
 static_assert(SpeakPayloadV4HeaderBytes == 56U);
 static_assert(SpeakPayloadHeaderBytes == 72U);
+// V6 adds language@72 before the unchanged speaker/instruct/text UTF-8 bytes.
+// V5 remains the emitted format for all default/ordinary Chinese requests.
+constexpr std::uint32_t MultilingualSpeakPayloadHeaderBytes = SpeakPayloadHeaderBytes + 4U;
 
 enum class MessageType : std::uint16_t
 {

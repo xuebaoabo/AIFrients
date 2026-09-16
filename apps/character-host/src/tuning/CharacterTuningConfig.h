@@ -22,7 +22,12 @@ struct CharacterPlacementTuning final
 
 struct CharacterTuningConfig final
 {
+    static constexpr float DefaultFloatingScale = 1.0f;
+    static constexpr float MinimumFloatingScale = 0.5f;
+    static constexpr float MaximumFloatingScale = 2.0f;
+
     CharacterPlacementTuning placement;
+    float floatingScale = DefaultFloatingScale;
     std::wstring appearanceId = L"chibi_v1";
     bool posesEnabled = true;
     bool effectsEnabled = true;

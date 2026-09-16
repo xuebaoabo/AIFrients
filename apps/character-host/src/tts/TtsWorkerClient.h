@@ -71,6 +71,7 @@ public:
         std::uint32_t segmentationTailMergeMaxChars = 140;
         std::wstring speaker;
         std::wstring instruct;
+        std::uint32_t language = 0; // 0 Chinese (V5), 1 English, 2 Russian, 3 Auto (V6).
     };
 
     using EventCallback = std::function<void(Event)>;

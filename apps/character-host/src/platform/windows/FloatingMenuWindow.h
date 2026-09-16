@@ -5,7 +5,7 @@
 #include <functional>
 #include "platform/windows/FloatingToolVisuals.h"
 
-enum class FloatingMenuAction { Memo, Todo, Focus, Reminder, Chat, More };
+enum class FloatingMenuAction { Memo, Todo, Focus, Reminder, Chat, Practice, More };
 
 class FloatingMenuWindow final
 {
@@ -29,7 +29,7 @@ private:
     void Layout() noexcept;
     HWND window_ = nullptr;
     HWND owner_ = nullptr;
-    std::array<HWND, 6> buttons_{};
+    std::array<HWND, 7> buttons_{};
     HFONT font_ = nullptr;
     UINT dpi_ = 96;
     bool layingOut_ = false;

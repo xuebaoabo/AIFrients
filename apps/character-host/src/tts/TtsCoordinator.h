@@ -39,6 +39,15 @@ struct TtsSpeechEvent final
     std::wstring diagnostic;
 };
 
+// Per-request overrides. Ordinary chat retains its frozen Chinese/default tuning.
+enum class TtsSpeechLanguage : std::uint32_t { Chinese, English, Russian, Auto };
+struct TtsSpeechOptions final
+{
+    TtsSpeechLanguage language = TtsSpeechLanguage::Chinese;
+    float rateScale = 1.0f;
+    bool allowWhenMuted = false; // An explicit, independent practice read-aloud toggle.
+};
+
 class TtsCoordinator final
 {
 public:
@@ -62,7 +71,7 @@ public:
         const TtsWorkerStartOptions& options) noexcept;
     void Shutdown() noexcept;
     std::uint64_t Speak(
-        std::wstring_view completeAssistantReply) noexcept;
+        std::wstring_view completeAssistantReply, TtsSpeechOptions options = {}) noexcept;
     void Interrupt() noexcept;
     void SetMuted(bool muted) noexcept;
     void SetVoiceTuning(const VoiceRuntimeConfig& voice) noexcept;
@@ -76,6 +85,10 @@ public:
     // Read on the UI thread. Actual device playback telemetry, not generation state.
     [[nodiscard]] float GetSpeechLevel() const noexcept;
     [[nodiscard]] bool IsSpeechPlaying() const noexcept;
+    // Includes queued generation, not just audible PCM. UI-thread-only gate
+    // for half-duplex capture; absence alone is not a playback-complete event.
+    [[nodiscard]] bool HasSpeechRequest() const noexcept { return currentRequestId_ != 0; }
+    [[nodiscard]] std::uint64_t CurrentSpeechRequestId() const noexcept { return currentRequestId_; }
     // Read on the UI thread, like statusChangedCallback_.
     [[nodiscard]] TtsRuntimeStatus GetRuntimeStatus() const noexcept { return status_; }
     [[nodiscard]] std::wstring_view GetRuntimeDiagnostic() const noexcept

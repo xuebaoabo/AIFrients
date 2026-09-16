@@ -65,6 +65,8 @@
                 <TextBlock Text="检查项目" Style="{StaticResource SectionTitleTextStyle}" />
                 <TextBlock Grid.Column="1" Text="{Binding ResultCountText}" Style="{StaticResource CaptionTextStyle}" />
             </Grid>
+            <TextBlock Text="语音识别检查只读取文件信息和已有运行状态，不会开启麦克风或加载模型。文件已准备不等于实机识别通过；这些新增项目仅在本页显示，不写入诊断支持包。"
+                       Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,16" />
             <Border Style="{StaticResource CardStyle}"
                     Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibilityConverter}}">
                 <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" Margin="0,12" />

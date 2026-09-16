@@ -699,12 +699,75 @@ void V::PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool ac
             c.GradientRound(r, 13, 0xE2F3E9, down ? 0xC4E6D4 : 0xD7EEE0, 0xCEE7D6);
         else c.GradientRound(r, 13, 0xFFFEFC, 0xFCFCF8, 0xFAFAF4);
         const UINT ink = disabled ? 0x728982 : active ? 0x206C62 : 0x304E59;
-        Icon(c, index, 18, (c.height - 24) / 2, ink, .95f);
-        constexpr const wchar_t* labels[]{L"备忘录", L"待办", L"专注", L"提醒", L"聊天", L"更多"};
+        Icon(c, index == 5 ? 4 : index == 6 ? 5 : index, 18, (c.height - 24) / 2, ink, .95f);
+        constexpr const wchar_t* labels[]{L"备忘录", L"待办", L"专注", L"提醒", L"聊天", L"外语练习", L"更多"};
         c.Text(labels[index], {58, disabled ? 3.0f : 0, c.width - 7, disabled ? 33.0f : c.height},
             19, ink, active);
         if (item.itemState & ODS_FOCUS)
             c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 11, 11), c.Brush(0x9ABBA6), .8f);
+    });
+}
+
+void V::PaintPractice(HDC dc, const RECT& bounds, UINT dpi, PracticeView view,
+    std::wstring_view title, std::wstring_view status, float speechLevel) noexcept
+{
+    Render(dc, bounds, dpi, [&](Canvas& c)
+    {
+        const auto frame = D2D1::RectF(.5f, .5f, c.width - .5f, c.height - .5f);
+        c.GradientRound(frame, 20, 0xFFFDFA, 0xFBF8F1, 0xF6F1E7);
+        c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(frame, 20, 20), c.Brush(0xDDD6CA), 1);
+        if (view == PracticeView::Compact)
+        {
+            c.g.target->DrawBitmap(c.g.ReminderAvatar(), {10, 8, 74, 72}, 1, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+            c.Text(title, {84, 10, c.width - 138, 37}, 16, 0x343831, true);
+            // Only actual input/output PCM telemetry moves this meter. No simulated listening.
+            for (int i = 0; i < 5; ++i)
+            {
+                const float height = 3 + std::clamp(speechLevel, 0.0f, 1.0f) * (i % 2 ? 17 : 11);
+                const float x = 86.0f + static_cast<float>(i) * 4.0f;
+                c.Line({x, 53 - height / 2}, {x, 53 + height / 2},
+                    speechLevel > 0 ? 0x4B98B6 : 0xC3C4BA, 2);
+            }
+            c.Text(status, {112, 39, c.width - 138, 67}, 12, 0x7A7C73);
+        }
+        else if (view == PracticeView::Setup)
+        {
+            c.Text(L"和小棉练外语", {24, 17, c.width - 58, 51}, 22, 0x343831, true);
+            c.Text(L"一点点开口，就很好。", {24, 53, c.width - 24, 77}, 13, 0x7A7C73);
+            c.Line({0, 91}, {c.width, 91}, 0xE7E0D4, 1);
+            c.Text(L"语言", {24, 103, c.width - 24, 124}, 14, 0x343831);
+            c.Text(L"难度", {24, 179, c.width - 24, 200}, 14, 0x343831);
+            c.Text(L"话题", {24, 251, c.width - 24, 272}, 14, 0x343831);
+        }
+        else
+        {
+            c.Text(title, {20, 10, c.width - 132, 42}, 16, 0x343831, true);
+            c.Text(status, {20, 46, c.width - 20, 82}, 12, 0x7A7C73, false, false, true);
+            c.Line({18, 87}, {c.width - 18, 87}, 0xE7E0D4, 1);
+            c.Round({14, 92, c.width - 14, 242}, 14, 0xFCFAF6, 0xE5DECF);
+            c.Round({14, 282, c.width - 87, 350}, 14, 0xFCFAF6, 0xD9DACF);
+        }
+    });
+}
+
+void V::PaintPracticeButton(const DRAWITEMSTRUCT& item, UINT dpi,
+    std::wstring_view text, bool primary, bool danger) noexcept
+{
+    Render(item.hDC, item.rcItem, dpi, [&](Canvas& c)
+    {
+        c.g.target->Clear(Color(0xFBF8F1));
+        const bool disabled = (item.itemState & ODS_DISABLED) != 0;
+        const bool down = (item.itemState & ODS_SELECTED) != 0;
+        const bool hover = GetPropW(item.hwndItem, L"AIFriends.F1.Hover") != nullptr;
+        const auto r = D2D1::RectF(1, 1, c.width - 1, c.height - 1);
+        const UINT fill = disabled ? 0xEFEEE8 : danger ? 0xE67463
+            : primary ? (down ? 0x578563 : 0x77A580) : hover ? 0xE9F0E5 : 0xFFFDFA;
+        c.Round(r, 12, fill);
+        c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(r, 12, 12), c.Brush(0xDCD9CE), .8f);
+        c.Text(text, r, c.height > 45 ? 18.0f : c.height >= 38 ? 16.0f : 13.0f,
+            disabled ? 0xA2A69A : primary || danger ? 0xFFFFFF : 0x454B41, primary, true);
+        if (item.itemState & ODS_FOCUS)
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 3, 3), 9, 9), c.Brush(0x3D7360), 1);
     });
 }
 

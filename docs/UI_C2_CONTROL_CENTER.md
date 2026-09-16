@@ -10,12 +10,12 @@
 | 常规 | ConsumerSettingsWindow：本机/DeepSeek、声音预设、主动陪伴预设、Floating/Desktop、浮窗置顶、自启动；并提供安全的 Key 管理入口 |
 | AI | DialogueTuningPage：Provider、模型发现、地址状态、DeepSeek Key、主动陪伴与提醒开关/参数 |
 | 声音 | TtsTuningPage：启用、模型/声线/指令、seed、sampling、playback、segmentation、模型应用、试听、推荐基线 |
-| 角色 | CharacterTuningPage：位置、缩放、显示器、Life、Motion、Roam、行走帧、速度、六种表情预览及恢复运行时表情 |
+| 角色 | CharacterTuningPage：独立的悬浮角色大小、桌面位置／大小／显示器、Life、Motion、Roam、行走帧、速度、六种表情预览及恢复运行时表情 |
 | 数据 | DataManagementWindow：数据位置、文件状态、打开目录、Export、分别清除对话/长期记忆、双重确认 Reset |
 | API 用量 | OnlineApiUsageWindow：Today/Month、全部 token 与缓存计数、成功/失败、费用、五类来源、最近调用、耗时/HTTP、手动余额刷新 |
-| 系统诊断 | UI-C1 DiagnosticsPage + RuntimeDiagnosticsService：原有 13 项诊断、真实逐项进度、状态与重新运行 |
+| 系统诊断 | UI-C1 DiagnosticsPage + RuntimeDiagnosticsService：原有 13 项诊断及陪练新增 4 项只读 ASR 检查，真实逐项进度、状态与重新运行；T0-A 支持包仍为原 13 项白名单 |
 
-调参表单由 C++ 输出 66 个字段描述：AI 16、声音 25、角色 25。
+迁移基线的调参表单由 C++ 输出 66 个字段描述：AI 16、声音 25、角色 25；后续新增的 `character.floatingScale` 同样通过 Native 元数据接入现有表单，详见 [Floating 大小](FLOATING_CHARACTER_SCALE.md)。
 60 个原实时字段继续 live apply；API Key 保存后生效，其余 5 个字段显示只读状态。
 WPF 的元数据 DTO 只包含显示、输入类型、选项、范围、值和动作，不实现 RuntimeTuningConfig schema。
 NumberBox 与 Slider 使用 Native 范围，修改以 280 ms debounce 合并。

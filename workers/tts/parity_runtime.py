@@ -23,7 +23,6 @@ from tts_config import (
     CHANNELS,
     DEVICE,
     GENERATION_ARGUMENTS,
-    LANGUAGE,
     MODEL_DIR,
     REF_TEXT,
     SAMPLE_FORMAT,
@@ -207,7 +206,7 @@ class ParityRuntime:
                 "input_ids": input_ids,
                 "ref_ids": self._ref_ids,
                 "voice_clone_prompt": self._voice_prompt,
-                "languages": [LANGUAGE],
+                "languages": [generation_options.language],
             }
 
         canonical_speaker = self._canonicalize_custom_voice_speaker(
@@ -221,7 +220,7 @@ class ParityRuntime:
         return {
             "input_ids": input_ids,
             "instruct_ids": [instruct_id],
-            "languages": [LANGUAGE],
+            "languages": [generation_options.language],
             "speakers": [canonical_speaker],
         }
 
