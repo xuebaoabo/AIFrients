@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 
 namespace AIFriendsControlCenter;
 
@@ -33,5 +34,18 @@ public partial class DiagnosticsPage : UserControl
     private async void OnRunDiagnosticsClick(object sender, RoutedEventArgs e)
     {
         await _viewModel.RunDiagnosticsAsync(_windowCancellation);
+    }
+
+    private async void OnExportSupportClick(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.CanExport) return;
+        try
+        {
+            var dialog = new OpenFolderDialog { Title = "选择诊断支持包保存位置", Multiselect = false };
+            Window? owner = Window.GetWindow(this);
+            bool? selected = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
+            if (selected == true) await _viewModel.ExportSupportBundleAsync(dialog.FolderName, _windowCancellation);
+        }
+        catch (Exception) { _viewModel.ReportExportPickerFailure(); }
     }
 }

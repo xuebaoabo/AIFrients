@@ -125,8 +125,17 @@ bool IsPointInNormalizedCharacterRegion(
         && normalizedY <= static_cast<double>(region.bottom);
 }
 
-void LogReturnProactiveDrop(std::wstring_view reason) noexcept
+void LogReturnProactiveDrop(std::wstring_view reason, ProductEventReason observedReason = ProductEventReason::None) noexcept
 {
+    const auto code = reason == L"expired" ? ProductEventReason::Expired
+        : reason == L"consumed" ? ProductEventReason::Consumed
+        : reason == L"disabled" ? ProductEventReason::Disabled
+        : reason == L"interaction" ? ProductEventReason::StaleInteraction
+        : reason == L"presence" ? ProductEventReason::Presence
+        : reason == L"inflight" ? ProductEventReason::InFlight : ProductEventReason::Eligibility;
+    LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed,
+        ProductEventSource::ProactiveReturn, ProductEventAction::Suppressed,
+        observedReason == ProductEventReason::None ? code : observedReason);
     try
     {
         std::wstring message = L"Return proactive opportunity dropped: reason=";
@@ -362,6 +371,8 @@ template <typename Action, typename Cleanup>
     {
         LogCurrentException(stage);
         LogOptionalStageDisabled(stage);
+        LocalProductEvents::Instance().Record(ProductEventKind::RuntimeError, ProductEventSource::Host,
+            ProductEventAction::OptionalFailure, ProductEventReason::OptionalStartupFailure);
         try
         {
             std::forward<Cleanup>(cleanup)();
@@ -824,6 +835,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             DesktopPresentationDebugLog::Write(L"STARTUP");
             startupRecoveryManager_.emplace(appDataLayout_);
             startupBeginResult = startupRecoveryManager_->BeginStartup();
+            LocalProductEvents::Instance().Start(appDataLayout_, startupBeginResult);
         });
     lastMeaningfulInteraction_ = std::chrono::steady_clock::now();
 
@@ -1085,6 +1097,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 conversationCoordinator_.SubmitUserMessage(std::move(message));
             if (submitted)
             {
+                LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
+                    ProductEventSource::Chat, ProductEventAction::Accepted);
                 characterVisualController_.ClearTransient();
                 speechReplyPose_.reset();
                 speechReplyPoseRequestId_ = 0;
@@ -1429,6 +1443,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     if (startupRecoveryManager_.has_value())
     {
         static_cast<void>(startupRecoveryManager_->MarkHealthy());
+        LocalProductEvents::Instance().Record(ProductEventKind::Session, ProductEventSource::Host, ProductEventAction::Healthy);
         static_cast<void>(startupRecoveryManager_->UpdateLastKnownGood(
             runtimeConfigRecoveryResult_));
     }
@@ -1676,6 +1691,28 @@ void CharacterApplication::OpenControlCenter(std::wstring_view page) noexcept
 std::string CharacterApplication::HandleControlCenterCommand(
     std::string_view method, const MemoryJson::Value& parameters)
 {
+    if (method == "diagnostics.export")
+    {
+        if (!parameters.HasExactlyMembers({"parentDirectory"}))
+            throw std::invalid_argument("支持包导出只接受保存位置。");
+        const auto* parent = parameters.FindMember("parentDirectory");
+        if (parent->type != MemoryJson::ValueType::String || parent->stringValue.size() > 8192)
+            throw std::invalid_argument("请选择有效的本机保存位置。");
+        const RuntimeDiagnosticsContext context{applicationPaths_, appDataLayout_, runtimeConfig_,
+            runtimeConfigRecoveryResult_, startupRecoveryManager_ ? &*startupRecoveryManager_ : nullptr,
+            characterDefinition_, presentationController_, sceneRenderer_, conversationCoordinator_, ttsCoordinator_,
+            presentationController_.IsEntered() && rendererInitialized_ && renderer_.IsPresentationReady()
+                && IsWindow(characterWindow_.GetHwnd()) != FALSE};
+        return diagnosticSupportBundle_.Begin(MemoryJson::Utf8ToWide(parent->stringValue), context);
+    }
+    if (method == "diagnostics.export-status")
+    {
+        if (!parameters.HasExactlyMembers({"jobId"})) throw std::invalid_argument("导出状态只接受本次操作标识。");
+        const auto* id = parameters.FindMember("jobId");
+        if (id->type != MemoryJson::ValueType::String || id->stringValue.size() != 32)
+            throw std::invalid_argument("导出操作标识无效。");
+        return diagnosticSupportBundle_.Status(id->stringValue);
+    }
     const bool canSave = runtimeConfigWritesAllowed_
         && runtimeConfig_.schemaVersion == AIFriendsRuntimeConfig::CurrentSchemaVersion;
     if (firstRunActive_ && !method.ends_with(".get"))
@@ -3226,11 +3263,15 @@ void CharacterApplication::HandleProactiveChanged(
     runtimeConfig_.proactive.Validate();
     if (wasEnabled && !runtimeConfig_.proactive.enabled)
     {
+        LocalProductEvents::Instance().Record(ProductEventKind::PauseOrMute, ProductEventSource::ProactiveSettings,
+            ProductEventAction::Disabled, ProductEventReason::SettingChanged);
         ++interactionEpoch_;
         DesktopPresentationDebugLog::Write(L"Proactive companion disabled.");
     }
     else if (!wasEnabled && runtimeConfig_.proactive.enabled)
     {
+        LocalProductEvents::Instance().Record(ProductEventKind::PauseOrMute, ProductEventSource::ProactiveSettings,
+            ProductEventAction::Enabled, ProductEventReason::SettingChanged);
         NotifyMeaningfulInteraction();
         DesktopPresentationDebugLog::Write(L"Proactive companion enabled.");
     }
@@ -3245,8 +3286,14 @@ void CharacterApplication::HandleReminderChanged(
 void CharacterApplication::ApplyCompanionBoundary(const CompanionBoundaryOperation& operation)
 {
     const std::uint64_t until = CompanionBoundaryService::CalculatePauseUntil(operation, GetCurrentUtcFileTime());
+    const bool changed = proactiveState_.companionPauseUntilFileTime != until;
     // Apply before any persistence work. A disk failure must never undo a pause.
     proactiveState_.companionPauseUntilFileTime = until;
+    if (changed) LocalProductEvents::Instance().Record(ProductEventKind::PauseOrMute, ProductEventSource::CompanionBoundary,
+        operation.kind == CompanionBoundaryKind::Resume ? ProductEventAction::Resumed : ProductEventAction::Paused,
+        operation.kind == CompanionBoundaryKind::Today ? ProductEventReason::Today
+            : operation.kind == CompanionBoundaryKind::Tonight ? ProductEventReason::Tonight
+            : operation.kind == CompanionBoundaryKind::Duration ? ProductEventReason::Duration : ProductEventReason::None);
     NotifyMeaningfulInteraction();
     companionBoundaryPersisted_ = false;
     try
@@ -3406,16 +3453,17 @@ void CharacterApplication::HandleReturnProactiveTick() noexcept
         LogReturnProactiveDrop(L"presence");
         return;
     }
+    ProductEventReason returnRejection = ProductEventReason::None;
     if (!IsProactiveEligible(
             ProactiveTriggerType::ReturnedRecently,
-            true))
+            true, &returnRejection))
     {
         lastHandledReturnEventId_ = opportunity.returnEvent.eventId;
         returnProactiveOpportunity_.reset();
         LogReturnProactiveDrop(
             proactiveCompanionService_.IsGenerationInFlight()
                 ? L"inflight"
-                : L"eligibility");
+                : L"eligibility", returnRejection);
         return;
     }
 
@@ -3445,11 +3493,22 @@ void CharacterApplication::HandleProactiveTick() noexcept
         return;
     }
     HandleReturnProactiveTick();
-    if (returnProactiveOpportunity_
-        || !IsProactiveEligible(ProactiveTriggerType::Idle, true))
+    if (returnProactiveOpportunity_) return;
+    ProductEventReason rejection = ProductEventReason::None;
+    if (!IsProactiveEligible(ProactiveTriggerType::Idle, true, &rejection))
     {
+        // Eligibility is polled, but only a changed blocker after an idle
+        // opportunity is due is an event. Polls are not suppression counts.
+        const bool due = std::chrono::steady_clock::now() - lastMeaningfulInteraction_
+            >= std::chrono::minutes(runtimeConfig_.proactive.idleMinutes);
+        if (due && rejection != ProductEventReason::None && lastIdleSuppression_ != rejection)
+            LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed,
+                ProductEventSource::ProactiveIdle, ProductEventAction::Suppressed, rejection);
+        if (due && rejection != ProductEventReason::None) lastIdleSuppression_ = rejection;
+        else lastIdleSuppression_.reset();
         return;
     }
+    lastIdleSuppression_.reset();
     static_cast<void>(
         TryQueueProactiveGeneration(ProactiveTriggerType::Idle));
 }
@@ -3476,7 +3535,11 @@ bool CharacterApplication::TryQueueProactiveGeneration(
         request.recentHistory = conversationCoordinator_.GetRecentHistory(4);
         request.longTermMemory =
             conversationCoordinator_.GetLongTermMemorySnapshot();
-        return proactiveCompanionService_.TryGenerate(std::move(request));
+        const bool queued = proactiveCompanionService_.TryGenerate(std::move(request));
+        if (!queued) LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed,
+            triggerType == ProactiveTriggerType::Idle ? ProductEventSource::ProactiveIdle : ProductEventSource::ProactiveReturn,
+            ProductEventAction::Suppressed, ProductEventReason::QueueRejected);
+        return queued;
     }
     catch (...)
     {
@@ -3484,6 +3547,9 @@ bool CharacterApplication::TryQueueProactiveGeneration(
             std::chrono::steady_clock::now() + ProactiveFailureBackoff;
         DesktopPresentationDebugLog::Write(
             L"Proactive generation preparation failed.");
+        LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed,
+            triggerType == ProactiveTriggerType::Idle ? ProductEventSource::ProactiveIdle : ProductEventSource::ProactiveReturn,
+            ProductEventAction::Suppressed, ProductEventReason::PreparationFailed);
         return false;
     }
 }
@@ -3491,6 +3557,8 @@ bool CharacterApplication::TryQueueProactiveGeneration(
 void CharacterApplication::HandleProactiveGenerationCompleted(
     ProactiveGenerationResult result) noexcept
 {
+    const auto eventSource = result.triggerType == ProactiveTriggerType::Idle
+        ? ProductEventSource::ProactiveIdle : ProductEventSource::ProactiveReturn;
     if (!proactiveCompanionAvailable_)
     {
         return;
@@ -3498,6 +3566,8 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
 
     if (!result.text)
     {
+        LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed, eventSource,
+            ProductEventAction::Suppressed, ProductEventReason::NoOutput);
         nextProactiveAttemptNotBefore_ =
             std::chrono::steady_clock::now() + ProactiveFailureBackoff;
         return;
@@ -3508,11 +3578,16 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
     {
         DesktopPresentationDebugLog::Write(
             L"Proactive generation discarded: stale return presence.");
+        LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed, eventSource,
+            ProductEventAction::Suppressed, ProductEventReason::Presence);
         return;
     }
+    ProductEventReason rejection = ProductEventReason::StaleInteraction;
     if (result.interactionEpoch != interactionEpoch_
-        || !IsProactiveEligible(result.triggerType, false))
+        || !IsProactiveEligible(result.triggerType, false, &rejection))
     {
+        LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed, eventSource,
+            ProductEventAction::Suppressed, rejection);
         DesktopPresentationDebugLog::Write(
             L"Proactive generation discarded: stale.");
         return;
@@ -3530,6 +3605,9 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
         PresentReplyBubble(*result.text, speechId,
             [this, text = *result.text, triggerType = result.triggerType]
             {
+                LocalProductEvents::Instance().Record(ProductEventKind::ProactiveShown,
+                    triggerType == ProactiveTriggerType::Idle ? ProductEventSource::ProactiveIdle : ProductEventSource::ProactiveReturn,
+                    ProductEventAction::Shown);
                 static_cast<void>(
                     conversationCoordinator_.RecordProactiveAssistantMessage(text));
                 proactiveCompanionService_.RecordShownMessage(text);
@@ -3557,6 +3635,8 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
                 std::chrono::steady_clock::now() + ProactiveFailureBackoff;
             DesktopPresentationDebugLog::Write(
                 L"Proactive generation discarded because the reply bubble did not show.");
+            LocalProductEvents::Instance().Record(ProductEventKind::ProactiveSuppressed, eventSource,
+                ProductEventAction::Suppressed, ProductEventReason::ShowFailed);
         }
     }
     catch (...)
@@ -3565,6 +3645,10 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
             std::chrono::steady_clock::now() + ProactiveFailureBackoff;
         DesktopPresentationDebugLog::Write(
             L"Proactive message could not be shown.");
+        // This catch may also follow a display callback failure. It proves an
+        // error, not necessarily that the user never saw the message.
+        LocalProductEvents::Instance().Record(ProductEventKind::RuntimeError, eventSource,
+            ProductEventAction::OptionalFailure, ProductEventReason::ShowFailed);
     }
 }
 
@@ -3660,18 +3744,21 @@ void CharacterApplication::HandleReminderTick() noexcept
 
 bool CharacterApplication::IsProactiveEligible(
     ProactiveTriggerType triggerType,
-    bool includeAttemptBackoff) noexcept
+    bool includeAttemptBackoff, ProductEventReason* rejection) noexcept
 {
+    if (rejection) *rejection = ProductEventReason::None;
+    const auto reject = [rejection](ProductEventReason reason)
+    { if (rejection) *rejection = reason; return false; };
     // Shared by Idle, Return Greeting and the final generation display check.
     // Expiry is inactive naturally; no timer or periodic writes are needed.
     if (focusSession_.IsActive()
         || proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime())
     {
-        return false;
+        return reject(focusSession_.IsActive() ? ProductEventReason::FocusActive : ProductEventReason::CompanionPaused);
     }
     if (!proactiveCompanionAvailable_)
     {
-        return false;
+        return reject(ProductEventReason::ServiceUnavailable);
     }
 
     ResetProactiveDailyStateIfNeeded();
@@ -3679,40 +3766,34 @@ bool CharacterApplication::IsProactiveEligible(
     const bool isReturnTrigger =
         triggerType == ProactiveTriggerType::ReturnedRecently;
     if (!proactive.enabled
-        || (isReturnTrigger && !proactive.returnGreetingEnabled)
-        || !rendererInitialized_
+        || (isReturnTrigger && !proactive.returnGreetingEnabled)) return reject(ProductEventReason::Disabled);
+    if (!rendererInitialized_
         || presentationTransitionInProgress_
-        || presentationController_.IsDesktopActive()
-        || speechBubbleRequestId_ != 0
+        || presentationController_.IsDesktopActive()) return reject(ProductEventReason::RuntimeNotReady);
+    if (speechBubbleRequestId_ != 0
         || chatWindow_.IsVisible()
         || conversationCoordinator_.IsSending()
         || (isReturnTrigger
             && (replyBubbleWindow_.IsVisible()
-                || ControlCenterLauncher::IsVisible()))
-        || (includeAttemptBackoff
-            && proactiveCompanionService_.IsGenerationInFlight()))
+                || ControlCenterLauncher::IsVisible())))
     {
-        return false;
+        return reject(ProductEventReason::UiBusy);
     }
+    if (includeAttemptBackoff && proactiveCompanionService_.IsGenerationInFlight()) return reject(ProductEventReason::InFlight);
 
     const auto now = std::chrono::steady_clock::now();
-    if ((includeAttemptBackoff && now < nextProactiveAttemptNotBefore_)
-        || (!isReturnTrigger
-            && now - lastMeaningfulInteraction_
-                < std::chrono::minutes(proactive.idleMinutes)))
+    if (includeAttemptBackoff && now < nextProactiveAttemptNotBefore_) return reject(ProductEventReason::Backoff);
+    if (!isReturnTrigger && now - lastMeaningfulInteraction_ < std::chrono::minutes(proactive.idleMinutes))
     {
         return false;
     }
     if (IsQuietHour(proactive))
     {
-        return false;
+        return reject(ProductEventReason::QuietHours);
     }
-    if (proactiveState_.dailyCount >= proactive.maxPerDay
-        || !IsUserRecentlyPresent()
-        || !WindowsAcceptsCompanionNotifications())
-    {
-        return false;
-    }
+    if (proactiveState_.dailyCount >= proactive.maxPerDay) return reject(ProductEventReason::DailyLimit);
+    if (!IsUserRecentlyPresent()) return reject(ProductEventReason::Presence);
+    if (!WindowsAcceptsCompanionNotifications()) return reject(ProductEventReason::WindowsNotifications);
 
     if (proactiveState_.lastShownFileTime != 0)
     {
@@ -3723,7 +3804,7 @@ bool CharacterApplication::IsProactiveEligible(
         if (nowFileTime <= proactiveState_.lastShownFileTime
             || nowFileTime - proactiveState_.lastShownFileTime < requiredTicks)
         {
-            return false;
+            return reject(ProductEventReason::Cooldown);
         }
     }
     return true;
@@ -3752,6 +3833,7 @@ void CharacterApplication::ResetProactiveDailyStateIfNeeded() noexcept
 void CharacterApplication::HandleVoiceChanged(
     const VoiceRuntimeConfig& voice) noexcept
 {
+    const bool wasEnabled = runtimeConfig_.voice.enabled;
     if (runtimeConfig_.voice.modelDir != voice.modelDir)
     {
         CancelVoiceModelCheck();
@@ -3767,6 +3849,10 @@ void CharacterApplication::HandleVoiceChanged(
     runtimeConfig_.Validate();
     ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+    if (wasEnabled != runtimeConfig_.voice.enabled)
+        LocalProductEvents::Instance().Record(ProductEventKind::PauseOrMute, ProductEventSource::VoiceSettings,
+            runtimeConfig_.voice.enabled ? ProductEventAction::Unmuted : ProductEventAction::Muted,
+            ProductEventReason::SettingChanged);
 }
 
 void CharacterApplication::RefreshDialogueModels() noexcept
@@ -4424,6 +4510,8 @@ void CharacterApplication::HandlePointerSequenceCompleted(
     CancelFloatingRoam(true);
     characterRoamController_.CancelAutoRoamSchedule();
     characterInteractionController_.BeginHeadTouch(now);
+    LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
+        ProductEventSource::Character, ProductEventAction::Accepted);
     NotifyMeaningfulInteraction();
     characterVisualController_.TriggerEffect(CharacterEffect::Hearts, std::chrono::seconds(2), now);
     try

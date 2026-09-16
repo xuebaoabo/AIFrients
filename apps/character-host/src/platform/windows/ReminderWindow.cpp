@@ -1,5 +1,6 @@
 #include "platform/windows/ReminderWindow.h"
 #include "platform/windows/FloatingToolStyle.h"
+#include "diagnostics/LocalProductEvents.h"
 
 #include <Windowsx.h>
 #include <algorithm>
@@ -271,6 +272,9 @@ void ReminderWindow::Execute(V::ReminderButton action)
         : action == V::ReminderButton::Reschedule ? service_.RescheduleDirect(selectedId_, due)
         : service_.CancelDirect(selectedId_);
     if (!result.success) { SetStatus(Failure(result.failure), true); Refresh(); return; }
+    LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction, ProductEventSource::Reminder,
+        action == V::ReminderButton::Create ? ProductEventAction::Created
+            : action == V::ReminderButton::Reschedule ? ProductEventAction::Rescheduled : ProductEventAction::Cancelled);
     selectedId_ = 0; choice_ = ReminderTimeChoice::None;
     updating_ = true;
     SetWindowTextW(input_, L""); SetWindowTextW(time_, L"");

@@ -16,6 +16,8 @@
 #include "controlcenter/ControlCenterManagement.h"
 #include "controlcenter/ControlCenterTuning.h"
 #include "data/UserDataManager.h"
+#include "diagnostics/DiagnosticSupportBundle.h"
+#include "diagnostics/LocalProductEvents.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/FloatingMenuWindow.h"
@@ -157,7 +159,7 @@ private:
     void HandleReminderTick() noexcept;
     [[nodiscard]] bool IsProactiveEligible(
         ProactiveTriggerType triggerType,
-        bool includeAttemptBackoff) noexcept;
+        bool includeAttemptBackoff, ProductEventReason* rejection = nullptr) noexcept;
     void ResetProactiveDailyStateIfNeeded() noexcept;
     void RefreshDialogueModels() noexcept;
     void RefreshTtsModels() noexcept;
@@ -268,6 +270,7 @@ private:
     bool speechBubbleCueShown_ = false;
     ControlCenterIpcServer controlCenterIpcServer_;
     ControlCenterManagement controlCenterManagement_;
+    DiagnosticSupportBundle diagnosticSupportBundle_;
     ControlCenterTuningContext controlCenterTuningContext_;
     std::wstring dialogueModelError_;
     std::wstring ttsModelError_;
@@ -299,6 +302,7 @@ private:
     std::chrono::steady_clock::time_point nextProactiveAttemptNotBefore_{};
     std::chrono::steady_clock::time_point nextReturnOpportunityCheck_{};
     std::optional<ReturnProactiveOpportunity> returnProactiveOpportunity_;
+    std::optional<ProductEventReason> lastIdleSuppression_;
     std::uint64_t lastHandledReturnEventId_ = 0;
     std::uint64_t interactionEpoch_ = 1;
     bool rendererInitialized_ = false;

@@ -1,5 +1,6 @@
 #include "app/CharacterApplication.h"
 #include "platform/windows/FloatingToolVisuals.h"
+#include "diagnostics/LocalProductEvents.h"
 
 #include <Windows.h>
 #include <objbase.h>
@@ -117,18 +118,28 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand)
     {
         CreateCharacterHostRunningMutex();
         EnablePerMonitorDpiAwareness();
-        ComApartment comApartment;
-        CharacterApplication application;
-        return application.Run(instance, showCommand);
+        int exitCode = EXIT_FAILURE;
+        {
+            ComApartment comApartment;
+            CharacterApplication application;
+            exitCode = application.Run(instance, showCommand);
+        }
+        LocalProductEvents::Instance().Finish(exitCode == EXIT_SUCCESS);
+        LocalProductEvents::Instance().Shutdown();
+        return exitCode;
     }
     catch (const std::exception& exception)
     {
+        LocalProductEvents::Instance().Finish(false, ProductEventReason::MainStdException);
         ReportFatalError(exception.what());
+        LocalProductEvents::Instance().Shutdown();
         return EXIT_FAILURE;
     }
     catch (...)
     {
+        LocalProductEvents::Instance().Finish(false, ProductEventReason::MainUnknownException);
         ReportFatalError("The character host failed with an unknown error.");
+        LocalProductEvents::Instance().Shutdown();
         return EXIT_FAILURE;
     }
 }

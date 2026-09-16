@@ -35,8 +35,15 @@
                     <WrapPanel>
                         <Button Content="{Binding RunButtonText}" Click="OnRunDiagnosticsClick"
                                 IsEnabled="{Binding CanRun}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,16,0" />
+                        <Button Content="{Binding ExportButtonText}" Click="OnExportSupportClick"
+                                IsEnabled="{Binding CanExport}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,16,0" />
                         <TextBlock Text="{Binding LastRunText}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                     </WrapPanel>
+                    <TextBlock Text="支持包仅手动保存到本机，包含运行状态和事件元数据；不含业务正文、密钥或个人路径。"
+                               Style="{StaticResource CaptionTextStyle}" Margin="0,12,0,0" />
+                    <TextBlock Text="{Binding ExportMessage}" Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,0"
+                               Visibility="{Binding HasExportMessage, Converter={StaticResource BooleanVisibilityConverter}}"
+                               AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
 

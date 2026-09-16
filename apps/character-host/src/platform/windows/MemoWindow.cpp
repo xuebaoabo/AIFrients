@@ -1,5 +1,6 @@
 #include "platform/windows/MemoWindow.h"
 #include "platform/windows/FloatingToolStyle.h"
+#include "diagnostics/LocalProductEvents.h"
 
 #include <algorithm>
 #include <Windowsx.h>
@@ -335,6 +336,8 @@ bool MemoWindow::SaveDraft() noexcept
     const bool saved = service_.Save(editingId_, draft_);
     if (saved)
     {
+        LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
+            service_.IsTodo() ? ProductEventSource::Todo : ProductEventSource::Memo, ProductEventAction::Saved);
         if (editingId_.empty())
         {
             draft_.clear();
@@ -419,6 +422,8 @@ void MemoWindow::DeleteSelected() noexcept
     prompting_ = false;
     if (choice != IDYES) return;
     if (!service_.Delete(editingId_)) { SetStatus(service_.Error()); return; }
+    LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
+        service_.IsTodo() ? ProductEventSource::Todo : ProductEventSource::Memo, ProductEventAction::Deleted);
     editingId_.clear();
     draft_.clear();
     original_.clear();
@@ -477,6 +482,8 @@ void MemoWindow::ToggleTodo(std::wstring_view id) noexcept
     if (saved)
     {
         // Only completion metadata changed. Never reload or save the text draft.
+        LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction, ProductEventSource::Todo,
+            completed ? ProductEventAction::Completed : ProductEventAction::Restored);
         RefreshList();
         SetStatus(completed ? L"已完成。" : L"已恢复为未完成。", true);
     }
@@ -493,6 +500,9 @@ void MemoWindow::CopyToTodo() noexcept
     try
     {
         auto result = onCopyToTodo(editingId_, draft_);
+        if (result.success && result.memoSaved)
+            LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
+                ProductEventSource::Todo, ProductEventAction::Copied);
         if (result.memoSaved)
         {
             editingId_.swap(result.memoId);

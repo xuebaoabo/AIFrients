@@ -36,6 +36,10 @@ add_executable(AIFriendsCharacterHost WIN32
     src/focus/FocusSession.h
     src/diagnostics/RuntimeDiagnosticsService.cpp
     src/diagnostics/RuntimeDiagnosticsService.h
+    src/diagnostics/LocalProductEvents.cpp
+    src/diagnostics/LocalProductEvents.h
+    src/diagnostics/DiagnosticSupportBundle.cpp
+    src/diagnostics/DiagnosticSupportBundle.h
     src/context/PresenceTracker.cpp
     src/context/PresenceTracker.h
     src/character/AssistantExpressionInference.cpp
@@ -583,6 +587,7 @@ target_link_libraries(AIFriendsCharacterPackRenderTests PRIVATE
 
 add_executable(AIFriendsFloatingReminderTests
     tests/FloatingReminderTests.cpp
+    src/diagnostics/LocalProductEvents.cpp
     src/memo/MemoService.cpp
     src/memo/MemoStore.cpp
     src/todo/TodoService.cpp

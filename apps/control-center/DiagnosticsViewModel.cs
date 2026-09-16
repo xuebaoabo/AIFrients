@@ -25,13 +25,19 @@ internal sealed class DiagnosticsViewModel(ControlCenterClient client) : INotify
     private string _lastRunText = "检查不会修改你的设置";
     private bool _hasCompleted;
     private int _totalCount;
+    private string _exportMessage = string.Empty;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public ObservableCollection<DiagnosticItem> DiagnosticItems { get; } = [];
     public bool IsRunning { get; private set; }
     public bool IsConnecting { get; private set; }
-    public bool CanRun => !IsRunning;
+    public bool IsExporting { get; private set; }
+    public bool CanRun => !IsRunning && !IsExporting;
+    public bool CanExport => !IsRunning && !IsExporting;
+    public string ExportButtonText => IsExporting ? "正在导出…" : "导出诊断支持包";
+    public string ExportMessage => _exportMessage;
+    public bool HasExportMessage => _exportMessage.Length != 0;
     public bool HasFailure => _failureMessage.Length != 0;
     public bool IsEmpty => DiagnosticItems.Count == 0;
     public int CompletedCount { get; private set; }
@@ -127,7 +133,7 @@ internal sealed class DiagnosticsViewModel(ControlCenterClient client) : INotify
     /// <summary>Consumes the async stream on the WPF context and maps failures to friendly UI.</summary>
     public async Task RunDiagnosticsAsync(CancellationToken cancellationToken)
     {
-        if (IsRunning || cancellationToken.IsCancellationRequested)
+        if (!CanRun || cancellationToken.IsCancellationRequested)
         {
             return;
         }
@@ -213,11 +219,85 @@ internal sealed class DiagnosticsViewModel(ControlCenterClient client) : INotify
         };
     }
 
+    // Native owns collection, filtering and the ZIP. WPF only selects a folder
+    // and observes a bounded, manually requested export job over the existing IPC.
+    public async Task ExportSupportBundleAsync(string parentDirectory, CancellationToken cancellationToken)
+    {
+        if (!CanExport || cancellationToken.IsCancellationRequested) return;
+        IsExporting = true;
+        _exportMessage = "正在生成本地诊断支持包…";
+        NotifyPageChanged();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(60));
+        try
+        {
+            JsonElement result = await _client.RequestAsync("diagnostics.export", new { parentDirectory }, timeout.Token);
+            string jobId = ReadExportString(result, "jobId", 32);
+            if (jobId.Length != 32 || jobId.Any(c => !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))))
+                throw new InvalidDataException("Invalid export identifier.");
+            while (ReadExportString(result, "status", 16) == "running")
+            {
+                await Task.Delay(400, timeout.Token);
+                result = await _client.RequestAsync("diagnostics.export-status", new { jobId }, timeout.Token);
+                if (ReadExportString(result, "jobId", 32) != jobId)
+                    throw new InvalidDataException("Export identifier changed.");
+            }
+            string status = ReadExportString(result, "status", 16);
+            if (status == "completed")
+            {
+                string path = ReadExportString(result, "path", 16384);
+                if (path.Length == 0) throw new InvalidDataException("Export location missing.");
+                bool incomplete = result.GetProperty("eventHistoryIncomplete").GetBoolean();
+                _exportMessage = $"已导出：{path}" + (incomplete
+                    ? "\n事件历史可能不完整，支持包中已标明记录状态与缺失情况。" : "\n支持包仅保存在所选位置，需要你自行决定是否分享。");
+            }
+            else if (status is "failed" or "cancelled")
+                _exportMessage = "支持包未能导出，请检查保存位置和剩余空间后重试。";
+            else throw new InvalidDataException("Unknown export status.");
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (OperationCanceledException)
+        {
+            _exportMessage = "暂时无法确认导出结果，请先检查所选文件夹；小棉的正常使用不受影响。";
+        }
+        catch (ControlCenterServerException exception)
+        {
+            _exportMessage = exception.Message;
+        }
+        catch (Exception)
+        {
+            _exportMessage = "未能获取导出结果，请确认小棉正在运行，并检查所选文件夹后重试。";
+        }
+        finally
+        {
+            IsExporting = false;
+            NotifyPageChanged();
+        }
+    }
+
+    public void ReportExportPickerFailure()
+    {
+        _exportMessage = "无法打开保存位置选择器，请稍后重试。";
+        NotifyPageChanged();
+    }
+
+    private static string ReadExportString(JsonElement result, string name, int maximumLength)
+    {
+        string value = result.GetProperty(name).GetString() ?? throw new InvalidDataException("Missing export field.");
+        if (value.Length > maximumLength) throw new InvalidDataException("Export field too long.");
+        return value;
+    }
+
     private void NotifyPageChanged()
     {
         NotifyStateValue(IsRunning, nameof(IsRunning));
         NotifyStateValue(IsConnecting, nameof(IsConnecting));
         NotifyStateValue(CanRun, nameof(CanRun));
+        NotifyStateValue(IsExporting, nameof(IsExporting));
+        NotifyStateValue(CanExport, nameof(CanExport));
+        NotifyStateValue(ExportButtonText, nameof(ExportButtonText));
+        NotifyStateValue(ExportMessage, nameof(ExportMessage));
+        NotifyStateValue(HasExportMessage, nameof(HasExportMessage));
         NotifyStateValue(HasFailure, nameof(HasFailure));
         NotifyStateValue(IsEmpty, nameof(IsEmpty));
         NotifyStateValue(CompletedCount, nameof(CompletedCount));

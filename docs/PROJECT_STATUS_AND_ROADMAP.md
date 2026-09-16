@@ -1,5 +1,7 @@
 # AI Friends Next — Project Status & Roadmap
 
+> 当前状态 · 2026-09-15：用户确认 F1–F4 均已实机验收，全部 **PASS / Frozen**。本轮仅补 P0-F 尚缺的 **T0-A 本地产品事件与诊断支持包**，状态为 **源码完成 / 待用户验收**；不将源码接入记为运行验收通过。核对时 `main`、HEAD、本地 `origin/main` 引用均为 `bc6d356c9b68a709403fd6c9a383542d3757bf82`，工作区初始干净；未 fetch、切换分支、合并、回退、清理或提交。F1–F4 仅加入本轮必要事件旁路，不改变既有业务、外观及数据删除边界。事件口径、工程上限、支持包白名单、未定义统计及人工验收见 [T0_A_LOCAL_EVENTS_AND_SUPPORT.md](T0_A_LOCAL_EVENTS_AND_SUPPORT.md)。本轮未执行 build/run/test/benchmark/configure/publish、安装、模型下载、GUI 自动化或服务启停，未读取真实用户数据。以下条目中的“待验收”等旧状态均保留为历史记录，以本条为当前状态。
+
 > F3 update · 2026-09-14：基础专注条、25 分钟计时与临时安静条件已接入源码；本轮补充 72 DIP 轻量圆球、点击展开、完全隐藏、横条/圆球拖动及进程内位置保留，切换形态不重置计时。保留手动聊天、原有提醒、语音/字幕、F1/F2 数据及工作区已有聊天/模型配置改动。未执行构建、运行或测试，等待用户实机验收；未扩展统计、循环休息、自定义时长、待办绑定或提醒快捷卡。当前范围见 [F3_FLOATING_FOCUS.md](F3_FLOATING_FOCUS.md)，以下为历史记录。
 
 > 纸页对照修正 · 2026-09-14：按用户原图局部继续校准两页圆形标记、间距和字号；取消转换按钮第二行小字，辅助编辑操作移到页脚，并修正用户报告的字号 C4244。按用户澄清将“记一下”改名“备忘录”，保留独立待办页。未重新构建、运行或测试，待用户新截图验收。最新视觉参数见 [F1_FLOATING_MEMOS.md](F1_FLOATING_MEMOS.md) 开头与 [素材说明](../assets/ui/floating/README.md)。
@@ -37,7 +39,7 @@ Current technical baseline:
 - P0-S1 Privacy & Companion Boundaries V1: PASS / Frozen (user Build / Run / runtime accepted)
 - External Alpha external-model integration: Source modified / awaiting user Build, runtime payload preparation, Release installation and hardware acceptance
 
-Current GitHub stable baseline at the time of this update:
+Historical GitHub stable baseline recorded by the 2026-09-06 update (the current baseline is at the top of this document):
 
 `7b26a5a2dcb73d501fa893babf141eb5ae39f55e`
 

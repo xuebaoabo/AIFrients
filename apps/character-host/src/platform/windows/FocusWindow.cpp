@@ -1,5 +1,6 @@
 #include "platform/windows/FocusWindow.h"
 #include "platform/windows/FloatingToolStyle.h"
+#include "diagnostics/LocalProductEvents.h"
 
 #include <CommCtrl.h>
 #include <algorithm>
@@ -341,6 +342,11 @@ void FocusWindow::PrimaryAction() noexcept
     if (state == FocusSessionState::Running) session_.Pause();
     else if (state == FocusSessionState::Paused) session_.Resume();
     else session_.Start();
+    const auto expected = state == FocusSessionState::Running ? FocusSessionState::Paused : FocusSessionState::Running;
+    if (session_.State() == expected)
+        LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction, ProductEventSource::Focus,
+            state == FocusSessionState::Running ? ProductEventAction::Paused
+                : state == FocusSessionState::Paused ? ProductEventAction::Resumed : ProductEventAction::Started);
     const bool completed = session_.Update();
     if (onSessionChanged) onSessionChanged(completed);
     Refresh();
@@ -459,7 +465,12 @@ LRESULT FocusWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam)
         else if (LOWORD(wParam) == EndId && session_.IsActive())
         {
             const bool completed = session_.Update();
-            if (!completed) session_.End();
+            if (!completed)
+            {
+                session_.End();
+                LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
+                    ProductEventSource::Focus, ProductEventAction::Ended);
+            }
             if (onSessionChanged) onSessionChanged(completed);
             Refresh();
             Hide();

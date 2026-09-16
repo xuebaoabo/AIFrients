@@ -565,7 +565,8 @@ struct ControlCenterIpcServer::State final
             "boundaries.get", "boundaries.pause", "boundaries.resume",
             "tuning.get", "tuning.preview", "tuning.save", "tuning.reload", "tuning.defaults",
             "tuning.models", "tuning.action", "data.get", "data.export", "data.reset",
-            "data.open-folder", "data.clear", "usage.get", "usage.balance-refresh", "diagnostics.run"};
+            "data.open-folder", "data.clear", "usage.get", "usage.balance-refresh", "diagnostics.run",
+            "diagnostics.export", "diagnostics.export-status"};
         if (std::find(std::begin(methods), std::end(methods), method) == std::end(methods))
         {
             DesktopPresentationDebugLog::Write(L"Control Center IPC rejected an unsupported method.");
