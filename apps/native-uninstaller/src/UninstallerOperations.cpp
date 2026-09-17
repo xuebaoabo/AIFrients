@@ -4,10 +4,13 @@
 #include "InstallerFileOperations.h"
 #include "InstallerRegistry.h"
 #include "InstallerShortcut.h"
+#include "InstallerTransaction.h"
+#include "platform/WindowsMaintenanceLock.h"
 #include "installer/InstallerSafetyPolicy.h"
 #include "installer/InstallerProductModel.h"
 
 #include <Windows.h>
+#include <objbase.h>
 
 #include <algorithm>
 #include <charconv>
@@ -132,7 +135,9 @@ void ValidateInstalledUninstaller(
         throw std::invalid_argument(
             "The uninstaller is not running from the registered product directory.");
     }
-    ValidateRegisteredRoot(paths.installRoot, paths);
+    ValidateInstallRoot(paths.installRoot, paths.localAppData);
+    if (!HasMaintenanceTransaction(paths))
+        ValidateRegisteredRoot(paths.installRoot, paths);
 }
 
 bool IsTemporaryUninstallerName(std::wstring_view name) noexcept
@@ -273,6 +278,7 @@ std::optional<CleanupInvocation> ParseCleanupInvocation(
 
 void StartCleanupProcess(const ProductPaths& paths)
 {
+    platform::WindowsMaintenanceLock maintenanceLock;
     const std::filesystem::path executable = GetCurrentExecutablePath();
     ValidateInstalledUninstaller(executable, paths);
 
@@ -332,100 +338,61 @@ void StartCleanupProcess(const ProductPaths& paths)
 int RunCleanupStage(const CleanupInvocation& invocation)
 {
     const ProductPaths paths = ResolveProductPaths();
-    bool movedFromInstallRoot = false;
+    bool removalStarted = false;
+    bool comInitialized = false;
     try
     {
         ValidateTemporaryCleanupProcess();
-        ValidateRegisteredRoot(invocation.installRoot, paths);
+        ValidateInstallRoot(invocation.installRoot, paths.localAppData);
         WaitForOriginalProcess(invocation.originalProcessId);
+        platform::WindowsMaintenanceLock maintenanceLock;
         if (!ConfirmCharacterHostStopped(nullptr))
         {
             ScheduleTemporarySelfCleanup();
             return ERROR_CANCELLED;
         }
+        const HRESULT comResult = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+        if (FAILED(comResult))
+            throw std::system_error(static_cast<int>(comResult), std::system_category(),
+                "Could not initialize uninstall recovery");
+        comInitialized = true;
 
-        // Re-read Installed Apps after the wait and mutex prompt so neither a
-        // stale command line nor a changed registration can authorize cleanup.
-        ValidateRegisteredRoot(invocation.installRoot, paths);
-        const InstallerTransactionPaths transaction =
-            CreateUniqueTransactionPaths(paths);
-        MoveDirectory(invocation.installRoot, transaction.removalRoot);
-        movedFromInstallRoot = true;
-
-        std::wstring cleanupWarning;
-        try
+        const auto recovery = ProductMaintenanceRecoveryActions(paths);
+        const bool recovering = HasMaintenanceTransaction(paths);
+        RecoverMaintenanceTransaction(paths, recovery);
+        // A prior interrupted uninstall may have just finished. Otherwise the
+        // recovered registration must still authorize this exact product root.
+        if (!recovering || std::filesystem::exists(paths.installRoot))
         {
-            RemoveInstallerWorkingDirectory(
-                transaction.removalRoot,
-                paths,
-                InstallerOwnedDirectoryKind::RemovalStaging);
-        }
-        catch (const std::exception& exception)
-        {
-            cleanupWarning += L"\n部分程序文件将在隐藏的清理目录中保留："
-                + DescribeException(exception);
-        }
-        try
-        {
-            RemoveProductShortcuts(paths);
-        }
-        catch (const std::exception& exception)
-        {
-            cleanupWarning += L"\n快捷方式清理失败：" + DescribeException(exception);
-        }
-        try
-        {
-            DeleteAutoStartupEntry();
-        }
-        catch (const std::exception& exception)
-        {
-            cleanupWarning += L"\n自动启动项清理失败：" + DescribeException(exception);
-        }
-        try
-        {
-            DeleteInstalledAppRegistry();
-        }
-        catch (const std::exception& exception)
-        {
-            cleanupWarning += L"\nInstalled Apps 清理失败："
-                + DescribeException(exception);
+            ValidateRegisteredRoot(invocation.installRoot, paths);
+            MaintenanceTransaction transaction;
+            transaction.directories = CreateUniqueTransactionPaths(paths);
+            transaction.hadInstallation = true;
+            transaction.phase = MaintenancePhase::Removing;
+            SaveMaintenanceTransaction(paths, transaction);
+            removalStarted = true;
+            RecoverMaintenanceTransaction(paths, recovery);
         }
 
+        CoUninitialize();
+        comInitialized = false;
         ScheduleTemporarySelfCleanup();
-        if (!cleanupWarning.empty())
-        {
-            const std::wstring message =
-                L"AI Friends Next 已从正式安装位置移除，但有清理警告："
-                + cleanupWarning;
-            MessageBoxW(
-                nullptr,
-                message.c_str(),
-                ProductDisplayName,
-                MB_OK | MB_ICONWARNING);
-            return EXIT_FAILURE;
-        }
-
-        MessageBoxW(
-            nullptr,
+        MessageBoxW(nullptr,
             L"AI Friends Next 已卸载。\n\n"
             L"你的设置、对话和陪伴数据已保留，以后重新安装可以继续使用。",
-            ProductDisplayName,
-            MB_OK | MB_ICONINFORMATION);
+            ProductDisplayName, MB_OK | MB_ICONINFORMATION);
         return EXIT_SUCCESS;
     }
     catch (const std::exception& exception)
     {
+        if (comInitialized) CoUninitialize();
         ScheduleTemporarySelfCleanup();
-        const std::wstring message = movedFromInstallRoot
-            ? L"卸载未完整结束。应用已离开正式安装位置，但可能仍有程序文件或系统入口需要手动清理。\n\n"
+        const std::wstring message = removalStarted
+            ? L"卸载清理未完成。恢复记录已保留，下次运行安装器将继续清理。你的个人数据已保留。\n\n"
                 + DescribeException(exception)
-            : L"卸载未开始删除程序目录。你的个人数据没有被触碰。\n\n"
+            : L"卸载或上次操作的恢复未完成。你的个人数据没有被触碰。请关闭相关程序后重新运行安装器。\n\n"
                 + DescribeException(exception);
-        MessageBoxW(
-            nullptr,
-            message.c_str(),
-            ProductDisplayName,
-            MB_OK | MB_ICONERROR);
+        MessageBoxW(nullptr, message.c_str(), ProductDisplayName, MB_OK | MB_ICONERROR);
         return EXIT_FAILURE;
     }
 }

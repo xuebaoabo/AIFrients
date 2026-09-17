@@ -16,11 +16,24 @@ param(
     [string] $BenchmarkLicensePath,
 
     [Parameter(Mandatory = $true)]
-    [string] $VoiceLicensePath
+    [string] $VoiceLicensePath,
+
+    [ValidatePattern('^[A-Za-z0-9_.:-]{0,80}$')]
+    [string] $StatusPrefix = ''
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
+function Write-PreparationStage {
+    param([string] $Stage, [string] $Message)
+    if (-not [string]::IsNullOrEmpty($StatusPrefix)) {
+        Write-Host ($StatusPrefix + ([ordered]@{
+            stage = $Stage; message = $Message; progress = $null
+        } | ConvertTo-Json -Compress))
+    }
+}
 
 $maximumPackageEntryCount = 65536
 $requiredBenchmarkFiles = @(
@@ -250,6 +263,7 @@ function Invoke-TtsPayloadPreparation {
         throw "Refusing to prepare an unexpected output directory: '$outputRoot'."
     }
 
+    Write-PreparationStage -Stage 'preflight' -Message 'Checking runtime and reference sources'
     $normalizedPythonRoot = Get-NormalizedDirectoryPath -Path $PythonRoot
     $normalizedSitePackages = Get-NormalizedDirectoryPath -Path $SitePackages
     $normalizedBenchmarkDirectory = Get-NormalizedDirectoryPath -Path $BenchmarkDirectory
@@ -332,16 +346,19 @@ function Invoke-TtsPayloadPreparation {
     }
     New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 
+    Write-PreparationStage -Stage 'python' -Message 'Preparing the private Python runtime and dependencies'
     $pythonDestination = Join-Path $outputRoot 'runtime\python'
     Copy-FilteredTree -SourceRoot $normalizedPythonRoot -DestinationRoot $pythonDestination -ExcludedPrefixes @('Lib\site-packages', 'pyvenv.cfg')
     Copy-FilteredTree -SourceRoot $normalizedSitePackages -DestinationRoot (Join-Path $pythonDestination 'Lib\site-packages')
 
+    Write-PreparationStage -Stage 'algorithms' -Message 'Preparing voice algorithms'
     $benchmarkDestination = Join-Path $outputRoot 'runtime\tts\benchmark'
     New-Item -ItemType Directory -Path $benchmarkDestination -Force | Out-Null
     foreach ($fileName in $requiredBenchmarkFiles) {
         Copy-Item -LiteralPath (Join-Path $normalizedBenchmarkDirectory $fileName) -Destination (Join-Path $benchmarkDestination $fileName)
     }
 
+    Write-PreparationStage -Stage 'voice' -Message 'Preparing reference audio and license records'
     $voiceDestination = Join-Path $outputRoot 'runtime\tts\voices\xiaomian'
     New-Item -ItemType Directory -Path $voiceDestination -Force | Out-Null
     Copy-Item -LiteralPath $normalizedVoiceWav -Destination (Join-Path $voiceDestination 'clone_2.wav')
@@ -353,6 +370,7 @@ function Invoke-TtsPayloadPreparation {
     Copy-Item -LiteralPath $normalizedBenchmarkLicense -Destination (Join-Path $licenseDestination 'Parity-Algorithms-LICENSE.txt')
     Copy-Item -LiteralPath $normalizedVoiceLicense -Destination (Join-Path $licenseDestination 'Xiaomian-Voice-LICENSE.txt')
 
+    Write-PreparationStage -Stage 'hashing' -Message 'Hashing the prepared runtime files'
     $payloadFiles = @(Get-ChildItem -LiteralPath $outputRoot -Recurse -Force -File)
     if ($payloadFiles.Count -ge $maximumPackageEntryCount) {
         throw "TTS payload alone has $($payloadFiles.Count) files and cannot fit the package limit of $maximumPackageEntryCount entries."
@@ -383,6 +401,7 @@ function Invoke-TtsPayloadPreparation {
     }
     $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $outputRoot 'payload-manifest.json') -Encoding UTF8
 
+    Write-PreparationStage -Stage 'complete' -Message 'The voice runtime payload is ready'
     Write-Host "Prepared TTS payload: $outputRoot"
     Write-Host "Files (before manifest): $($payloadFiles.Count)"
     Write-Host "Bytes (before manifest): $payloadBytes"

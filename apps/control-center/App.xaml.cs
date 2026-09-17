@@ -15,6 +15,7 @@ public partial class App : Application
 {
     private Mutex? _instanceMutex;
     private bool _ownsMutex;
+    private Mutex? _runningMarker;
     private ControlCenterActivation? _activation;
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -35,16 +36,28 @@ public partial class App : Application
             for (int index = 0; index + 1 < e.Args.Length; index++)
                 if (e.Args[index] == "--page") page = ControlCenterActivation.NormalizePage(e.Args[index + 1]);
             _activation = new ControlCenterActivation(instanceKey);
-            _instanceMutex = new Mutex(false, $"Local\\AIFriendsNext.ControlCenter.v1.{instanceKey}");
-
-            try
+            // Coordinate startup with the native installer's per-user transaction.
+            // Release before any await; Windows mutex ownership is thread-bound.
+            using (Mutex maintenance = new(false, $"Global\\AIFriendsNext.Maintenance.{userSid}"))
             {
-                _ownsMutex = _instanceMutex.WaitOne(0);
-            }
-            catch (AbandonedMutexException)
-            {
-                // A crashed previous process releases ownership to this UI thread.
-                _ownsMutex = true;
+                if (!TryAcquire(maintenance))
+                {
+                    MessageBox.Show("AI Friends Next 正在安装、更新或卸载，请完成后再打开控制中心。",
+                        "AI Friends Next", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Shutdown();
+                    return;
+                }
+                try
+                {
+                    _instanceMutex = new Mutex(false, $"Local\\AIFriendsNext.ControlCenter.v1.{instanceKey}");
+                    _ownsMutex = TryAcquire(_instanceMutex);
+                    if (_ownsMutex)
+                        _runningMarker = new Mutex(false, $"Global\\AIFriendsNext.ControlCenter.Active.{userSid}");
+                }
+                finally
+                {
+                    maintenance.ReleaseMutex();
+                }
             }
 
             if (!_ownsMutex)
@@ -80,7 +93,14 @@ public partial class App : Application
         }
 
         _instanceMutex?.Dispose();
+        _runningMarker?.Dispose();
         base.OnExit(e);
+    }
+
+    private static bool TryAcquire(Mutex mutex)
+    {
+        try { return mutex.WaitOne(0); }
+        catch (AbandonedMutexException) { return true; }
     }
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)

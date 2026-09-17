@@ -1,6 +1,7 @@
 #include "installer/PackageReader.h"
 
 #include "installer/InstallerSafetyPolicy.h"
+#include "installer/PackageCompression.h"
 #include "installer/Sha256.h"
 
 #include <Windows.h>
@@ -16,6 +17,12 @@ namespace aifriends::installer
 {
 namespace
 {
+std::uint16_t ReadUint16(const std::uint8_t* source, std::size_t offset) noexcept
+{
+    return static_cast<std::uint16_t>(source[offset])
+        | (static_cast<std::uint16_t>(source[offset + 1]) << 8);
+}
+
 std::uint32_t ReadUint32(
     const std::uint8_t* source,
     std::size_t offset) noexcept
@@ -83,6 +90,267 @@ void ReadExact(
     {
         throw std::runtime_error(errorMessage);
     }
+}
+
+struct FooterLocation final
+{
+    std::uint64_t offset = 0;
+    std::uint64_t minimumPackageOffset = 0;
+};
+
+struct BlockSizes final
+{
+    std::uint32_t raw = 0;
+    std::uint32_t stored = 0;
+};
+
+BlockSizes ReadBlockHeader(std::ifstream& input, std::uint64_t remainingRaw,
+    std::uint64_t remainingStored)
+{
+    if (remainingStored < PackageBlockHeaderSize)
+    {
+        throw std::invalid_argument("Package block header is truncated.");
+    }
+    std::array<std::uint8_t, PackageBlockHeaderSize> header{};
+    ReadExact(input, header, "Package block header is truncated.");
+    const BlockSizes sizes{ReadUint32(header.data(), 0), ReadUint32(header.data(), 4)};
+    if (sizes.raw == 0 || sizes.raw != std::min<std::uint64_t>(remainingRaw, MaximumPackageBlockBytes)
+        || sizes.stored == 0 || sizes.stored > sizes.raw
+        || sizes.stored > remainingStored - PackageBlockHeaderSize)
+    {
+        throw std::invalid_argument("Package block sizes are invalid or exceed their limits.");
+    }
+    return sizes;
+}
+
+class PayloadDecoder final
+{
+public:
+    void ReadEntry(std::ifstream& input, const PackageEntry& entry,
+        const std::function<void(std::span<const std::uint8_t>)>& consume = {})
+    {
+        SeekInput(input, entry.dataOffset);
+        std::uint64_t remainingRaw = entry.size;
+        std::uint64_t remainingStored = entry.storedSize;
+        Sha256Hasher hasher;
+        while (remainingRaw > 0)
+        {
+            std::size_t decodedSize = 0;
+            if (entry.flags == PackageEntryFlagBlockCompression)
+            {
+                const BlockSizes sizes = ReadBlockHeader(input, remainingRaw, remainingStored);
+                const auto source = std::span(encoded_).first(sizes.stored);
+                ReadExact(input, source, "Compressed package block is truncated.");
+                if (sizes.stored == sizes.raw)
+                {
+                    std::copy(source.begin(), source.end(), decoded_.begin());
+                }
+                else
+                {
+                    decompressor_.DecompressBlock(source, std::span(decoded_).first(sizes.raw));
+                }
+                decodedSize = sizes.raw;
+                remainingStored -= PackageBlockHeaderSize + sizes.stored;
+            }
+            else
+            {
+                decodedSize = static_cast<std::size_t>(std::min<std::uint64_t>(remainingRaw, decoded_.size()));
+                if (decodedSize > remainingStored)
+                {
+                    throw std::invalid_argument("Raw package entry size is invalid.");
+                }
+                ReadExact(input, std::span(decoded_).first(decodedSize), "Raw package data is truncated.");
+                remainingStored -= decodedSize;
+            }
+            const auto bytes = std::span<const std::uint8_t>(decoded_).first(decodedSize);
+            hasher.Update(bytes);
+            if (consume)
+            {
+                consume(bytes);
+            }
+            remainingRaw -= decodedSize;
+        }
+        if (remainingStored != 0 || !Sha256DigestsEqual(hasher.Finish(), entry.sha256))
+        {
+            throw std::invalid_argument("Payload SHA-256 or stored size does not match the package entry.");
+        }
+    }
+
+private:
+    detail::PackageDecompressor decompressor_;
+    std::vector<std::uint8_t> encoded_ = std::vector<std::uint8_t>(MaximumPackageBlockBytes);
+    std::vector<std::uint8_t> decoded_ = std::vector<std::uint8_t>(MaximumPackageBlockBytes);
+};
+
+// Locate an Authenticode overlay by its PE data directory. This validates the
+// container layout only; certificate trust is a separate WinVerifyTrust check.
+FooterLocation LocatePackageFooter(std::ifstream& input, std::uint64_t fileSize)
+{
+    std::array<std::uint8_t, PackageFooterSize> footer{};
+    SeekInput(input, fileSize - PackageFooterSize);
+    ReadExact(input, footer, "Setup package footer is truncated.");
+    const bool footerAtEnd = std::equal(PackageFooterMagic.begin(), PackageFooterMagic.end(), footer.begin());
+
+    std::array<std::uint8_t, 64> dos{};
+    SeekInput(input, 0);
+    ReadExact(input, dos, "Signed setup DOS header is truncated.");
+    const std::uint64_t peOffset = ReadUint32(dos.data(), 60);
+    if (dos[0] != 'M' || dos[1] != 'Z' || peOffset < dos.size()
+        || peOffset > fileSize || 24 > fileSize - peOffset)
+    {
+        if (footerAtEnd)
+        {
+            return {fileSize - PackageFooterSize, 0};
+        }
+        throw std::invalid_argument("Setup has no valid package footer or PE header.");
+    }
+    std::array<std::uint8_t, 24> coff{};
+    SeekInput(input, peOffset);
+    ReadExact(input, coff, "Signed setup PE header is truncated.");
+    if (ReadUint32(coff.data(), 0) != 0x00004550)
+    {
+        if (footerAtEnd)
+        {
+            return {fileSize - PackageFooterSize, 0};
+        }
+        throw std::invalid_argument("Signed setup PE signature is invalid.");
+    }
+    const std::uint16_t sectionCount = ReadUint16(coff.data(), 6);
+    const std::uint16_t optionalSize = ReadUint16(coff.data(), 20);
+    const std::uint64_t optionalOffset = peOffset + coff.size();
+    if (optionalSize < 2 || optionalSize > fileSize - optionalOffset)
+    {
+        throw std::invalid_argument("Signed setup optional header is truncated.");
+    }
+    // The optional header is bounded by its 16-bit size, not the payload size.
+    std::vector<std::uint8_t> optional(optionalSize);
+    ReadExact(input, optional, "Signed setup optional header is truncated.");
+    const std::uint16_t magic = ReadUint16(optional.data(), 0);
+    const std::size_t directoriesOffset = magic == 0x10b ? 96 : 112;
+    if ((magic != 0x10b && magic != 0x20b)
+        || optional.size() < directoriesOffset)
+    {
+        throw std::invalid_argument("Signed setup has no PE security directory.");
+    }
+    const std::uint32_t directoryCount = ReadUint32(optional.data(), directoriesOffset - 4);
+    if (directoryCount > (optional.size() - directoriesOffset) / 8)
+    {
+        throw std::invalid_argument("Signed setup data directories are truncated.");
+    }
+    if (directoryCount < 5)
+    {
+        if (footerAtEnd)
+        {
+            return {fileSize - PackageFooterSize, 0};
+        }
+        throw std::invalid_argument("Setup has no package footer or certificate directory.");
+    }
+    const std::uint64_t certificateOffset = ReadUint32(optional.data(), directoriesOffset + 4 * 8);
+    const std::uint64_t certificateSize = ReadUint32(optional.data(), directoriesOffset + 4 * 8 + 4);
+    if (certificateOffset == 0 && certificateSize == 0 && footerAtEnd)
+    {
+        return {fileSize - PackageFooterSize, 0};
+    }
+    if (certificateOffset < PackageFooterSize || certificateOffset % 8 != 0
+        || certificateOffset > fileSize || certificateSize < 8
+        || certificateSize != fileSize - certificateOffset)
+    {
+        throw std::invalid_argument("Signed setup certificate table boundary is invalid.");
+    }
+
+    const std::uint64_t sectionsOffset = optionalOffset + optionalSize;
+    const std::uint64_t sectionsSize = static_cast<std::uint64_t>(sectionCount) * 40;
+    const std::uint64_t headersSize = ReadUint32(optional.data(), 60);
+    if (sectionsOffset > certificateOffset
+        || sectionsSize > certificateOffset - sectionsOffset
+        || headersSize < sectionsOffset + sectionsSize || headersSize > certificateOffset)
+    {
+        throw std::invalid_argument("Signed setup section headers overlap the certificate table.");
+    }
+    std::uint64_t imageEnd = headersSize;
+    SeekInput(input, sectionsOffset);
+    for (std::uint16_t index = 0; index < sectionCount; ++index)
+    {
+        std::array<std::uint8_t, 40> section{};
+        ReadExact(input, section, "Signed setup section header is truncated.");
+        const std::uint64_t rawSize = ReadUint32(section.data(), 16);
+        const std::uint64_t rawOffset = ReadUint32(section.data(), 20);
+        if (rawSize != 0)
+        {
+            if (rawOffset < headersSize || rawOffset > certificateOffset
+                || rawSize > certificateOffset - rawOffset)
+            {
+                throw std::invalid_argument("Signed setup section data overlaps the certificate table.");
+            }
+            imageEnd = std::max(imageEnd, rawOffset + rawSize);
+        }
+    }
+
+    // WIN_CERTIFICATE entries are 8-byte aligned. Do not allocate or decode
+    // opaque PKCS#7 data, and cap the number of records in a malformed table.
+    std::uint64_t certificatePosition = certificateOffset;
+    std::uint32_t recordCount = 0;
+    while (certificatePosition < fileSize)
+    {
+        if (fileSize - certificatePosition < 8 || ++recordCount > 1024)
+        {
+            throw std::invalid_argument("Signed setup certificate table is malformed.");
+        }
+        std::array<std::uint8_t, 8> certificate{};
+        SeekInput(input, certificatePosition);
+        ReadExact(input, certificate, "Signed setup certificate header is truncated.");
+        const std::uint64_t length = ReadUint32(certificate.data(), 0);
+        const std::uint16_t revision = ReadUint16(certificate.data(), 4);
+        if (length <= 8 || (revision != 0x100 && revision != 0x200)
+            || ReadUint16(certificate.data(), 6) != 2)
+        {
+            throw std::invalid_argument("Signed setup Authenticode record is invalid.");
+        }
+        const std::uint64_t alignedLength = (length + 7) & ~std::uint64_t{7};
+        if (alignedLength > fileSize - certificatePosition)
+        {
+            throw std::invalid_argument("Signed setup certificate record exceeds its table.");
+        }
+        const std::size_t paddingSize = static_cast<std::size_t>(alignedLength - length);
+        std::array<std::uint8_t, 7> padding{};
+        SeekInput(input, certificatePosition + length);
+        ReadExact(input, std::span(padding).first(paddingSize), "Certificate padding is truncated.");
+        if (!std::all_of(padding.begin(), padding.end(), [](auto byte) { return byte == 0; }))
+        {
+            throw std::invalid_argument("Signed setup certificate padding is not zero.");
+        }
+        certificatePosition += alignedLength;
+    }
+
+    // Signing tools may add at most seven zero bytes before the table. Check
+    // only these eight exact footer positions, all anchored to the PE header.
+    for (std::uint64_t paddingSize = 0; paddingSize < 8; ++paddingSize)
+    {
+        if (certificateOffset < PackageFooterSize + paddingSize)
+        {
+            break;
+        }
+        const std::uint64_t candidate = certificateOffset - PackageFooterSize - paddingSize;
+        if (candidate < imageEnd)
+        {
+            break;
+        }
+        SeekInput(input, candidate);
+        ReadExact(input, footer, "Signed setup package footer is truncated.");
+        if (!std::equal(PackageFooterMagic.begin(), PackageFooterMagic.end(), footer.begin()))
+        {
+            continue;
+        }
+        std::array<std::uint8_t, 7> padding{};
+        ReadExact(input, std::span(padding).first(static_cast<std::size_t>(paddingSize)),
+            "Signed setup footer padding is truncated.");
+        if (!std::all_of(padding.begin(), padding.end(), [](auto byte) { return byte == 0; }))
+        {
+            throw std::invalid_argument("Signed setup footer alignment padding is not zero.");
+        }
+        return {candidate, imageEnd};
+    }
+    throw std::invalid_argument("Signed setup has no package footer before its certificate table.");
 }
 
 bool EqualsOrdinalIgnoreCase(
@@ -378,13 +646,15 @@ PackageReader PackageReader::Open(
         throw std::invalid_argument("Setup executable has no package footer.");
     }
 
-    const std::uint64_t footerOffset = executableSize - PackageFooterSize;
+    const FooterLocation location = LocatePackageFooter(input, executableSize);
+    const std::uint64_t footerOffset = location.offset;
     SeekInput(input, footerOffset);
     std::array<std::uint8_t, PackageFooterSize> footerBytes{};
     ReadExact(input, footerBytes, "Setup executable has a truncated package footer.");
     const PackageFooter footer = ParsePackageFooter(footerBytes);
 
-    if (footer.packageOffset > footerOffset
+    if (footer.packageOffset < location.minimumPackageOffset
+        || footer.packageOffset > footerOffset
         || footer.packageSize != footerOffset - footer.packageOffset)
     {
         throw std::invalid_argument(
@@ -413,7 +683,8 @@ PackageReader PackageReader::Open(
     const std::uint32_t headerSize = ReadUint32(header.data(), 12);
     const std::uint64_t entryCount = ReadUint64(header.data(), 16);
     const std::uint64_t totalPayloadBytes = ReadUint64(header.data(), 24);
-    if (formatVersion != PackageFormatVersion || headerSize != PackageHeaderSize)
+    if ((formatVersion != PackageFormatVersion && formatVersion != LegacyPackageFormatVersion)
+        || formatVersion != footer.formatVersion || headerSize != PackageHeaderSize)
     {
         throw std::invalid_argument("Package header version or size is unsupported.");
     }
@@ -457,7 +728,9 @@ PackageReader PackageReader::Open(
         const std::uint32_t flags = ReadUint32(entryHeader.data(), 4);
         const std::uint64_t fileSize = ReadUint64(entryHeader.data(), 8);
         if (pathLength == 0 || pathLength > MaximumPackagePathByteLength
-            || flags != 0 || pathLength > packageEnd - currentOffset)
+            || (flags != 0 && (formatVersion == LegacyPackageFormatVersion
+                || flags != PackageEntryFlagBlockCompression))
+            || pathLength > packageEnd - currentOffset)
         {
             throw std::invalid_argument("Package entry metadata is invalid.");
         }
@@ -471,9 +744,25 @@ PackageReader PackageReader::Open(
             "Package entry path is truncated.");
         currentOffset += pathLength;
         const std::filesystem::path relativePath = NormalizePayloadPath(pathUtf8);
-        if (fileSize > packageEnd - currentOffset)
+        const std::uint64_t dataOffset = currentOffset;
+        if (flags == PackageEntryFlagBlockCompression)
+        {
+            std::uint64_t remaining = fileSize;
+            while (remaining > 0)
+            {
+                SeekInput(input, currentOffset);
+                const BlockSizes sizes = ReadBlockHeader(input, remaining, packageEnd - currentOffset);
+                currentOffset += PackageBlockHeaderSize + sizes.stored;
+                remaining -= sizes.raw;
+            }
+        }
+        else if (fileSize > packageEnd - currentOffset)
         {
             throw std::invalid_argument("Package entry data is truncated.");
+        }
+        else
+        {
+            currentOffset += fileSize;
         }
         if (computedPayloadBytes
             > (std::numeric_limits<std::uint64_t>::max)() - fileSize)
@@ -489,10 +778,11 @@ PackageReader PackageReader::Open(
             entryHeader.begin() + 16,
             entry.sha256.size(),
             entry.sha256.begin());
-        entry.dataOffset = currentOffset;
+        entry.dataOffset = dataOffset;
+        entry.storedSize = currentOffset - dataOffset;
+        entry.flags = flags;
         reader.entries_.push_back(std::move(entry));
         computedPayloadBytes += fileSize;
-        currentOffset += fileSize;
     }
 
     if (currentOffset != packageEnd
@@ -540,6 +830,38 @@ ProductVersion PackageReader::Version() const noexcept
     return productVersion_;
 }
 
+void PackageReader::VerifyPayload() const
+{
+    std::ifstream input(sourcePath_, std::ios::binary);
+    if (!input)
+    {
+        throw std::runtime_error("Could not reopen the package for verification.");
+    }
+    PayloadDecoder decoder;
+    for (const PackageEntry& entry : entries_)
+    {
+        decoder.ReadEntry(input, entry);
+    }
+}
+
+std::vector<std::uint8_t> PackageReader::ReadSmallEntry(
+    std::string_view relativePathUtf8, std::uint64_t maximumBytes) const
+{
+    const auto found = std::find_if(entries_.begin(), entries_.end(),
+        [&](const PackageEntry& entry) { return entry.relativePathUtf8 == relativePathUtf8; });
+    if (found == entries_.end() || found->size > maximumBytes || maximumBytes > 32ULL * 1024 * 1024)
+        throw std::invalid_argument("Package metadata is absent or exceeds its size limit.");
+    std::ifstream input(sourcePath_, std::ios::binary);
+    if (!input) throw std::runtime_error("Could not open package metadata.");
+    std::vector<std::uint8_t> result;
+    result.reserve(static_cast<std::size_t>(found->size));
+    PayloadDecoder decoder;
+    decoder.ReadEntry(input, *found, [&](std::span<const std::uint8_t> bytes) {
+        result.insert(result.end(), bytes.begin(), bytes.end());
+    });
+    return result;
+}
+
 void PackageReader::ExtractTo(
     const std::filesystem::path& stagingRoot,
     const PackageProgressCallback& progress) const
@@ -557,7 +879,7 @@ void PackageReader::ExtractTo(
                 "Could not reopen the setup executable for extraction.");
         }
 
-        std::array<std::uint8_t, 64 * 1024> buffer{};
+        PayloadDecoder decoder;
         std::uint64_t completedBytes = 0;
         for (const PackageEntry& entry : entries_)
         {
@@ -586,28 +908,9 @@ void PackageReader::ExtractTo(
             }
             createdFiles.push_back(destination);
 
-            SeekInput(input, entry.dataOffset);
-            Sha256Hasher hasher;
-            std::uint64_t remaining = entry.size;
-            while (remaining > 0)
-            {
-                const std::streamsize requested = static_cast<std::streamsize>(
-                    std::min<std::uint64_t>(remaining, buffer.size()));
-                input.read(
-                    reinterpret_cast<char*>(buffer.data()),
-                    requested);
-                if (input.gcount() != requested)
-                {
-                    throw std::runtime_error(
-                        "Unexpected end of setup executable during extraction.");
-                }
-                const std::span<const std::uint8_t> bytes(
-                    buffer.data(),
-                    static_cast<std::size_t>(requested));
+            decoder.ReadEntry(input, entry, [&](std::span<const std::uint8_t> bytes) {
                 WriteFileExact(output.Get(), bytes);
-                hasher.Update(bytes);
-                remaining -= static_cast<std::uint64_t>(requested);
-                completedBytes += static_cast<std::uint64_t>(requested);
+                completedBytes += static_cast<std::uint64_t>(bytes.size());
                 if (progress)
                 {
                     progress(PackageExtractionProgress{
@@ -615,13 +918,8 @@ void PackageReader::ExtractTo(
                         totalPayloadBytes_,
                         entry.relativePath});
                 }
-            }
+            });
             output.Close();
-            if (!Sha256DigestsEqual(hasher.Finish(), entry.sha256))
-            {
-                throw std::invalid_argument(
-                    "Extracted payload file SHA-256 does not match the package entry.");
-            }
             if (entry.size == 0 && progress)
             {
                 progress(PackageExtractionProgress{

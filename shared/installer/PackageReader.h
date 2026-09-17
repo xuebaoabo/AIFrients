@@ -17,6 +17,8 @@ struct PackageEntry final
     std::uint64_t size = 0;
     Sha256Digest sha256{};
     std::uint64_t dataOffset = 0;
+    std::uint64_t storedSize = 0;
+    std::uint32_t flags = 0;
 };
 
 struct PackageExtractionProgress final
@@ -39,6 +41,14 @@ public:
     [[nodiscard]] const std::vector<PackageEntry>& Entries() const noexcept;
     [[nodiscard]] std::uint64_t TotalPayloadBytes() const noexcept;
     [[nodiscard]] ProductVersion Version() const noexcept;
+
+    // Re-read and hash every payload file without materializing an extraction.
+    // Open() already verifies the container hash and all metadata boundaries.
+    void VerifyPayload() const;
+
+    // Small authenticated metadata only; callers must provide a strict bound.
+    [[nodiscard]] std::vector<std::uint8_t> ReadSmallEntry(
+        std::string_view relativePathUtf8, std::uint64_t maximumBytes) const;
 
     void ExtractTo(
         const std::filesystem::path& stagingRoot,

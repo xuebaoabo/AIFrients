@@ -27,6 +27,8 @@ struct InstalledAppRegistrySnapshot final
 };
 
 [[nodiscard]] InstalledAppRegistrySnapshot CaptureInstalledAppRegistry();
+void RestoreInstalledAppRegistryStrict(
+    const InstalledAppRegistrySnapshot& snapshot);
 void RestoreInstalledAppRegistry(
     const InstalledAppRegistrySnapshot& snapshot) noexcept;
 void WriteInstalledAppRegistry(

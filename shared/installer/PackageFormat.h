@@ -12,17 +12,29 @@
 namespace aifriends::installer
 {
 // All package integers are unsigned little-endian values. The package is:
-// [setup stub][48-byte header][entry headers + UTF-8 paths + raw bytes]
-// [80-byte footer]. The footer is read at EOF and supplies the exact package
-// offset/size, so readers never scan executable bytes for a marker.
+// [setup stub][48-byte header][entry headers + UTF-8 paths + encoded bytes]
+// [80-byte footer][optional 0..7 zero alignment bytes + PE certificate table].
+// The footer is at EOF for unsigned packages or immediately before the final
+// Authenticode certificate table (and its alignment padding). Readers use the
+// PE security directory, never an unbounded executable marker scan.
 // Header: magic[8], formatVersion[4], headerSize[4], entryCount[8],
 // totalPayloadBytes[8], ProductVersion major/minor/patch/revision[4 each].
 // Entry: pathByteLength[4], flags/reserved[4], fileSize[8], sha256[32],
-// then pathByteLength UTF-8 bytes and fileSize raw bytes.
-inline constexpr std::uint32_t PackageFormatVersion = 1;
+// then pathByteLength UTF-8 bytes and file data. Version 1 requires flags=0
+// and stores fileSize raw bytes. Version 2 also allows flags=1: independent
+// XPRESS_HUFF raw-mode blocks, each [rawSize:4][storedSize:4][stored bytes].
+// rawSize is min(remaining file bytes, 1 MiB). storedSize is 1..rawSize;
+// equal lengths mean raw fallback, smaller lengths mean compressed data.
+// Empty files have no blocks. Entry hashes always cover uncompressed bytes.
+// Magic bytes identify the family and stay unchanged across versions.
+inline constexpr std::uint32_t LegacyPackageFormatVersion = 1;
+inline constexpr std::uint32_t PackageFormatVersion = 2;
 inline constexpr std::uint32_t PackageHeaderSize = 48;
 inline constexpr std::uint32_t PackageEntryHeaderSize = 48;
 inline constexpr std::uint32_t PackageFooterSize = 80;
+inline constexpr std::uint32_t PackageEntryFlagBlockCompression = 1;
+inline constexpr std::uint32_t PackageBlockHeaderSize = 8;
+inline constexpr std::uint32_t MaximumPackageBlockBytes = 1024 * 1024;
 inline constexpr std::uint32_t MaximumPackagePathByteLength = 32 * 1024;
 inline constexpr std::uint64_t MaximumPackageEntryCount = 65'536;
 inline constexpr std::uint32_t MaximumWindowsVersionComponent = 65'535;

@@ -15,6 +15,8 @@ struct ShortcutState final
 void CreateStartMenuShortcut(const ProductPaths& paths);
 void ApplyDesktopShortcut(const ProductPaths& paths, bool createShortcut);
 void RemoveProductShortcuts(const ProductPaths& paths);
+void RestoreProductShortcutsStrict(
+    const ProductPaths& paths, const ShortcutState& state);
 void RestoreProductShortcuts(
     const ProductPaths& paths,
     const ShortcutState& state) noexcept;

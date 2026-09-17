@@ -1,6 +1,7 @@
 #include "app/CharacterApplication.h"
 #include "platform/windows/FloatingToolVisuals.h"
 #include "diagnostics/LocalProductEvents.h"
+#include "../../../shared/platform/WindowsMaintenanceLock.h"
 
 #include <Windows.h>
 #include <objbase.h>
@@ -19,17 +20,29 @@ constexpr wchar_t CharacterHostRunningMutexName[] =
 // The native installer and uninstaller use this mutex to detect every running
 // CharacterHost instance. Let Windows release it only after the process exits.
 HANDLE characterHostRunningMutex = nullptr;
+HANDLE characterHostUserRunningMutex = nullptr;
 
-void CreateCharacterHostRunningMutex() noexcept
+void CreateCharacterHostRunningMutex()
 {
+    // Publish our running marker before releasing the same lock that protects
+    // installer commits. A startup cannot slip between its check and rename.
+    aifriends::platform::WindowsMaintenanceLock startupGate;
     characterHostRunningMutex = CreateMutexW(
         nullptr,
         FALSE,
         CharacterHostRunningMutexName);
     if (characterHostRunningMutex == nullptr)
     {
-        OutputDebugStringW(
-            L"CharacterHost running mutex creation failed; application startup will continue.\n");
+        throw std::system_error(GetLastError(), std::system_category(),
+            "Could not publish the application running state");
+    }
+    const std::wstring userMutexName =
+        aifriends::platform::ProductMutexName(L"CharacterHost.Active");
+    characterHostUserRunningMutex = CreateMutexW(nullptr, FALSE, userMutexName.c_str());
+    if (characterHostUserRunningMutex == nullptr)
+    {
+        throw std::system_error(GetLastError(), std::system_category(),
+            "Could not publish the per-user application running state");
     }
 }
 
@@ -91,15 +104,19 @@ void ReportFatalError(const char* message) noexcept
     const char* safeMessage = message != nullptr ? message : "Unknown fatal error.";
     wchar_t wideMessage[4096]{};
     if (MultiByteToWideChar(
-            CP_ACP,
-            0,
+            CP_UTF8,
+            MB_ERR_INVALID_CHARS,
             safeMessage,
             -1,
             wideMessage,
             static_cast<int>(_countof(wideMessage))) == 0)
     {
-        constexpr wchar_t FallbackMessage[] = L"The character host failed to start.";
-        CopyMemory(wideMessage, FallbackMessage, sizeof(FallbackMessage));
+        if (MultiByteToWideChar(CP_ACP, 0, safeMessage, -1,
+                wideMessage, static_cast<int>(_countof(wideMessage))) == 0)
+        {
+            constexpr wchar_t FallbackMessage[] = L"小棉暂时无法启动，请稍后重试。";
+            CopyMemory(wideMessage, FallbackMessage, sizeof(FallbackMessage));
+        }
     }
 
     OutputDebugStringW(wideMessage);

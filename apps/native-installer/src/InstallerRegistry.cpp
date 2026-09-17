@@ -236,35 +236,29 @@ InstalledAppRegistrySnapshot CaptureInstalledAppRegistry()
     return snapshot;
 }
 
+void RestoreInstalledAppRegistryStrict(const InstalledAppRegistrySnapshot& snapshot)
+{
+    DeleteInstalledAppRegistry();
+    if (!snapshot.existed) return;
+    RegistryKey key = CreateUninstallKey();
+    for (const RegistryValueSnapshot& value : snapshot.values)
+    {
+        const LSTATUS result = RegSetValueExW(key.Get(), value.name.c_str(), 0,
+            value.type, reinterpret_cast<const BYTE*>(value.data.data()),
+            static_cast<DWORD>(value.data.size()));
+        if (result != ERROR_SUCCESS)
+            ThrowRegistryError(result, "Could not restore an Installed Apps value");
+    }
+    const LSTATUS result = RegFlushKey(key.Get());
+    if (result != ERROR_SUCCESS)
+        ThrowRegistryError(result, "Could not persist the restored Installed Apps entry");
+}
+
 void RestoreInstalledAppRegistry(
     const InstalledAppRegistrySnapshot& snapshot) noexcept
 {
-    try
-    {
-        DeleteInstalledAppRegistry();
-        if (!snapshot.existed)
-        {
-            return;
-        }
-        RegistryKey key = CreateUninstallKey();
-        for (const RegistryValueSnapshot& value : snapshot.values)
-        {
-            const LSTATUS result = RegSetValueExW(
-                key.Get(),
-                value.name.c_str(),
-                0,
-                value.type,
-                reinterpret_cast<const BYTE*>(value.data.data()),
-                static_cast<DWORD>(value.data.size()));
-            if (result != ERROR_SUCCESS)
-            {
-                return;
-            }
-        }
-    }
-    catch (...)
-    {
-    }
+    try { RestoreInstalledAppRegistryStrict(snapshot); }
+    catch (...) {}
 }
 
 void WriteInstalledAppRegistry(
@@ -287,6 +281,9 @@ void WriteInstalledAppRegistry(
     SetDwordValue(key.Get(), L"NoRepair", values.noRepair);
     SetDwordValue(
         key.Get(), L"EstimatedSize", values.estimatedSizeKilobytes);
+    const LSTATUS result = RegFlushKey(key.Get());
+    if (result != ERROR_SUCCESS)
+        ThrowRegistryError(result, "Could not persist the Installed Apps entry");
 }
 
 void DeleteInstalledAppRegistry()

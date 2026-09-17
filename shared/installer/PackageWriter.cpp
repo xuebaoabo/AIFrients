@@ -1,6 +1,9 @@
 #include "installer/PackageWriter.h"
+#include "installer/DeltaPackage.h"
 
 #include "installer/InstallerSafetyPolicy.h"
+#include "installer/PackageReader.h"
+#include "installer/PackageCompression.h"
 #include "installer/Sha256.h"
 
 #include <Windows.h>
@@ -460,7 +463,10 @@ void WriteSourceFile(
     const SourceEntry& entry,
     HANDLE output,
     Sha256Hasher& packageHasher,
-    std::uint64_t& packageSize)
+    std::uint64_t& packageSize,
+    detail::PackageCompressor& compressor,
+    std::span<std::uint8_t> buffer,
+    std::span<std::uint8_t> compressed)
 {
     if (GetRegularFileSize(entry.sourcePath) != entry.size
         || GetLastWriteTime(entry.sourcePath) != entry.lastWriteTime)
@@ -474,7 +480,6 @@ void WriteSourceFile(
         throw std::runtime_error("Could not reopen a payload file.");
     }
     Sha256Hasher copiedFileHasher;
-    std::array<std::uint8_t, 64 * 1024> buffer{};
     std::uint64_t remaining = entry.size;
     while (remaining > 0)
     {
@@ -488,10 +493,18 @@ void WriteSourceFile(
         const std::span<const std::uint8_t> bytes(
             buffer.data(),
             static_cast<std::size_t>(requested));
+        const std::size_t compressedSize = compressor.CompressBlock(bytes, compressed.first(bytes.size()));
+        const std::span<const std::uint8_t> stored = compressedSize == 0
+            ? bytes : compressed.first(compressedSize);
+        std::array<std::uint8_t, PackageBlockHeaderSize> blockHeader{};
+        WriteUint32(blockHeader, 0, static_cast<std::uint32_t>(bytes.size()));
+        WriteUint32(blockHeader, 4, static_cast<std::uint32_t>(stored.size()));
+        WritePackageBytes(output, packageHasher, blockHeader, packageSize,
+            "Could not write the package block header.");
         WritePackageBytes(
             output,
             packageHasher,
-            bytes,
+            stored,
             packageSize,
             "Could not write payload bytes to the setup package.");
         copiedFileHasher.Update(bytes);
@@ -646,6 +659,9 @@ PackageWriteResult WriteSelfExtractingPackage(
             packageSize,
             "Could not write the package header.");
 
+        detail::PackageCompressor compressor;
+        std::vector<std::uint8_t> sourceBuffer(MaximumPackageBlockBytes);
+        std::vector<std::uint8_t> compressedBuffer(MaximumPackageBlockBytes);
         for (const SourceEntry& entry : entries)
         {
             std::array<std::uint8_t, PackageEntryHeaderSize> entryHeader{};
@@ -653,7 +669,7 @@ PackageWriteResult WriteSelfExtractingPackage(
                 entryHeader,
                 0,
                 static_cast<std::uint32_t>(entry.relativePathUtf8.size()));
-            WriteUint32(entryHeader, 4, 0);
+            WriteUint32(entryHeader, 4, PackageEntryFlagBlockCompression);
             WriteUint64(entryHeader, 8, entry.size);
             std::copy(
                 entry.sha256.begin(),
@@ -678,7 +694,10 @@ PackageWriteResult WriteSelfExtractingPackage(
                 entry,
                 output.Get(),
                 packageHasher,
-                packageSize);
+                packageSize,
+                compressor,
+                sourceBuffer,
+                compressedBuffer);
         }
 
         PackageFooter footer;
@@ -693,6 +712,18 @@ PackageWriteResult WriteSelfExtractingPackage(
             footerBytes,
             "Could not write the package footer.");
         output.FlushAndClose();
+
+        // Read the completed file through the installer reader before replacing
+        // a previously published Setup. Verification failures preserve it.
+        const PackageReader verified = PackageReader::Open(temporaryOutput);
+        verified.VerifyPayload();
+        static_cast<void>(InspectReleasePackage(verified));
+        if (verified.Version() != productVersion
+            || verified.Entries().size() != entries.size()
+            || verified.TotalPayloadBytes() != totalPayloadBytes)
+        {
+            throw std::runtime_error("Completed setup package metadata changed.");
+        }
 
         if (!MoveFileExW(
                 temporaryOutput.c_str(),

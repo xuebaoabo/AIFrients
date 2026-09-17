@@ -14,6 +14,7 @@ struct InstallationProgress final
     std::uint64_t completedBytes = 0;
     std::uint64_t totalBytes = 0;
     std::wstring status;
+    bool warning = false;
 };
 
 struct InstallationRequest final

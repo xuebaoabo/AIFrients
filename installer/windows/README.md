@@ -1,5 +1,7 @@
 # Native Windows installer
 
+For the standalone graphical build tool, see [AI Friends Package Studio](../../docs/PACKAGE_STUDIO.md).
+
 AI Friends Next ships a project-owned Win32 installer and uninstaller. The
 installation is per-user, writes only current-user locations and registry
 keys, and does not request elevation. The Setup Stub and Uninstaller both
@@ -25,7 +27,8 @@ Then run the supported packaging entry point from the repository root:
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-installer.ps1
 
 The script performs one Release configure and builds the five distribution
-targets, including a self-contained Windows x64 WPF publish. It safely replaces only the
+targets and installer tests, including a self-contained Windows x64 WPF publish.
+Installer tests must pass before staging and packaging. It safely replaces only the
 known build\dist\Release\AIFriendsNext staging directory, runs CMake install,
 validates the staging tree, and invokes the native packager. Its output is:
 
@@ -73,9 +76,19 @@ AIFriendsNextSetupStub.exe and AIFriendsNextPackager.exe are build-time tools;
 they are not installed into the product directory.
 
 The packager appends the enumerated staging payload and a fixed binary footer
-to the Setup Stub. The resulting versioned Setup executable is a single-file
-installer. Per-entry relative paths and SHA-256 digests are written by the
-native packager and validated by the Setup Stub.
+to the Setup Stub. Format v2 uses independent, at most 1 MiB XPRESS_HUFF blocks,
+with raw blocks when compression would not save space. Large files are streamed;
+the complete Python environment is never buffered in memory. The reader remains
+compatible with uncompressed format v1 packages. Per-entry relative paths and
+SHA-256 digests over the original file contents are validated by the Setup Stub.
+
+The temporary output is fully reread and checked before atomically replacing
+the previous Setup. The build script does not delete the prior installer first.
+Use `AIFriendsNextPackager.exe --verify <setup>` to repeat package validation.
+The reader also supports an Authenticode certificate table appended after the
+payload footer, including PE alignment padding. This is file-format support,
+not publisher authentication: SHA-256 checks do not replace a trusted signature,
+and the build does not select a certificate or sign on the publisher's behalf.
 
 The orchestration contract is:
 
@@ -124,11 +137,73 @@ window and select the requested page. See [UI-C2](../../docs/UI_C2_CONTROL_CENTE
 
 The build script refuses to recursively delete any path other than the exact
 staging directory below the repository build tree. It rejects reparse points
-in that path before deletion. It removes only the exact versioned Setup file
-from build\installer and leaves unrelated output untouched.
+in that path before deletion. It validates the exact versioned Setup path in
+build\installer and preserves the previous file until a replacement is verified.
 
 Runtime installation uses
 `%LOCALAPPDATA%\\Programs\\AI Friends Next` for the current user.
 Uninstall removes product files, current-user shortcuts, the Installed Apps
 entry, and the product auto-start value. It preserves the separate
 LocalAppData\AIFriendsNext user-data tree and Credential Manager contents.
+
+## Installation and update experience
+
+The Chinese installer uses the same cream/green palette as Control Center.
+It distinguishes a new installation, an update, a same-version repair and a
+switch to an older version. The current and target versions are shown together.
+Existing desktop shortcut preference is used by default. Verification and
+recovery show an activity animation; extraction shows a percentage without
+flooding the window message queue with per-file updates. Failures can be retried,
+and successful installations with pending cleanup show a separate warning.
+
+To inspect the real native window without installing anything:
+
+    powershell -NoProfile -File .\scripts\preview-installer.ps1 -State update
+
+Preview states are `ready`, `update`, `repair`, `progress`, `verifying`,
+`recovering`, `complete`, `warning` and `error`. The Setup Stub also accepts
+`--preview=<state>` directly. Preview buttons cannot install or launch the product.
+
+Updates still use a manually obtained executable; no online release feed or
+background download service is configured. The graphical tool can generate
+full installers or file-level incremental updates from a previous `.aifrelease`
+manifest. Unchanged dependencies are omitted from incremental packages.
+TTS dependencies remain part of full packages, and models remain external.
+
+Full releases now embed `.aifriends-release`. Incremental packages include the
+complete target manifest and an exact baseline manifest, plus only changed/new
+files. The installer validates the baseline, reconstructs a verified staging
+tree using unchanged installed files, and applies the existing transaction.
+Absent target entries are removed rather than copied forward. An old installation
+without release metadata must first receive a new full installer. The packager
+also accepts `--manifest-version <release.aifrelease>` for strict manifest inspection.
+
+## Maintenance recovery
+
+Installation and uninstallation use one per-user maintenance mutex across
+Windows sessions. CharacterHost and Control Center publish running markers
+under the same startup gate, preventing a new process from slipping into a
+directory switch. Existing versions' local running markers remain supported.
+
+The installer journals each transaction in the per-user Programs directory
+before replacing files. An interrupted uncommitted transaction restores the old
+directory, Installed Apps values and shortcut preference on the next maintenance
+run. A committed transaction only retries cleanup. Failed recovery leaves the
+journal and backup in place and reports the error instead of swallowing it.
+Prepared files, including preserved ASR resources, are flushed before switching.
+The journal is itself flushed and atomically replaced. Physical power-loss
+behavior still needs validation on the actual target filesystem and hardware.
+
+Existing `runtime/asr` files are copied into staging, with files in the new
+package taking precedence. This protects manually prepared ASR modules/models
+from whole-directory updates. Reparse points are rejected. A copied read-only
+ASR file is made writable only in staging; the old file stays unchanged before
+commit. Required free space includes the new payload and preserved ASR files.
+
+`AIFriendsInstallerTests` covers v1/v2 round trips, compression corruption and
+limits, signed PE container boundaries and atomic package replacement.
+`AIFriendsInstallerTransactionTests` exercises the production recovery code
+against an isolated temporary tree, injecting metadata callbacks so it never
+touches the real user's registration. It covers interrupted switches,
+repeated recovery, cleanup failures, uninstall recovery, ASR preservation,
+file flushing, junction rejection and cross-process lock contention.

@@ -6,6 +6,7 @@
 #include <Windows.h>
 
 #include <string_view>
+#include <string>
 #include <thread>
 
 namespace aifriends::installer
@@ -32,6 +33,12 @@ private:
     void CreateControls();
     void RecreateFonts(unsigned int dpi);
     void LayoutControls(int width, int height) noexcept;
+    void PaintWindow(HDC deviceContext);
+    void DrawButton(const DRAWITEMSTRUCT& item) noexcept;
+    void DetectInstallation();
+    void ApplyReadyState();
+    void ApplyPreviewState(std::wstring_view state);
+    void ShowFailedState(std::wstring error);
     void StartInstallation();
     void RunInstallationWorker(
         InstallationRequest request,
@@ -53,16 +60,31 @@ private:
     HWND desktopShortcutCheckBox_ = nullptr;
     HWND status_ = nullptr;
     HWND progressBar_ = nullptr;
+    HWND detail_ = nullptr;
+    HWND cancelButton_ = nullptr;
+    HWND errorDetailsButton_ = nullptr;
     HWND installButton_ = nullptr;
     HWND launchCheckBox_ = nullptr;
     HWND finishButton_ = nullptr;
     HBRUSH backgroundBrush_ = nullptr;
+    HBRUSH cardBrush_ = nullptr;
+    HFONT brandFont_ = nullptr;
     HFONT titleFont_ = nullptr;
     HFONT bodyFont_ = nullptr;
     HFONT smallFont_ = nullptr;
     std::thread worker_;
     ProductPaths paths_;
     unsigned int layoutDpi_ = USER_DEFAULT_SCREEN_DPI;
+    std::wstring installedVersion_;
+    std::wstring targetVersion_;
+    std::wstring error_;
+    std::wstring completionWarning_;
+    int progressPosition_ = 0;
+    bool existingInstallation_ = false;
+    bool repair_ = false;
+    bool downgrade_ = false;
+    bool preview_ = false;
+    bool failed_ = false;
     bool windowClassRegistered_ = false;
     bool installing_ = false;
     bool completed_ = false;

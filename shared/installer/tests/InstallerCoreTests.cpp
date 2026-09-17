@@ -17,6 +17,7 @@
 #include <functional>
 #include <iostream>
 #include <span>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -173,6 +174,84 @@ void WriteAt(
     {
         throw std::runtime_error("Could not mutate an Installer test package.");
     }
+}
+
+void SetUint32(std::span<std::uint8_t> bytes, std::size_t offset, std::uint32_t value)
+{
+    for (std::size_t index = 0; index < 4; ++index)
+    {
+        bytes[offset + index] = static_cast<std::uint8_t>(value >> (8 * index));
+    }
+}
+
+void SetUint64(std::span<std::uint8_t> bytes, std::size_t offset, std::uint64_t value)
+{
+    for (std::size_t index = 0; index < 8; ++index)
+    {
+        bytes[offset + index] = static_cast<std::uint8_t>(value >> (8 * index));
+    }
+}
+
+void WriteUint32At(const std::filesystem::path& path, std::uint64_t offset, std::uint32_t value)
+{
+    std::array<std::uint8_t, 4> bytes{};
+    SetUint32(bytes, 0, value);
+    WriteAt(path, offset, bytes);
+}
+
+void RefreshPackageHash(const std::filesystem::path& path)
+{
+    PackageFooter footer = ReadFooter(path);
+    footer.packageSha256 = ComputeFileSegmentSha256(path, footer.packageOffset, footer.packageSize);
+    WriteAt(path, GetFileLength(path) - PackageFooterSize, SerializePackageFooter(footer));
+}
+
+// Minimal PE layout for certificate-table tests; it is never executed or used
+// as a real signature. The production parser does not claim certificate trust.
+void WritePeStub(const std::filesystem::path& path, bool pe64)
+{
+    std::vector<std::uint8_t> bytes(1024);
+    bytes[0] = 'M';
+    bytes[1] = 'Z';
+    SetUint32(bytes, 60, 128);
+    SetUint32(bytes, 128, 0x00004550);
+    bytes[132] = pe64 ? 0x64 : 0x4c;
+    bytes[133] = pe64 ? 0x86 : 0x01;
+    bytes[134] = 1; // one section
+    const std::uint16_t optionalSize = pe64 ? 240 : 224;
+    bytes[148] = static_cast<std::uint8_t>(optionalSize);
+    bytes[149] = static_cast<std::uint8_t>(optionalSize >> 8);
+    bytes[152] = 0x0b;
+    bytes[153] = pe64 ? 2 : 1;
+    SetUint32(bytes, 152 + 60, 512); // SizeOfHeaders
+    SetUint32(bytes, 152 + (pe64 ? 108 : 92), 16); // NumberOfRvaAndSizes
+    SetUint32(bytes, 152 + optionalSize + 16, 512); // SizeOfRawData
+    SetUint32(bytes, 152 + optionalSize + 20, 512); // PointerToRawData
+    WriteBytes(path, bytes);
+}
+
+std::uint64_t AppendCertificateTable(const std::filesystem::path& path, bool pe64)
+{
+    const std::uint64_t originalSize = GetFileLength(path);
+    const std::uint64_t certificateOffset = (originalSize + 7) & ~std::uint64_t{7};
+    std::vector<std::uint8_t> suffix(static_cast<std::size_t>(certificateOffset - originalSize) + 48);
+    const std::size_t begin = static_cast<std::size_t>(certificateOffset - originalSize);
+    for (std::size_t record = 0; record < 2; ++record)
+    {
+        const std::size_t offset = begin + record * 24;
+        SetUint32(suffix, offset, record == 0 ? 19 : 24);
+        suffix[offset + 5] = 2; // revision 2.0
+        suffix[offset + 6] = 2; // PKCS signed data
+        std::fill(suffix.begin() + offset + 8,
+            suffix.begin() + offset + (record == 0 ? 19 : 24), std::uint8_t{0x30});
+    }
+    {
+        std::ofstream output(path, std::ios::binary | std::ios::app);
+        output.write(reinterpret_cast<const char*>(suffix.data()), static_cast<std::streamsize>(suffix.size()));
+    }
+    WriteUint32At(path, 152 + (pe64 ? 144 : 128), static_cast<std::uint32_t>(certificateOffset));
+    WriteUint32At(path, 152 + (pe64 ? 148 : 132), 48);
+    return certificateOffset;
 }
 
 ProductVersion ConfiguredProductVersion()
@@ -630,6 +709,229 @@ void VerifyDirectoryReplacementBehavior(int& failures)
         failures);
 }
 
+void VerifyLegacyPackageCompatibility(int& failures)
+{
+    TemporaryDirectory directory;
+    const auto setup = directory.Path() / L"Legacy.exe";
+    const std::string path = "legacy.txt";
+    const std::string content = "version one payload";
+    std::vector<std::uint8_t> bytes(8 + PackageHeaderSize + PackageEntryHeaderSize + path.size() + content.size());
+    bytes[0] = 'M';
+    bytes[1] = 'Z';
+    std::copy(PackageHeaderMagic.begin(), PackageHeaderMagic.end(), bytes.begin() + 8);
+    SetUint32(bytes, 8 + 8, LegacyPackageFormatVersion);
+    SetUint32(bytes, 8 + 12, PackageHeaderSize);
+    SetUint64(bytes, 8 + 16, 1);
+    SetUint64(bytes, 8 + 24, content.size());
+    SetUint32(bytes, 8 + 32, 1);
+    const std::size_t entry = 8 + PackageHeaderSize;
+    SetUint32(bytes, entry, static_cast<std::uint32_t>(path.size()));
+    SetUint64(bytes, entry + 8, content.size());
+    const auto digest = ComputeSha256(std::span(
+        reinterpret_cast<const std::uint8_t*>(content.data()), content.size()));
+    std::copy(digest.begin(), digest.end(), bytes.begin() + entry + 16);
+    std::copy(path.begin(), path.end(), bytes.begin() + entry + PackageEntryHeaderSize);
+    std::copy(content.begin(), content.end(), bytes.end() - content.size());
+    PackageFooter footer;
+    footer.formatVersion = LegacyPackageFormatVersion;
+    footer.packageOffset = 8;
+    footer.packageSize = bytes.size() - 8;
+    footer.entryCount = 1;
+    footer.totalPayloadBytes = content.size();
+    footer.packageSha256 = ComputeSha256(std::span(bytes).subspan(8));
+    const auto footerBytes = SerializePackageFooter(footer);
+    bytes.insert(bytes.end(), footerBytes.begin(), footerBytes.end());
+    WriteBytes(setup, bytes);
+
+    const auto reader = PackageReader::Open(setup);
+    reader.VerifyPayload();
+    reader.ExtractTo(directory.Path() / L"extracted");
+    Expect(reader.Version() == ProductVersion{1, 0, 0, 0}
+        && reader.Entries().front().flags == 0
+        && ReadText(directory.Path() / L"extracted" / L"legacy.txt") == content,
+        "version one raw packages remain readable and extractable", failures);
+
+    WriteUint32At(setup, 8 + 8, PackageFormatVersion);
+    RefreshPackageHash(setup);
+    ExpectThrows([&] { static_cast<void>(PackageReader::Open(setup)); },
+        "header and footer format versions must agree", failures);
+}
+
+void VerifyCompressedBlocks(int& failures)
+{
+    TemporaryDirectory directory;
+    const auto stub = directory.Path() / L"Stub.exe";
+    const auto payload = directory.Path() / L"payload";
+    const auto setup = directory.Path() / L"Compressed.exe";
+    WriteText(stub, "MZfixture");
+    const std::string repetitive(2 * MaximumPackageBlockBytes + 123, 'q');
+    WriteText(payload / L"a-compressible.bin", repetitive);
+    WriteText(payload / L"b-empty.bin", "");
+    std::vector<std::uint8_t> random(MaximumPackageBlockBytes + 97);
+    std::uint32_t state = 0x718faed1;
+    for (auto& byte : random)
+    {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        byte = static_cast<std::uint8_t>(state);
+    }
+    WriteBytes(payload / L"c-random.bin", random);
+    const auto written = WriteSelfExtractingPackage(stub, payload, setup, ConfiguredProductVersion());
+    const auto reader = PackageReader::Open(setup);
+    reader.VerifyPayload();
+    Expect(ReadFooter(setup).formatVersion == PackageFormatVersion
+        && written.outputBytes < written.totalPayloadBytes / 2
+        && reader.Entries()[0].storedSize < repetitive.size() / 100,
+        "version two compresses large files using bounded independent blocks", failures);
+    Expect(reader.Entries()[1].size == 0 && reader.Entries()[1].storedSize == 0,
+        "empty compressed entries need no block", failures);
+    Expect(reader.Entries()[2].storedSize == random.size() + 2 * PackageBlockHeaderSize,
+        "incompressible blocks fall back to raw bytes", failures);
+
+    const auto extracted = directory.Path() / L"extracted";
+    std::uint64_t completed = 0;
+    reader.ExtractTo(extracted, [&](const PackageExtractionProgress& progress) {
+        if (progress.completedBytes < completed || progress.completedBytes > progress.totalBytes)
+        {
+            throw std::runtime_error("Compressed extraction progress is invalid.");
+        }
+        completed = progress.completedBytes;
+    });
+    Expect(completed == written.totalPayloadBytes
+        && ReadText(extracted / L"a-compressible.bin") == repetitive
+        && GetFileLength(extracted / L"b-empty.bin") == 0
+        && Sha256DigestsEqual(ComputeFileSha256(extracted / L"c-random.bin"), ComputeSha256(random)),
+        "multi-block, empty and raw fallback files extract with original hashes and progress", failures);
+
+    const auto broken = directory.Path() / L"Broken.exe";
+    const auto checkBlockRejected = [&](std::uint64_t fieldOffset, std::uint32_t value, const char* name) {
+        std::filesystem::copy_file(setup, broken, std::filesystem::copy_options::overwrite_existing);
+        WriteUint32At(broken, fieldOffset, value);
+        RefreshPackageHash(broken);
+        ExpectThrows([&] { static_cast<void>(PackageReader::Open(broken)); }, name, failures);
+    };
+    const std::uint64_t block = reader.Entries()[0].dataOffset;
+    checkBlockRejected(block, 0, "zero-sized compressed block is rejected");
+    checkBlockRejected(block, MaximumPackageBlockBytes + 1, "oversized decoded block is rejected before allocation");
+    checkBlockRejected(block, MaximumPackageBlockBytes - 1, "unexpected intermediate block length is rejected");
+    checkBlockRejected(block + 4, 0, "empty stored compressed block is rejected");
+    checkBlockRejected(block + 4, MaximumPackageBlockBytes + 1, "oversized stored block is rejected before allocation");
+    checkBlockRejected(reader.Entries()[2].dataOffset + 4, 0xffffffff,
+        "stored length overflow cannot escape package boundaries");
+
+    std::filesystem::copy_file(setup, broken, std::filesystem::copy_options::overwrite_existing);
+    std::array<std::uint8_t, 256> corruptCompressed{};
+    WriteAt(broken, block + PackageBlockHeaderSize, corruptCompressed);
+    RefreshPackageHash(broken);
+    const auto corruptReader = PackageReader::Open(broken);
+    ExpectThrows([&] { corruptReader.VerifyPayload(); },
+        "corrupt compressed stream fails full verification", failures);
+    const auto failedExtraction = directory.Path() / L"failed-extraction";
+    ExpectThrows([&] { corruptReader.ExtractTo(failedExtraction); },
+        "corrupt compressed stream aborts extraction", failures);
+    Expect(!std::filesystem::exists(failedExtraction),
+        "corrupt compressed stream leaves no partial extraction", failures);
+
+    std::filesystem::copy_file(setup, broken, std::filesystem::copy_options::overwrite_existing);
+    WriteUint32At(broken, ReadFooter(broken).packageOffset + PackageHeaderSize + 4, 2);
+    RefreshPackageHash(broken);
+    ExpectThrows([&] { static_cast<void>(PackageReader::Open(broken)); },
+        "unknown entry compression flags are rejected", failures);
+}
+
+void VerifySignedPackageLayout(int& failures)
+{
+    TemporaryDirectory directory;
+    const auto stub = directory.Path() / L"PeStub.exe";
+    const auto payload = directory.Path() / L"payload";
+    const auto setup = directory.Path() / L"SignedLayout.exe";
+    for (const bool pe64 : {false, true})
+    {
+        WritePeStub(stub, pe64);
+        std::set<std::uint64_t> paddingLengths;
+        for (std::size_t extra = 0; extra < 8; ++extra)
+        {
+            const std::string content = "payload" + std::string(extra, '!');
+            WriteText(payload / L"data.txt", content);
+            static_cast<void>(WriteSelfExtractingPackage(stub, payload, setup, ConfiguredProductVersion()));
+            const std::uint64_t originalSize = GetFileLength(setup);
+            const std::uint64_t certificate = AppendCertificateTable(setup, pe64);
+            paddingLengths.insert(certificate - originalSize);
+            const auto reader = PackageReader::Open(setup);
+            reader.VerifyPayload();
+            const auto extracted = directory.Path() / (L"extract-" + std::to_wstring(pe64) + L"-" + std::to_wstring(extra));
+            reader.ExtractTo(extracted);
+            Expect(ReadText(extracted / L"data.txt") == content,
+                "PE32 and PE32+ signed-layout packages extract through certificate alignment", failures);
+        }
+        Expect(paddingLengths.size() == 8, "signed package tests cover all zero-to-seven alignment lengths", failures);
+    }
+
+    WritePeStub(stub, true);
+    WriteText(payload / L"data.txt", "payload");
+    static_cast<void>(WriteSelfExtractingPackage(stub, payload, setup, ConfiguredProductVersion()));
+    const std::uint64_t originalSize = GetFileLength(setup);
+    const std::uint64_t certificate = AppendCertificateTable(setup, true);
+    const auto broken = directory.Path() / L"BrokenSigned.exe";
+    const auto checkRejected = [&](std::uint64_t offset, std::uint32_t value, const char* name) {
+        std::filesystem::copy_file(setup, broken, std::filesystem::copy_options::overwrite_existing);
+        WriteUint32At(broken, offset, value);
+        ExpectThrows([&] { static_cast<void>(PackageReader::Open(broken)); }, name, failures);
+    };
+    checkRejected(60, 0xfffffff0, "out-of-bounds PE header offset is rejected");
+    checkRejected(152 + 108, 4, "missing PE security directory is rejected");
+    checkRejected(152 + 108, 0xffffffff, "oversized PE directory count is rejected");
+    checkRejected(152 + 144, static_cast<std::uint32_t>(certificate + 1), "unaligned certificate table is rejected");
+    checkRejected(152 + 148, 0xffffffff, "certificate table beyond EOF is rejected");
+    checkRejected(152 + 148, 24, "data trailing a declared certificate table is rejected");
+    checkRejected(certificate, 0, "zero-sized WIN_CERTIFICATE record is rejected");
+    checkRejected(certificate, 0xffffffff, "overflow-sized WIN_CERTIFICATE record is rejected");
+    checkRejected(certificate + 4, 0x00010200, "unsupported certificate record type is rejected");
+    checkRejected(certificate + 19, 1, "nonzero certificate record alignment is rejected");
+    checkRejected(152 + 240 + 16, static_cast<std::uint32_t>(certificate), "PE sections overlapping the package are rejected");
+    if (certificate > originalSize)
+    {
+        std::filesystem::copy_file(setup, broken, std::filesystem::copy_options::overwrite_existing);
+        constexpr std::array<std::uint8_t, 1> nonzero{1};
+        WriteAt(broken, originalSize, nonzero);
+        ExpectThrows([&] { static_cast<void>(PackageReader::Open(broken)); },
+            "nonzero padding before the certificate table is rejected", failures);
+    }
+    std::filesystem::copy_file(setup, broken, std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::resize_file(broken, GetFileLength(broken) - 1);
+    ExpectThrows([&] { static_cast<void>(PackageReader::Open(broken)); },
+        "truncated signed package certificate table is rejected", failures);
+
+    // An opaque certificate may contain footer-like bytes, even an internally
+    // valid nested package. Its EOF marker must never override the PE anchor.
+    const auto nested = directory.Path() / L"Nested.exe";
+    WriteText(payload / L"data.txt", "nested!!");
+    static_cast<void>(WriteSelfExtractingPackage(stub, payload, nested, ConfiguredProductVersion()));
+    PackageFooter nestedFooter = ReadFooter(nested);
+    std::ifstream nestedInput(nested, std::ios::binary);
+    nestedInput.seekg(static_cast<std::streamoff>(nestedFooter.packageOffset));
+    std::vector<std::uint8_t> nestedBytes(static_cast<std::size_t>(nestedFooter.packageSize + PackageFooterSize));
+    nestedInput.read(reinterpret_cast<char*>(nestedBytes.data()), static_cast<std::streamsize>(nestedBytes.size()));
+    nestedFooter.packageOffset = GetFileLength(setup) + 8;
+    const auto nestedFooterBytes = SerializePackageFooter(nestedFooter);
+    std::copy(nestedFooterBytes.begin(), nestedFooterBytes.end(), nestedBytes.end() - PackageFooterSize);
+    std::vector<std::uint8_t> nestedRecord(8);
+    SetUint32(nestedRecord, 0, static_cast<std::uint32_t>(8 + nestedBytes.size()));
+    SetUint32(nestedRecord, 4, 0x00020200);
+    nestedRecord.insert(nestedRecord.end(), nestedBytes.begin(), nestedBytes.end());
+    Expect(nestedRecord.size() % 8 == 0, "nested certificate fixture needs no final padding", failures);
+    {
+        std::ofstream output(setup, std::ios::binary | std::ios::app);
+        output.write(reinterpret_cast<const char*>(nestedRecord.data()), static_cast<std::streamsize>(nestedRecord.size()));
+    }
+    WriteUint32At(setup, 152 + 148, static_cast<std::uint32_t>(48 + nestedRecord.size()));
+    const auto anchoredReader = PackageReader::Open(setup);
+    anchoredReader.VerifyPayload();
+    Expect(anchoredReader.TotalPayloadBytes() == 7,
+        "EOF markers inside certificate data cannot redirect the package reader", failures);
+}
+
 void VerifyPackageRoundTripAndHashMismatch(int& failures)
 {
     TemporaryDirectory directory;
@@ -654,6 +956,7 @@ void VerifyPackageRoundTripAndHashMismatch(int& failures)
         setup,
         productVersion);
     const PackageReader reader = PackageReader::Open(setup);
+    reader.VerifyPayload();
     Expect(
         written.entryCount == 3 && reader.Entries().size() == 3
             && written.totalPayloadBytes == reader.TotalPayloadBytes()
@@ -771,7 +1074,7 @@ void VerifyPackageRoundTripAndHashMismatch(int& failures)
 
     const PackageEntry& changedEntry = reader.Entries().front();
     constexpr std::array<std::uint8_t, 1> ChangedByte{'X'};
-    WriteAt(setup, changedEntry.dataOffset, ChangedByte);
+    WriteAt(setup, changedEntry.dataOffset + PackageBlockHeaderSize, ChangedByte);
     PackageFooter footer = ReadFooter(setup);
     footer.packageSha256 = ComputeFileSegmentSha256(
         setup,
@@ -784,6 +1087,8 @@ void VerifyPackageRoundTripAndHashMismatch(int& failures)
         rewrittenFooter);
 
     const PackageReader internallyCorrupt = PackageReader::Open(setup);
+    ExpectThrows([&] { internallyCorrupt.VerifyPayload(); },
+        "full package verification detects a payload hash mismatch", failures);
     const std::filesystem::path failedExtraction =
         directory.Path() / L"failed-extraction";
     ExpectThrows(
@@ -810,6 +1115,9 @@ int main()
         VerifySha256(failures);
         VerifyProductModel(failures);
         VerifyDirectoryReplacementBehavior(failures);
+        VerifyLegacyPackageCompatibility(failures);
+        VerifyCompressedBlocks(failures);
+        VerifySignedPackageLayout(failures);
         VerifyPackageRoundTripAndHashMismatch(failures);
     }
     catch (const std::exception& exception)

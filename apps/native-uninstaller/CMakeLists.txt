@@ -17,6 +17,8 @@ add_executable(AIFriendsNextUninstaller WIN32
     "${AIFRIENDS_INSTALLER_WIN32_SOURCE_DIR}/InstallerRegistry.h"
     "${AIFRIENDS_INSTALLER_WIN32_SOURCE_DIR}/InstallerShortcut.cpp"
     "${AIFRIENDS_INSTALLER_WIN32_SOURCE_DIR}/InstallerShortcut.h"
+    "${AIFRIENDS_INSTALLER_WIN32_SOURCE_DIR}/InstallerTransaction.cpp"
+    "${AIFRIENDS_INSTALLER_WIN32_SOURCE_DIR}/InstallerTransaction.h"
 )
 
 target_compile_features(AIFriendsNextUninstaller PRIVATE cxx_std_20)

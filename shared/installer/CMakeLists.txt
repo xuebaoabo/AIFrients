@@ -1,10 +1,15 @@
 add_library(AIFriendsInstallerCore STATIC
+    DeltaPackage.cpp
+    DeltaPackage.h
+    ReleaseManifest.cpp
+    ReleaseManifest.h
     InstallerSafetyPolicy.cpp
     InstallerSafetyPolicy.h
     InstallerProductModel.cpp
     InstallerProductModel.h
     PackageFormat.cpp
     PackageFormat.h
+    PackageCompression.h
     PackageReader.cpp
     PackageReader.h
     PackageWriter.cpp
@@ -38,6 +43,7 @@ endif()
 
 target_link_libraries(AIFriendsInstallerCore PUBLIC
     bcrypt
+    cabinet
 )
 
 add_executable(AIFriendsInstallerTests
@@ -60,3 +66,10 @@ target_link_libraries(AIFriendsInstallerTests PRIVATE
     AIFriendsInstallerCore
     AIFriendsProductVersion
 )
+
+add_executable(AIFriendsDeltaPackageTests tests/DeltaPackageTests.cpp)
+target_compile_features(AIFriendsDeltaPackageTests PRIVATE cxx_std_20)
+if(MSVC)
+    target_compile_options(AIFriendsDeltaPackageTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+endif()
+target_link_libraries(AIFriendsDeltaPackageTests PRIVATE AIFriendsInstallerCore)

@@ -63,7 +63,8 @@ std::uint64_t ReadUint64(
 std::array<std::uint8_t, PackageFooterSize> SerializePackageFooter(
     const PackageFooter& footer)
 {
-    if (footer.formatVersion != PackageFormatVersion)
+    if (footer.formatVersion != PackageFormatVersion
+        && footer.formatVersion != LegacyPackageFormatVersion)
     {
         throw std::invalid_argument("Unsupported package footer version.");
     }
@@ -113,7 +114,8 @@ PackageFooter ParsePackageFooter(std::span<const std::uint8_t> bytes)
     footer.totalPayloadBytes = ReadUint64(bytes, 40);
     std::copy_n(bytes.begin() + 48, footer.packageSha256.size(), footer.packageSha256.begin());
 
-    if (footer.formatVersion != PackageFormatVersion)
+    if (footer.formatVersion != PackageFormatVersion
+        && footer.formatVersion != LegacyPackageFormatVersion)
     {
         throw std::invalid_argument("Package footer version is unsupported.");
     }

@@ -190,25 +190,24 @@ void RemoveProductShortcuts(const ProductPaths& paths)
     RemoveFileIfPresent(paths.desktopShortcut);
 }
 
-void RestoreProductShortcuts(
-    const ProductPaths& paths,
-    const ShortcutState& state) noexcept
+void RestoreProductShortcutsStrict(const ProductPaths& paths, const ShortcutState& state)
 {
-    try
+    if (state.startMenuExists)
     {
-        if (state.startMenuExists)
-        {
-            CreateStartMenuShortcut(paths);
-        }
-        else
-        {
-            RemoveFileIfPresent(paths.startMenuShortcut);
-            RemoveDirectoryW(paths.startMenuDirectory.c_str());
-        }
-        ApplyDesktopShortcut(paths, state.desktopExists);
+        CreateStartMenuShortcut(paths);
     }
-    catch (...)
+    else
     {
+        RemoveFileIfPresent(paths.startMenuShortcut);
+        RemoveDirectoryW(paths.startMenuDirectory.c_str());
     }
+    ApplyDesktopShortcut(paths, state.desktopExists);
+}
+
+void RestoreProductShortcuts(
+    const ProductPaths& paths, const ShortcutState& state) noexcept
+{
+    try { RestoreProductShortcutsStrict(paths, state); }
+    catch (...) {}
 }
 }
