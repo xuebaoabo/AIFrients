@@ -1,0 +1,21 @@
+{
+  "size": [
+    1024,
+    576
+  ],
+  "source_rectangle": [
+    200,
+    24,
+    1024,
+    546
+  ],
+  "preserved_pixels": 430128,
+  "maximum_preserved_pixel_error": 0,
+  "seam_mae": {
+    "left": 0.1685823754789272,
+    "top": 1.0922330097087378,
+    "bottom": 0.4016990291262136
+  },
+  "sha256": "f26f7a8f54a5760ff517de3e6fa1d890cf56e1d88e00a7f6fbb3bc4d54b230eb",
+  "method": "native image-mask composition only; no second generative model call"
+}

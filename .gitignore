@@ -48,5 +48,9 @@ venv/
 # Temporary files
 *.tmp
 *.bak
+output/character-resources/.expressions-v2-operation.lock
+# Local H3 resume tensors; keep workflows, source references, QA and final media.
+output/character-resources/desktop_life_pilot_v1/realistic/*/stages/**/*.safetensors
+output/character-resources/desktop_life_pilot_v1/cartoon/*/stages/**/*.safetensors
 Thumbs.db
 .DS_Store

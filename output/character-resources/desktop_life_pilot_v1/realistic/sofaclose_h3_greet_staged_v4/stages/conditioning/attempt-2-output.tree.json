@@ -1,0 +1,27 @@
+{
+  "type": "list",
+  "items": [
+    {
+      "type": "list",
+      "items": [
+        {
+          "type": "tensor",
+          "key": "tensor_00000"
+        },
+        {
+          "type": "dict",
+          "items": {
+            "pooled_output": {
+              "type": "scalar",
+              "value": null
+            },
+            "minimax_token_tags": {
+              "type": "tensor",
+              "key": "tensor_00001"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

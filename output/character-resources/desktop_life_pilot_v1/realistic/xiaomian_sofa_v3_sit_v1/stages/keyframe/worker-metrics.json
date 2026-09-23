@@ -1,0 +1,131 @@
+{
+  "stage": "keyframe",
+  "attempt": 1,
+  "pid": 65256,
+  "run_id": "e203fac2-bdc5-486c-bbd1-22c2d68ea8cc",
+  "recipe_sha256": "8ac067fe73de10d787f59fec33fb8aaf3c1dc33ad489529ba3b1a44d99fb67ee",
+  "status": "complete",
+  "actual_process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "16",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "samples": [
+    {
+      "seconds": 0.002,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 162467840,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0,
+      "torch_peak_allocated_bytes": 1024,
+      "torch_peak_reserved_bytes": 2097152
+    },
+    {
+      "seconds": 1.018,
+      "device_free_bytes": 36450705408,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10652278784,
+      "torch_reserved_bytes": 10452205568,
+      "torch_allocated_bytes": 5211715584,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10452205568
+    },
+    {
+      "seconds": 2.032,
+      "device_free_bytes": 36450705408,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10652278784,
+      "torch_reserved_bytes": 10452205568,
+      "torch_allocated_bytes": 5211715584,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10452205568
+    },
+    {
+      "seconds": 3.046,
+      "device_free_bytes": 36450705408,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10652278784,
+      "torch_reserved_bytes": 10452205568,
+      "torch_allocated_bytes": 5211715584,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10452205568
+    },
+    {
+      "seconds": 4.058,
+      "device_free_bytes": 36450705408,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10652278784,
+      "torch_reserved_bytes": 10452205568,
+      "torch_allocated_bytes": 5211715584,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10452205568
+    },
+    {
+      "seconds": 5.069,
+      "device_free_bytes": 36450705408,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10652278784,
+      "torch_reserved_bytes": 10452205568,
+      "torch_allocated_bytes": 5211715584,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10452205568
+    },
+    {
+      "seconds": 6.1,
+      "device_free_bytes": 36450705408,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10652278784,
+      "torch_reserved_bytes": 10452205568,
+      "torch_allocated_bytes": 5211715584,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10452205568
+    },
+    {
+      "seconds": 7.582,
+      "device_free_bytes": 36450705408,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10652278784,
+      "torch_reserved_bytes": 10452205568,
+      "torch_allocated_bytes": 5211715584,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10452205568
+    },
+    {
+      "seconds": 8.599,
+      "device_free_bytes": 36240420864,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10862563328,
+      "torch_reserved_bytes": 10607394816,
+      "torch_allocated_bytes": 5305600000,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10607394816
+    },
+    {
+      "seconds": 9.611,
+      "device_free_bytes": 36236173312,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10866810880,
+      "torch_reserved_bytes": 10607394816,
+      "torch_allocated_bytes": 5291628544,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10607394816
+    },
+    {
+      "seconds": 10.625,
+      "device_free_bytes": 36236173312,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 10866810880,
+      "torch_reserved_bytes": 10607394816,
+      "torch_allocated_bytes": 5296846848,
+      "torch_peak_allocated_bytes": 10425265152,
+      "torch_peak_reserved_bytes": 10607394816
+    }
+  ],
+  "progress": null,
+  "elapsed_seconds": 10.625
+}

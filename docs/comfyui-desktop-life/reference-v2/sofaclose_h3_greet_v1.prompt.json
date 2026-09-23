@@ -1,0 +1,18 @@
+{
+  "scene": "realistic_sofa_close_v2",
+  "source": "output/character-resources/desktop_life_pilot_v1/realistic/sofaclose_poster_v3_seams/poster.png",
+  "source_sha256": "f26f7a8f54a5760ff517de3e6fa1d890cf56e1d88e00a7f6fbb3bc4d54b230eb",
+  "positive": "A single continuous photorealistic close-up of the SAME fictional adult woman, age 27, seated on the black leather sofa from the first frame. Preserve her recognizable face, long brown hair, black-and-white striped everyday top, dark trousers, the dark wall, sofa, lighting and exact composition. She remains on the right half of the image and looks directly toward the viewer. With a warm, natural smile she gently speaks one short line in clear Mandarin Chinese: “你回来啦，今天想一起做什么？” Her lips and small facial movements naturally match her own spoken words. She finishes the greeting and relaxes into a calm attentive listening expression, still looking at the viewer. Both hands remain comfortably on her lap. Gentle human breathing, one natural blink, subtle facial expression only. The left third stays empty dark wall and sofa. Camera completely locked, no pan, zoom, cuts, reframing or transitions. No standing up, no outfit change, no second person, no identity change. Audio: one natural adult female Mandarin voice with soft friendly conversational delivery, synchronized with the visible speaker; faint quiet indoor room tone. No music, no other voices, no sound effects. No text, subtitles, captions, UI or watermark.",
+  "dialogue": "你回来啦，今天想一起做什么？",
+  "width": 1024,
+  "height": 576,
+  "frames": 124,
+  "fps": 24,
+  "steps": 20,
+  "attention_backend": "existing native ModelAttentionBackend/comfy kitchen attention",
+  "review": "pending_actual_whole_model_inference_and_media_review",
+  "limits": [
+    "Basic first-frame-only greeting pilot; no arbitrary TTS lip-sync claim",
+    "New model inference and peak memory not yet validated"
+  ]
+}

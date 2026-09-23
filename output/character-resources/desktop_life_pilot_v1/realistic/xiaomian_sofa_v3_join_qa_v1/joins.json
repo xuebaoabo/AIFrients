@@ -1,0 +1,752 @@
+{
+  "schema_version": 1,
+  "scene_id": "realistic_xiaomian_sofa_v3",
+  "clips": [
+    {
+      "action": "greet",
+      "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_greet_v1\\sample.mp4",
+      "video_sha256": "c458dd195fd4a9e403ee0abba767e7d2856ace17b9c057e22ef0964a34e99f5f",
+      "review_sha256": "67eb1f028f7e04a41360daf2ba0d0d8c18cf275c7b907590d648197c7a57585f",
+      "from": "seated_cream",
+      "to": "seated_cream",
+      "frame_count": 107
+    },
+    {
+      "action": "stand_cream",
+      "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_stand_v2\\sample.mp4",
+      "video_sha256": "333947a9284e73e93ae558b729e5c24f8c3eb0d35a39f79db8c0fb5f175a6bdc",
+      "review_sha256": "d43f8b03a9c9bc0ab0884e9e10f86316283ae3b11bab3fc50c3d0da992cfe73f",
+      "from": "seated_cream",
+      "to": "standing_cream",
+      "frame_count": 107
+    },
+    {
+      "action": "sit_cream",
+      "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_sit_v1\\sample.mp4",
+      "video_sha256": "d34565852a75cc3b2c2867b138a345aac2a70e586e4e4b96952013f7a320588b",
+      "review_sha256": "72e3d4e2c1d0a14c444b0165f537541677eaff1453acdc28bd13b607aba7b5fa",
+      "from": "standing_cream",
+      "to": "seated_cream",
+      "frame_count": 73
+    },
+    {
+      "action": "leave_cream",
+      "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_leave_v1\\sample.mp4",
+      "video_sha256": "89e7ae4069d0f2664100c692e0e03d17663bf46c0817887d96bfdf89262aac48",
+      "review_sha256": "1958e08147ef13bc79b412556e7c9dfffe232ff90a90b0845715f6b993065d28",
+      "from": "standing_cream",
+      "to": "away_cream",
+      "frame_count": 73
+    }
+  ],
+  "joins": [
+    {
+      "before": "greet",
+      "after": "greet",
+      "shared_pose": "seated_cream",
+      "metrics": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 1.5686103105545044,
+          "p95_abs_rgb_255": 7.0,
+          "max_abs_rgb_255": 75.0,
+          "mean_signed_rgb_255": [
+            -0.3641916811466217,
+            -0.2089945524930954,
+            -0.1813066303730011
+          ],
+          "max_row_mean_abs_rgb_255": 2.6442058086395264,
+          "max_column_mean_abs_rgb_255": 5.277777671813965
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 0.5496336221694946,
+          "p95_abs_rgb_255": 2.0,
+          "max_abs_rgb_255": 7.0,
+          "mean_signed_rgb_255": [
+            -0.1738753318786621,
+            0.05000903457403183,
+            0.022691959515213966
+          ],
+          "max_row_mean_abs_rgb_255": 0.7452574372291565,
+          "max_column_mean_abs_rgb_255": 1.1229629516601562
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 0.6750079393386841,
+          "p95_abs_rgb_255": 3.0,
+          "max_abs_rgb_255": 16.0,
+          "mean_signed_rgb_255": [
+            -0.07975360751152039,
+            0.049923624843358994,
+            0.03913167491555214
+          ],
+          "max_row_mean_abs_rgb_255": 1.4961439371109009,
+          "max_column_mean_abs_rgb_255": 1.4653784036636353
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 3.150096893310547,
+          "p95_abs_rgb_255": 11.0,
+          "max_abs_rgb_255": 75.0,
+          "mean_signed_rgb_255": [
+            -0.720130205154419,
+            -0.5135807394981384,
+            -0.47855034470558167
+          ],
+          "max_row_mean_abs_rgb_255": 5.465000152587891,
+          "max_column_mean_abs_rgb_255": 5.277777671813965
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 2.6240365505218506,
+          "p95_abs_rgb_255": 10.0,
+          "max_abs_rgb_255": 67.0,
+          "mean_signed_rgb_255": [
+            -0.738524317741394,
+            -0.5326910018920898,
+            -0.5348350405693054
+          ],
+          "max_row_mean_abs_rgb_255": 4.483333110809326,
+          "max_column_mean_abs_rgb_255": 5.847222328186035
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 3.5692105293273926,
+          "p95_abs_rgb_255": 11.0,
+          "max_abs_rgb_255": 75.0,
+          "mean_signed_rgb_255": [
+            -0.8015665411949158,
+            -0.5458390116691589,
+            -0.2669549286365509
+          ],
+          "max_row_mean_abs_rgb_255": 4.987179279327393,
+          "max_column_mean_abs_rgb_255": 6.3418803215026855
+        }
+      },
+      "contact_sheet": "greet_to_greet.png",
+      "visual_review": "pending"
+    },
+    {
+      "before": "greet",
+      "after": "stand_cream",
+      "shared_pose": "seated_cream",
+      "metrics": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 2.7725095748901367,
+          "p95_abs_rgb_255": 8.0,
+          "max_abs_rgb_255": 88.0,
+          "mean_signed_rgb_255": [
+            -1.8068525791168213,
+            -2.218297243118286,
+            -2.2322115898132324
+          ],
+          "max_row_mean_abs_rgb_255": 3.7177734375,
+          "max_column_mean_abs_rgb_255": 5.923032283782959
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 2.1616299152374268,
+          "p95_abs_rgb_255": 5.0,
+          "max_abs_rgb_255": 10.0,
+          "mean_signed_rgb_255": [
+            -1.3624329566955566,
+            -2.061607837677002,
+            -3.0352182388305664
+          ],
+          "max_row_mean_abs_rgb_255": 2.483288049697876,
+          "max_column_mean_abs_rgb_255": 4.183703899383545
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 1.4641945362091064,
+          "p95_abs_rgb_255": 5.0,
+          "max_abs_rgb_255": 24.0,
+          "mean_signed_rgb_255": [
+            -1.0439999103546143,
+            -1.3302534818649292,
+            -1.556251049041748
+          ],
+          "max_row_mean_abs_rgb_255": 2.8106255531311035,
+          "max_column_mean_abs_rgb_255": 2.811594247817993
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 4.2434186935424805,
+          "p95_abs_rgb_255": 12.0,
+          "max_abs_rgb_255": 88.0,
+          "mean_signed_rgb_255": [
+            -2.4203689098358154,
+            -2.9314627647399902,
+            -2.341506004333496
+          ],
+          "max_row_mean_abs_rgb_255": 6.7791666984558105,
+          "max_column_mean_abs_rgb_255": 5.923032283782959
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 4.182997703552246,
+          "p95_abs_rgb_255": 10.0,
+          "max_abs_rgb_255": 65.0,
+          "mean_signed_rgb_255": [
+            -3.148003578186035,
+            -3.4526476860046387,
+            -2.7225608825683594
+          ],
+          "max_row_mean_abs_rgb_255": 5.455833435058594,
+          "max_column_mean_abs_rgb_255": 5.489583492279053
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 4.064633369445801,
+          "p95_abs_rgb_255": 12.0,
+          "max_abs_rgb_255": 88.0,
+          "mean_signed_rgb_255": [
+            -1.2650583982467651,
+            -1.9558489322662354,
+            -1.9385526180267334
+          ],
+          "max_row_mean_abs_rgb_255": 6.080867767333984,
+          "max_column_mean_abs_rgb_255": 6.852564334869385
+        }
+      },
+      "contact_sheet": "greet_to_stand_cream.png",
+      "visual_review": "pending"
+    },
+    {
+      "before": "stand_cream",
+      "after": "sit_cream",
+      "shared_pose": "standing_cream",
+      "metrics": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 1.9458177089691162,
+          "p95_abs_rgb_255": 7.0,
+          "max_abs_rgb_255": 70.0,
+          "mean_signed_rgb_255": [
+            -1.008880615234375,
+            -1.5334523916244507,
+            -1.63881254196167
+          ],
+          "max_row_mean_abs_rgb_255": 3.0465495586395264,
+          "max_column_mean_abs_rgb_255": 5.490161895751953
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 0.3154110312461853,
+          "p95_abs_rgb_255": 2.0,
+          "max_abs_rgb_255": 8.0,
+          "mean_signed_rgb_255": [
+            -0.058030713349580765,
+            -0.12407106161117554,
+            -0.752351701259613
+          ],
+          "max_row_mean_abs_rgb_255": 0.5022583603858948,
+          "max_column_mean_abs_rgb_255": 1.219259262084961
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 1.1128621101379395,
+          "p95_abs_rgb_255": 5.0,
+          "max_abs_rgb_255": 36.0,
+          "mean_signed_rgb_255": [
+            -0.760043740272522,
+            -1.0392310619354248,
+            -1.2998522520065308
+          ],
+          "max_row_mean_abs_rgb_255": 1.860325574874878,
+          "max_column_mean_abs_rgb_255": 2.3896939754486084
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 3.2647063732147217,
+          "p95_abs_rgb_255": 9.0,
+          "max_abs_rgb_255": 68.0,
+          "mean_signed_rgb_255": [
+            -1.5751562118530273,
+            -2.606792449951172,
+            -2.3219704627990723
+          ],
+          "max_row_mean_abs_rgb_255": 4.96750020980835,
+          "max_column_mean_abs_rgb_255": 5.186342716217041
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 3.5999653339385986,
+          "p95_abs_rgb_255": 9.0,
+          "max_abs_rgb_255": 68.0,
+          "mean_signed_rgb_255": [
+            -1.5902690887451172,
+            -2.798940896987915,
+            -2.3883941173553467
+          ],
+          "max_row_mean_abs_rgb_255": 4.96750020980835,
+          "max_column_mean_abs_rgb_255": 6.462963104248047
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 2.581696033477783,
+          "p95_abs_rgb_255": 8.0,
+          "max_abs_rgb_255": 47.0,
+          "mean_signed_rgb_255": [
+            -1.2782771587371826,
+            -2.075424909591675,
+            -2.2133400440216064
+          ],
+          "max_row_mean_abs_rgb_255": 4.32445764541626,
+          "max_column_mean_abs_rgb_255": 5.485042572021484
+        }
+      },
+      "contact_sheet": "stand_cream_to_sit_cream.png",
+      "visual_review": "pending"
+    },
+    {
+      "before": "stand_cream",
+      "after": "leave_cream",
+      "shared_pose": "standing_cream",
+      "metrics": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 2.018655300140381,
+          "p95_abs_rgb_255": 7.0,
+          "max_abs_rgb_255": 72.0,
+          "mean_signed_rgb_255": [
+            -1.1016184091567993,
+            -1.6708475351333618,
+            -1.890402913093567
+          ],
+          "max_row_mean_abs_rgb_255": 3.1875,
+          "max_column_mean_abs_rgb_255": 4.801504611968994
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 0.34563887119293213,
+          "p95_abs_rgb_255": 3.0,
+          "max_abs_rgb_255": 8.0,
+          "mean_signed_rgb_255": [
+            -0.06754592061042786,
+            -0.12434808909893036,
+            -0.8408069610595703
+          ],
+          "max_row_mean_abs_rgb_255": 0.5763324499130249,
+          "max_column_mean_abs_rgb_255": 1.3481481075286865
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 1.200282335281372,
+          "p95_abs_rgb_255": 6.0,
+          "max_abs_rgb_255": 31.0,
+          "mean_signed_rgb_255": [
+            -0.7954124808311462,
+            -1.1527514457702637,
+            -1.4275051355361938
+          ],
+          "max_row_mean_abs_rgb_255": 1.9597257375717163,
+          "max_column_mean_abs_rgb_255": 2.462157726287842
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 3.2886197566986084,
+          "p95_abs_rgb_255": 8.0,
+          "max_abs_rgb_255": 72.0,
+          "mean_signed_rgb_255": [
+            -1.6785112619400024,
+            -2.8027429580688477,
+            -2.7492663860321045
+          ],
+          "max_row_mean_abs_rgb_255": 5.040833473205566,
+          "max_column_mean_abs_rgb_255": 4.7771992683410645
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 3.5394299030303955,
+          "p95_abs_rgb_255": 9.0,
+          "max_abs_rgb_255": 72.0,
+          "mean_signed_rgb_255": [
+            -1.7053732872009277,
+            -2.9415712356567383,
+            -2.8157379627227783
+          ],
+          "max_row_mean_abs_rgb_255": 5.040833473205566,
+          "max_column_mean_abs_rgb_255": 6.171296119689941
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 2.727475643157959,
+          "p95_abs_rgb_255": 8.0,
+          "max_abs_rgb_255": 51.0,
+          "mean_signed_rgb_255": [
+            -1.5187755823135376,
+            -2.418961524963379,
+            -2.615384578704834
+          ],
+          "max_row_mean_abs_rgb_255": 4.350098609924316,
+          "max_column_mean_abs_rgb_255": 6.13034200668335
+        }
+      },
+      "contact_sheet": "stand_cream_to_leave_cream.png",
+      "visual_review": "pending"
+    },
+    {
+      "before": "sit_cream",
+      "after": "greet",
+      "shared_pose": "seated_cream",
+      "metrics": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 2.847104072570801,
+          "p95_abs_rgb_255": 8.0,
+          "max_abs_rgb_255": 90.0,
+          "mean_signed_rgb_255": [
+            1.3987969160079956,
+            2.0235698223114014,
+            1.8774667978286743
+          ],
+          "max_row_mean_abs_rgb_255": 3.8818359375,
+          "max_column_mean_abs_rgb_255": 7.1134257316589355
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 2.1578519344329834,
+          "p95_abs_rgb_255": 5.0,
+          "max_abs_rgb_255": 9.0,
+          "mean_signed_rgb_255": [
+            1.3117374181747437,
+            2.160614252090454,
+            2.9579644203186035
+          ],
+          "max_row_mean_abs_rgb_255": 2.568202257156372,
+          "max_column_mean_abs_rgb_255": 4.128889083862305
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 1.6825337409973145,
+          "p95_abs_rgb_255": 6.0,
+          "max_abs_rgb_255": 30.0,
+          "mean_signed_rgb_255": [
+            1.0669746398925781,
+            1.61497962474823,
+            1.6072053909301758
+          ],
+          "max_row_mean_abs_rgb_255": 3.1645243167877197,
+          "max_column_mean_abs_rgb_255": 2.948470115661621
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 4.361659526824951,
+          "p95_abs_rgb_255": 13.0,
+          "max_abs_rgb_255": 90.0,
+          "mean_signed_rgb_255": [
+            1.3911458253860474,
+            2.3444271087646484,
+            1.509422779083252
+          ],
+          "max_row_mean_abs_rgb_255": 6.847499847412109,
+          "max_column_mean_abs_rgb_255": 7.1134257316589355
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 4.283723831176758,
+          "p95_abs_rgb_255": 11.0,
+          "max_abs_rgb_255": 84.0,
+          "mean_signed_rgb_255": [
+            2.0196614265441895,
+            2.849323034286499,
+            1.9551910161972046
+          ],
+          "max_row_mean_abs_rgb_255": 5.9741668701171875,
+          "max_column_mean_abs_rgb_255": 6.25
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 4.106186389923096,
+          "p95_abs_rgb_255": 13.0,
+          "max_abs_rgb_255": 79.0,
+          "mean_signed_rgb_255": [
+            0.21153846383094788,
+            1.2456001043319702,
+            0.9318957924842834
+          ],
+          "max_row_mean_abs_rgb_255": 5.537475109100342,
+          "max_column_mean_abs_rgb_255": 6.9081196784973145
+        }
+      },
+      "contact_sheet": "sit_cream_to_greet.png",
+      "visual_review": "pending"
+    },
+    {
+      "before": "sit_cream",
+      "after": "stand_cream",
+      "shared_pose": "seated_cream",
+      "metrics": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 1.7908003330230713,
+          "p95_abs_rgb_255": 8.0,
+          "max_abs_rgb_255": 114.0,
+          "mean_signed_rgb_255": [
+            -0.0438639335334301,
+            0.0142669677734375,
+            -0.1734381765127182
+          ],
+          "max_row_mean_abs_rgb_255": 3.5139973163604736,
+          "max_column_mean_abs_rgb_255": 6.232638835906982
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 0.533811092376709,
+          "p95_abs_rgb_255": 2.0,
+          "max_abs_rgb_255": 7.0,
+          "mean_signed_rgb_255": [
+            0.12317976355552673,
+            0.048997290432453156,
+            -0.0999457985162735
+          ],
+          "max_row_mean_abs_rgb_255": 0.7922312617301941,
+          "max_column_mean_abs_rgb_255": 1.2311111688613892
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 0.8985631465911865,
+          "p95_abs_rgb_255": 4.0,
+          "max_abs_rgb_255": 27.0,
+          "mean_signed_rgb_255": [
+            0.10272841155529022,
+            0.2348024845123291,
+            0.011822708882391453
+          ],
+          "max_row_mean_abs_rgb_255": 1.7172236442565918,
+          "max_column_mean_abs_rgb_255": 1.975845456123352
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 3.5559070110321045,
+          "p95_abs_rgb_255": 12.0,
+          "max_abs_rgb_255": 114.0,
+          "mean_signed_rgb_255": [
+            -0.3090928792953491,
+            -0.07345486432313919,
+            -0.353532999753952
+          ],
+          "max_row_mean_abs_rgb_255": 7.1583333015441895,
+          "max_column_mean_abs_rgb_255": 6.232638835906982
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 2.8878588676452637,
+          "p95_abs_rgb_255": 11.0,
+          "max_abs_rgb_255": 96.0,
+          "mean_signed_rgb_255": [
+            -0.3898177146911621,
+            -0.07063367962837219,
+            -0.232534721493721
+          ],
+          "max_row_mean_abs_rgb_255": 5.266666889190674,
+          "max_column_mean_abs_rgb_255": 6.85069465637207
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 4.130398750305176,
+          "p95_abs_rgb_255": 13.0,
+          "max_abs_rgb_255": 88.0,
+          "mean_signed_rgb_255": [
+            -0.2519534230232239,
+            -0.164409801363945,
+            -0.7397018671035767
+          ],
+          "max_row_mean_abs_rgb_255": 6.043392658233643,
+          "max_column_mean_abs_rgb_255": 7.702991485595703
+        }
+      },
+      "contact_sheet": "sit_cream_to_stand_cream.png",
+      "visual_review": "pending"
+    }
+  ],
+  "status": "measurements_only_manual_boundary_review_required",
+  "limits": [
+    "Pose compatibility is necessary but does not prove physical or visual continuity.",
+    "The complete clips still need their own visual/audio review.",
+    "A small RGB difference is not a pixel-perfect seamlessness claim."
+  ]
+}

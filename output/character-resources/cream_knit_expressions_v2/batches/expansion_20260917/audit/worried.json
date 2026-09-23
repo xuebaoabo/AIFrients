@@ -1,0 +1,26 @@
+{
+  "name": "worried",
+  "label": "担心",
+  "file": "sprites/worried.png",
+  "sha256": "161fb1fad744110d39645989751d6ab52fd12305930c360c86ab6b92e9554db2",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "020ee93c-f9dc-4256-a726-5c791009f4f3",
+  "seed": 2026091706,
+  "workflow": "jobs/worried.api.json",
+  "workflow_sha256": "d7292d63f87bbc1ab6ba01a23663a276726b1a3e48f5e92cce1ea7863470ccfa",
+  "generated_face": "references/worried_generated.png",
+  "generated_face_sha256": "47ef7ff899c76aec6ad08af4ba7f898873a944b96cf25264384769e4b70326ae",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26861,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "d69ec03446215cc9d3565fa7dd29b20e55e9584b29e463970815cad7b7bf0795",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+}

@@ -1,0 +1,57 @@
+{
+  "status": "complete",
+  "stage": "sampling",
+  "attempt": 2,
+  "pid": 16136,
+  "run_id": "6b631b51-02a5-49fa-b6bb-fde84b84ca3f",
+  "recipe_sha256": "9bf2819b4813d6c4d18a337a9cc3bcd2a0c8d5f119b689b1423322fd0055fb5a",
+  "runner_sha256": "c714ecf2f7d96c4456d336668bf1eb0b8119292608d29a976c309d9ee040fb31",
+  "tensor_base": "stages\\sampling\\attempt-2-output",
+  "attention_execution": {
+    "reference_graph": "pytorch attention",
+    "actual_native_function": "comfy.ldm.modules.attention.attention_sub_quad",
+    "query_chunk_tokens": 256,
+    "keys_and_values": "complete sequence for every query chunk",
+    "custom_cuda_or_ck_attention": false
+  },
+  "lora_execution": {
+    "file": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+    "strength": 1.0,
+    "steps": 8,
+    "native_loader": "LoraLoaderModelOnly",
+    "force_full_load": false,
+    "force_patch_weights": false
+  },
+  "weight_storage_before_lora": {
+    "quantized_layer_count": 200,
+    "quantized_storage_bytes": 19267584000,
+    "formats": {
+      "int8_tensorwise": 200
+    },
+    "dense_quantized_layers": []
+  },
+  "weight_storage_after_sampling": {
+    "quantized_layer_count": 200,
+    "quantized_storage_bytes": 19267584000,
+    "formats": {
+      "int8_tensorwise": 200
+    },
+    "dense_quantized_layers": []
+  },
+  "media_structurally_validated": false,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 1365.589,
+  "artifacts": [
+    {
+      "path": "stages\\sampling\\attempt-2-output.safetensors",
+      "sha256": "5741c09f987a96beba017b0831a8ca1cf038268772ed45678ff373564516c475",
+      "size_bytes": 7123632
+    },
+    {
+      "path": "stages\\sampling\\attempt-2-output.tree.json",
+      "sha256": "22c6599e725ae028e8f14c1530d35b0b4c911b7e8d0c751ced2a4512c77f3a87",
+      "size_bytes": 303
+    }
+  ]
+}

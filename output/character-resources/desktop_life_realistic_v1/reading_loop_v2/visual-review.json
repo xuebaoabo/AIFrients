@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "rejected",
+  "action": "reading_loop",
+  "video_sha256": "ebb18cb46a49c37bcfc5061e6d7dc355b2e746f6fc9da561f01dafdd0e744b11",
+  "installed": false,
+  "decision": "rejected_person_exposure_overcorrection",
+  "reason": "Await the regenerated temporal128 source. The original passive-motion loop joins better but retains source exposure pulses; wall-offset variants overcorrect the person.",
+  "replacement": "reading_loop_t128_v1"
+}

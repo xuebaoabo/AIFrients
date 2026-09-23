@@ -96,6 +96,16 @@ static class Program
         await CheckDeferredCancellationAsync(timedOut: false);
         await CheckDeferredCancellationAsync(timedOut: true);
         await CheckSettingsCategoriesAsync();
+        await CheckCharacterExpressionActionsAsync();
+        await CheckDesktopLifeActionsAsync();
+        await CheckDesktopSofaActionsAsync();
+        await CheckDesktopSofaActionsAsync("realistic_xiaomian_sofa_v3");
+        await CheckDesktopSofaActionsAsync("cartoon_xiaomian_sofa_v1");
+        await CheckDesktopDisplayDraftAsync();
+        await CheckDesktopDisplayDraftAsync("realistic_sofa_v1");
+        await CheckDesktopDisplayDraftAsync("realistic_sofa_close_v2");
+        await CheckDesktopDisplayDraftAsync("realistic_xiaomian_sofa_v3");
+        await CheckDesktopDisplayDraftAsync("cartoon_xiaomian_sofa_v1");
         CheckInlineChoiceEditors();
         Console.WriteLine($"PASS: {checkCount} settings presentation and voice mixer checks");
     }
@@ -152,6 +162,284 @@ static class Program
             vm.Deactivate();
         }
     }
+
+    static async Task CheckCharacterExpressionActionsAsync()
+    {
+        var host = new FakeCharacterActionsHost();
+        var vm = new TuningViewModel(new ControlCenterClient(host.RequestAsync), "character");
+        await vm.ActivateAsync(CancellationToken.None);
+        Check(!vm.HasFailure && vm.CharacterExpressionActions.Count == 28
+            && vm.CharacterExpressionActions.Select(action => action.Id).SequenceEqual(FakeCharacterActionsHost.ExpressionIds),
+            "Character: all 28 native expression actions survive snapshot presentation in native order");
+        Check(vm.CharacterExtraActions.Select(action => action.Id).SequenceEqual(new[] { "pose.welcome", "effect.blush" })
+            && vm.CharacterWalkActions.Select(action => action.Id).SequenceEqual(new[] { "animation:walk_front" })
+            && vm.CharacterExpressionActions.All(action => action.Category == "expression")
+            && vm.Actions.Any(action => action.Id == "resume")
+            && vm.StopWalkPreviewAction?.Id == "animation:stop",
+            "Character: poses, effects, walking and recovery controls remain outside the expression list");
+        Check(vm.CharacterExpressionActions.Single(action => action.Id == "angry").Label == "生气（来自 native）",
+            "Character: the expression list keeps native labels");
+
+        vm.SelectedExpression = "angry";
+        await vm.RefreshAsync();
+        Check(!vm.HasFailure && vm.SelectedExpression == "angry",
+            "Character: refreshing the snapshot preserves a newly added expression selection");
+        await vm.InvokeActionAsync(vm.CharacterExpressionActions.Single(action => action.Id == vm.SelectedExpression));
+        Check(!vm.HasFailure && host.ActionRequests.Count == 1
+            && host.ActionRequests[0].GetProperty("page").GetString() == "character"
+            && host.ActionRequests[0].GetProperty("action").GetString() == "angry",
+            "Character: previewing a newly added expression sends its exact native action id");
+
+        host.IncludeFutureExpression = true;
+        await vm.RefreshAsync();
+        Check(!vm.HasFailure && vm.CharacterExpressionActions.Count == 29
+            && vm.CharacterExpressionActions.Any(action => action.Id == "future_expression")
+            && vm.SelectedExpression == "angry",
+            "Character: native expression metadata admits a future id without a client whitelist update");
+
+        host.Legacy = true;
+        host.ExpressionCount = 6;
+        host.IncludeFutureExpression = false;
+        await vm.RefreshAsync();
+        Check(!vm.HasFailure && vm.CharacterExpressionActions.Select(action => action.Id)
+                .SequenceEqual(FakeCharacterActionsHost.ExpressionIds.Take(6))
+            && vm.SelectedExpression == "smile",
+            "Character: switching to a six-expression legacy appearance removes unavailable choices and restores a valid selection");
+        vm.Deactivate();
+
+        var legacyHost = new FakeCharacterActionsHost
+        {
+            Legacy = true, ExpressionCount = 11, IncludeFutureExpression = true
+        };
+        var legacyVm = new TuningViewModel(new ControlCenterClient(legacyHost.RequestAsync), "character");
+        await legacyVm.ActivateAsync(CancellationToken.None);
+        Check(!legacyVm.HasFailure && legacyVm.CharacterExpressionActions.Select(action => action.Id)
+                .SequenceEqual(FakeCharacterActionsHost.ExpressionIds.Take(11))
+            && legacyVm.CharacterExpressionActions.All(action => action.Category.Length == 0),
+            "Character: old hosts without category metadata retain their eleven known expressions and exclude unknown actions");
+        legacyHost.ExpressionCount = 28;
+        await legacyVm.RefreshAsync();
+        Check(!legacyVm.HasFailure && legacyVm.CharacterExpressionActions.Select(action => action.Id)
+                .SequenceEqual(FakeCharacterActionsHost.ExpressionIds)
+            && legacyVm.CharacterExpressionActions.All(action => action.Category.Length == 0),
+            "Character: the previous 28-expression host remains compatible without category metadata");
+        legacyHost.CategoryOverrides["smile"] = "maintenance";
+        await legacyVm.RefreshAsync();
+        Check(!legacyVm.HasFailure && legacyVm.CharacterExpressionActions.Count == 27
+            && legacyVm.CharacterExpressionActions.All(action => action.Id != "smile")
+            && legacyVm.Actions.Any(action => action.Id == "smile" && action.Category == "maintenance")
+            && legacyVm.SelectedExpression == "idle",
+            "Character: an explicit non-expression category overrides a legacy id and invalidates its selection");
+        legacyVm.Deactivate();
+    }
+
+    static async Task CheckDesktopLifeActionsAsync()
+    {
+        var host = new FakeDesktopLifeHost();
+        var vm = new TuningViewModel(new ControlCenterClient(host.RequestAsync), "character");
+        await vm.ActivateAsync(CancellationToken.None);
+        Check(!vm.HasFailure && vm.EditorCategories.Any(category => category.Title == "桌面生活"
+            && category.Sections.Single().HasDesktopLifeActions
+            && category.Sections.Single().Fields.Select(field => field.Key)
+                .SequenceEqual(new[] { "desktop.sceneId", "desktop.videoAutoplay" })),
+            "Desktop life: scene selection and playback preferences appear in an independent settings category");
+        Check(vm.DesktopLifeActions.Count == 12
+            && vm.DesktopLifeActions.Where(action => action.IsEnabled).Select(action => action.Id)
+                .SequenceEqual(new[] { "desktop.openControls" })
+            && !vm["desktop.videoAutoplay"]!.IsEnabled && !vm.HasUnsavedChanges,
+            "Desktop life: the static scene keeps opening available while its playback interactions are disabled");
+        Check(vm.CharacterExpressionActions.Select(action => action.Id).SequenceEqual(new[] { "smile" })
+            && vm.CharacterExtraActions.Count == 0 && vm.CharacterWalkActions.Count == 0,
+            "Desktop life: categorized interactions never enter expression, pose or walk controls");
+
+        await vm.InvokeActionAsync(vm.DesktopLifeActions.Single(action => action.Id == "desktop.openControls"));
+        Check(!vm.HasFailure && host.ActionRequests.Count == 1
+            && host.ActionRequests[0].GetProperty("page").GetString() == "character"
+            && host.ActionRequests[0].GetProperty("action").GetString() == "desktop.openControls"
+            && host.ActionRequests[0].GetProperty("values").GetProperty("desktop.sceneId").GetString() == "realistic_reading_v1"
+            && vm["desktop.sceneId"]!.TextValue == "realistic_reading_v1"
+            && vm["desktop.sceneId"]!.IsDirty && vm.HasUnsavedChanges && vm.CanSave
+            && vm["desktop.videoAutoplay"]!.IsEnabled && vm.DesktopLifeActions.All(action => action.IsEnabled),
+            "Desktop life: opening controls submits an explicit scene draft and retains an enabled Save path after acknowledgement");
+
+        vm["desktop.videoAutoplay"]!.BooleanValue = false;
+        await ApplyTuningPreview(vm);
+        Check(!vm.HasFailure && !host.VideoAutoplay && vm.HasUnsavedChanges,
+            "Desktop life: autoplay changes preview immediately and remain an unsaved preference");
+        await vm.InvokeActionAsync(vm.DesktopLifeActions.Single(action => action.Id == "desktop.pageTurn"));
+        Check(!vm.HasFailure && host.ActionRequests.Count == 2
+            && host.ActionRequests[1].GetProperty("action").GetString() == "desktop.pageTurn"
+            && host.ActionRequests[1].GetProperty("page").GetString() == "character",
+            "Desktop life: an interactive clip action keeps its exact native identifier");
+
+        vm["desktop.sceneId"]!.TextValue = "static";
+        await ApplyTuningPreview(vm);
+        Check(!vm.HasFailure && host.SceneId == "static" && !host.VideoAutoplay
+            && !vm["desktop.videoAutoplay"]!.BooleanValue && !vm["desktop.videoAutoplay"]!.IsEnabled
+            && vm.DesktopLifeActions.All(action => action.IsEnabled == (action.Id == "desktop.openControls"))
+            && vm.CharacterExpressionActions.Single().Id == "smile",
+            "Desktop life: returning to static disables playback interactions while retaining autoplay and expression preferences");
+        vm.Deactivate();
+
+        var secondDesktopHost = new FakeDesktopLifeHost();
+        var voiceHost = new FakeHost();
+        var sharedClient = new ControlCenterClient((method, parameters, token) =>
+            JsonSerializer.SerializeToElement(parameters).GetProperty("page").GetString() == "voice"
+                ? voiceHost.RequestAsync(method, parameters, token)
+                : secondDesktopHost.RequestAsync(method, parameters, token));
+        var voiceVm = new TuningViewModel(sharedClient, "voice");
+        var characterVm = new TuningViewModel(sharedClient, "character");
+        await voiceVm.ActivateAsync(CancellationToken.None);
+        await characterVm.ActivateAsync(CancellationToken.None);
+        voiceVm.VoiceVolumeField!.NumberValue = 127;
+        await characterVm.InvokeActionAsync(characterVm.DesktopLifeActions.Single(action => action.Id == "desktop.openControls"));
+        Check(!characterVm.HasFailure && !voiceVm.HasFailure
+            && characterVm["desktop.sceneId"]!.IsDirty && characterVm.HasUnsavedChanges && characterVm.CanSave
+            && voiceVm.VoiceVolumeField.NumberValue == 127 && voiceVm.VoiceVolumeField.IsDirty && voiceVm.HasUnsavedChanges
+            && !voiceHost.Methods.Contains("tuning.save") && !voiceHost.Methods.Contains("tuning.preview")
+            && secondDesktopHost.ActionRequests.Single().GetProperty("values").EnumerateObject()
+                .All(field => field.Name == "desktop.sceneId"),
+            "Desktop life: opening controls stages only its scene choice and preserves unrelated voice drafts without applying or saving them");
+        voiceVm.Deactivate();
+        characterVm.Deactivate();
+
+        var delayedHost = new FakeDesktopLifeHost { SceneId = "realistic_reading_v1", HoldNextPreview = true };
+        var delayedVm = new TuningViewModel(new ControlCenterClient(delayedHost.RequestAsync), "character");
+        await delayedVm.ActivateAsync(CancellationToken.None);
+        delayedVm["desktop.sceneId"]!.TextValue = "static";
+        typeof(TuningViewModel).GetMethod("OnPreviewTimerTick", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(delayedVm, [null, EventArgs.Empty]);
+        Task opening = delayedVm.InvokeActionAsync(delayedVm.DesktopLifeActions.Single(action => action.Id == "desktop.openControls"));
+        Check(!opening.IsCompleted && delayedHost.ActionRequests.Count == 0,
+            "Desktop life: opening waits for an already-running preview before submitting the newer scene choice");
+        delayedHost.ReleasePreview();
+        await opening;
+        Check(!delayedVm.HasFailure && delayedVm["desktop.sceneId"]!.TextValue == "realistic_reading_v1"
+            && delayedVm["desktop.sceneId"]!.IsDirty && delayedVm.HasUnsavedChanges && delayedVm.CanSave
+            && delayedHost.ActionRequests.Single().GetProperty("values").GetProperty("desktop.sceneId").GetString() == "realistic_reading_v1",
+            "Desktop life: an older static preview acknowledgement cannot erase or submit over the newer unsaved scene selection");
+        delayedVm.Deactivate();
+    }
+
+    static async Task CheckDesktopSofaActionsAsync(string sceneId = "realistic_sofa_v1")
+    {
+        bool isXiaomian = sceneId is "realistic_xiaomian_sofa_v3" or "cartoon_xiaomian_sofa_v1";
+        string sceneLabel = sceneId == "cartoon_xiaomian_sofa_v1" ? "卡通小棉·沙发生活（小样）"
+            : isXiaomian ? "真人小棉·奶油针织（小样）" : "真人沙发客厅（小样）";
+        var host = new FakeDesktopLifeHost { AvailableActions = ["desktop.sofaStand", "desktop.sofaLeave"] };
+        var vm = new TuningViewModel(new ControlCenterClient(host.RequestAsync), "character");
+        await vm.ActivateAsync(CancellationToken.None);
+        Check(vm["desktop.sceneId"]!.Options.Any(option => option.Value == sceneId
+            && option.Label == sceneLabel),
+            "Desktop sofa: the scene selector presents the named sofa sample");
+        vm["desktop.sceneId"]!.TextValue = sceneId;
+        await vm.InvokeActionAsync(vm.DesktopLifeActions.Single(action => action.Id == "desktop.openControls"));
+        Check(!vm.HasFailure && host.SceneId == sceneId
+            && host.ActionRequests.Single().GetProperty("values").GetProperty("desktop.sceneId").GetString() == sceneId
+            && vm["desktop.sceneId"]!.IsDirty && vm.HasUnsavedChanges && vm.CanSave,
+            "Desktop sofa: opening controls preserves the selected sofa draft and its normal Save path");
+        Check(vm.DesktopLifeActions.Count == (isXiaomian ? 10 : 9)
+            && vm.DesktopLifeActions.Where(action => action.Id.StartsWith("desktop.sofa", StringComparison.Ordinal))
+                .Select(action => action.Id).SequenceEqual(new[]
+                { "desktop.sofaSit", "desktop.sofaStand", "desktop.sofaLeave", "desktop.sofaReturn", "desktop.sofaChange" })
+            && vm.DesktopLifeActions.Where(action => action.Id.StartsWith("desktop.sofa", StringComparison.Ordinal) && action.IsEnabled)
+                .Select(action => action.Id).SequenceEqual(new[] { "desktop.sofaStand", "desktop.sofaLeave" })
+            && !vm.DesktopLifeActions.Any(action => action.Id == "desktop.read")
+            && !vm["desktop.videoAutoplay"]!.IsEnabled && vm.CharacterExpressionActions.Single().Id == "smile",
+            "Desktop sofa: scene-specific controls retain disabled unreachable actions without mixing desk or expression actions");
+
+        host.AvailableActions = ["desktop.read"];
+        await vm.RefreshAsync();
+        Check(vm.DesktopLifeActions.Where(action => action.IsEnabled).Select(action => action.Id)
+            .SequenceEqual(new[] { "desktop.openControls", "desktop.chat" }),
+            "Desktop sofa: missing sofa resources and stale desk availability never enable video playback actions");
+
+        host.AvailableActions = ["desktop.sofaReturn", "desktop.sofaChange"];
+        await vm.RefreshAsync();
+        await vm.InvokeActionAsync(vm.DesktopLifeActions.Single(action => action.Id == "desktop.sofaChange"));
+        Check(!vm.HasFailure && host.ActionRequests.Last().GetProperty("action").GetString() == "desktop.sofaChange"
+            && vm["desktop.sceneId"]!.TextValue == sceneId && vm["desktop.sceneId"]!.IsDirty,
+            "Desktop sofa: refreshed reachable actions submit their exact native IDs while preserving the scene draft");
+        vm.Deactivate();
+
+        var delayedHost = new FakeDesktopLifeHost { SceneId = "realistic_reading_v1", HoldNextPreview = true };
+        var delayedVm = new TuningViewModel(new ControlCenterClient(delayedHost.RequestAsync), "character");
+        await delayedVm.ActivateAsync(CancellationToken.None);
+        delayedVm["desktop.sceneId"]!.TextValue = "static";
+        typeof(TuningViewModel).GetMethod("OnPreviewTimerTick", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(delayedVm, [null, EventArgs.Empty]);
+        delayedVm["desktop.sceneId"]!.TextValue = sceneId;
+        Task opening = delayedVm.InvokeActionAsync(delayedVm.DesktopLifeActions.Single(action => action.Id == "desktop.openControls"));
+        delayedHost.ReleasePreview();
+        await opening;
+        Check(!delayedVm.HasFailure && delayedVm["desktop.sceneId"]!.TextValue == sceneId
+            && delayedVm["desktop.sceneId"]!.IsDirty && delayedVm.CanSave
+            && delayedHost.ActionRequests.Single().GetProperty("values").GetProperty("desktop.sceneId").GetString() == sceneId,
+            "Desktop sofa: an older static preview cannot replace the newer sofa selection when opening controls");
+        delayedVm.Deactivate();
+    }
+
+    static async Task CheckDesktopDisplayDraftAsync(string sceneId = "realistic_reading_v1")
+    {
+        var desktopHost = new FakeDesktopLifeHost { SceneId = sceneId };
+        var voiceHost = new FakeHost();
+        var aiHost = new FakeSettingsHost("ai");
+        var settingsMethods = new List<string>();
+        var generalSaveRequests = new List<JsonElement>();
+        var client = new ControlCenterClient((method, parameters, token) =>
+        {
+            if (method.StartsWith("settings.", StringComparison.Ordinal))
+            {
+                settingsMethods.Add(method);
+                if (method == "settings.save") generalSaveRequests.Add(JsonSerializer.SerializeToElement(parameters));
+                return Task.FromResult(JsonSerializer.SerializeToElement(new GeneralSnapshot(
+                    "local", "off", "normal", method == "settings.save" ? "desktop" : "floating", false, false, false, true)));
+            }
+            return JsonSerializer.SerializeToElement(parameters).GetProperty("page").GetString() switch
+            {
+                "voice" => voiceHost.RequestAsync(method, parameters, token),
+                "ai" => aiHost.RequestAsync(method, parameters, token),
+                _ => desktopHost.RequestAsync(method, parameters, token)
+            };
+        });
+        var session = new SettingsSession(client, CancellationToken.None);
+        await session.InitializeAsync();
+        Check(session.HasData && !session.HasChanges && !session.CanSave
+            && session.General.DisplayMode == "floating"
+            && session.Character["desktop.sceneId"]!.TextValue == sceneId,
+            "Desktop life: the real settings session starts clean with a saved realistic scene and Floating mode");
+        if (sceneId == "realistic_sofa_close_v2")
+            Check(session.Character.DesktopLifeActions.Select(action => action.Id).SequenceEqual(
+                    new[] { "desktop.openControls", "desktop.pause", "desktop.resume", "desktop.greet", "desktop.chat" })
+                && !session.Character["desktop.videoAutoplay"]!.IsEnabled,
+                "Close sofa: the panel retains its single greeting and manual-only playback metadata");
+        await session.Character.InvokeActionAsync(session.Character.DesktopLifeActions.Single(action => action.Id == "desktop.openControls"));
+        Check(!session.HasFailure && session.General.DisplayMode == "desktop" && session.General.IsDirty
+            && session.HasChanges && session.CanSave && !session.Character.HasUnsavedChanges
+            && session.Character["desktop.sceneId"]!.TextValue == sceneId
+            && settingsMethods.SequenceEqual(new[] { "settings.get" }),
+            "Desktop life: opening an already-saved realistic scene stages the display-mode change and enables the actual Save button gate");
+
+        session.General.DisplayMode = "floating";
+        session.Voice.VoiceVolumeField!.NumberValue = 127;
+        await session.Character.InvokeActionAsync(session.Character.DesktopLifeActions.Single(action => action.Id == "desktop.openControls"));
+        Check(session.General.DisplayMode == "desktop" && session.General.IsDirty && session.CanSave
+            && session.Voice.VoiceVolumeField.NumberValue == 127 && session.Voice.VoiceVolumeField.IsDirty
+            && !voiceHost.Methods.Contains("tuning.preview") && !voiceHost.Methods.Contains("tuning.save")
+            && settingsMethods.SequenceEqual(new[] { "settings.get" }),
+            "Desktop life: staging Desktop mode leaves unrelated voice drafts intact without automatic saving or preview");
+        Check(await session.General.SaveAsync(CancellationToken.None)
+            && generalSaveRequests.Single().EnumerateObject().Select(field => field.Name).SequenceEqual(new[] { "displayMode" })
+            && generalSaveRequests.Single().GetProperty("displayMode").GetString() == "desktop"
+            && !session.General.IsDirty && session.Voice.VoiceVolumeField.IsDirty
+            && !voiceHost.Methods.Contains("tuning.preview") && !voiceHost.Methods.Contains("tuning.save"),
+            "Desktop life: explicit General save persists only the changed display mode and leaves detailed voice drafts untouched");
+        session.Close();
+    }
+
+    static Task ApplyTuningPreview(TuningViewModel vm) => (Task)typeof(TuningViewModel)
+        .GetMethod("ApplyPendingPreviewAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+        .Invoke(vm, [CancellationToken.None])!;
 
     static void CheckAllFieldsPresented(TuningViewModel vm, string message)
     {
@@ -467,13 +755,158 @@ sealed class FakeSettingsHost(string page)
     };
 }
 
+sealed class FakeCharacterActionsHost
+{
+    public static readonly string[] ExpressionIds =
+    [
+        "idle", "smile", "happy", "shy", "thinking", "surprised", "sad", "sleepy", "wink", "starry", "curious",
+        "laughing", "excited", "proud", "relieved", "touched", "worried", "embarrassed", "pouting", "angry",
+        "determined", "serious", "skeptical", "bored", "tired", "crying", "mischievous", "speechless"
+    ];
+    public int ExpressionCount = 28;
+    public bool Legacy;
+    public bool IncludeFutureExpression;
+    public List<JsonElement> ActionRequests { get; } = [];
+    public Dictionary<string, string> CategoryOverrides { get; } = new(StringComparer.Ordinal);
+
+    public Task<JsonElement> RequestAsync(string method, object? parameters, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (method == "tuning.action") ActionRequests.Add(JsonSerializer.SerializeToElement(parameters));
+        else if (method != "tuning.get") throw new InvalidOperationException($"Unexpected character request: {method}");
+
+        var actions = new List<Dictionary<string, object>>();
+        foreach (string id in ExpressionIds.Take(ExpressionCount)) AddAction(id, expression: true);
+        if (IncludeFutureExpression) AddAction("future_expression", expression: true);
+        foreach (string id in new[] { "pose.welcome", "effect.blush", "animation:walk_front", "animation:stop", "resume" })
+            AddAction(id, expression: false);
+        string appearanceId = ExpressionCount <= 6 ? "chibi_v1" : "cream_knit_v1";
+        return Task.FromResult(JsonSerializer.SerializeToElement(new
+        {
+            page = "character",
+            groups = new[]
+            {
+                new TuningGroupMetadata
+                {
+                    Id = "appearance", Title = "外观与表情",
+                    Fields = [new TuningFieldMetadata
+                    {
+                        Key = "character.appearanceId", Label = "外观", Kind = "choice",
+                        Value = JsonSerializer.SerializeToElement(appearanceId),
+                        Options = [new TuningOptionMetadata(appearanceId, appearanceId)]
+                    }]
+                }
+            },
+            actions
+        }));
+
+        void AddAction(string id, bool expression)
+        {
+            var action = new Dictionary<string, object>
+            {
+                ["id"] = id, ["label"] = id == "angry" ? "生气（来自 native）" : id, ["enabled"] = true
+            };
+            // Omit the field entirely for legacy snapshots to exercise the transport default.
+            if (CategoryOverrides.TryGetValue(id, out string? category)) action["category"] = category;
+            else if (!Legacy) action["category"] = expression ? "expression" : string.Empty;
+            actions.Add(action);
+        }
+    }
+}
+
+sealed class FakeDesktopLifeHost
+{
+    public string SceneId = "static";
+    public bool VideoAutoplay = true;
+    public HashSet<string>? AvailableActions;
+    public bool HoldNextPreview;
+    TaskCompletionSource<JsonElement>? heldPreview;
+    JsonElement heldPreviewSnapshot;
+    public List<JsonElement> ActionRequests { get; } = [];
+
+    public void ReleasePreview() => heldPreview!.SetResult(heldPreviewSnapshot);
+
+    public Task<JsonElement> RequestAsync(string method, object? parameters, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        JsonElement request = JsonSerializer.SerializeToElement(parameters);
+        if (request.TryGetProperty("values", out JsonElement values))
+        {
+            if (values.TryGetProperty("desktop.sceneId", out JsonElement scene)) SceneId = scene.GetString()!;
+            if (values.TryGetProperty("desktop.videoAutoplay", out JsonElement autoplay)) VideoAutoplay = autoplay.GetBoolean();
+        }
+        if (method == "tuning.action")
+        {
+            ActionRequests.Add(request);
+        }
+        else if (method is not ("tuning.get" or "tuning.preview"))
+            throw new InvalidOperationException($"Unexpected desktop life request: {method}");
+
+        bool enabled = SceneId is "realistic_reading_v1" or "realistic_sofa_v1" or "realistic_sofa_close_v2"
+            or "realistic_xiaomian_sofa_v3" or "cartoon_xiaomian_sofa_v1";
+        string[] clips = SceneId == "realistic_sofa_v1"
+            ? ["desktop.sofaSit", "desktop.sofaStand", "desktop.sofaLeave", "desktop.sofaReturn", "desktop.sofaChange"]
+            : SceneId == "realistic_sofa_close_v2" ? ["desktop.greet"]
+            : SceneId is "realistic_xiaomian_sofa_v3" or "cartoon_xiaomian_sofa_v1"
+                ? ["desktop.greet", "desktop.sofaSit", "desktop.sofaStand", "desktop.sofaLeave", "desktop.sofaReturn", "desktop.sofaChange"]
+            : ["desktop.read", "desktop.greet", "desktop.blink", "desktop.tea", "desktop.pageTurn", "desktop.smile", "desktop.rest", "desktop.listen"];
+        bool available(string id) => AvailableActions is null || AvailableActions.Contains(id);
+        bool hasAvailableActions = enabled && clips.Any(available);
+        List<TuningActionMetadata> actions = new[] { "desktop.openControls", "desktop.pause", "desktop.resume" }
+            .Concat(clips).Append("desktop.chat").Select(id => new TuningActionMetadata
+        {
+            Id = id, Label = id, Category = "desktopLife", IsEnabled = id switch
+            {
+                "desktop.openControls" => true,
+                "desktop.chat" => enabled,
+                "desktop.pause" or "desktop.resume" => hasAvailableActions,
+                _ => enabled && available(id)
+            }
+        }).ToList();
+        actions.Add(new TuningActionMetadata { Id = "smile", Label = "微笑", Category = "expression" });
+        JsonElement snapshot = JsonSerializer.SerializeToElement(new TuningSnapshot
+        {
+            Page = "character", Actions = actions,
+            Groups = [new TuningGroupMetadata
+            {
+                Id = "desktopLife", Title = "桌面生活",
+                Fields =
+                [
+                    new TuningFieldMetadata
+                    {
+                        Key = "desktop.sceneId", Label = "桌面场景", Kind = "choice", CanLiveApply = true,
+                        Value = JsonSerializer.SerializeToElement(SceneId),
+                        Options = [new("static", "静态陪伴"), new("realistic_reading_v1", "真人窗边书桌"),
+                            new("realistic_sofa_v1", "真人沙发客厅（小样）"),
+                            new("realistic_sofa_close_v2", "真人近景沙发（初版）"),
+                            new("realistic_xiaomian_sofa_v3", "真人小棉·奶油针织（小样）"),
+                            new("cartoon_xiaomian_sofa_v1", "卡通小棉·沙发生活（小样）")]
+                    },
+                    new TuningFieldMetadata
+                    {
+                        Key = "desktop.videoAutoplay", Label = "自动安静阅读", Kind = "boolean",
+                        CanLiveApply = true, IsEnabled = SceneId == "realistic_reading_v1", Value = JsonSerializer.SerializeToElement(VideoAutoplay)
+                    }
+                ]
+            }]
+        });
+        if (method == "tuning.preview" && HoldNextPreview)
+        {
+            HoldNextPreview = false;
+            heldPreviewSnapshot = snapshot;
+            heldPreview = new();
+            return heldPreview.Task;
+        }
+        return Task.FromResult(snapshot);
+    }
+}
+
 namespace AIFriendsControlCenter
 {
     internal sealed class ControlCenterClient(Func<string, object?, CancellationToken, Task<JsonElement>> request)
     {
         public Task<JsonElement> RequestAsync(string method, object? parameters, CancellationToken token) => request(method, parameters, token);
     }
-    internal sealed class SettingsSession { }
     internal sealed class ControlCenterServerException(string message) : Exception(message)
     {
         public string Code => "test";

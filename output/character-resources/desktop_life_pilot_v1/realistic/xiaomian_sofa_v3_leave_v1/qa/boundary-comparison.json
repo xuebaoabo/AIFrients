@@ -1,0 +1,464 @@
+{
+  "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_leave_v1\\sample.mp4",
+  "video_sha256": "89e7ae4069d0f2664100c692e0e03d17663bf46c0817887d96bfdf89262aac48",
+  "frames": 73,
+  "reference_image_sha256": {
+    "first-frame.png": "bde27b3606d6bf56c5054db5e74dd0ed3eb30823c02c1d31153545fd084271fb",
+    "last-frame.png": "3b1ac71f0611fc0c9fec9c65a1bee5c2c308157089930f44b041d5876c2c4c58"
+  },
+  "previous_clip": {
+    "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_stand_v2\\sample.mp4",
+    "sha256": "333947a9284e73e93ae558b729e5c24f8c3eb0d35a39f79db8c0fb5f175a6bdc",
+    "last_frame_index": 106
+  },
+  "comparisons": {
+    "first-frame-reference_vs_decoded-first": {
+      "whole_frame": {
+        "box": [
+          0,
+          0,
+          1024,
+          576
+        ],
+        "mean_abs_rgb_255": 2.018655300140381,
+        "p95_abs_rgb_255": 7.0,
+        "max_abs_rgb_255": 72.0,
+        "mean_signed_rgb_255": [
+          -1.1016184091567993,
+          -1.6708475351333618,
+          -1.890402913093567
+        ],
+        "max_row_mean_abs_rgb_255": 3.1875,
+        "max_column_mean_abs_rgb_255": 4.801504611968994
+      },
+      "static_left_wall": {
+        "box": [
+          41,
+          40,
+          410,
+          265
+        ],
+        "mean_abs_rgb_255": 0.34563887119293213,
+        "p95_abs_rgb_255": 3.0,
+        "max_abs_rgb_255": 8.0,
+        "mean_signed_rgb_255": [
+          -0.06754592061042786,
+          -0.12434808909893036,
+          -0.8408069610595703
+        ],
+        "max_row_mean_abs_rgb_255": 0.5763324499130249,
+        "max_column_mean_abs_rgb_255": 1.3481481075286865
+      },
+      "static_left_sofa": {
+        "box": [
+          82,
+          340,
+          471,
+          547
+        ],
+        "mean_abs_rgb_255": 1.200282335281372,
+        "p95_abs_rgb_255": 6.0,
+        "max_abs_rgb_255": 31.0,
+        "mean_signed_rgb_255": [
+          -0.7954124808311462,
+          -1.1527514457702637,
+          -1.4275051355361938
+        ],
+        "max_row_mean_abs_rgb_255": 1.9597257375717163,
+        "max_column_mean_abs_rgb_255": 2.462157726287842
+      },
+      "right_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          576
+        ],
+        "mean_abs_rgb_255": 3.2886197566986084,
+        "p95_abs_rgb_255": 8.0,
+        "max_abs_rgb_255": 72.0,
+        "mean_signed_rgb_255": [
+          -1.6785112619400024,
+          -2.8027429580688477,
+          -2.7492663860321045
+        ],
+        "max_row_mean_abs_rgb_255": 5.040833473205566,
+        "max_column_mean_abs_rgb_255": 4.7771992683410645
+      },
+      "upper_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          288
+        ],
+        "mean_abs_rgb_255": 3.5394299030303955,
+        "p95_abs_rgb_255": 9.0,
+        "max_abs_rgb_255": 72.0,
+        "mean_signed_rgb_255": [
+          -1.7053732872009277,
+          -2.9415712356567383,
+          -2.8157379627227783
+        ],
+        "max_row_mean_abs_rgb_255": 5.040833473205566,
+        "max_column_mean_abs_rgb_255": 6.171296119689941
+      },
+      "lower_person_region": {
+        "box": [
+          553,
+          420,
+          891,
+          576
+        ],
+        "mean_abs_rgb_255": 2.727475643157959,
+        "p95_abs_rgb_255": 8.0,
+        "max_abs_rgb_255": 51.0,
+        "mean_signed_rgb_255": [
+          -1.5187755823135376,
+          -2.418961524963379,
+          -2.615384578704834
+        ],
+        "max_row_mean_abs_rgb_255": 4.350098609924316,
+        "max_column_mean_abs_rgb_255": 6.13034200668335
+      }
+    },
+    "last-frame-reference_vs_decoded-last": {
+      "whole_frame": {
+        "box": [
+          0,
+          0,
+          1024,
+          576
+        ],
+        "mean_abs_rgb_255": 2.5915629863739014,
+        "p95_abs_rgb_255": 6.0,
+        "max_abs_rgb_255": 29.0,
+        "mean_signed_rgb_255": [
+          -2.4989471435546875,
+          -2.5599822998046875,
+          -2.470757484436035
+        ],
+        "max_row_mean_abs_rgb_255": 3.6689453125,
+        "max_column_mean_abs_rgb_255": 3.823495388031006
+      },
+      "static_left_wall": {
+        "box": [
+          41,
+          40,
+          410,
+          265
+        ],
+        "mean_abs_rgb_255": 2.8371334075927734,
+        "p95_abs_rgb_255": 5.0,
+        "max_abs_rgb_255": 8.0,
+        "mean_signed_rgb_255": [
+          -2.3132309913635254,
+          -3.433483839035034,
+          -2.7399699687957764
+        ],
+        "max_row_mean_abs_rgb_255": 3.3676602840423584,
+        "max_column_mean_abs_rgb_255": 3.9881482124328613
+      },
+      "static_left_sofa": {
+        "box": [
+          82,
+          340,
+          471,
+          547
+        ],
+        "mean_abs_rgb_255": 1.9964896440505981,
+        "p95_abs_rgb_255": 6.0,
+        "max_abs_rgb_255": 29.0,
+        "mean_signed_rgb_255": [
+          -1.3411943912506104,
+          -2.0446829795837402,
+          -2.093675136566162
+        ],
+        "max_row_mean_abs_rgb_255": 3.6803770065307617,
+        "max_column_mean_abs_rgb_255": 3.223832607269287
+      },
+      "right_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          576
+        ],
+        "mean_abs_rgb_255": 2.979344606399536,
+        "p95_abs_rgb_255": 6.0,
+        "max_abs_rgb_255": 21.0,
+        "mean_signed_rgb_255": [
+          -3.2906076908111572,
+          -2.696718692779541,
+          -2.629188299179077
+        ],
+        "max_row_mean_abs_rgb_255": 4.311666488647461,
+        "max_column_mean_abs_rgb_255": 3.823495388031006
+      },
+      "upper_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          288
+        ],
+        "mean_abs_rgb_255": 3.287445068359375,
+        "p95_abs_rgb_255": 6.0,
+        "max_abs_rgb_255": 9.0,
+        "mean_signed_rgb_255": [
+          -4.37000846862793,
+          -2.7648003101348877,
+          -2.703984260559082
+        ],
+        "max_row_mean_abs_rgb_255": 4.311666488647461,
+        "max_column_mean_abs_rgb_255": 3.878472328186035
+      },
+      "lower_person_region": {
+        "box": [
+          553,
+          420,
+          891,
+          576
+        ],
+        "mean_abs_rgb_255": 2.3541066646575928,
+        "p95_abs_rgb_255": 6.0,
+        "max_abs_rgb_255": 15.0,
+        "mean_signed_rgb_255": [
+          -1.7689083814620972,
+          -2.4335458278656006,
+          -2.451467990875244
+        ],
+        "max_row_mean_abs_rgb_255": 3.6469428539276123,
+        "max_column_mean_abs_rgb_255": 3.6495726108551025
+      }
+    },
+    "decoded-last_vs_decoded-first": {
+      "whole_frame": {
+        "box": [
+          0,
+          0,
+          1024,
+          576
+        ],
+        "mean_abs_rgb_255": 61.94110870361328,
+        "p95_abs_rgb_255": 213.0,
+        "max_abs_rgb_255": 252.0,
+        "mean_signed_rgb_255": [
+          62.46061706542969,
+          54.82279586791992,
+          47.47569274902344
+        ],
+        "max_row_mean_abs_rgb_255": 82.18978118896484,
+        "max_column_mean_abs_rgb_255": 199.35879516601562
+      },
+      "static_left_wall": {
+        "box": [
+          41,
+          40,
+          410,
+          265
+        ],
+        "mean_abs_rgb_255": 4.201047897338867,
+        "p95_abs_rgb_255": 12.0,
+        "max_abs_rgb_255": 18.0,
+        "mean_signed_rgb_255": [
+          -1.784414291381836,
+          -4.128720283508301,
+          -6.690009117126465
+        ],
+        "max_row_mean_abs_rgb_255": 4.994579792022705,
+        "max_column_mean_abs_rgb_255": 10.540740966796875
+      },
+      "static_left_sofa": {
+        "box": [
+          82,
+          340,
+          471,
+          547
+        ],
+        "mean_abs_rgb_255": 5.3043107986450195,
+        "p95_abs_rgb_255": 20.0,
+        "max_abs_rgb_255": 168.0,
+        "mean_signed_rgb_255": [
+          -3.5878567695617676,
+          -4.780348300933838,
+          -5.71826696395874
+        ],
+        "max_row_mean_abs_rgb_255": 9.429306030273438,
+        "max_column_mean_abs_rgb_255": 13.79065990447998
+      },
+      "right_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          576
+        ],
+        "mean_abs_rgb_255": 134.72239685058594,
+        "p95_abs_rgb_255": 219.0,
+        "max_abs_rgb_255": 249.0,
+        "mean_signed_rgb_255": [
+          146.31748962402344,
+          130.40557861328125,
+          114.86578369140625
+        ],
+        "max_row_mean_abs_rgb_255": 174.1941680908203,
+        "max_column_mean_abs_rgb_255": 199.35879516601562
+      },
+      "upper_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          288
+        ],
+        "mean_abs_rgb_255": 164.28697204589844,
+        "p95_abs_rgb_255": 221.0,
+        "max_abs_rgb_255": 238.0,
+        "mean_signed_rgb_255": [
+          176.418701171875,
+          162.1006622314453,
+          145.4967041015625
+        ],
+        "max_row_mean_abs_rgb_255": 174.1941680908203,
+        "max_column_mean_abs_rgb_255": 210.8379669189453
+      },
+      "lower_person_region": {
+        "box": [
+          553,
+          420,
+          891,
+          576
+        ],
+        "mean_abs_rgb_255": 89.18238830566406,
+        "p95_abs_rgb_255": 205.0,
+        "max_abs_rgb_255": 241.0,
+        "mean_signed_rgb_255": [
+          104.90185546875,
+          82.7166976928711,
+          67.16939544677734
+        ],
+        "max_row_mean_abs_rgb_255": 133.54437255859375,
+        "max_column_mean_abs_rgb_255": 177.91026306152344
+      }
+    },
+    "previous-last_vs_current-first": {
+      "whole_frame": {
+        "box": [
+          0,
+          0,
+          1024,
+          576
+        ],
+        "mean_abs_rgb_255": 2.018655300140381,
+        "p95_abs_rgb_255": 7.0,
+        "max_abs_rgb_255": 72.0,
+        "mean_signed_rgb_255": [
+          -1.1016184091567993,
+          -1.6708475351333618,
+          -1.890402913093567
+        ],
+        "max_row_mean_abs_rgb_255": 3.1875,
+        "max_column_mean_abs_rgb_255": 4.801504611968994
+      },
+      "static_left_wall": {
+        "box": [
+          41,
+          40,
+          410,
+          265
+        ],
+        "mean_abs_rgb_255": 0.34563887119293213,
+        "p95_abs_rgb_255": 3.0,
+        "max_abs_rgb_255": 8.0,
+        "mean_signed_rgb_255": [
+          -0.06754592061042786,
+          -0.12434808909893036,
+          -0.8408069610595703
+        ],
+        "max_row_mean_abs_rgb_255": 0.5763324499130249,
+        "max_column_mean_abs_rgb_255": 1.3481481075286865
+      },
+      "static_left_sofa": {
+        "box": [
+          82,
+          340,
+          471,
+          547
+        ],
+        "mean_abs_rgb_255": 1.200282335281372,
+        "p95_abs_rgb_255": 6.0,
+        "max_abs_rgb_255": 31.0,
+        "mean_signed_rgb_255": [
+          -0.7954124808311462,
+          -1.1527514457702637,
+          -1.4275051355361938
+        ],
+        "max_row_mean_abs_rgb_255": 1.9597257375717163,
+        "max_column_mean_abs_rgb_255": 2.462157726287842
+      },
+      "right_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          576
+        ],
+        "mean_abs_rgb_255": 3.2886197566986084,
+        "p95_abs_rgb_255": 8.0,
+        "max_abs_rgb_255": 72.0,
+        "mean_signed_rgb_255": [
+          -1.6785112619400024,
+          -2.8027429580688477,
+          -2.7492663860321045
+        ],
+        "max_row_mean_abs_rgb_255": 5.040833473205566,
+        "max_column_mean_abs_rgb_255": 4.7771992683410645
+      },
+      "upper_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          288
+        ],
+        "mean_abs_rgb_255": 3.5394299030303955,
+        "p95_abs_rgb_255": 9.0,
+        "max_abs_rgb_255": 72.0,
+        "mean_signed_rgb_255": [
+          -1.7053732872009277,
+          -2.9415712356567383,
+          -2.8157379627227783
+        ],
+        "max_row_mean_abs_rgb_255": 5.040833473205566,
+        "max_column_mean_abs_rgb_255": 6.171296119689941
+      },
+      "lower_person_region": {
+        "box": [
+          553,
+          420,
+          891,
+          576
+        ],
+        "mean_abs_rgb_255": 2.727475643157959,
+        "p95_abs_rgb_255": 8.0,
+        "max_abs_rgb_255": 51.0,
+        "mean_signed_rgb_255": [
+          -1.5187755823135376,
+          -2.418961524963379,
+          -2.615384578704834
+        ],
+        "max_row_mean_abs_rgb_255": 4.350098609924316,
+        "max_column_mean_abs_rgb_255": 6.13034200668335
+      }
+    }
+  },
+  "contact_sheets": [
+    "first-frame-reference_vs_decoded-first.png",
+    "last-frame-reference_vs_decoded-last.png",
+    "decoded-last_vs_decoded-first.png",
+    "previous-last_vs_current-first.png"
+  ],
+  "status": "measurements_only_visual_review_required",
+  "limits": "RGB difference measures texture/pose mismatch and compression changes together. It does not prove perceptual continuity or seamlessness; every boundary still needs visual review. Region names are fixed canvas regions, not detected anatomy."
+}

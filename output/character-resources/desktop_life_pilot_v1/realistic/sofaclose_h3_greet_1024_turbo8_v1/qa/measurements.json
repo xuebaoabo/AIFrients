@@ -1,0 +1,104 @@
+{
+  "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofaclose_h3_greet_1024_turbo8_v1\\sample.mp4",
+  "sha256": "0729b786d3e14870f5cca87ed49761bb4730f118c5d30d5d0fbc515c15ff35d1",
+  "width": 1024,
+  "height": 576,
+  "fps": 24.0,
+  "codec": "h264",
+  "frame_count": 107,
+  "duration_seconds": 4.458333333333333,
+  "audio_streams": [
+    {
+      "codec": "aac",
+      "sample_rate": 32000,
+      "channels": 2
+    }
+  ],
+  "audio_measurements": {
+    "decoded_seconds": 4.48,
+    "av_duration_difference_seconds": 0.02166666666666739,
+    "all_samples_finite": true,
+    "source_channel_peak_abs": [
+      0.9355635643005371,
+      0.923995852470398
+    ],
+    "source_channel_samples_at_or_above_full_scale": [
+      0,
+      0
+    ],
+    "mono_analysis_peak_abs": 1.3036832809448242,
+    "mono_analysis_samples_at_or_above_full_scale": 232,
+    "activity_threshold_rms": 0.06841922402381898,
+    "activity_window_seconds": 0.01,
+    "first_active_window_seconds": 1.43,
+    "last_active_window_end_seconds": 4.15,
+    "limits": "Mono analysis uses FFmpeg equal-power downmix and may exceed individual channel amplitude. Only source_channel_* describes original per-channel full-scale headroom. Signal activity is not speech segmentation, voice quality or lip-sync validation."
+  },
+  "strictly_increasing_frame_timestamps": true,
+  "max_adjacent_frame_rgb_mean_step": 7.235072948314525,
+  "median_adjacent_frame_rgb_mean_step": 1.6677011560510706,
+  "identical_adjacent_frame_pairs": 0,
+  "stable_wall_box": [
+    51,
+    46,
+    409,
+    259
+  ],
+  "max_adjacent_wall_rgb_step": 0.4238595962524414,
+  "wall_boundaries_every24": [
+    {
+      "frame": 24,
+      "delta_rgb": [
+        -0.010517597198486328,
+        -0.0029764175415039062,
+        -0.025244712829589844
+      ]
+    },
+    {
+      "frame": 48,
+      "delta_rgb": [
+        -0.022896766662597656,
+        -0.015880584716796875,
+        -0.01750659942626953
+      ]
+    },
+    {
+      "frame": 72,
+      "delta_rgb": [
+        -0.01167154312133789,
+        0.017047882080078125,
+        -0.04083728790283203
+      ]
+    },
+    {
+      "frame": 96,
+      "delta_rgb": [
+        -0.010281562805175781,
+        -0.00592803955078125,
+        -0.018097877502441406
+      ]
+    }
+  ],
+  "sampled_frames": [
+    0,
+    10,
+    19,
+    29,
+    39,
+    48,
+    58,
+    67,
+    77,
+    87,
+    96,
+    106
+  ],
+  "all_face_sheets": [
+    "all-face-000-023.png",
+    "all-face-024-047.png",
+    "all-face-048-071.png",
+    "all-face-072-095.png",
+    "all-face-096-106.png"
+  ],
+  "status": "measurements_only_visual_and_speech_review_required"
+}

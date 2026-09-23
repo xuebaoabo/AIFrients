@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "sofaclose_h3_greet_lowmem_v2",
+  "kind": "video",
+  "status": "failed",
+  "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964",
+  "workflow_sha256": "a0d5fc188c53121502464111948f4a6571b492a81c9f1e924afc34a4fe3e96d7",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/aifriends_sofa_close_v2/confirmed_first_frame.png",
+      "sha256": "f26f7a8f54a5760ff517de3e6fa1d890cf56e1d88e00a7f6fbb3bc4d54b230eb"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/sofaclose_h3_greet_lowmem_v2",
+  "output_node": "15",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "client_id": "aifriends-h3-a75218ac-ab3c-46c1-8a6a-904090b4f964"
+}

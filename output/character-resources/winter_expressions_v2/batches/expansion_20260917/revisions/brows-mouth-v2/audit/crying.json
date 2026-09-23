@@ -1,0 +1,24 @@
+{
+  "name": "crying",
+  "label": "泪眼",
+  "file": "sprites/crying.png",
+  "sha256": "a8323447b8f202b0a521e7799c9e09ce7451d42160bf87d79fca804153006367",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "929f6f43-89c9-46f6-b414-de19751e61d9",
+  "seed": 2026091815,
+  "workflow": "jobs/crying.api.json",
+  "workflow_sha256": "9b05beeb7eeaf0cf30375e30b5978cbe4ad6ce21ada22f2f0ec81810842d93c1",
+  "generated_face": "references/crying_generated.png",
+  "generated_face_sha256": "4714ae0cc290282b72c478ef0060c6b27b106dd0d2be520e16f01b44fa582db9",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13612,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "09000cebb969c17f63e5b2e4c39f4b737e6684087bbe073064db627e3f78674f",
+  "visual_review_required": true
+}

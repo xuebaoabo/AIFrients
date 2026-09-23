@@ -1,0 +1,126 @@
+"""Prepare exposure-stable candidates for the existing eight realistic desk clips.
+
+Original files and their manifest stay intact. Each candidate needs visual review
+before installation. This removes fixed-wall exposure pulses, not pose jumps.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from fractions import Fraction
+from pathlib import Path
+
+import av
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+from desktop_life_exposure import exposure_normalize, exposure_metrics
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENE = ROOT / "assets/scenes/realistic_reading_v1"
+OUTPUT = ROOT / "output/character-resources/desktop_life_realistic_v1/exposure_stable_v2"
+EXPECTED = {"reading", "greet", "blink", "tea", "page_turn", "smile", "rest", "listen"}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def decode(path):
+    with av.open(str(path)) as container:
+        video = container.streams.video[0]
+        assert video.width == 1024 and video.height == 576 and video.average_rate == 24
+        assert not container.streams.audio
+        return [frame.to_ndarray(format="rgb24") for frame in container.decode(video=0)]
+
+
+def encode(frames, output):
+    with av.open(str(output), "w") as container:
+        stream = container.add_stream("libx264", rate=24, options={"crf": "18", "preset": "medium"})
+        stream.width, stream.height, stream.pix_fmt = 1024, 576, "yuv420p"
+        for index, data in enumerate(frames):
+            frame = av.VideoFrame.from_ndarray(data, format="rgb24")
+            frame.pts, frame.time_base = index, Fraction(1, 24)
+            for packet in stream.encode(frame):
+                container.mux(packet)
+        for packet in stream.encode():
+            container.mux(packet)
+
+
+def comparison(before, after, name, directory):
+    # Inspect immediately before/after the three 24-frame pulse boundaries.
+    indices = [i for i in (23, 24, 25, 47, 48, 49, 71, 72, 73) if i < len(before)]
+    tile_width, tile_height, label_height = 320, 180, 24
+    board = Image.new("RGB", (tile_width * 3, (tile_height + label_height) * 6), "#ede9df")
+    font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 13)
+    draw = ImageDraw.Draw(board)
+    for index, number in enumerate(indices):
+        column, row = index % 3, index // 3 * 2
+        for kind, frames in enumerate((before, after)):
+            x, y = column * tile_width, (row + kind) * (tile_height + label_height)
+            board.paste(Image.fromarray(frames[number]).resize((tile_width, tile_height)), (x, y))
+            draw.text((x + 6, y + tile_height + 4), f'{name} / {"original" if kind == 0 else "stable"} / frame {number}', fill="#253d30", font=font)
+    board.save(directory / "pulse-comparison.png")
+    overview = Image.new("RGB", (3 * tile_width, 3 * (tile_height + label_height)), "#ede9df")
+    draw = ImageDraw.Draw(overview)
+    for cell, index in enumerate(round(i * (len(after) - 1) / 8) for i in range(9)):
+        x, y = cell % 3 * tile_width, cell // 3 * (tile_height + label_height)
+        overview.paste(Image.fromarray(after[index]).resize((tile_width, tile_height)), (x, y))
+        draw.text((x + 6, y + tile_height + 4), f"{name} / frame {index} / {index / 24:.3f}s", fill="#253d30", font=font)
+    overview.save(directory / "overview.png")
+
+
+def main():
+    manifest = json.loads((SCENE / "manifest.json").read_text(encoding="utf-8"))
+    sources = {Path(item["file"]).stem: item for item in manifest["clips"]}
+    assert set(sources) == EXPECTED
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    protected = {str(path.relative_to(ROOT)): digest(path) for path in SCENE.rglob("*") if path.is_file()}
+    summaries = []
+    for name, item in sources.items():
+        source = SCENE / "clips" / (name + ".mp4")
+        assert item["file"] == f"clips/{name}.mp4" and digest(source) == item["sha256"]
+        directory = OUTPUT / name
+        directory.mkdir(exist_ok=True)
+        candidate = directory / (name + "_stable.mp4")
+        if candidate.exists():
+            raise FileExistsError(f"Refusing to replace candidate: {candidate}")
+        before = decode(source)
+        corrected, correction = exposure_normalize(before)
+        encode(corrected, candidate)
+        after = decode(candidate)
+        assert len(before) == len(after)
+        metrics = {"original": exposure_metrics(before), "candidate": exposure_metrics(after)}
+        validation_before = metrics["original"]["independent_wall"]
+        validation_after = metrics["candidate"]["independent_wall"]
+        improves = (validation_after["brightness_std"] < validation_before["brightness_std"] * 0.4
+                    and validation_after["maximum_adjacent_brightness_jump"] < validation_before["maximum_adjacent_brightness_jump"] * 0.5
+                    and correction["maximum_absolute_channel_offset"] < 12
+                    and correction["maximum_clipped_channel_fraction"] < 0.005)
+        report = {"schema_version": 1, "status": "candidate_requires_visual_review", "action": name,
+                  "method": "fixed_wall_exposure_offset", "new_generation": False,
+                  "prompt": None, "prompt_not_applicable": "Video exposure postprocessing; no generation model used.",
+                  "source": str(source.relative_to(ROOT)), "source_sha256": item["sha256"],
+                  "output_sha256": digest(candidate), "width": 1024, "height": 576,
+                  "frames": len(after), "fps": 24, "duration_seconds": len(after) / 24,
+                  "codec": "h264", "pixel_format": "yuv420p", "audio_streams": 0,
+                  "source_frame_order": list(range(len(after))), "temporal_blending": False,
+                  "exposure_correction": correction, "metrics": metrics, "quantitative_improvement": bool(improves),
+                  "limits": ["Preserves all source pose changes and anatomy artifacts; does not make gestures seamless.",
+                             "Reference patch is specific to this fixed desk camera and cannot be reused on other scenes without review."]}
+        (directory / "provenance.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        comparison(before, after, name, directory)
+        summary = {"action": name, "frames": len(after), "improves": bool(improves),
+                   "wall_std_before": validation_before["brightness_std"], "wall_std_after": validation_after["brightness_std"],
+                   "wall_max_jump_before": validation_before["maximum_adjacent_brightness_jump"],
+                   "wall_max_jump_after": validation_after["maximum_adjacent_brightness_jump"],
+                   "max_clip_fraction": correction["maximum_clipped_channel_fraction"]}
+        summaries.append(summary)
+        print(json.dumps(summary), flush=True)
+    assert all(digest(ROOT / name) == value for name, value in protected.items())
+    (OUTPUT / "summary.json").write_text(json.dumps({"status": "candidates_require_visual_review", "clips": summaries,
+        "protected_original_files": protected}, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

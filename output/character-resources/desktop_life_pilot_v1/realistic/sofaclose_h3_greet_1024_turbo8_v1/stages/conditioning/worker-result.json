@@ -1,0 +1,30 @@
+{
+  "status": "complete",
+  "stage": "conditioning",
+  "attempt": 1,
+  "pid": 54092,
+  "run_id": "6b631b51-02a5-49fa-b6bb-fde84b84ca3f",
+  "recipe_sha256": "9bf2819b4813d6c4d18a337a9cc3bcd2a0c8d5f119b689b1423322fd0055fb5a",
+  "runner_sha256": "c714ecf2f7d96c4456d336668bf1eb0b8119292608d29a976c309d9ee040fb31",
+  "tensor_base": "stages\\conditioning\\attempt-1-output",
+  "attention_execution": null,
+  "lora_execution": null,
+  "weight_storage_before_lora": null,
+  "weight_storage_after_sampling": null,
+  "media_structurally_validated": false,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 56.97,
+  "artifacts": [
+    {
+      "path": "stages\\conditioning\\attempt-1-output.safetensors",
+      "sha256": "1712055402602e9da8a77aebe62a4b07bf61e45ea0c89d391c6e64f942891659",
+      "size_bytes": 17066672
+    },
+    {
+      "path": "stages\\conditioning\\attempt-1-output.tree.json",
+      "sha256": "9500dda66034375e574f507853d53ac7d5dc13693dcaf59d5f526c9f9391b279",
+      "size_bytes": 509
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "relieved",
+  "label": "松口气",
+  "file": "sprites/relieved.png",
+  "sha256": "2651a0fa5de429ed016f92663f283eeb9ad18ce1eb8b84800b99bb514b16a649",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "10710052-43b0-43a9-8036-c2a6780c9b9e",
+  "seed": 2026091804,
+  "workflow": "jobs/relieved.api.json",
+  "workflow_sha256": "9a1a1fe4cdf5327a7a0590d1dbf9d86f2ba9a096b27d6e162c11377d53842427",
+  "generated_face": "references/relieved_generated.png",
+  "generated_face_sha256": "ab4c599043fc526a1ce072274cdc38a5cd8e312dc6609eea0b4cb400b14ee868",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 25994,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

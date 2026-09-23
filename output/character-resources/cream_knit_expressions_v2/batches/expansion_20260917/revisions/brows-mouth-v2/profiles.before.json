@@ -1,0 +1,38 @@
+{
+  "cream_knit": {
+    "appearance_id": "cream_knit_v1",
+    "label": "奶油针织",
+    "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+    "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+    "crop": [256, 0, 768, 512],
+    "eye_polygons": [[[405,236],[418,216],[450,211],[475,226],[482,249],[466,273],[437,278],[414,263]],[[521,223],[540,203],[574,197],[603,210],[609,232],[592,257],[560,266],[534,251]]],
+    "mouth_ellipse": [477, 287, 546, 323],
+    "feather_px": 5,
+    "clothing_description": "cream knitted dress",
+    "review_note": "Reuses the previously checked cream-knit eye and mouth masks. Pouting is limited to lip motion and tears remain inside eye contours. Large brow motion, cheek changes and face shape changes are not supported by this mask."
+  },
+  "winter": {
+    "appearance_id": "winter_v1",
+    "label": "温暖冬装",
+    "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+    "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+    "crop": [256, 0, 768, 512],
+    "eye_polygons": [[[405,236],[418,216],[450,211],[475,226],[482,249],[466,273],[437,278],[414,263]],[[521,223],[540,203],[574,197],[603,210],[609,232],[592,257],[560,266],[534,251]]],
+    "mouth_ellipse": [477, 287, 548, 325],
+    "feather_px": 5,
+    "clothing_description": "beige winter duffle coat, beige and ivory plaid scarf, cream cable-knit clothing",
+    "review_note": "Reuses the winter profile recorded in winter_expressions_v1/jobs.json, above the scarf. Pouting is limited to lip motion and tears remain inside eye contours. Large brow motion and cheek changes still require separate review."
+  },
+  "christmas": {
+    "appearance_id": "christmas_v1",
+    "label": "圣诞心意",
+    "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+    "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+    "crop": [256, 0, 768, 512],
+    "eye_polygons": [[[403,229],[418,209],[454,209],[480,225],[482,249],[465,270],[437,275],[413,260]],[[527,211],[545,191],[578,190],[601,204],[604,228],[588,249],[560,255],[536,239]]],
+    "mouth_ellipse": [482, 276, 545, 308],
+    "feather_px": 5,
+    "clothing_description": "red and ivory festive dress, red ribbon hair ornament with gold bells and ivory flower, red bow necklace",
+    "review_note": "Reuses the christmas profile recorded in christmas_expressions_v1/jobs.json, avoiding ornaments and necklace. Pouting is limited to lip motion and tears remain inside eye contours. Large brow motion and cheek changes still require separate review."
+  }
+}

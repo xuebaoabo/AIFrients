@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "action": "rest",
+  "candidate": "rest_v2",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "b0c079b6d2ee7e41a2f69feeb6c7042e83e9c96183299e418403d5c7a824c213",
+  "decision": "usable_blink_reopen_alternative",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets, and compared with rest_v1.",
+  "observed_motion": "中段出现一次明显短闭眼，随后睁眼继续阅读，结尾保持睁眼；面部与手部自然稳定。",
+  "anatomy_observations": "抽查帧未见明显结构异常，道具稳定。",
+  "limits": [
+    "闭眼很短，更像慢眨眼而非持续小憩；闭眼休息按钮优先推荐rest_v1并淡回母图。",
+    "可以作为短眼部休息或阅读眨眼的替代片；仍不声明像素级无缝。"
+  ],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

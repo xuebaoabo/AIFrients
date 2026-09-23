@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-17T15:17:10.282740+00:00",
+  "style": "christmas",
+  "batch": "expansion_20260917",
+  "profile": {
+    "appearance_id": "christmas_v1",
+    "label": "圣诞心意",
+    "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+    "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+    "crop": [
+      256,
+      0,
+      768,
+      512
+    ],
+    "eye_polygons": [
+      [
+        [
+          403,
+          229
+        ],
+        [
+          418,
+          209
+        ],
+        [
+          454,
+          209
+        ],
+        [
+          480,
+          225
+        ],
+        [
+          482,
+          249
+        ],
+        [
+          465,
+          270
+        ],
+        [
+          437,
+          275
+        ],
+        [
+          413,
+          260
+        ]
+      ],
+      [
+        [
+          527,
+          211
+        ],
+        [
+          545,
+          191
+        ],
+        [
+          578,
+          190
+        ],
+        [
+          601,
+          204
+        ],
+        [
+          604,
+          228
+        ],
+        [
+          588,
+          249
+        ],
+        [
+          560,
+          255
+        ],
+        [
+          536,
+          239
+        ]
+      ]
+    ],
+    "mouth_ellipse": [
+      482,
+      276,
+      545,
+      308
+    ],
+    "feather_px": 5,
+    "clothing_description": "red and ivory festive dress, red ribbon hair ornament with gold bells and ivory flower, red bow necklace",
+    "review_note": "Reuses the christmas profile recorded in christmas_expressions_v1/jobs.json, avoiding ornaments and necklace. Pouting is limited to lip motion and tears remain inside eye contours. Large brow motion and cheek changes still require separate review."
+  },
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "url": "http://127.0.0.1:8190",
+  "input": "expressions_v2/christmas/expansion_20260917/face.png",
+  "input_sha256": "b9ca255d17188d04efbb72502b355aaa961620fdf5999c46f07baeea2eb8a66f",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "template_sha256": "fe8e7d5bbcce83a157c80e79676f6b328d96e180f993c220408f2227bd724ddf",
+  "jobs": [
+    {
+      "name": "laughing",
+      "label": "大笑",
+      "seed": 2026091901,
+      "status": "collected",
+      "prompt_id": "9110c23a-2a81-4f75-8a4d-7fd80eeae5e9",
+      "workflow": "jobs/laughing.api.json",
+      "workflow_sha256": "1ab7608f407673869837ef505625a1c9d5affb95b8268c650d9b69d52dc1ebe8",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/laughing",
+      "updated_at": "2026-09-17T15:53:27.724523+00:00",
+      "submitted_at": "2026-09-17T15:26:13.641902+00:00",
+      "queue_number": 34,
+      "output_sha256": "f5ef3bb0215e965f2462533ccec4b84ddef735244c4f6c2c03b81efa0b3210cc",
+      "collected_at": "2026-09-17T15:53:27.724497+00:00"
+    },
+    {
+      "name": "excited",
+      "label": "兴奋",
+      "seed": 2026091902,
+      "status": "collected",
+      "prompt_id": "045400a6-a1a2-4be3-9fe2-ccab09c95023",
+      "workflow": "jobs/excited.api.json",
+      "workflow_sha256": "7c9a440dd838a4c45b9348dbba7567138b554868d48dc68039e6f07b112792f6",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/excited",
+      "updated_at": "2026-09-17T15:53:28.429222+00:00",
+      "submitted_at": "2026-09-17T15:26:13.654179+00:00",
+      "queue_number": 35,
+      "output_sha256": "aa6a319a39021b54e9b21b17b2feaf83382b5bef08bb7b3677536e71e756bc89",
+      "collected_at": "2026-09-17T15:53:28.429204+00:00"
+    },
+    {
+      "name": "proud",
+      "label": "得意",
+      "seed": 2026091903,
+      "status": "collected",
+      "prompt_id": "9c8cbd76-1d63-4704-b2bb-8d6e7c7132e8",
+      "workflow": "jobs/proud.api.json",
+      "workflow_sha256": "46d7d1e6647fdee25ab7ed9ff33b736fe05505108c45ae451a42afe5ed24d3d7",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/proud",
+      "updated_at": "2026-09-17T15:53:29.054546+00:00",
+      "submitted_at": "2026-09-17T15:26:13.685449+00:00",
+      "queue_number": 36,
+      "output_sha256": "f8983016a549984224faf420d27d5fbb70e4c3227c8ee0c84bdc505e535a019c",
+      "collected_at": "2026-09-17T15:53:29.054519+00:00"
+    },
+    {
+      "name": "relieved",
+      "label": "松口气",
+      "seed": 2026091904,
+      "status": "collected",
+      "prompt_id": "522c5825-0db8-4831-b5be-062ac742de41",
+      "workflow": "jobs/relieved.api.json",
+      "workflow_sha256": "b179f423935b1a68bff5cc80a48884d97d65d602653f0510e3424e11ddcbff63",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/relieved",
+      "updated_at": "2026-09-17T15:53:29.867076+00:00",
+      "submitted_at": "2026-09-17T15:26:13.722632+00:00",
+      "queue_number": 37,
+      "output_sha256": "082413dc3531ba7fae122cfc80666cf910cdb20e59c5334676723ef78e8be8aa",
+      "collected_at": "2026-09-17T15:53:29.867045+00:00"
+    },
+    {
+      "name": "touched",
+      "label": "感动",
+      "seed": 2026091905,
+      "status": "collected",
+      "prompt_id": "10ac6344-a7c0-4931-a283-a01d6141fa7b",
+      "workflow": "jobs/touched.api.json",
+      "workflow_sha256": "2a63cd212a7b0ac72b554736f5aa8182b142b9979097e1c747d7a89cf47ad2b4",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/touched",
+      "updated_at": "2026-09-17T15:53:30.649499+00:00",
+      "submitted_at": "2026-09-17T15:26:13.755131+00:00",
+      "queue_number": 38,
+      "output_sha256": "10ffa9b195f3e0b7986db0ffa9616b88c22294271ab881e73e33fb769d76e19c",
+      "collected_at": "2026-09-17T15:53:30.649474+00:00"
+    },
+    {
+      "name": "worried",
+      "label": "担心",
+      "seed": 2026091906,
+      "status": "collected",
+      "prompt_id": "1c9ac865-58e7-408c-b7e1-fda96bd122ee",
+      "workflow": "jobs/worried.api.json",
+      "workflow_sha256": "ac6ee2f6f960015e29d430c1b6e86328d84f080ae99d2141aeca99365d6151a6",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/worried",
+      "updated_at": "2026-09-17T15:53:31.446866+00:00",
+      "submitted_at": "2026-09-17T15:26:13.804962+00:00",
+      "queue_number": 39,
+      "output_sha256": "6316f46ac753e2ffdfc233f06bddf60dad2175513ab01eed522d9523c634d875",
+      "collected_at": "2026-09-17T15:53:31.446841+00:00"
+    },
+    {
+      "name": "embarrassed",
+      "label": "尴尬",
+      "seed": 2026091907,
+      "status": "collected",
+      "prompt_id": "0446f6c9-409b-4b52-875f-781170dc991a",
+      "workflow": "jobs/embarrassed.api.json",
+      "workflow_sha256": "f279c598e05fcd4b24567b25db37069e4fd5f38f26af3f71ef24a300b90a8a7e",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/embarrassed",
+      "updated_at": "2026-09-17T15:53:32.216108+00:00",
+      "submitted_at": "2026-09-17T15:26:13.832442+00:00",
+      "queue_number": 40,
+      "output_sha256": "cf6ec040710629185249f4efd8c5dc5de6a77524a19eafc2a9b282300d29791d",
+      "collected_at": "2026-09-17T15:53:32.216083+00:00"
+    },
+    {
+      "name": "pouting",
+      "label": "鼓嘴",
+      "seed": 2026091908,
+      "status": "collected",
+      "prompt_id": "fdc6d66d-6963-4c38-94e4-b7edbfd9ba94",
+      "workflow": "jobs/pouting.api.json",
+      "workflow_sha256": "6033def53dabccd9928b03f4a16b50ad415a14c7b924ef00552df8d883fc21a4",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/pouting",
+      "updated_at": "2026-09-17T15:53:32.878861+00:00",
+      "submitted_at": "2026-09-17T15:26:13.857380+00:00",
+      "queue_number": 41,
+      "output_sha256": "3eb96d9fb9b4bbe06472a248842053d89f45df81c453acd7bd38406d5042530a",
+      "collected_at": "2026-09-17T15:53:32.878842+00:00"
+    },
+    {
+      "name": "angry",
+      "label": "生气",
+      "seed": 2026091909,
+      "status": "collected",
+      "prompt_id": "64a7cf4a-e4cc-45bf-93fa-442abdfe73fe",
+      "workflow": "jobs/angry.api.json",
+      "workflow_sha256": "784d20c141d44443b05a1356a5934d7e0947b75130ad0b23e23f006d5371ca6b",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/angry",
+      "updated_at": "2026-09-17T15:53:33.596718+00:00",
+      "submitted_at": "2026-09-17T15:26:13.902762+00:00",
+      "queue_number": 42,
+      "output_sha256": "167aa67dfa2a7531a7bed23053c25b09f697c646e1fa219df45f1bff40582e21",
+      "collected_at": "2026-09-17T15:53:33.596688+00:00"
+    },
+    {
+      "name": "determined",
+      "label": "坚定",
+      "seed": 2026091910,
+      "status": "collected",
+      "prompt_id": "232dc25b-def3-4d6f-a28a-9c80addf732d",
+      "workflow": "jobs/determined.api.json",
+      "workflow_sha256": "87f94e8eac40754050eaf7f8ab8df9125b46fc18fb8c29afa819540e9995a7eb",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/determined",
+      "updated_at": "2026-09-17T15:54:10.072254+00:00",
+      "submitted_at": "2026-09-17T15:26:13.913860+00:00",
+      "queue_number": 43,
+      "output_sha256": "0e26080993ad4b822e4367e7226520648975c0c23dc398401f9b005ab84d08e4",
+      "collected_at": "2026-09-17T15:54:10.072232+00:00"
+    },
+    {
+      "name": "serious",
+      "label": "认真",
+      "seed": 2026091911,
+      "status": "collected",
+      "prompt_id": "95eb1ae5-9ed7-40ef-a51e-d2efd7ba6722",
+      "workflow": "jobs/serious.api.json",
+      "workflow_sha256": "943889d73d8df93c8bdd51ada770c7886ca47ed8835c796e608029c9768d9d7f",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/serious",
+      "updated_at": "2026-09-17T15:55:00.930263+00:00",
+      "submitted_at": "2026-09-17T15:26:13.925207+00:00",
+      "queue_number": 44,
+      "output_sha256": "f1175774d9eda95775bb7fd24e7fd26347710d631c9793662b158574b7b65886",
+      "collected_at": "2026-09-17T15:55:00.930237+00:00"
+    },
+    {
+      "name": "skeptical",
+      "label": "怀疑",
+      "seed": 2026091912,
+      "status": "collected",
+      "prompt_id": "dfd65300-050c-4c1c-840e-cba0b573aa41",
+      "workflow": "jobs/skeptical.api.json",
+      "workflow_sha256": "0729567fc2789259060bc335b702fff43a5092a2d1d2ee866ed84cecb8369e88",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/skeptical",
+      "updated_at": "2026-09-17T15:55:39.661997+00:00",
+      "submitted_at": "2026-09-17T15:26:13.933972+00:00",
+      "queue_number": 45,
+      "output_sha256": "a3be21b5a837abcacbc11c39390b11f899583770b5606db6d44e5b3fd57f78c8",
+      "collected_at": "2026-09-17T15:55:39.661971+00:00"
+    },
+    {
+      "name": "bored",
+      "label": "无聊",
+      "seed": 2026091913,
+      "status": "collected",
+      "prompt_id": "7604b2de-a881-4fcc-9a5b-6e7a202b4119",
+      "workflow": "jobs/bored.api.json",
+      "workflow_sha256": "122caf4ddf7e502cfd5cfc3076fb85c840b145120c7e5f857f3597e867b5ec6a",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/bored",
+      "updated_at": "2026-09-17T15:56:18.912948+00:00",
+      "submitted_at": "2026-09-17T15:26:13.967542+00:00",
+      "queue_number": 46,
+      "output_sha256": "4e460fea952254e498189d7fa286cf30ff2c1f0599224a47fb84d9e869201b57",
+      "collected_at": "2026-09-17T15:56:18.912917+00:00"
+    },
+    {
+      "name": "tired",
+      "label": "疲惫",
+      "seed": 2026091914,
+      "status": "collected",
+      "prompt_id": "87a65add-7866-4cb0-badd-265b8f3e8eb4",
+      "workflow": "jobs/tired.api.json",
+      "workflow_sha256": "8a1379ccc4d4c2cce957598cf365cb0a5ae1045b8ab43f1b018a519efa1f708a",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/tired",
+      "updated_at": "2026-09-17T15:56:57.186888+00:00",
+      "submitted_at": "2026-09-17T15:26:14.000263+00:00",
+      "queue_number": 47,
+      "output_sha256": "8403dd1b09e83686fe736746384188b9901f35dd1a07ec031447e1959f9c8279",
+      "collected_at": "2026-09-17T15:56:57.186861+00:00"
+    },
+    {
+      "name": "crying",
+      "label": "泪眼",
+      "seed": 2026091915,
+      "status": "collected",
+      "prompt_id": "5dca22f1-e99c-4124-9095-ea6d97861f1c",
+      "workflow": "jobs/crying.api.json",
+      "workflow_sha256": "a380c27afafae095c33f41c36b612ff53b01632eee5a9a902e4dcf5ce689de2e",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/crying",
+      "updated_at": "2026-09-17T15:57:49.085484+00:00",
+      "submitted_at": "2026-09-17T15:26:14.031442+00:00",
+      "queue_number": 48,
+      "output_sha256": "ddc45ff12c92420bb148efe58735662dae664c97eb1f3a6bd5b7fb1860144b6a",
+      "collected_at": "2026-09-17T15:57:49.085457+00:00"
+    },
+    {
+      "name": "mischievous",
+      "label": "坏笑",
+      "seed": 2026091916,
+      "status": "collected",
+      "prompt_id": "ce6f5556-4395-40ba-963c-9190468e8a45",
+      "workflow": "jobs/mischievous.api.json",
+      "workflow_sha256": "d3ebb87d1203f283943e5722cbff2d6780c9c687d64e3b2414e41780cec62500",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/mischievous",
+      "updated_at": "2026-09-17T15:58:29.730928+00:00",
+      "submitted_at": "2026-09-17T15:26:14.043078+00:00",
+      "queue_number": 49,
+      "output_sha256": "c5f44ab464b0461d97e87edd4a084f6fd317185e5bb60bace9cd7369e5075db7",
+      "collected_at": "2026-09-17T15:58:29.730898+00:00"
+    },
+    {
+      "name": "speechless",
+      "label": "无语",
+      "seed": 2026091917,
+      "status": "collected",
+      "prompt_id": "c36863b7-0569-41e7-9ed0-cc6903bc6974",
+      "workflow": "jobs/speechless.api.json",
+      "workflow_sha256": "c968ff8c0e9abb5d212f1f2b970613ec1f05231bd552834bbff12868b86c35dc",
+      "output_prefix": "expressions_v2/christmas/expansion_20260917/speechless",
+      "updated_at": "2026-09-17T15:59:09.062914+00:00",
+      "submitted_at": "2026-09-17T15:26:14.054662+00:00",
+      "queue_number": 50,
+      "output_sha256": "5516e1e474aacb39ec6c13cff347c3c7c6f7d5827955c34fbb3f70a11832b886",
+      "collected_at": "2026-09-17T15:59:09.062900+00:00"
+    }
+  ],
+  "review_status": "candidate_visual_review_required"
+}

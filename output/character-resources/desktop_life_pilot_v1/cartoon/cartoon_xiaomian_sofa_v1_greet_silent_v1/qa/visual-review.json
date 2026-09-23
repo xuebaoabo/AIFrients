@@ -1,0 +1,23 @@
+{
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "action": "greet",
+  "from": "seated_cream",
+  "to": "seated_cream",
+  "video_sha256": "329ec6fe4e81c754bc684dc5c19c2bacf25c32e83206cd72b5418140fdd5d24a",
+  "decision": "usable_native_av_preview",
+  "caption": "",
+  "input_image": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\seated-ready-v1.png",
+    "sha256": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b"
+  },
+  "visual_review_source": "output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_v1\\qa\\visual-review.json",
+  "visual_review_source_sha256": "cc7b1a162f26d5e2c2179e094a0f225bf7f7846be24c02d8f9e7215c90810612",
+  "equivalence_record": "output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_silent_v1\\provenance.json",
+  "visual_observation": "The original reviewed 2D blink and gentle head-tilt motion is retained with every decoded RGB frame and PTS identical.",
+  "audio_review": "No audio stream in this delivery; original generated AV remains preserved separately.",
+  "user_video_acceptance": "pending",
+  "limits": [
+    "Only the first greeting is complete; no sit/stand/outfit videos are included.",
+    "First/last reference binding does not assert a pixel-perfect seamless loop."
+  ]
+}

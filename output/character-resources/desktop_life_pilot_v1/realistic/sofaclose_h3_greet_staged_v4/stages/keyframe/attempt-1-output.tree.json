@@ -1,0 +1,31 @@
+{
+  "type": "dict",
+  "items": {
+    "keyframe": {
+      "type": "tensor",
+      "key": "tensor_00000"
+    },
+    "initial_latent": {
+      "type": "dict",
+      "items": {
+        "samples": {
+          "type": "comfy_nested_tensor",
+          "items": [
+            {
+              "type": "tensor",
+              "key": "tensor_00001"
+            },
+            {
+              "type": "tensor",
+              "key": "tensor_00002"
+            }
+          ]
+        }
+      }
+    },
+    "frame_count": {
+      "type": "scalar",
+      "value": 107
+    }
+  }
+}

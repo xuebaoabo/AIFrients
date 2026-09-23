@@ -1,0 +1,174 @@
+{
+  "prompt": [
+    4,
+    "6b812d47-7304-4a77-8497-20b06192152f",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_seated_ready.png"
+        }
+      },
+      "2": {
+        "class_type": "ImageCrop",
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ],
+          "width": 1024,
+          "height": 1,
+          "x": 0,
+          "y": 18
+        }
+      },
+      "3": {
+        "class_type": "ImageScale",
+        "inputs": {
+          "image": [
+            "2",
+            0
+          ],
+          "width": 1024,
+          "height": 18,
+          "upscale_method": "nearest-exact",
+          "crop": "disabled"
+        }
+      },
+      "4": {
+        "class_type": "ImageCrop",
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ],
+          "width": 240,
+          "height": 18,
+          "x": 580,
+          "y": 0
+        }
+      },
+      "5": {
+        "class_type": "SolidMask",
+        "inputs": {
+          "value": 1.0,
+          "width": 240,
+          "height": 18
+        }
+      },
+      "6": {
+        "class_type": "FeatherMask",
+        "inputs": {
+          "mask": [
+            "5",
+            0
+          ],
+          "left": 16,
+          "right": 16,
+          "top": 0,
+          "bottom": 4
+        }
+      },
+      "7": {
+        "class_type": "ImageCompositeMasked",
+        "inputs": {
+          "destination": [
+            "3",
+            0
+          ],
+          "source": [
+            "4",
+            0
+          ],
+          "x": 580,
+          "y": 0,
+          "resize_source": false,
+          "mask": [
+            "6",
+            0
+          ]
+        }
+      },
+      "8": {
+        "class_type": "ImageCompositeMasked",
+        "inputs": {
+          "destination": [
+            "1",
+            0
+          ],
+          "source": [
+            "7",
+            0
+          ],
+          "x": 0,
+          "y": 0,
+          "resize_source": false
+        }
+      },
+      "16": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "8",
+            0
+          ],
+          "filename_prefix": "desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_ready/result"
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-desktop-life-pilot",
+      "create_time": 1789915615332
+    },
+    [
+      "16"
+    ]
+  ],
+  "outputs": {
+    "16": {
+      "images": [
+        {
+          "filename": "result_00001_.png",
+          "subfolder": "desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_seated_ready",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "6b812d47-7304-4a77-8497-20b06192152f",
+          "timestamp": 1789915615333
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "6b812d47-7304-4a77-8497-20b06192152f",
+          "timestamp": 1789915615335
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "6b812d47-7304-4a77-8497-20b06192152f",
+          "timestamp": 1789915615405
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "16": {
+      "node_id": "16",
+      "display_node": "16",
+      "parent_node": null,
+      "real_node_id": "16"
+    }
+  }
+}

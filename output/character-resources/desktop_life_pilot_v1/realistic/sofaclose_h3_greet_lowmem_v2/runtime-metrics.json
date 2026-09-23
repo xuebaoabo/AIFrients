@@ -1,0 +1,259 @@
+{
+  "candidate": "sofaclose_h3_greet_lowmem_v2",
+  "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964",
+  "client_id": "aifriends-h3-a75218ac-ab3c-46c1-8a6a-904090b4f964",
+  "started_utc": "2026-09-18T02:49:25.841953+00:00",
+  "state": "failed",
+  "events": [
+    {
+      "elapsed_seconds": 0.016,
+      "type": "execution_start",
+      "data": {
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964",
+        "timestamp": 1789699765855
+      }
+    },
+    {
+      "elapsed_seconds": 0.018,
+      "type": "execution_cached",
+      "data": {
+        "nodes": [],
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964",
+        "timestamp": 1789699765856
+      }
+    },
+    {
+      "elapsed_seconds": 0.019,
+      "type": "executing",
+      "data": {
+        "node": "5",
+        "display_node": "5",
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964"
+      }
+    },
+    {
+      "elapsed_seconds": 0.735,
+      "type": "executing",
+      "data": {
+        "node": "1",
+        "display_node": "1",
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964"
+      }
+    },
+    {
+      "elapsed_seconds": 0.807,
+      "type": "executing",
+      "data": {
+        "node": "4",
+        "display_node": "4",
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964"
+      }
+    },
+    {
+      "elapsed_seconds": 9.346,
+      "type": "executing",
+      "data": {
+        "node": "3",
+        "display_node": "3",
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964"
+      }
+    },
+    {
+      "elapsed_seconds": 37.788,
+      "type": "executing",
+      "data": {
+        "node": "6",
+        "display_node": "6",
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964"
+      }
+    },
+    {
+      "elapsed_seconds": 37.792,
+      "type": "execution_interrupted",
+      "data": {
+        "prompt_id": "a75218ac-ab3c-46c1-8a6a-904090b4f964",
+        "node_id": "6",
+        "node_type": "MiniMaxH3ImageToVideo",
+        "executed": [
+          "4",
+          "3",
+          "5",
+          "1"
+        ],
+        "timestamp": 1789699803567
+      }
+    }
+  ],
+  "memory_samples": [
+    {
+      "elapsed_seconds": 0.006,
+      "ram_free_bytes": 16923443200,
+      "device_used_bytes": 160370688,
+      "device_free_bytes": 46942613504,
+      "torch_reserved_bytes": 2097152,
+      "torch_free_reserved_bytes": 2097152
+    },
+    {
+      "elapsed_seconds": 2.021,
+      "ram_free_bytes": 14815932416,
+      "device_used_bytes": 160370688,
+      "device_free_bytes": 46942613504,
+      "torch_reserved_bytes": 2097152,
+      "torch_free_reserved_bytes": 2097152
+    },
+    {
+      "elapsed_seconds": 4.031,
+      "ram_free_bytes": 11855425536,
+      "device_used_bytes": 160370688,
+      "device_free_bytes": 46942613504,
+      "torch_reserved_bytes": 2097152,
+      "torch_free_reserved_bytes": 2097152
+    },
+    {
+      "elapsed_seconds": 6.04,
+      "ram_free_bytes": 8889954304,
+      "device_used_bytes": 160370688,
+      "device_free_bytes": 46942613504,
+      "torch_reserved_bytes": 2097152,
+      "torch_free_reserved_bytes": 2097152
+    },
+    {
+      "elapsed_seconds": 9.344,
+      "ram_free_bytes": 11304337408,
+      "device_used_bytes": 160370688,
+      "device_free_bytes": 46942613504,
+      "torch_reserved_bytes": 2097152,
+      "torch_free_reserved_bytes": 2097152
+    },
+    {
+      "elapsed_seconds": 11.353,
+      "ram_free_bytes": 10424242176,
+      "device_used_bytes": 1006040576,
+      "device_free_bytes": 46096943616,
+      "torch_reserved_bytes": 1583349760,
+      "torch_free_reserved_bytes": 749148672
+    },
+    {
+      "elapsed_seconds": 13.362,
+      "ram_free_bytes": 8880967680,
+      "device_used_bytes": 2502391296,
+      "device_free_bytes": 44600592896,
+      "torch_reserved_bytes": 2380267520,
+      "torch_free_reserved_bytes": 45521408
+    },
+    {
+      "elapsed_seconds": 15.368,
+      "ram_free_bytes": 7349145600,
+      "device_used_bytes": 4018333696,
+      "device_free_bytes": 43084650496,
+      "torch_reserved_bytes": 3944742912,
+      "torch_free_reserved_bytes": 89860096
+    },
+    {
+      "elapsed_seconds": 17.388,
+      "ram_free_bytes": 5962661888,
+      "device_used_bytes": 5513373696,
+      "device_free_bytes": 41589610496,
+      "torch_reserved_bytes": 5484052480,
+      "torch_free_reserved_bytes": 129935360
+    },
+    {
+      "elapsed_seconds": 19.407,
+      "ram_free_bytes": 4482715648,
+      "device_used_bytes": 7038950400,
+      "device_free_bytes": 40064033792,
+      "torch_reserved_bytes": 7067402240,
+      "torch_free_reserved_bytes": 185611264
+    },
+    {
+      "elapsed_seconds": 21.425,
+      "ram_free_bytes": 2944892928,
+      "device_used_bytes": 8599198720,
+      "device_free_bytes": 38503785472,
+      "torch_reserved_bytes": 8673820672,
+      "torch_free_reserved_bytes": 227587072
+    },
+    {
+      "elapsed_seconds": 23.438,
+      "ram_free_bytes": 1490866176,
+      "device_used_bytes": 10064729600,
+      "device_free_bytes": 37038254592,
+      "torch_reserved_bytes": 10192158720,
+      "torch_free_reserved_bytes": 276199936
+    },
+    {
+      "elapsed_seconds": 25.456,
+      "ram_free_bytes": 570826752,
+      "device_used_bytes": 11409242624,
+      "device_free_bytes": 35693741568,
+      "torch_reserved_bytes": 11580473344,
+      "torch_free_reserved_bytes": 315807232
+    },
+    {
+      "elapsed_seconds": 27.477,
+      "ram_free_bytes": 53735424,
+      "device_used_bytes": 12253808128,
+      "device_free_bytes": 34849176064,
+      "torch_reserved_bytes": 12459180032,
+      "torch_free_reserved_bytes": 347851264
+    },
+    {
+      "elapsed_seconds": 29.486,
+      "ram_free_bytes": 348000256,
+      "device_used_bytes": 13051739648,
+      "device_free_bytes": 34051244544,
+      "torch_reserved_bytes": 13274972160,
+      "torch_free_reserved_bytes": 363614720
+    },
+    {
+      "elapsed_seconds": 31.507,
+      "ram_free_bytes": 1191456768,
+      "device_used_bytes": 14047246336,
+      "device_free_bytes": 33055737856,
+      "torch_reserved_bytes": 14300479488,
+      "torch_free_reserved_bytes": 391518208
+    },
+    {
+      "elapsed_seconds": 33.52,
+      "ram_free_bytes": 550612992,
+      "device_used_bytes": 15980877824,
+      "device_free_bytes": 31122106368,
+      "torch_reserved_bytes": 16118710272,
+      "torch_free_reserved_bytes": 410335232
+    },
+    {
+      "elapsed_seconds": 37.786,
+      "ram_free_bytes": 15792373760,
+      "device_used_bytes": 15072364544,
+      "device_free_bytes": 32030619648,
+      "torch_reserved_bytes": 17811111936,
+      "torch_free_reserved_bytes": 2908489728
+    }
+  ],
+  "memory_guards": {
+    "ram_floor_gib": 2.0,
+    "gpu_floor_gib": 2.0,
+    "pre_sampler_release_required": true
+  },
+  "limits": "Device memory includes other processes; only the ComfyUI Torch reserved field is process-specific. No custom nodes or global environment flags installed.",
+  "elapsed_seconds": 38.84,
+  "min_system_ram_free_bytes": 53735424,
+  "peak_estimated_device_used_bytes": 15980877824,
+  "peak_comfy_torch_reserved_bytes": 17811111936,
+  "guard_cancel_requested": {
+    "reason": "System free RAM below configured floor",
+    "snapshot": {
+      "elapsed_seconds": 23.438,
+      "ram_free_bytes": 1490866176,
+      "device_used_bytes": 10064729600,
+      "device_free_bytes": 37038254592,
+      "torch_reserved_bytes": 10192158720,
+      "torch_free_reserved_bytes": 276199936
+    },
+    "elapsed_seconds": 23.441
+  },
+  "guard_cancel_result": {
+    "cancelled": true
+  },
+  "driver_error": "RuntimeError: Generation failed; see history.json"
+}

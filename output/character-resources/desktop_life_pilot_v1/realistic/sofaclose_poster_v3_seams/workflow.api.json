@@ -1,0 +1,306 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference_v2/sofaclose_poster_v3_seams_input.png"
+    }
+  },
+  "2": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "width": 1,
+      "height": 576,
+      "x": 200,
+      "y": 0
+    }
+  },
+  "3": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "width": 200,
+      "height": 576,
+      "upscale_method": "nearest-exact",
+      "crop": "disabled"
+    }
+  },
+  "4": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "width": 200,
+      "height": 576,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "5": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 200,
+      "height": 576
+    }
+  },
+  "6": {
+    "class_type": "FeatherMask",
+    "inputs": {
+      "mask": [
+        "5",
+        0
+      ],
+      "left": 0,
+      "top": 0,
+      "right": 12,
+      "bottom": 0
+    }
+  },
+  "7": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "3",
+        0
+      ],
+      "source": [
+        "4",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "1",
+        0
+      ],
+      "source": [
+        "7",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false
+    }
+  },
+  "9": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "8",
+        0
+      ],
+      "width": 1024,
+      "height": 1,
+      "x": 0,
+      "y": 24
+    }
+  },
+  "10": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "9",
+        0
+      ],
+      "width": 1024,
+      "height": 24,
+      "upscale_method": "nearest-exact",
+      "crop": "disabled"
+    }
+  },
+  "11": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "8",
+        0
+      ],
+      "width": 1024,
+      "height": 24,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "12": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 1024,
+      "height": 24
+    }
+  },
+  "13": {
+    "class_type": "FeatherMask",
+    "inputs": {
+      "mask": [
+        "12",
+        0
+      ],
+      "left": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 4
+    }
+  },
+  "14": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "10",
+        0
+      ],
+      "source": [
+        "11",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "13",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "8",
+        0
+      ],
+      "source": [
+        "14",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false
+    }
+  },
+  "16": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "15",
+        0
+      ],
+      "width": 1024,
+      "height": 1,
+      "x": 0,
+      "y": 545
+    }
+  },
+  "17": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "16",
+        0
+      ],
+      "width": 1024,
+      "height": 30,
+      "upscale_method": "nearest-exact",
+      "crop": "disabled"
+    }
+  },
+  "18": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "15",
+        0
+      ],
+      "width": 1024,
+      "height": 30,
+      "x": 0,
+      "y": 546
+    }
+  },
+  "19": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 1024,
+      "height": 30
+    }
+  },
+  "20": {
+    "class_type": "FeatherMask",
+    "inputs": {
+      "mask": [
+        "19",
+        0
+      ],
+      "left": 0,
+      "top": 8,
+      "right": 0,
+      "bottom": 0
+    }
+  },
+  "21": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "17",
+        0
+      ],
+      "source": [
+        "18",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "20",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "15",
+        0
+      ],
+      "source": [
+        "21",
+        0
+      ],
+      "x": 0,
+      "y": 546,
+      "resize_source": false
+    }
+  },
+  "23": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "22",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/realistic/sofaclose_poster_v3_seams/result"
+    }
+  }
+}

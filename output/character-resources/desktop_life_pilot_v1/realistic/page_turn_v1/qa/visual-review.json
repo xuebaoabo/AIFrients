@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "action": "page_turn",
+  "candidate": "page_turn_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "9c06b9cfa322f53039a0ad3c377e779656ec293d7b30a8a772e3f1b60da0cdf4",
+  "decision": "usable_page_turn_candidate_with_transition",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands/book contact sheets.",
+  "observed_motion": "画面右侧手从书边抬起书页，纸页明显弯曲翻过并放平，随后继续低头阅读；翻页动作清楚，杯子保持原位。",
+  "anatomy_observations": "抽查帧未见明显多余手指或肢体；手握书页的形态连续，纸页弯曲边缘略显厚，不保证严格只有一张纸。",
+  "limits": [
+    "末端手停在书本外缘、掌心更向上，与原母图手势不同。",
+    "页面边缘有生成纸张的厚感，仍需用户验收；不声明精确单页物理模拟或无缝首尾。"
+  ],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

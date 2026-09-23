@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "scene_id": "realistic_reading_v1",
+  "status": "assistant_reviewed_candidates",
+  "user_acceptance": "pending",
+  "poster": "output/character-resources/desktop_life_pilot_v1/realistic/poster_v1/poster.png",
+  "poster_sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009",
+  "width": 1024,
+  "height": 576,
+  "fps": 24,
+  "codec": "h264",
+  "audio_tracks": 0,
+  "selected": {
+    "reading": {
+      "candidate": "reading_v1",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/reading_v1/sample.mp4",
+      "sha256": "64d9ccc8b0341b65953ff84ed002b0e87eaaf3526b2b69447ee938ffe8781280",
+      "frames": 97,
+      "duration_seconds": 4.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/reading_v1/qa/visual-review.json",
+      "review_sha256": "72755d32931d71e0d6ae08faaaf7b416afb53c89390de6ac5d96abdbac94d9b6",
+      "observed_motion": "持续低头阅读，轻微自然头部与口周变化；两手停留书本旁，杯子与书桌稳定。",
+      "limits": [
+        "九帧抽查未充分确认完整眨眼动作，不把眨眼作为已完成互动能力。",
+        "首尾像素不相同，不能声明无缝循环；切换时需要播放器过渡。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/reading_v1/workflow.api.json",
+      "workflow_sha256": "8602535d47d36df916698cdfdf14f252237c4934042bd9bb3db53b13f2b37fa8"
+    },
+    "greet": {
+      "candidate": "greet_v1",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/greet_v1/sample.mp4",
+      "sha256": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+      "frames": 97,
+      "duration_seconds": 4.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/greet_v1/qa/visual-review.json",
+      "review_sha256": "c2d5fb1f51e896cb883d84a036f0209d31d1ce9a0c074a8b4f7ea82133aa93f1",
+      "observed_motion": "从阅读抬眼看向用户，画面左侧手抬起做清楚的小幅挥手，随后放回书页旁并低头；构成独立打招呼动作。",
+      "limits": [
+        "结束手指位置与原母图略有差异，不能声明无缝循环。",
+        "抬手中间帧有正常运动模糊，仍需用户对整体自然度验收。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/greet_v1/workflow.api.json",
+      "workflow_sha256": "033a72028eab17eac1820579c10c39db5ebd6d754934669a001778f29722f202"
+    },
+    "tea": {
+      "candidate": "tea_v1",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/tea_v1/sample.mp4",
+      "sha256": "966834615a995bc1b8eb791ae64b722cbb3f76c8bb455e8f9c3b00efe157046f",
+      "frames": 121,
+      "duration_seconds": 5.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/tea_v1/qa/visual-review.json",
+      "review_sha256": "ef95f8000f12c578bfa5cf849e025294ad0cc1fddd031daafd97545d8cca8b00",
+      "observed_motion": "用画面左侧的手拿起现有杯子，举到嘴边喝一口，再将杯子放回桌面，视线重新落到书上；喝茶动作清晰完整。",
+      "limits": [
+        "杯子最终放在更靠近书本的位置，没有回到原母图的精确坐标。",
+        "结束时手仍在杯子旁、头部更低；切回阅读需要过渡，不能作为无缝循环。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/tea_v1/workflow.api.json",
+      "workflow_sha256": "03aae4c3a6e8b961c62b0a08a32137b00c402dada30968a1c3db25f1842c92c5"
+    },
+    "page_turn": {
+      "candidate": "page_turn_v1",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/page_turn_v1/sample.mp4",
+      "sha256": "9c06b9cfa322f53039a0ad3c377e779656ec293d7b30a8a772e3f1b60da0cdf4",
+      "frames": 97,
+      "duration_seconds": 4.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/page_turn_v1/qa/visual-review.json",
+      "review_sha256": "65be7c33d19757ca83a4579660a36cb74ed1182b9c96482a94edc5e127742d1b",
+      "observed_motion": "画面右侧手从书边抬起书页，纸页明显弯曲翻过并放平，随后继续低头阅读；翻页动作清楚，杯子保持原位。",
+      "limits": [
+        "末端手停在书本外缘、掌心更向上，与原母图手势不同。",
+        "页面边缘有生成纸张的厚感，仍需用户验收；不声明精确单页物理模拟或无缝首尾。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/page_turn_v1/workflow.api.json",
+      "workflow_sha256": "7adaa1098a18fa9fc8c334b861569b634feb731a0206d62672824fafd03472bf"
+    },
+    "smile": {
+      "candidate": "smile_v1",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/smile_v1/sample.mp4",
+      "sha256": "9850a35f5709a0ab59d438d90d232be847a6679dfe4e5e1c62decd3b0149daf3",
+      "frames": 73,
+      "duration_seconds": 3.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/smile_v1/qa/visual-review.json",
+      "review_sha256": "f5062ffa78a855dff3e0ebdb7da7d3c29c564897564da576b37b1e7d5ca98725",
+      "observed_motion": "抬眼后明显闭嘴微笑，随后垂眼、笑容减弱；两手、书本与杯子基本保持原位，没有挥手、点头或拿杯动作。",
+      "limits": [
+        "结束时闭眼且仍带一点笑，没有恢复母图的睁眼阅读状态。",
+        "前段笑容与眼神较明显，整体自然度仍需用户验收；切回阅读需要过渡。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/smile_v1/workflow.api.json",
+      "workflow_sha256": "522f48954b4a706b54f6473497ae7d0ae40475c7f8a065607f2177df7d2d1af9"
+    },
+    "rest": {
+      "candidate": "rest_v1",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v1/sample.mp4",
+      "sha256": "ecc9b23ddd3ac7e9c78b0446e11e3f280d488d6f53d446a7e0bee0c9afc88696",
+      "frames": 97,
+      "duration_seconds": 4.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v1/qa/visual-review.json",
+      "review_sha256": "d8f95c51601b1d84c72d003ff8ecc6215bbea1bf917217c56988c8562fdc2334",
+      "observed_motion": "从睁眼阅读缓慢闭眼放松，头肩有轻微呼吸变化，嘴保持中性；与微笑动作不同，但到结尾仍闭眼。",
+      "limits": [
+        "可按已确认的按钮含义‘闭眼休息’使用；没有再次睁眼，不能描述成‘休息后醒来’，需要过渡回母图。已提交rest_v2作为完整闭眼再睁眼的对比候选。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v1/workflow.api.json",
+      "workflow_sha256": "b9b73e5529a3592d5ae6bd4f418e378d8680829d0b2c6330fec89e2845824cd7"
+    },
+    "listen": {
+      "candidate": "listen_v1",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/listen_v1/sample.mp4",
+      "sha256": "269bbf8b1e524aa38918bd77f29bee2cd946c94a999336ca845e22aafe799bc6",
+      "frames": 97,
+      "duration_seconds": 4.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/listen_v1/qa/visual-review.json",
+      "review_sha256": "dcdbb9544665ec9901cceb569a968a83fc1f2edf0ce667fe135337eb300e6a8b",
+      "observed_motion": "从阅读中抬眼看向用户，保持中性闭嘴的注意视线片刻，再低头看书；没有微笑、挥手或拿杯，形成独立的倾听回应。",
+      "limits": [
+        "结束时头稍低于母图，建议过渡切回阅读；不声明首尾无缝。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/listen_v1/workflow.api.json",
+      "workflow_sha256": "41d4a5be09430ce8cb513a5830a3736d76dbbec803b5d0d20df0e74d965d04a5"
+    },
+    "blink": {
+      "candidate": "rest_v2",
+      "file": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v2/sample.mp4",
+      "sha256": "b0c079b6d2ee7e41a2f69feeb6c7042e83e9c96183299e418403d5c7a824c213",
+      "frames": 97,
+      "duration_seconds": 4.041667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v2/qa/visual-review.json",
+      "review_sha256": "b214b6bd26955cd5e0c21314f098deb146cd0d3579341a927bfcdf24652273d4",
+      "observed_motion": "阅读中完成一次可见的缓慢闭眼再睁眼，随后保持睁眼看书；中段第48帧闭眼，第60帧起重新睁眼，符合眨眨眼入口。",
+      "limits": [
+        "这是一次慢眨眼，不描述为持续小憩；原job/prompt来源仍是rest_reopen，视频未经重剪或重命名。",
+        "首尾不保证逐像素一致，仍建议播放器短过渡。"
+      ],
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v2/workflow.api.json",
+      "workflow_sha256": "a32dd8eba05a5939d962f6093a77ea30114de40c6c643e8ef65afb84fd406688"
+    }
+  },
+  "unavailable_actions": [
+    {
+      "action": "acknowledge",
+      "reason": "Three candidates failed a clear vertical nod and are excluded from formal actions. Blink replaces this entry, using a different real generated video.",
+      "candidates": [
+        "acknowledge_v1",
+        "acknowledge_v2",
+        "acknowledge_v3"
+      ]
+    }
+  ],
+  "alternatives": [],
+  "generated_candidates": 11,
+  "transition_note": "No seamless-loop guarantee; endpoint poses differ, especially the cup position after tea and the hand position after page turning.",
+  "classification_note": "Blink is the actual brief close-and-reopen action from rest_v2; original rest-reopen prompt/job and the prior review are preserved."
+}

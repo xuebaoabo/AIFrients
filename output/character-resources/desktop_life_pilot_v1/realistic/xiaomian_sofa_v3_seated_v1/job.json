@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "xiaomian_sofa_v3_seated_v1",
+  "kind": "image",
+  "status": "complete",
+  "prompt_id": "768e84fe-6124-46ad-aa6e-a4133999e3f1",
+  "workflow_sha256": "044877afa5e4e1cc8afa10776274b7421dc0f3b6ba3b9a86e5729b587a3a601f",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/xiaomian_sofa_v3/xiaomian_sofa_v3_seated_v1_scene_target.png",
+      "sha256": "278c0176ca51cd3344011a0002cd0aa34a228c09792a802dc5c03e2ee1a9189c"
+    },
+    {
+      "path": "build/comfyui-validation/input/xiaomian_sofa_v3/xiaomian_sofa_v3_seated_v1_accepted_design.png",
+      "sha256": "2634f0d346542bcfb369480d107f811774701acd01492e1f57218bf242597cc3"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_v1",
+  "output_node": "16",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "file": "poster.png",
+  "sha256": "5d7d537997cc60fb73e1893b422f87b61c897705b82712ad2981683845c073ba",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_v1/result_00001_.png"
+}

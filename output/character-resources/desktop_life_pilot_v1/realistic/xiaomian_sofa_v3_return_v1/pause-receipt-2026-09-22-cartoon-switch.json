@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "status": "paused_by_user",
+  "stopped_utc": "2026-09-22T09:54:29.224861+00:00",
+  "reason": "User requested pause of realistic video work and switch to cartoon style.",
+  "run_id": "09f65fae-0baf-40bf-ae53-617b9db65a99",
+  "directory": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_return_v1",
+  "verified_controller": {
+    "pid": 64332,
+    "create_time": 1790070430.0115964,
+    "run_id": "09f65fae-0baf-40bf-ae53-617b9db65a99",
+    "directory": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_return_v1",
+    "active_launcher_pid": 53332,
+    "active_launcher_create_time": 1790070566.7910528
+  },
+  "terminated_process_identities": [
+    {
+      "pid": 64332,
+      "create_time": 1790070430.0115964,
+      "cmdline": [
+        "C:\\AI\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/h3-staged-runner.py",
+        "run",
+        "--directory",
+        "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_return_v1",
+        "--ram-floor-gib",
+        "2",
+        "--gpu-floor-gib",
+        "2",
+        "--max-gpu-used-gib",
+        "28",
+        "--sampling-reserve-vram",
+        "36",
+        "--conditioning-reserve-vram",
+        "36"
+      ]
+    },
+    {
+      "pid": 53332,
+      "create_time": 1790070566.7910528,
+      "cmdline": [
+        "C:\\AI\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\.venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_return_v1\\runner-snapshots\\b150ce6b96b930eda89bc8b5d2bb0cc60c26048fae9067fc8cd2cda685988e33.py",
+        "worker",
+        "--directory",
+        "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_return_v1",
+        "--stage",
+        "sampling",
+        "--workspace-root",
+        "C:\\Projects\\Personal\\AIFriendsNext",
+        "--expected-runner-sha",
+        "b150ce6b96b930eda89bc8b5d2bb0cc60c26048fae9067fc8cd2cda685988e33",
+        "--attempt",
+        "1",
+        "--sampling-reserve-vram",
+        "36"
+      ]
+    },
+    {
+      "pid": 63740,
+      "create_time": 1790070566.8003333,
+      "cmdline": [
+        "\\??\\C:\\Windows\\system32\\conhost.exe",
+        "0x4"
+      ]
+    },
+    {
+      "pid": 45936,
+      "create_time": 1790070566.815971,
+      "cmdline": [
+        "C:\\AI\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\.venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_return_v1\\runner-snapshots\\b150ce6b96b930eda89bc8b5d2bb0cc60c26048fae9067fc8cd2cda685988e33.py",
+        "worker",
+        "--directory",
+        "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_return_v1",
+        "--stage",
+        "sampling",
+        "--workspace-root",
+        "C:\\Projects\\Personal\\AIFriendsNext",
+        "--expected-runner-sha",
+        "b150ce6b96b930eda89bc8b5d2bb0cc60c26048fae9067fc8cd2cda685988e33",
+        "--attempt",
+        "1",
+        "--sampling-reserve-vram",
+        "36"
+      ]
+    }
+  ],
+  "remaining_owned_processes": [],
+  "active_stages_at_pause": {
+    "sampling": {
+      "attempt": 1,
+      "progress": {
+        "value": 1,
+        "total": 8,
+        "node_id": null
+      },
+      "last_memory_sample": {
+        "seconds": 301.781,
+        "ram_free_bytes": 5431058432,
+        "process_family_rss_bytes": 566816768,
+        "device_free_bytes": 35455283200,
+        "device_used_bytes": 11647700992
+      }
+    }
+  },
+  "stage_statuses": {
+    "keyframe": "complete",
+    "conditioning": "complete",
+    "sampling": "paused_by_user"
+  },
+  "resume_memory_profile": {
+    "sampling_reserve_vram": 36.0,
+    "conditioning_reserve_vram": 36.0
+  },
+  "resume_argv": [
+    "C:\\AI\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\.venv\\Scripts\\python.exe",
+    "-B",
+    "C:\\Projects\\Personal\\AIFriendsNext\\scripts\\h3-staged-runner.py",
+    "run",
+    "--directory",
+    "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_return_v1",
+    "--ram-floor-gib",
+    "2",
+    "--gpu-floor-gib",
+    "2",
+    "--max-gpu-used-gib",
+    "28",
+    "--sampling-reserve-vram",
+    "36",
+    "--conditioning-reserve-vram",
+    "36"
+  ],
+  "resume_requires_new_user_authorization": true,
+  "model_or_global_changes": false,
+  "artifacts_preserved": true
+}

@@ -1,0 +1,33 @@
+{
+  "intent": "Guarded pipeline feasibility only, not final desktop image quality",
+  "basis": "v1 server exited at first denoising evaluation with TE partly resident and severe RAM/device-memory pressure",
+  "changes": {
+    "service_flags": [
+      "--cache-none",
+      "--reserve-vram",
+      "8",
+      "--disable-pinned-memory",
+      "--disable-async-offload"
+    ],
+    "width": 512,
+    "height": 288,
+    "frames": 107,
+    "fps": 24,
+    "attention_backend": "existing model-specific pytorch attention",
+    "steps": 20,
+    "turbo_lora": false
+  },
+  "cache_evidence": [
+    "execution.CacheSet.init_null_cache uses NullCache for outputs and objects",
+    "ExecutionList.complete_node_execution removes the finished node input-cache dictionary",
+    "H3 condition output contains tensors/keyframe latents, not the CLIP object; node6 is the last CLIP consumer"
+  ],
+  "guards": {
+    "ram_floor_gib": 2,
+    "device_free_floor_gib": 2,
+    "pre_sampler_max_device_used_gib": 12,
+    "pre_sampler_min_ram_free_gib": 3,
+    "cancellation": "Only /api/jobs/{this_prompt_id}/cancel, no global interrupt"
+  },
+  "status": "prepared_not_submitted"
+}

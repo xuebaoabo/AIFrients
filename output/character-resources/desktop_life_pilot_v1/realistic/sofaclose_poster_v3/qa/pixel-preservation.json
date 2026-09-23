@@ -1,0 +1,46 @@
+{
+  "size": [
+    1024,
+    576
+  ],
+  "uniform_source_scale": 0.90625,
+  "paste_offset": [
+    200,
+    24
+  ],
+  "immutable_rectangle": [
+    200,
+    24,
+    1024,
+    546
+  ],
+  "immutable_pixel_count": 430128,
+  "outpaint_pixel_count": 159696,
+  "immutable_pixel_max_abs_error": 0,
+  "immutable_pixel_mean_abs_error": 0.0,
+  "outpaint_composite_max_abs_error": 0,
+  "seam_neighbor_mean_absolute_difference": {
+    "left_x200": 2.7739463601532566,
+    "top_y24": 3.057443365695793,
+    "bottom_y546": 5.499595469255663
+  },
+  "files": {
+    "poster.png": {
+      "sha256": "6db436e455a7fbbddffcf00d7c73772dfb50a2cc20c2171ee4b445c4b8a2c4af",
+      "bytes": 556729
+    },
+    "geometry-input.png": {
+      "sha256": "7d0efd2945215de6652c8bf49dd7190c69106064a8b1c9677d609effb1bfc97b",
+      "bytes": 442073
+    },
+    "geometry-mask.png": {
+      "sha256": "862334ab90b3a4a29fb9f2099cab4ad85d3556692030456ec798c6bf559c9780",
+      "bytes": 7833
+    },
+    "generated-outpaint.png": {
+      "sha256": "b884c280806bc4500f6fff1700e1bb6c858840b5934c2c673a116bb3cecce89f",
+      "bytes": 537789
+    }
+  },
+  "visual_review": "separate manual visual-review.json required; numeric checks do not prove a seamless background"
+}

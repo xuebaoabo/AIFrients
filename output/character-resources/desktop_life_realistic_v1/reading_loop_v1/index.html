@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>安静阅读循环检查</title>
+<style>body{margin:0;padding:24px;background:#ece9df;color:#243d31;font:16px system-ui}video{display:block;width:min(100%,1280px);max-height:82vh;background:#111}button{font:inherit;margin:14px 12px 0 0;padding:10px 16px}p{max-width:900px}</style>
+<h1>安静阅读循环检查</h1><p>原阅读微动作正向播放后倒回，共 8 秒。无叠化、补帧或重复端点。本页用于检查循环边界与转向。</p>
+<video id="v" src="reading_loop.mp4" controls loop playsinline preload="auto"></video>
+<button id="play" onclick="v.play()">播放循环</button><button onclick="v.pause()">暂停</button>
+<button onclick="v.currentTime=3.6;v.play()">查看 4 秒转向</button><button onclick="v.currentTime=7.6;v.play()">查看循环边界</button>
+<p id="t"></p><script>v.ontimeupdate=()=>t.textContent=v.currentTime.toFixed(3)+' / '+v.duration.toFixed(3)+' 秒';</script></html>

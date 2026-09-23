@@ -1,0 +1,66 @@
+{
+  "status": "complete",
+  "stage": "sampling",
+  "attempt": 4,
+  "pid": 18292,
+  "run_id": "a9ac9f41-9837-455d-9e19-65bc2d341269",
+  "recipe_sha256": "644edcf463a714a7775d4568cdce6be0634f065541d541c0b6edc12607989438",
+  "runner_sha256": "aa06f65f66f9b54d6e76d92ea04786124f6f925ca4994db1bd978cbb2a2690f7",
+  "actual_process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "36",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "tensor_base": "stages\\sampling\\attempt-4-output",
+  "attention_execution": {
+    "reference_graph": "pytorch attention",
+    "actual_native_function": "comfy.ldm.modules.attention.attention_sub_quad",
+    "query_chunk_tokens": 256,
+    "keys_and_values": "complete sequence for every query chunk",
+    "custom_cuda_or_ck_attention": false
+  },
+  "lora_execution": {
+    "file": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+    "strength": 1.0,
+    "steps": 8,
+    "native_loader": "LoraLoaderModelOnly",
+    "force_full_load": false,
+    "force_patch_weights": false
+  },
+  "weight_storage_before_lora": {
+    "quantized_layer_count": 200,
+    "quantized_storage_bytes": 19267584000,
+    "formats": {
+      "int8_tensorwise": 200
+    },
+    "dense_quantized_layers": []
+  },
+  "weight_storage_after_sampling": {
+    "quantized_layer_count": 200,
+    "quantized_storage_bytes": 19267584000,
+    "formats": {
+      "int8_tensorwise": 200
+    },
+    "dense_quantized_layers": []
+  },
+  "media_structurally_validated": false,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 1064.987,
+  "artifacts": [
+    {
+      "path": "stages\\sampling\\attempt-4-output.safetensors",
+      "sha256": "8b6e26eb9360506ec141e7af367413b36ac6f9533c6c2551477c8623617bb2c8",
+      "size_bytes": 4897456
+    },
+    {
+      "path": "stages\\sampling\\attempt-4-output.tree.json",
+      "sha256": "22c6599e725ae028e8f14c1530d35b0b4c911b7e8d0c751ced2a4512c77f3a87",
+      "size_bytes": 303
+    }
+  ]
+}

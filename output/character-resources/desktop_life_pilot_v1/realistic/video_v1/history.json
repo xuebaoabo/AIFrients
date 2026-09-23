@@ -1,0 +1,208 @@
+{
+  "prompt": [
+    54,
+    "a0bbda70-fc4e-47bc-a650-14cb80190c11",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "desktop_life_pilot_v1/realistic_poster_v1.png"
+        }
+      },
+      "2": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "wan2.2_ti2v_5B_fp16.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "3": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "type": "wan",
+          "device": "default"
+        }
+      },
+      "4": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "wan2.2_vae.safetensors"
+        }
+      },
+      "5": {
+        "class_type": "ModelSamplingSD3",
+        "inputs": {
+          "model": [
+            "2",
+            0
+          ],
+          "shift": 8.0
+        }
+      },
+      "6": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "3",
+            0
+          ],
+          "text": "A natural quiet lifestyle shot of the SAME adult woman seated at the desk in the first frame, with exactly the same face, long brown hair, ivory cable-knit sweater, room and composition. She starts by reading the open book. She slowly lifts her gaze toward the viewer, makes one soft natural blink, then gives a very small warm closed-mouth smile. Gentle breathing and a tiny natural head movement only. Both hands stay resting comfortably beside the book, with no finger gestures and no page turn. The mug, open book, window and furniture remain completely stationary. Locked tripod camera, no pan, no zoom, no reframing. Stable daylight, natural human facial motion and consistent realistic skin texture. A calm friendly everyday moment, understated rather than acting. One continuous shot."
+        }
+      },
+      "7": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "3",
+            0
+          ],
+          "text": "camera motion, pan, zoom, dolly, reframing, changing face, identity change, changing clothes, hairstyle change, morphing, flickering, distortion, warped room, shifting furniture, moving mug, page turning, hand gestures, extra fingers, extra limbs, duplicate person, talking, lip sync, broad open-mouth laugh, sudden motion, exaggerated nod, head turn, dancing, walking, text, captions, subtitles, watermark, logo, blur, low quality, scene cut"
+        }
+      },
+      "8": {
+        "class_type": "Wan22ImageToVideoLatent",
+        "inputs": {
+          "vae": [
+            "4",
+            0
+          ],
+          "width": 1024,
+          "height": 576,
+          "length": 49,
+          "batch_size": 1,
+          "start_image": [
+            "1",
+            0
+          ]
+        }
+      },
+      "9": {
+        "class_type": "KSampler",
+        "inputs": {
+          "model": [
+            "5",
+            0
+          ],
+          "seed": 2026091812,
+          "steps": 20,
+          "cfg": 5.0,
+          "sampler_name": "uni_pc",
+          "scheduler": "simple",
+          "positive": [
+            "6",
+            0
+          ],
+          "negative": [
+            "7",
+            0
+          ],
+          "latent_image": [
+            "8",
+            0
+          ],
+          "denoise": 1.0
+        }
+      },
+      "10": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "9",
+            0
+          ],
+          "vae": [
+            "4",
+            0
+          ]
+        }
+      },
+      "12": {
+        "class_type": "CreateVideo",
+        "inputs": {
+          "images": [
+            "10",
+            0
+          ],
+          "fps": 24.0,
+          "bit_depth": 8
+        }
+      },
+      "13": {
+        "class_type": "SaveVideo",
+        "inputs": {
+          "video": [
+            "12",
+            0
+          ],
+          "filename_prefix": "desktop_life_pilot_v1/realistic/video_v1/result",
+          "format": "mp4",
+          "codec": "h264",
+          "codec.encoding": "re-encode",
+          "codec.encoding.crf": 18.0
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-desktop-life-pilot",
+      "create_time": 1789669339389
+    },
+    [
+      "13"
+    ]
+  ],
+  "outputs": {
+    "13": {
+      "images": [
+        {
+          "filename": "result_00001_.mp4",
+          "subfolder": "desktop_life_pilot_v1\\realistic\\video_v1",
+          "type": "output"
+        }
+      ],
+      "animated": [
+        true
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "a0bbda70-fc4e-47bc-a650-14cb80190c11",
+          "timestamp": 1789669454486
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [
+            "2",
+            "3",
+            "5"
+          ],
+          "prompt_id": "a0bbda70-fc4e-47bc-a650-14cb80190c11",
+          "timestamp": 1789669454492
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "a0bbda70-fc4e-47bc-a650-14cb80190c11",
+          "timestamp": 1789669684559
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "13": {
+      "node_id": "13",
+      "display_node": "13",
+      "parent_node": null,
+      "real_node_id": "13"
+    }
+  }
+}

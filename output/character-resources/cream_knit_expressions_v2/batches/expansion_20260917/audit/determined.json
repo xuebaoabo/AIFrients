@@ -1,0 +1,26 @@
+{
+  "name": "determined",
+  "label": "坚定",
+  "file": "sprites/determined.png",
+  "sha256": "7d80321df87cb0fcacaf93357ef0ca59a6ef66ac1bc7bd929ee7c5a36d76fa08",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "a7121e8a-f724-437a-8590-9eb5ba097406",
+  "seed": 2026091710,
+  "workflow": "jobs/determined.api.json",
+  "workflow_sha256": "be48f6d72a62aa246fdb32252e1193aef41791f1f05d69253e215cd0a234d92f",
+  "generated_face": "references/determined_generated.png",
+  "generated_face_sha256": "367107be06000404e8baa4763406a30b0a101234d94d5a29215376c4a5fb0b6b",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 27752,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "d69ec03446215cc9d3565fa7dd29b20e55e9584b29e463970815cad7b7bf0795",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+}

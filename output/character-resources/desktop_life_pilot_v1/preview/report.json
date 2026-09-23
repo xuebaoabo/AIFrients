@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-17T18:30:08.910961+00:00",
+  "status": "measurements_only_visual_review_required",
+  "desktop_player_integrated": false,
+  "loop_default": false,
+  "metric_notes": {
+    "duplicates": "Exact SHA-256 equality of full decoded RGB pixels; not a perceptual similarity test.",
+    "pixel_difference": "Mean absolute full-frame RGB channel difference on the 0-255 scale.",
+    "duration": "Decoded first-to-last timestamps plus final frame interval, with stream/container fallback.",
+    "quality": "No automatic judgment of character identity, anatomy, motion quality or seamless looping."
+  },
+  "samples": [
+    {
+      "style": "virtual",
+      "label": "可爱虚拟小棉",
+      "video_url": "../virtual/video_v1/sample.mp4",
+      "poster_url": "../virtual/poster_v1/poster.png",
+      "contact_sheet_url": "virtual-contact.png",
+      "video": {
+        "sha256": "6eeda8467020d5a9b9d16e83e61d77a6b1459066d80a9fd3e04077ab9c63253f",
+        "bytes": 241432,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "declared_fps": 24.0,
+        "declared_frame_count": 49,
+        "container_duration_seconds": 2.041667,
+        "stream_duration_seconds": 2.041667,
+        "audio_track_count": 0,
+        "audio_tracks": [],
+        "width": 1024,
+        "height": 576,
+        "decoded_frame_count": 49,
+        "duration_seconds": 2.041667,
+        "decoded_fps_from_timestamps": 24.0,
+        "first_timestamp_seconds": 0.0,
+        "last_timestamp_seconds": 2.0,
+        "frames_without_timestamp": 0,
+        "non_increasing_timestamp_intervals": 0,
+        "adjacent_exact_duplicate_pairs": 0,
+        "adjacent_exact_duplicate_fraction": 0.0,
+        "unique_decoded_rgb_frames": 49,
+        "repeated_decoded_rgb_frames": 0,
+        "longest_identical_frame_run": 1,
+        "first_last_exact_match": false,
+        "first_last_mean_absolute_rgb_difference_0_255": 2.337858,
+        "mean_adjacent_absolute_rgb_difference_0_255": 0.217359,
+        "maximum_adjacent_absolute_rgb_difference_0_255": 1.016242
+      },
+      "poster": {
+        "width": 1024,
+        "height": 576,
+        "format": "PNG",
+        "sha256": "a0b535b93366f929775c0e68eadb601d9526249ee0f72f71cb066646d95cb9e1",
+        "bytes": 602030
+      },
+      "contact_frames": [
+        {
+          "label": "首帧",
+          "frame_index": 0,
+          "timestamp_seconds": 0.0
+        },
+        {
+          "label": "中帧",
+          "frame_index": 24,
+          "timestamp_seconds": 1.0
+        },
+        {
+          "label": "尾帧",
+          "frame_index": 48,
+          "timestamp_seconds": 2.0
+        }
+      ]
+    },
+    {
+      "style": "realistic",
+      "label": "写实成年女性",
+      "video_url": "../realistic/video_v1/sample.mp4",
+      "poster_url": "../realistic/poster_v1/poster.png",
+      "contact_sheet_url": "realistic-contact.png",
+      "video": {
+        "sha256": "26cc88ed6575251d980b94c78c1103631a270295d99c58146a9abce0c279dfbc",
+        "bytes": 272538,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "declared_fps": 24.0,
+        "declared_frame_count": 49,
+        "container_duration_seconds": 2.041667,
+        "stream_duration_seconds": 2.041667,
+        "audio_track_count": 0,
+        "audio_tracks": [],
+        "width": 1024,
+        "height": 576,
+        "decoded_frame_count": 49,
+        "duration_seconds": 2.041667,
+        "decoded_fps_from_timestamps": 24.0,
+        "first_timestamp_seconds": 0.0,
+        "last_timestamp_seconds": 2.0,
+        "frames_without_timestamp": 0,
+        "non_increasing_timestamp_intervals": 0,
+        "adjacent_exact_duplicate_pairs": 0,
+        "adjacent_exact_duplicate_fraction": 0.0,
+        "unique_decoded_rgb_frames": 49,
+        "repeated_decoded_rgb_frames": 0,
+        "longest_identical_frame_run": 1,
+        "first_last_exact_match": false,
+        "first_last_mean_absolute_rgb_difference_0_255": 4.356235,
+        "mean_adjacent_absolute_rgb_difference_0_255": 0.437532,
+        "maximum_adjacent_absolute_rgb_difference_0_255": 1.344178
+      },
+      "poster": {
+        "width": 1024,
+        "height": 576,
+        "format": "PNG",
+        "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009",
+        "bytes": 625455
+      },
+      "contact_frames": [
+        {
+          "label": "首帧",
+          "frame_index": 0,
+          "timestamp_seconds": 0.0
+        },
+        {
+          "label": "中帧",
+          "frame_index": 24,
+          "timestamp_seconds": 1.0
+        },
+        {
+          "label": "尾帧",
+          "frame_index": 48,
+          "timestamp_seconds": 2.0
+        }
+      ]
+    }
+  ]
+}

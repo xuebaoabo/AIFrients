@@ -1,0 +1,67 @@
+{
+  "stage": "keyframe",
+  "pid": 9908,
+  "status": "running",
+  "actual_process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "8",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "samples": [
+    {
+      "seconds": 0.001,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0
+    },
+    {
+      "seconds": 1.012,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0
+    },
+    {
+      "seconds": 2.028,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0
+    },
+    {
+      "seconds": 3.044,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0
+    },
+    {
+      "seconds": 4.057,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0
+    },
+    {
+      "seconds": 5.073,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0
+    },
+    {
+      "seconds": 6.084,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0
+    }
+  ],
+  "progress": null,
+  "elapsed_seconds": 6.084
+}

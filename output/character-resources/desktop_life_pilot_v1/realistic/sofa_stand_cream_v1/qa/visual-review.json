@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "action": "stand_cream",
+  "candidate": "sofa_stand_cream_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "e1e5241c37ce5fbd5ee5a4a6b51ad598868242c1e01bf3894ff8a1808d3a3405",
+  "decision": "rejected_temporal_decode_exposure_steps",
+  "review_method": "Inspected 12 actual decoded full-body frames and endpoint image; measured every frame in static wall region and all 24-frame temporal boundaries. Browser playback review is pending in the root task.",
+  "observed_motion": "完整起身动作可辨识，但每24帧固定墙面RGB亮度跳变约4.4至5.2，未安装这份raw。",
+  "anatomy_observations": "抽查帧中未见明显额外肢体，双腿双脚和手臂保持对应；站立时头部稍向左上方，未始终看镜头。",
+  "limits": [
+    "站立结束时视线略向左上，未始终直视用户。",
+    "原生1024×640画面头脚完整；站姿头顶仅约20像素，在16:9等比例铺满时可能略裁头脚。"
+  ],
+  "duration_seconds": 4.041666666666667,
+  "frames": 97,
+  "temporal_decode_boundaries": [
+    {
+      "from": 23,
+      "to": 24,
+      "whole_rgb_delta": [
+        3.3545074462890625,
+        3.681884765625,
+        2.9790496826171875
+      ],
+      "wall_rgb_delta": [
+        4.4399871826171875,
+        4.9846343994140625,
+        4.4384918212890625
+      ]
+    },
+    {
+      "from": 47,
+      "to": 48,
+      "whole_rgb_delta": [
+        3.4174041748046875,
+        3.744171142578125,
+        2.9866943359375
+      ],
+      "wall_rgb_delta": [
+        4.8388824462890625,
+        5.2303009033203125,
+        4.6396484375
+      ]
+    },
+    {
+      "from": 71,
+      "to": 72,
+      "whole_rgb_delta": [
+        3.2321624755859375,
+        3.553802490234375,
+        2.891021728515625
+      ],
+      "wall_rgb_delta": [
+        4.64312744140625,
+        5.1024932861328125,
+        4.6703948974609375
+      ]
+    },
+    {
+      "from": 95,
+      "to": 96,
+      "whole_rgb_delta": [
+        -0.0245208740234375,
+        0.0022430419921875,
+        -0.0477752685546875
+      ],
+      "wall_rgb_delta": [
+        -0.0014801025390625,
+        0.0429840087890625,
+        -0.030548095703125
+      ]
+    }
+  ]
+}

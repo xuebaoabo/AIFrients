@@ -1,0 +1,26 @@
+{
+  "name": "laughing",
+  "label": "大笑",
+  "file": "sprites/laughing.png",
+  "sha256": "7ae069e69d3d4f5957b93f7f4675a7fe921b745acde567ec1aae43b44a43a99e",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "e319fc54-a46f-4860-af79-b29bf8639086",
+  "seed": 2026091701,
+  "workflow": "jobs/laughing.api.json",
+  "workflow_sha256": "874f64ee2791a4bb6f8fb5302183c3ea6816dc79e359b96b9b56569a76a9d8fc",
+  "generated_face": "references/laughing_generated.png",
+  "generated_face_sha256": "0b901b008f367dbb5cd2ac49737db236a76ad1c676b6fbe21bbc4c9202a761c9",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 27147,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "d69ec03446215cc9d3565fa7dd29b20e55e9584b29e463970815cad7b7bf0795",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "touched",
+  "label": "感动",
+  "file": "sprites/touched.png",
+  "sha256": "ad55fd20a6a83008a70fc40eefa3da11f43d0b76736cf23e8ac7ad2b73d31a44",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "b8bf25a9-0225-4b0e-96d7-e507c9374579",
+  "seed": 2026091805,
+  "workflow": "jobs/touched.api.json",
+  "workflow_sha256": "b4178dc248252e6b3a5afa6ae152a1da82df62bf7ab606d07dc24f29f4b7339f",
+  "generated_face": "references/touched_generated.png",
+  "generated_face_sha256": "872a690d7cb079b151993511376d60b884d4413cef5e6017d80bb9312bd69f57",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 14280,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "09000cebb969c17f63e5b2e4c39f4b737e6684087bbe073064db627e3f78674f",
+  "visual_review_required": true
+}

@@ -2,6 +2,7 @@
 
 #include "character/AssistantExpressionInference.h"
 #include "character/CharacterAppearanceCatalog.h"
+#include "character/DesktopLifeRequests.h"
 #include "character/CharacterMotion.h"
 #include "chat/DialogueCredentialStore.h"
 #include "controlcenter/ControlCenterLauncher.h"
@@ -13,6 +14,7 @@
 #include "platform/windows/DisplayMonitorInfo.h"
 #include "platform/windows/LocalAppDataPaths.h"
 #include "settings/FirstRunFlow.h"
+#include "renderer/DesktopVideoLayout.h"
 #include "tts/TtsModelRegistry.h"
 #include "tuning/RuntimeTuningStore.h"
 #include "usage/OnlineApiUsageService.h"
@@ -20,6 +22,7 @@
 #include <Windows.h>
 #include <commctrl.h>
 #include <shellapi.h>
+#include <wtsapi32.h>
 
 #include <algorithm>
 #include <chrono>
@@ -565,28 +568,8 @@ std::optional<CharacterExpression> GetAssistantReplyExpressionFromKey(
 
 const wchar_t* GetExpressionName(CharacterExpression expression)
 {
-    switch (expression)
-    {
-    case CharacterExpression::Idle:
-        return L"Idle";
-    case CharacterExpression::Smile:
-        return L"Smile";
-    case CharacterExpression::Happy:
-        return L"Happy";
-    case CharacterExpression::Shy:
-        return L"Shy";
-    case CharacterExpression::Thinking:
-        return L"Thinking";
-    case CharacterExpression::Surprised:
-        return L"Surprised";
-    case CharacterExpression::Sad: return L"Sad";
-    case CharacterExpression::Sleepy: return L"Sleepy";
-    case CharacterExpression::Wink: return L"Wink";
-    case CharacterExpression::Starry: return L"Starry";
-    case CharacterExpression::Curious: return L"Curious";
-    }
-
-    return L"Unknown";
+    const auto* info = FindCharacterExpression(expression);
+    return info ? info->label.data() : L"Unknown";
 }
 
 void DebugExpressionChanged(CharacterExpression expression)
@@ -1096,6 +1079,9 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this](std::wstring message)
         {
             const auto requestedPose = CharacterVisualController::ParseInteractionRequest(message);
+            const auto requestedExpression = CharacterVisualController::ParseExpressionRequest(message);
+            const auto requestedDesktopAction = ParseDesktopLifeRequest(message);
+            const auto desktopUserText = sceneRenderer_.IsDesktopVideoPresentationActive() ? message : std::wstring{};
             const bool submitted =
                 conversationCoordinator_.SubmitUserMessage(std::move(message));
             if (submitted)
@@ -1106,10 +1092,18 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 speechReplyPose_.reset();
                 speechReplyPoseRequestId_ = 0;
                 pendingReplyPose_ = requestedPose;
+                pendingReplyExpression_ = requestedExpression;
+                pendingReplyDesktopAction_ = false;
+                // The close-up's authored spoken line belongs to its explicit
+                // button; ordinary chat must not silently replay it under TTS.
+                if (sceneRenderer_.IsDesktopVideoPresentationActive() && requestedDesktopAction
+                    && AllowsDesktopLifeChatAction(*requestedDesktopAction, runtimeConfig_.desktop.sceneId))
+                    pendingReplyDesktopAction_ = desktopLifeController_.RequestAction(*requestedDesktopAction);
                 previewExpressionOverride_.reset();
                 NotifyMeaningfulInteraction();
                 DismissReplyBubble();
                 ttsCoordinator_.Interrupt();
+                if (!desktopUserText.empty()) ShowReplyText(desktopUserText, true, false);
             }
             return submitted;
         });
@@ -1183,27 +1177,45 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             NotifyMeaningfulInteraction();
             const auto requestedPose = std::exchange(pendingReplyPose_, std::nullopt);
+            const auto directRequestedExpression = std::exchange(pendingReplyExpression_, std::nullopt);
+            const bool desktopActionRequested = std::exchange(pendingReplyDesktopAction_, false);
             if (!presentationController_.IsDesktopActive())
             {
                 CancelFloatingRoam(true);
                 characterRoamController_.CancelAutoRoamSchedule();
             }
-            const auto requestedExpression = requestedPose
+            const auto poseExpression = requestedPose
                 && HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId())
-                && runtimeConfig_.character.posesEnabled
                 ? CharacterVisualController::ExpressionForPose(*requestedPose) : std::nullopt;
+            const auto requestedExpression = runtimeConfig_.character.posesEnabled
+                ? (directRequestedExpression ? directRequestedExpression : poseExpression) : std::nullopt;
             if (requestedExpression && *requestedExpression != CharacterExpression::Thinking)
                 characterRuntime_.OnAssistantReplyCompleted(*requestedExpression);
             else if (requestedExpression)
                 // A reading/thoughtful illustration is visual feedback, not a
                 // new pending model request. Runtime reserves Thinking for that.
-                characterVisualController_.TriggerPose(*requestedPose, std::chrono::seconds(6),
+                characterVisualController_.TriggerPose(requestedPose.value_or(CharacterPose::Read), std::chrono::seconds(6),
                     CharacterRuntime::Clock::now());
             const auto speechId = SpeakWithExpression(completeReply, requestedExpression);
-            if (!presentationController_.IsDesktopActive())
+            if (sceneRenderer_.IsDesktopVideoPresentationActive()
+                && !runtimeConfig_.desktop.IsCloseSofaScene())
             {
-                PresentReplyBubble(completeReply, speechId);
+                if (!desktopActionRequested && !desktopLifeController_.IsPaused() && desktopLifeController_.PendingAction().empty()
+                    && (desktopLifeController_.CurrentAction().empty()
+                        || desktopLifeController_.CurrentAction() == "desktop.read"
+                        || desktopLifeController_.CurrentAction() == "desktop.listen"))
+                {
+                    const auto emotion = requestedExpression.value_or(InferAssistantExpression(completeReply));
+                    const bool smiling = emotion == CharacterExpression::Smile || emotion == CharacterExpression::Happy
+                        || emotion == CharacterExpression::Laughing || emotion == CharacterExpression::Excited
+                        || emotion == CharacterExpression::Touched || emotion == CharacterExpression::Relieved;
+                    static_cast<void>(desktopLifeController_.RequestAction(
+                        smiling ? "desktop.smile" : "desktop.listen"));
+                }
             }
+            if (!presentationController_.IsDesktopActive()
+                || runtimeConfig_.desktop.IsVideoScene())
+                PresentReplyBubble(completeReply, speechId);
             if (requestedPose && !requestedExpression)
             {
                 if (speechId != 0)
@@ -1455,6 +1467,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     // Optional subsystem: startup failure is logged by the server and does not
     // affect the companion. Runtime references are collected on this UI thread.
     StartControlCenterIpc();
+    if (SetWindowSubclass(characterWindow_.GetHwnd(), DesktopLifeLifecycleProcedure,
+            0xD35C, reinterpret_cast<DWORD_PTR>(this)))
+        desktopLifeSessionNotifications_ = WTSRegisterSessionNotification(
+            characterWindow_.GetHwnd(), NOTIFY_FOR_THIS_SESSION) != FALSE;
 
     MSG message{};
     int exitCode = EXIT_SUCCESS;
@@ -1541,7 +1557,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             else if (floatingToolEscapePendingRelease_)
                 continue; // Holding the tool's Esc must not repeat into host exit.
         }
-        if (floatingMenuWindow_.PreTranslateMessage(message)
+        if (desktopLifeWindow_.PreTranslateMessage(message)
+            || floatingMenuWindow_.PreTranslateMessage(message)
             || practiceWindow_.PreTranslateMessage(message)
             || memoWindow_.PreTranslateMessage(message)
             || todoWindow_.PreTranslateMessage(message)
@@ -1623,6 +1640,14 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     characterWindow_.SetDoubleClickCallback({});
     characterWindow_.SetPointerSequenceCompletedCallback({});
     characterWindow_.SetKeyDownCallback({});
+    desktopLifeWindow_.Destroy();
+    desktopLifeController_.Stop();
+    if (desktopLifeSessionNotifications_)
+    {
+        WTSUnRegisterSessionNotification(characterWindow_.GetHwnd());
+        desktopLifeSessionNotifications_ = false;
+    }
+    sceneRenderer_.ClearDesktopVideoPresentation();
     presentationController_.Exit(characterWindow_);
     rendererInitialized_ = false;
     sceneRenderer_.Shutdown();
@@ -1650,6 +1675,33 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     }
 
     return exitCode;
+}
+
+LRESULT CALLBACK CharacterApplication::DesktopLifeLifecycleProcedure(HWND window, UINT message,
+    WPARAM wParam, LPARAM lParam, UINT_PTR subclassId, DWORD_PTR referenceData)
+{
+    auto* self = reinterpret_cast<CharacterApplication*>(referenceData);
+    bool changed = false;
+    if (message == WM_WTSSESSION_CHANGE)
+    {
+        if (wParam == WTS_SESSION_LOCK) { self->desktopLifeSessionLocked_ = true; changed = true; }
+        else if (wParam == WTS_SESSION_UNLOCK) { self->desktopLifeSessionLocked_ = false; changed = true; }
+    }
+    else if (message == WM_POWERBROADCAST)
+    {
+        if (wParam == PBT_APMSUSPEND) { self->desktopLifeSystemSuspended_ = true; changed = true; }
+        else if (wParam == PBT_APMRESUMEAUTOMATIC || wParam == PBT_APMRESUMESUSPEND)
+        { self->desktopLifeSystemSuspended_ = false; changed = true; }
+    }
+    if (changed)
+    {
+        if (self->desktopLifeSessionLocked_ || self->desktopLifeSystemSuspended_)
+            self->DismissReplyBubble();
+        try { self->desktopLifeController_.SetActive(false); }
+        catch (...) { OutputDebugStringW(L"Desktop life suspension failed.\n"); }
+    }
+    if (message == WM_NCDESTROY) RemoveWindowSubclass(window, DesktopLifeLifecycleProcedure, subclassId);
+    return DefSubclassProc(window, message, wParam, lParam);
 }
 
 void CharacterApplication::StartControlCenterIpc() noexcept
@@ -1774,6 +1826,10 @@ std::string CharacterApplication::HandleControlCenterCommand(
         controlCenterTuningContext_.voiceModelChecking = voiceModelChecking_;
         controlCenterTuningContext_.selectedVoiceModelReady = IsSelectedVoiceModelReady();
         controlCenterTuningContext_.voicePreviewRunning = controlCenterVoicePreviewRequestId_ != 0;
+        desktopLifeController_.Configure(applicationPaths_.installRoot,
+            runtimeConfig_.desktop.IsVideoScene(),
+            runtimeConfig_.desktop.videoAutoplay, runtimeConfig_.desktop.sceneId);
+        controlCenterTuningContext_.desktopLifeAvailableActions = desktopLifeController_.AvailableActions();
     };
     updateContext();
     bool resetDrafts = false;
@@ -1890,17 +1946,13 @@ std::string CharacterApplication::HandleControlCenterCommand(
         {
             applyValues();
             if (action == "resume") ResumeRuntimeExpression();
-            else if (action == "idle") HandlePreviewExpression(CharacterExpression::Idle);
-            else if (action == "thinking") HandlePreviewExpression(CharacterExpression::Thinking);
-            else if (action == "smile") HandlePreviewExpression(CharacterExpression::Smile);
-            else if (action == "happy") HandlePreviewExpression(CharacterExpression::Happy);
-            else if (action == "shy") HandlePreviewExpression(CharacterExpression::Shy);
-            else if (action == "surprised") HandlePreviewExpression(CharacterExpression::Surprised);
-            else if (action == "sad") HandlePreviewExpression(CharacterExpression::Sad);
-            else if (action == "sleepy") HandlePreviewExpression(CharacterExpression::Sleepy);
-            else if (action == "wink") HandlePreviewExpression(CharacterExpression::Wink);
-            else if (action == "starry") HandlePreviewExpression(CharacterExpression::Starry);
-            else if (action == "curious") HandlePreviewExpression(CharacterExpression::Curious);
+            else if (action.starts_with("desktop."))
+            {
+                if (!HandleDesktopLifeAction(action))
+                    throw std::runtime_error("桌面互动暂不可用，请检查真人场景素材或选择其他动作。");
+            }
+            else if (const auto expression = ParseCharacterExpressionId(action))
+                HandlePreviewExpression(*expression);
             else if (action.starts_with("pose.") || action.starts_with("effect.")
                 || action.starts_with("animation:") || action.starts_with("mouth:"))
                 HandleCharacterVisualAction(action);
@@ -1949,7 +2001,9 @@ void CharacterApplication::ApplyControlCenterTuning(
         runtimeConfig_.character.ambientMotionEnabled = config.character.ambientMotionEnabled;
         HandleTuningPlacementChanged(config.character.placement);
         HandleFloatingScaleChanged(config.character.floatingScale);
-        if (runtimeConfig_.desktop.targetMonitorDevice != config.desktop.targetMonitorDevice)
+        if (runtimeConfig_.desktop.targetMonitorDevice != config.desktop.targetMonitorDevice
+            || runtimeConfig_.desktop.sceneId != config.desktop.sceneId
+            || runtimeConfig_.desktop.videoAutoplay != config.desktop.videoAutoplay)
             HandleDesktopChanged(config.desktop);
         HandleMotionChanged(config.motion);
         HandleLifeChanged(config.life);
@@ -2210,6 +2264,9 @@ void CharacterApplication::HandleTrayIconCommand(
     case TrayIconCommand::Desktop:
         ShowDesktopPresentation();
         break;
+    case TrayIconCommand::DesktopLife:
+        static_cast<void>(HandleDesktopLifeAction("desktop.openControls"));
+        break;
     case TrayIconCommand::Exit:
         characterWindow_.Close();
         break;
@@ -2218,6 +2275,8 @@ void CharacterApplication::HandleTrayIconCommand(
 
 void CharacterApplication::ShowChatComposerForInteraction() noexcept
 {
+    desktopClipAudioSuppressed_ = true;
+    desktopLifeController_.SetAudioOptions(false, 0);
     HideFloatingTools();
     characterInteractionController_.Cancel();
     headTouchBlockedForPointerSequence_ = false;
@@ -2475,7 +2534,7 @@ bool CharacterApplication::TryGetCharacterScreenPlacement(
         return false;
     }
 
-    const RECT characterClientRectangle = renderer_.GetCharacterClientRectangle();
+    const RECT characterClientRectangle = GetReplyAnchorRectangle();
     if (characterClientRectangle.right <= characterClientRectangle.left
         || characterClientRectangle.bottom <= characterClientRectangle.top)
     {
@@ -3038,6 +3097,8 @@ void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
 std::uint64_t CharacterApplication::SpeakWithExpression(std::wstring_view text,
     std::optional<CharacterExpression> expression) noexcept
 {
+    desktopClipAudioSuppressed_ = true;
+    desktopLifeController_.SetAudioOptions(false, 0);
     practiceSession_.BeforeOtherSpeech();
     const auto id = ttsCoordinator_.Speak(text);
     characterSpeechExpression_.Prepare(id, expression.value_or(InferAssistantExpression(text)));
@@ -3059,8 +3120,7 @@ void CharacterApplication::PresentReplyBubble(std::wstring_view text,
         replyBubbleShownCallback_ = std::move(shownCallback);
         if (speechId == 0)
         {
-            replyBubbleWindow_.Show(text, characterWindow_.GetHwnd(),
-                renderer_.GetCharacterClientRectangle());
+            ShowReplyText(text);
             NotifyReplyBubbleShown();
             speechBubbleFullText_.clear();
             replyBubbleShownCallback_ = {};
@@ -3082,9 +3142,8 @@ void CharacterApplication::HandleSpeechReplyText(
     }
     // The cue is emitted from the playback cursor, so the visible sentence
     // follows audible audio even when synthesis runs ahead or buffers drain.
-    replyBubbleWindow_.Show(text, characterWindow_.GetHwnd(),
-        renderer_.GetCharacterClientRectangle(), false);
-    if (replyBubbleWindow_.IsVisible())
+    ShowReplyText(text, false);
+    if (IsReplyPresentationVisible())
     {
         speechBubbleStarted_ = true;
         speechBubbleCueShown_ = true;
@@ -3109,14 +3168,13 @@ void CharacterApplication::HandleSpeechReplyEvent(const TtsSpeechEvent& event) n
     case TtsSpeechEventType::PlaybackCompleted:
         if (speechBubbleStarted_ && speechBubbleCueShown_)
         {
-            replyBubbleWindow_.HideAfter(1500);
+            HideReplyTextAfter(1500);
             break;
         }
         // A stream without usable cues still has a readable text fallback.
         [[fallthrough]];
     case TtsSpeechEventType::Failed:
-        replyBubbleWindow_.Show(speechBubbleFullText_, characterWindow_.GetHwnd(),
-            renderer_.GetCharacterClientRectangle());
+        ShowReplyText(speechBubbleFullText_);
         NotifyReplyBubbleShown();
         break;
     }
@@ -3129,7 +3187,7 @@ void CharacterApplication::HandleSpeechReplyEvent(const TtsSpeechEvent& event) n
 
 void CharacterApplication::NotifyReplyBubbleShown() noexcept
 {
-    if (!replyBubbleWindow_.IsVisible() || !replyBubbleShownCallback_)
+    if (!IsReplyPresentationVisible() || !replyBubbleShownCallback_)
     {
         return;
     }
@@ -3147,12 +3205,51 @@ void CharacterApplication::NotifyReplyBubbleShown() noexcept
 
 void CharacterApplication::DismissReplyBubble() noexcept
 {
+    desktopClipCaptionVisible_ = false;
     speechBubbleRequestId_ = 0;
     speechBubbleFullText_.clear();
     replyBubbleShownCallback_ = {};
     speechBubbleStarted_ = false;
     speechBubbleCueShown_ = false;
     replyBubbleWindow_.Hide();
+    sceneRenderer_.ClearDesktopDialogue();
+    desktopDialogueDeadline_.reset();
+}
+
+bool CharacterApplication::IsReplyPresentationVisible() const noexcept
+{
+    if (firstRunActive_ || desktopLifeSessionLocked_ || desktopLifeSystemSuspended_) return false;
+    return replyBubbleWindow_.IsVisible() || sceneRenderer_.IsDesktopDialogueVisible();
+}
+
+void CharacterApplication::ShowReplyText(std::wstring_view text, bool autoHide, bool assistantSpeaker) noexcept
+{
+    desktopClipCaptionVisible_ = false;
+    if (firstRunActive_ || desktopLifeSessionLocked_ || desktopLifeSystemSuspended_) return;
+    try
+    {
+        if (presentationController_.IsDesktopActive() && sceneRenderer_.IsDesktopVideoPresentationActive())
+        {
+            sceneRenderer_.SetDesktopDialogue(text, assistantSpeaker);
+            replyBubbleWindow_.Hide();
+            if (autoHide)
+                desktopDialogueDeadline_ = CharacterRuntime::Clock::now() + std::chrono::milliseconds(
+                    4000 + 70 * std::min<std::size_t>(text.size(), 114));
+            else desktopDialogueDeadline_.reset();
+            return;
+        }
+    }
+    catch (...) { DesktopPresentationDebugLog::Write(L"Desktop dialogue fell back to the reply bubble."); }
+    sceneRenderer_.ClearDesktopDialogue();
+    desktopDialogueDeadline_.reset();
+    replyBubbleWindow_.Show(text, characterWindow_.GetHwnd(), GetReplyAnchorRectangle(), autoHide);
+}
+
+void CharacterApplication::HideReplyTextAfter(unsigned int delayMs) noexcept
+{
+    if (sceneRenderer_.IsDesktopDialogueVisible())
+        desktopDialogueDeadline_ = CharacterRuntime::Clock::now() + std::chrono::milliseconds(delayMs);
+    else replyBubbleWindow_.HideAfter(delayMs);
 }
 
 void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression expression)
@@ -3160,7 +3257,11 @@ void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression ex
     const auto now = CharacterRuntime::Clock::now();
     characterVisualController_.OnExpression(expression, now);
     if (characterRuntime_.GetActivityState() == CharacterActivityState::Idle)
+    {
         pendingReplyPose_.reset();
+        pendingReplyExpression_.reset();
+        pendingReplyDesktopAction_ = false;
+    }
     if (characterRuntime_.GetActivityState() != CharacterActivityState::Idle)
     {
         characterInteractionController_.Cancel();
@@ -3235,13 +3336,181 @@ void CharacterApplication::HandleFloatingScaleChanged(float scale) noexcept
 void CharacterApplication::HandleDesktopChanged(
     const DesktopRuntimeConfig& desktop) noexcept
 {
+    const bool monitorChanged = runtimeConfig_.desktop.targetMonitorDevice != desktop.targetMonitorDevice;
     runtimeConfig_.desktop = desktop;
+    runtimeConfig_.desktop.Validate();
     presentationController_.SetDesktopTargetMonitorDevice(
         runtimeConfig_.desktop.targetMonitorDevice);
-    if (presentationController_.IsDesktopActive())
+    if (presentationController_.IsDesktopActive() && monitorChanged) HandleDisplayChanged();
+    else if (rendererInitialized_)
     {
-        HandleDisplayChanged();
+        try { RenderCurrentPresentation(); }
+        catch (...) { HandleCallbackFailure(); }
     }
+}
+
+bool CharacterApplication::HandleDesktopLifeAction(std::string_view action) noexcept
+{
+    try
+    {
+        if (firstRunActive_ || !rendererInitialized_) return false;
+        if (action != "desktop.openControls" && action != "desktop.pause"
+            && action != "desktop.resume" && action != "desktop.chat"
+            && FindDesktopLifeAction(action) == nullptr) return false;
+        if (!runtimeConfig_.desktop.IsVideoScene())
+        {
+            if (action != "desktop.openControls") return false;
+            // The settings page owns the editable scene choice. A tray entry
+            // must not silently change an untracked draft or save other drafts.
+            OpenControlCenter(L"character");
+            return true;
+        }
+        if (!presentationController_.IsDesktopActive())
+        {
+            if (!ApplyDisplayMode(DisplayMode::Desktop, false, true)) return false;
+            // These controls preview a scene. Persist only through the existing
+            // settings Save flow, without saving unrelated live voice drafts.
+            SynchronizeDisplayModeFromPresentation(false);
+        }
+        const auto now = CharacterRuntime::Clock::now();
+        static_cast<void>(UpdateDesktopLife(now));
+        if (action == "desktop.openControls")
+        {
+            desktopLifeWindow_.SetActionHandler([this](std::string_view requested)
+            {
+                if (!HandleDesktopLifeAction(requested))
+                    desktopLifeWindow_.SetState(L"这段互动暂不可用，可以选择其他动作。", desktopLifeController_.IsPaused(),
+                        desktopLifeController_.AvailableActions(), runtimeConfig_.desktop.sceneId);
+            });
+            desktopLifeWindow_.SetState(controlCenterTuningContext_.desktopLifeStatus,
+                desktopLifeController_.IsPaused(), desktopLifeController_.AvailableActions(), runtimeConfig_.desktop.sceneId);
+            desktopLifeWindow_.Show();
+        }
+        else if (action == "desktop.pause") desktopLifeController_.Pause(now);
+        else if (action == "desktop.resume")
+        {
+            ttsCoordinator_.Interrupt();
+            desktopClipAudioSuppressed_ = false;
+            DismissReplyBubble();
+            // A chat composer may have dismissed this same load's caption.
+            // Explicit resume restores its fixed line together with its audio.
+            desktopClipCaptionGeneration_ = 0;
+            desktopLifeController_.Resume(now);
+        }
+        else if (action == "desktop.chat")
+        {
+            static_cast<void>(desktopLifeController_.RequestAction("desktop.listen", now));
+            ShowChatComposerForInteraction();
+        }
+        else
+        {
+            if (!desktopLifeController_.RequestAction(action, now)) return false;
+            ttsCoordinator_.Interrupt();
+            desktopClipAudioSuppressed_ = false;
+            DismissReplyBubble();
+        }
+        NotifyMeaningfulInteraction();
+        RenderCurrentPresentation(now);
+        return true;
+    }
+    catch (const std::exception& error)
+    {
+        OutputDebugStringA(error.what());
+        OutputDebugStringA("\nDesktop life action failed; the main application remains available.\n");
+        return false;
+    }
+    catch (...) { return false; }
+}
+
+bool CharacterApplication::UpdateDesktopLife(CharacterRuntime::Clock::time_point now)
+{
+    const bool desktopActive = presentationController_.IsDesktopActive();
+    desktopLifeController_.Configure(applicationPaths_.installRoot,
+        runtimeConfig_.desktop.IsVideoScene(),
+        runtimeConfig_.desktop.videoAutoplay, runtimeConfig_.desktop.sceneId);
+    desktopLifeController_.SetActive(desktopActive && !firstRunActive_
+        && !desktopLifeSessionLocked_ && !desktopLifeSystemSuspended_);
+    desktopLifeController_.SetAmbientAllowed(!chatWindow_.IsVisible()
+        && !IsReplyPresentationVisible() && !conversationCoordinator_.IsSending()
+        && !characterVisualController_.IsSpeaking()
+        && focusSession_.State() != FocusSessionState::Running);
+    if (conversationCoordinator_.IsSending() || ttsCoordinator_.HasSpeechRequest())
+        desktopClipAudioSuppressed_ = true;
+    desktopLifeController_.SetAudioOptions(runtimeConfig_.voice.enabled && !desktopClipAudioSuppressed_,
+        runtimeConfig_.voice.volume);
+    const auto view = desktopLifeController_.Sample(now);
+    if (view.mediaPlaying && !view.caption.empty() && view.mediaGeneration != desktopClipCaptionGeneration_)
+    {
+        desktopClipCaptionGeneration_ = view.mediaGeneration;
+        if (!desktopClipAudioSuppressed_)
+        {
+            sceneRenderer_.SetDesktopDialogue(view.caption, true);
+            desktopClipCaptionVisible_ = true;
+            desktopDialogueDeadline_.reset();
+        }
+    }
+    if (desktopClipCaptionVisible_ && !view.paused && view.caption.empty() && !desktopDialogueDeadline_)
+        desktopDialogueDeadline_ = now + std::chrono::milliseconds(1500);
+    if (desktopDialogueDeadline_ && now >= *desktopDialogueDeadline_)
+    {
+        sceneRenderer_.ClearDesktopDialogue();
+        desktopClipCaptionVisible_ = false;
+        desktopDialogueDeadline_.reset();
+    }
+    const float clipSpeechLevel = desktopClipCaptionVisible_ && !desktopClipAudioSuppressed_ && runtimeConfig_.voice.enabled
+        ? view.speechLevel * std::clamp(runtimeConfig_.voice.volume, 0.0f, 1.0f) : 0.0f;
+    sceneRenderer_.SetDesktopSpeechLevel(speechBubbleRequestId_ != 0
+        && ttsCoordinator_.CurrentSpeechRequestId() == speechBubbleRequestId_ && ttsCoordinator_.IsSpeechPlaying()
+        ? ttsCoordinator_.GetSpeechLevel() : clipSpeechLevel);
+    controlCenterTuningContext_.desktopLifeStatus = view.status;
+    controlCenterTuningContext_.desktopLifePaused = view.paused;
+    controlCenterTuningContext_.desktopLifeActive = view.enabled;
+    controlCenterTuningContext_.desktopLifeAvailableActions = desktopLifeController_.AvailableActions();
+    const auto avatar = view.enabled
+        ? DesktopLifeFolder(applicationPaths_.installRoot, runtimeConfig_.desktop.sceneId) / L"avatar.png"
+        : applicationPaths_.assetsDirectory / L"ui/character_pack_v03/avatar.png";
+    if (desktopLifeAvatarPath_ != avatar)
+    {
+        desktopLifeAvatarPath_ = avatar;
+        replyBubbleWindow_.SetAvatarAsset(avatar);
+    }
+    if ((!desktopActive || !runtimeConfig_.desktop.IsVideoScene())
+        && desktopLifeWindow_.IsVisible()) desktopLifeWindow_.Hide();
+    if (desktopLifeWindow_.IsVisible())
+        desktopLifeWindow_.SetState(view.status, view.paused, desktopLifeController_.AvailableActions(), runtimeConfig_.desktop.sceneId);
+    if (view.enabled)
+    {
+        sceneRenderer_.SetDesktopVideoPoster(desktopLifeController_.PosterPath());
+        sceneRenderer_.SetDesktopVideoFrame(view.frame, view.opacity);
+    }
+    else if (sceneRenderer_.IsDesktopVideoPresentationActive())
+    {
+        // Cancel this presentation's cue/callback tracking as well as pixels;
+        // a late speech cue must not resurrect it in the scene just entered.
+        DismissReplyBubble();
+        sceneRenderer_.ClearDesktopVideoPresentation();
+    }
+    return view.enabled;
+}
+
+RECT CharacterApplication::GetReplyAnchorRectangle() const noexcept
+{
+    if (!presentationController_.IsDesktopActive() || !sceneRenderer_.IsDesktopVideoPresentationActive())
+        return renderer_.GetCharacterClientRectangle();
+    const auto client = characterWindow_.GetClientSize();
+    if (client.cx <= 0 || client.cy <= 0) return {};
+    const bool sofa = runtimeConfig_.desktop.sceneId == DesktopRuntimeConfig::RealisticSofaSceneId;
+    const auto layout = CalculateDesktopVideoCoverLayout(1024.0f, sofa ? 640.0f : 576.0f,
+        static_cast<float>(client.cx), static_cast<float>(client.cy));
+    const auto x = [&](float value) { return std::clamp(static_cast<LONG>(std::lround(
+        layout.offsetX + value * layout.scale)), 0L, client.cx); };
+    const auto y = [&](float value) { return std::clamp(static_cast<LONG>(std::lround(
+        layout.offsetY + value * layout.scale)), 0L, client.cy); };
+    return sofa ? RECT{x(568.0f), y(135.0f), x(795.0f), y(598.0f)}
+        : runtimeConfig_.desktop.sceneId == DesktopRuntimeConfig::CartoonXiaomianSofaSceneId
+            ? RECT{x(485.0f), y(8.0f), x(870.0f), y(576.0f)}
+        : runtimeConfig_.desktop.IsCloseSofaScene() ? RECT{x(535.0f), y(20.0f), x(880.0f), y(576.0f)}
+        : RECT{x(555.0f), y(40.0f), x(925.0f), y(535.0f)};
 }
 
 void CharacterApplication::HandleMotionChanged(
@@ -3681,7 +3950,7 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
                     DesktopPresentationDebugLog::Write(L"Return proactive displayed.");
                 }
             });
-        if (speechBubbleRequestId_ == 0 && !replyBubbleWindow_.IsVisible())
+        if (speechBubbleRequestId_ == 0 && !IsReplyPresentationVisible())
         {
             nextProactiveAttemptNotBefore_ =
                 std::chrono::steady_clock::now() + ProactiveFailureBackoff;
@@ -3706,7 +3975,8 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
 
 void CharacterApplication::HandleReminderTick() noexcept
 {
-    if (firstRunActive_ || reminderToastWindow_.IsVisible())
+    if (firstRunActive_ || desktopLifeSessionLocked_ || desktopLifeSystemSuspended_
+        || reminderToastWindow_.IsVisible())
     {
         return;
     }
@@ -3716,7 +3986,7 @@ void CharacterApplication::HandleReminderTick() noexcept
     if (!reminder
         || !rendererInitialized_
         || presentationTransitionInProgress_
-        || replyBubbleWindow_.IsVisible()
+        || IsReplyPresentationVisible()
         || speechBubbleRequestId_ != 0
         || chatWindow_.IsVisible()
         || conversationCoordinator_.IsSending()
@@ -3726,7 +3996,7 @@ void CharacterApplication::HandleReminderTick() noexcept
         return;
     }
 
-    const RECT characterRectangle = renderer_.GetCharacterClientRectangle();
+    const RECT characterRectangle = GetReplyAnchorRectangle();
     if (characterRectangle.right <= characterRectangle.left
         || characterRectangle.bottom <= characterRectangle.top)
     {
@@ -3828,7 +4098,7 @@ bool CharacterApplication::IsProactiveEligible(
         || chatWindow_.IsVisible()
         || conversationCoordinator_.IsSending()
         || (isReturnTrigger
-            && (replyBubbleWindow_.IsVisible()
+            && (IsReplyPresentationVisible()
                 || ControlCenterLauncher::IsVisible())))
     {
         return reject(ProductEventReason::UiBusy);
@@ -4703,11 +4973,7 @@ void CharacterApplication::CompletePresentationTransition() noexcept
     characterWindow_.SetVisible(true);
     presentationTransitionInProgress_ = false;
     SynchronizeFloatingTools();
-    if (presentationController_.IsDesktopActive())
-    {
-        DismissReplyBubble();
-    }
-    else
+    if (!presentationController_.IsDesktopActive())
     {
         replyBubbleWindow_.Reposition(
             characterWindow_.GetHwnd(),
@@ -4745,6 +5011,13 @@ void CharacterApplication::RenderCurrentPresentation(
 void CharacterApplication::RenderCurrentPresentationCore(
     CharacterRuntime::Clock::time_point now)
 {
+    const bool desktopLife = UpdateDesktopLife(now);
+    if (desktopLifeSessionLocked_ || desktopLifeSystemSuspended_) return;
+    if (desktopLife)
+    {
+        sceneRenderer_.Render();
+        return;
+    }
     const CharacterActivityState activityState = characterRuntime_.GetActivityState();
     const CharacterRuntime::Clock::duration activityElapsed =
         characterRuntime_.GetActivityElapsed(now);
@@ -4842,7 +5115,7 @@ CharacterVisualState CharacterApplication::SampleCharacterVisualState(
     inputs.composerVisible = chatWindow_.IsVisible();
     inputs.modelLoading = ttsCoordinator_.GetRuntimeStatus() == TtsRuntimeStatus::Loading;
     inputs.resting = quietRest && now - lastMeaningfulInteraction_ >= std::chrono::minutes(5)
-        && !replyBubbleWindow_.IsVisible();
+        && !IsReplyPresentationVisible();
     inputs.posesEnabled = runtimeConfig_.character.posesEnabled && !previewExpressionOverride_;
     inputs.effectsEnabled = runtimeConfig_.character.effectsEnabled;
     inputs.expressionFirst = HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId());
@@ -5066,7 +5339,7 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
         && !characterVisualController_.IsPosePreviewActive(now);
     const bool interactionSuppressesRoam =
         characterInteractionController_.IsActive(now);
-    const bool uiSuppressesRoam = replyBubbleWindow_.IsVisible()
+    const bool uiSuppressesRoam = IsReplyPresentationVisible()
         || FloatingToolsVisible()
         || focusSession_.IsActive()
         || chatWindow_.IsVisible() || characterVisualController_.IsSpeaking()
@@ -5250,7 +5523,7 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
         || previewExpressionOverride_.has_value()
         || characterVisualController_.IsSpeaking()
         || characterVisualController_.IsPosePreviewActive(now)
-        || replyBubbleWindow_.IsVisible()
+        || IsReplyPresentationVisible()
         || chatWindow_.IsVisible()
         || FloatingToolsVisible()
         || focusSession_.IsActive())

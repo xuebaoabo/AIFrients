@@ -1,0 +1,78 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_empty_ready_room.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_empty_ready_empty.png"
+    }
+  },
+  "3": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "width": 432,
+      "height": 576,
+      "x": 496,
+      "y": 0
+    }
+  },
+  "4": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 432,
+      "height": 576
+    }
+  },
+  "5": {
+    "class_type": "FeatherMask",
+    "inputs": {
+      "mask": [
+        "4",
+        0
+      ],
+      "left": 16,
+      "right": 16,
+      "top": 0,
+      "bottom": 0
+    }
+  },
+  "6": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "1",
+        0
+      ],
+      "source": [
+        "3",
+        0
+      ],
+      "x": 496,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "5",
+        0
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "xiaomian_sofa_v3_empty_ready"
+    }
+  }
+}

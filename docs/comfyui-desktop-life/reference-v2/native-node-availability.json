@@ -1,0 +1,211 @@
+{
+  "workflow_node_types": [
+    "4c314f31-ecda-4b08-ae98-faaba1bf613f",
+    "BOOLEAN",
+    "BasicGuider",
+    "BasicScheduler",
+    "CLIPLoader",
+    "COMBO",
+    "ComfyMathExpression",
+    "ComfySwitchNode",
+    "CreateVideo",
+    "FLOAT",
+    "GetImageSize",
+    "IMAGE",
+    "INT",
+    "ImageScaleToTotalPixels",
+    "KSamplerSelect",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "MarkdownNote",
+    "MiniMaxH3ImageToVideo",
+    "PrimitiveBoolean",
+    "PrimitiveFloat",
+    "PrimitiveInt",
+    "RandomNoise",
+    "ResolutionSelector",
+    "STRING",
+    "SamplerCustomAdvanced",
+    "SaveVideo",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEDecodeAudio",
+    "VAELoader",
+    "VIDEO"
+  ],
+  "missing_non_ui_runtime_types": [],
+  "installed_h3_nodes": [
+    "EmptyMiniMaxH3LatentAV",
+    "MiniMaxH3ImageToVideo",
+    "MiniMaxH3ReferenceToVideo",
+    "MiniMaxH3SigmaShift"
+  ],
+  "advanced_guide_node_present": false,
+  "sampler_decoder_nodes": [
+    {
+      "id": 23,
+      "type": "VAEDecodeAudio",
+      "widgets": null,
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 226
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 23
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "VAEDecode",
+      "widgets": null,
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 225
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 8
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "KSamplerSelect",
+      "widgets": [
+        "res_multistep"
+      ],
+      "inputs": []
+    },
+    {
+      "id": 9,
+      "type": "BasicScheduler",
+      "widgets": [
+        "simple",
+        4,
+        1
+      ],
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 234
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": 235
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "SamplerCustomAdvanced",
+      "widgets": null,
+      "inputs": [
+        {
+          "localized_name": "noise",
+          "name": "noise",
+          "type": "NOISE",
+          "link": 40
+        },
+        {
+          "localized_name": "guider",
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 12
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 16
+        },
+        {
+          "localized_name": "sigmas",
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 18
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 188
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "BasicGuider",
+      "widgets": null,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 241
+        },
+        {
+          "localized_name": "conditioning",
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 187
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "type": "PrimitiveInt",
+      "widgets": [
+        20,
+        "fixed"
+      ],
+      "inputs": []
+    },
+    {
+      "id": 125,
+      "type": "PrimitiveInt",
+      "widgets": [
+        6,
+        "fixed"
+      ],
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": 245
+        }
+      ]
+    }
+  ],
+  "subgraph_interface_types": [
+    "BOOLEAN",
+    "COMBO",
+    "FLOAT",
+    "IMAGE",
+    "INT",
+    "STRING",
+    "VIDEO"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "dict",
+  "items": {
+    "samples": {
+      "type": "comfy_nested_tensor",
+      "items": [
+        {
+          "type": "tensor",
+          "key": "tensor_00000"
+        },
+        {
+          "type": "tensor",
+          "key": "tensor_00001"
+        }
+      ]
+    }
+  }
+}

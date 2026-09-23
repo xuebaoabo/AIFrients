@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "action": "sit_cream",
+  "candidate": "sofa_sit_cream_reverse_v2",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "b89cc81e370cd259df9474653526ae2bab9958f20e741131ec7ea36ac036677d",
+  "decision": "usable_sofa_transition_candidate",
+  "review_method": "Inspected 12 actual decoded full-body frames and endpoint image; measured every frame in static wall region and all 24-frame temporal boundaries. Browser playback review is pending in the root task.",
+  "observed_motion": "由已检查起身片段按时间反向导出，先站立短暂停留，再屈膝坐回沙发并将双手放回大腿。没有反转走路。",
+  "anatomy_observations": "抽查帧中未见明显额外肢体，双腿双脚和手臂保持对应；站立时头部稍向左上方，未始终看镜头。",
+  "limits": [
+    "原生1024×640画面头脚完整；站姿头顶仅约20像素，在16:9等比例铺满时可能略裁头脚。",
+    "并非逐像素无损环路；H.264反向片段重编码会产生轻微纹理差异。",
+    "坐下由起身反向派生，开头保留约2秒站立停顿；没有宣称独立模型生成。"
+  ],
+  "duration_seconds": 4.041666666666667,
+  "frames": 97,
+  "temporal_decode_boundaries": [
+    {
+      "from": 23,
+      "to": 24,
+      "whole_rgb_delta": [
+        -0.109527587890625,
+        -0.034912109375,
+        -0.06988525390625
+      ],
+      "wall_rgb_delta": [
+        -0.044677734375,
+        -0.031951904296875,
+        -0.046417236328125
+      ]
+    },
+    {
+      "from": 47,
+      "to": 48,
+      "whole_rgb_delta": [
+        -0.0859832763671875,
+        0.03643798828125,
+        -0.0975189208984375
+      ],
+      "wall_rgb_delta": [
+        -0.0486297607421875,
+        -0.046783447265625,
+        -0.07220458984375
+      ]
+    },
+    {
+      "from": 71,
+      "to": 72,
+      "whole_rgb_delta": [
+        -0.1411895751953125,
+        -0.03631591796875,
+        -0.1306304931640625
+      ],
+      "wall_rgb_delta": [
+        0.001800537109375,
+        0.1026153564453125,
+        0.0657196044921875
+      ]
+    },
+    {
+      "from": 95,
+      "to": 96,
+      "whole_rgb_delta": [
+        -0.4632720947265625,
+        -0.240814208984375,
+        -0.5118560791015625
+      ],
+      "wall_rgb_delta": [
+        -0.78875732421875,
+        -0.6555938720703125,
+        -0.805572509765625
+      ]
+    }
+  ],
+  "encoding_review": "Changed inverse encoding to decoded YUV planes, H.264 CRF12. Corresponding endpoint RGB MAE improved from 1.44/1.72 to 0.43/0.33 without changing frame order or pose."
+}

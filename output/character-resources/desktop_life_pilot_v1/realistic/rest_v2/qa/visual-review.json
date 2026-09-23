@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "action": "blink",
+  "candidate": "rest_v2",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "b0c079b6d2ee7e41a2f69feeb6c7042e83e9c96183299e418403d5c7a824c213",
+  "decision": "usable_blink_candidate",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets, and compared with rest_v1.",
+  "observed_motion": "阅读中完成一次可见的缓慢闭眼再睁眼，随后保持睁眼看书；中段第48帧闭眼，第60帧起重新睁眼，符合眨眨眼入口。",
+  "anatomy_observations": "抽查帧未见明显结构异常，道具稳定。",
+  "limits": [
+    "这是一次慢眨眼，不描述为持续小憩；原job/prompt来源仍是rest_reopen，视频未经重剪或重命名。",
+    "首尾不保证逐像素一致，仍建议播放器短过渡。"
+  ],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": [
+    "overview.png",
+    "face.png",
+    "hands.png"
+  ],
+  "source_intent": "rest_reopen",
+  "reclassification_reason": "Actual video shows a brief full eye closure followed by reopening and resumed reading; this is a slow blink, not sustained resting. Original rest-intent review is preserved separately.",
+  "original_intent_review": "visual-review-rest-intent.json"
+}

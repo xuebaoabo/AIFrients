@@ -76,6 +76,7 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
     public ObservableCollection<TuningActionMetadata> CharacterExpressionActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterExtraActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterWalkActions { get; } = [];
+    public ObservableCollection<TuningActionMetadata> DesktopLifeActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> MoreActions { get; } = [];
     public bool HasMoreActions => MoreActions.Count != 0;
     public string SelectedExpression { get; set; } = "smile";
@@ -162,7 +163,24 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
     public Task ReloadAsync() => RunOperationAsync("tuning.reload");
     public Task RestoreDefaultsAsync() => RunOperationAsync("tuning.defaults");
     public Task RefreshModelsAsync() => RunOperationAsync("tuning.models");
-    public Task InvokeActionAsync(TuningActionMetadata action) => RunOperationAsync("tuning.action", action.Id);
+    public Task InvokeActionAsync(TuningActionMetadata action)
+    {
+        if (CanEdit && action.IsEnabled && IsCharacter && action.Id == "desktop.openControls")
+        {
+            // The scene choice is an explicit unsaved edit. Starting the action
+            // immediately stops its debounce timer and submits this revision
+            // after any already-running preview, retaining the normal Save flow.
+            // Preserve the selected realistic scene, including unsaved drafts.
+            if (_fieldDictionary.TryGetValue("desktop.sceneId", out TuningFieldViewModel? scene)
+                && scene.TextValue == "static")
+                scene.TextValue = "realistic_reading_v1";
+            // Entering the scene also changes the display mode, even when the
+            // realistic scene itself was already saved on a previous visit.
+            if (Settings?.General is { HasData: true } general)
+                general.DisplayMode = "desktop";
+        }
+        return RunOperationAsync("tuning.action", action.Id);
+    }
     /// <summary>Submits only the chosen path; native code owns checks, loading and persistence.</summary>
     public async Task SelectModelFolderAsync(string modelDirectory)
     {
@@ -615,6 +633,13 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
                 section.Details.Add(new TuningSectionViewModel("模型与风格详情", "当前运行模型及风格指令", fields.Where(field => detailKeys.Contains(field.Key))));
                 PrimarySections.Add(section);
             }
+            else if (IsCharacter && group.Id == "desktopLife")
+            {
+                PrimarySections.Add(new TuningSectionViewModel(group.Title, group.Description, fields)
+                {
+                    HasDesktopLifeActions = true
+                });
+            }
             else if (IsCharacter && group.Id == "appearance")
             {
                 string[] extraKeys = ["character.posesEnabled", "character.ambientMotionEnabled"];
@@ -755,9 +780,19 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
         // Option availability and action enabled state may depend on the acknowledged values.
         // Their collections already suppress unchanged entries; keep those dependencies current.
         CollectionUpdates.Apply(Actions, snapshot.Actions);
+        CollectionUpdates.Apply(DesktopLifeActions, snapshot.Actions.Where(action => IsCharacter
+            && action.Category == "desktopLife").ToArray());
         CollectionUpdates.Apply(CharacterExpressionActions, snapshot.Actions.Where(action => IsCharacter
-            && action.Id is ("idle" or "smile" or "happy" or "shy" or "thinking" or "surprised"
-                or "sad" or "sleepy" or "wink" or "starry" or "curious")).ToArray());
+            && (action.Category == "expression"
+                // Compatibility with hosts published before action categories.
+                // New hosts own the catalog; new expressions need no UI allowlist change.
+                || (string.IsNullOrEmpty(action.Category) && action.Id is
+                    ("idle" or "smile" or "happy" or "shy" or "thinking" or "surprised"
+                    or "sad" or "sleepy" or "wink" or "starry" or "curious"
+                    or "laughing" or "excited" or "proud" or "relieved" or "touched"
+                    or "worried" or "embarrassed" or "pouting" or "angry" or "determined"
+                    or "serious" or "skeptical" or "bored" or "tired" or "crying"
+                    or "mischievous" or "speechless")))).ToArray());
         CollectionUpdates.Apply(CharacterExtraActions, snapshot.Actions.Where(action => IsCharacter
             && (action.Id.StartsWith("pose.", StringComparison.Ordinal)
                 || action.Id.StartsWith("effect.", StringComparison.Ordinal))).ToArray());
@@ -883,6 +918,7 @@ internal sealed class TuningSectionViewModel(string title, string description, I
     public bool HasCharacterActions { get; init; }
     public bool HasCharacterExtraActions { get; init; }
     public bool HasCharacterWalkActions { get; init; }
+    public bool HasDesktopLifeActions { get; init; }
     public bool HasProactivePreset { get; init; }
     public TuningFieldViewModel? HeaderToggle { get; init; }
     public bool HasHeaderToggle => HeaderToggle is not null;

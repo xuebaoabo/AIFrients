@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "rest_v2",
+  "kind": "video",
+  "status": "complete",
+  "prompt_id": "b9d143b1-1a8c-4e51-8d85-d6bd276f1c6f",
+  "workflow_sha256": "a32dd8eba05a5939d962f6093a77ea30114de40c6c643e8ef65afb84fd406688",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/desktop_life_pilot_v1/realistic_poster_v1.png",
+      "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/rest_v2",
+  "output_node": "13",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "file": "sample.mp4",
+  "sha256": "b0c079b6d2ee7e41a2f69feeb6c7042e83e9c96183299e418403d5c7a824c213",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/realistic/rest_v2/result_00001_.mp4"
+}

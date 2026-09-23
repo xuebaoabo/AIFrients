@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-22",
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "status": "static_concept_accepted_by_user",
+  "user_feedback": "符合，继续做卡通动作视频",
+  "provider": "builtin_image_gen",
+  "reference": "assets/characters/xiaomian/cream_knit_comfyui_v1/idle.png",
+  "reference_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "reference_role": "Authoritative Floating Xiaomian identity and 2D anime illustration style",
+  "prompt": "prompt.txt",
+  "prompt_sha256": "a006f290250431526fcfb769a90576896672b62eb53229ed868e1ccf079b9c19",
+  "image": "seated-draft-v1.png",
+  "image_sha256": "27dd8a96c7ac1ff3d4cc72167cf0a971f8eeddf8018acd0b028cc4102c74069f",
+  "original_generated_file": "C:/Users/13959/.codex/generated_images/01a0afc6-7efc-7b62-80e2-d3e7206aae41/exec-748ef5ae-3b92-4598-b8c4-1554ea0babe3.png",
+  "postprocessing": "None; byte-identical copy into the project",
+  "installed": false,
+  "video_generated": false,
+  "notes": [
+    "The user explicitly paused realism and switched to cartoon style.",
+    "The static identity and direction were accepted; animation quality needs separate review.",
+    "No existing Floating expression, scene resource, or application preference was replaced."
+  ]
+}

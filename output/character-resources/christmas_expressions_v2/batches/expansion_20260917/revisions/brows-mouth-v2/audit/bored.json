@@ -1,0 +1,24 @@
+{
+  "name": "bored",
+  "label": "无聊",
+  "file": "sprites/bored.png",
+  "sha256": "4e460fea952254e498189d7fa286cf30ff2c1f0599224a47fb84d9e869201b57",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "7604b2de-a881-4fcc-9a5b-6e7a202b4119",
+  "seed": 2026091913,
+  "workflow": "jobs/bored.api.json",
+  "workflow_sha256": "122caf4ddf7e502cfd5cfc3076fb85c840b145120c7e5f857f3597e867b5ec6a",
+  "generated_face": "references/bored_generated.png",
+  "generated_face_sha256": "3ec6b9058966c940695d6e7efdf495e989d545e22d1e61219a5f7193e81f582d",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13288,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}

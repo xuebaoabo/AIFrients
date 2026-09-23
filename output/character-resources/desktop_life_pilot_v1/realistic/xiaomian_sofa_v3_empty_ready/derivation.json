@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "room": {
+      "source": "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_ready/poster.png",
+      "sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+      "input": "xiaomian_sofa_v3/xiaomian_sofa_v3_empty_ready_room.png"
+    },
+    "empty": {
+      "source": "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_empty_v1/poster.png",
+      "sha256": "ea6f65e5c71fc4b7aeef518b9647be695ab80b5b6ef7d9356408d965cf2baf99",
+      "input": "xiaomian_sofa_v3/xiaomian_sofa_v3_empty_ready_empty.png"
+    }
+  },
+  "operation": "Native Comfy composite of generated empty-room reconstruction into previous person region only, with 16px background feathering",
+  "reconstructed_box": [
+    496,
+    0,
+    928,
+    576
+  ],
+  "left_room_and_far_right_preserved": true
+}

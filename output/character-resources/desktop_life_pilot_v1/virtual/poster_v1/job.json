@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "style": "virtual",
+  "name": "poster_v1",
+  "kind": "image",
+  "status": "complete",
+  "prompt_id": "32ca6786-cc8f-4336-b271-790b73cccc55",
+  "workflow_sha256": "39113603f4d39241e31d6fe8e9a78d9add80906f452d326cc2f9294832222d23",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/desktop_life_pilot_v1/xiaomian_reference.png",
+      "sha256": "2634f0d346542bcfb369480d107f811774701acd01492e1f57218bf242597cc3"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/virtual/poster_v1",
+  "output_node": "16",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "file": "poster.png",
+  "sha256": "a0b535b93366f929775c0e68eadb601d9526249ee0f72f71cb066646d95cb9e1",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/virtual/poster_v1/result_00001_.png"
+}

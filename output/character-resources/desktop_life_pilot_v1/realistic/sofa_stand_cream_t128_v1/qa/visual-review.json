@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "action": "stand_cream",
+  "candidate": "sofa_stand_cream_t128_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "f6dffd34a4094fa144535b5c1e3ad3c0f48add5d4ac624a66fab526887c2d8c5",
+  "decision": "usable_sofa_transition_candidate",
+  "review_method": "Inspected 12 actual decoded full-body frames and endpoint image; measured every frame in static wall region and all 24-frame temporal boundaries. Browser playback review is pending in the root task.",
+  "observed_motion": "由坐姿自然前倾后站起，双脚留在地面，手臂自然垂下；后半段站立保持。房间与镜头稳定。",
+  "anatomy_observations": "抽查帧中未见明显额外肢体，双腿双脚和手臂保持对应；站立时头部稍向左上方，未始终看镜头。",
+  "limits": [
+    "站立结束时视线略向左上，未始终直视用户。",
+    "原生1024×640画面头脚完整；站姿头顶仅约20像素，在16:9等比例铺满时可能略裁头脚。"
+  ],
+  "duration_seconds": 4.041666666666667,
+  "frames": 97,
+  "temporal_decode_boundaries": [
+    {
+      "from": 23,
+      "to": 24,
+      "whole_rgb_delta": [
+        -0.185272216796875,
+        -0.121612548828125,
+        -0.2128448486328125
+      ],
+      "wall_rgb_delta": [
+        -0.0334625244140625,
+        0.0392303466796875,
+        -0.0070648193359375
+      ]
+    },
+    {
+      "from": 47,
+      "to": 48,
+      "whole_rgb_delta": [
+        -0.1284637451171875,
+        -0.0732879638671875,
+        -0.14654541015625
+      ],
+      "wall_rgb_delta": [
+        -0.02777099609375,
+        -0.0066070556640625,
+        -0.0560455322265625
+      ]
+    },
+    {
+      "from": 71,
+      "to": 72,
+      "whole_rgb_delta": [
+        -0.137054443359375,
+        -0.099456787109375,
+        -0.1613616943359375
+      ],
+      "wall_rgb_delta": [
+        0.000152587890625,
+        0.015045166015625,
+        0.00762939453125
+      ]
+    },
+    {
+      "from": 95,
+      "to": 96,
+      "whole_rgb_delta": [
+        -0.075775146484375,
+        -0.0463104248046875,
+        -0.0742645263671875
+      ],
+      "wall_rgb_delta": [
+        -0.0031280517578125,
+        -0.0006256103515625,
+        -0.0050811767578125
+      ]
+    }
+  ]
+}

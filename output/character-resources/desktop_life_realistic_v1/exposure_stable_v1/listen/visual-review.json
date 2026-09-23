@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "rejected",
+  "action": "listen",
+  "video_sha256": "3e52dcd05c6b0a75f001de7efc87e4a9e57de886c1d0a0ff91c28797eab99a8b",
+  "decision": "rejected_person_exposure_overcorrection",
+  "installed": false,
+  "user_acceptance": "未交付，不用于验收",
+  "reason": "The static wall pulse improved, but applying its offset across the image produces larger inverse brightness pulses on the person. The first experiment also clipped shadow channels.",
+  "review_method": "All decoded frame metrics and nine-frame scene review, with independent face brightness checks. No realtime browser playback claimed.",
+  "replacement": "Regenerate the original seed/workflow with temporal_size=128 instead of postprocessing exposure."
+}

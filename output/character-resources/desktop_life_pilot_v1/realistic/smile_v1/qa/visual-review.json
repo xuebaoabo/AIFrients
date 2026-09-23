@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "action": "smile",
+  "candidate": "smile_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "9850a35f5709a0ab59d438d90d232be847a6679dfe4e5e1c62decd3b0149daf3",
+  "decision": "usable_smile_candidate_with_transition",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets.",
+  "observed_motion": "抬眼后明显闭嘴微笑，随后垂眼、笑容减弱；两手、书本与杯子基本保持原位，没有挥手、点头或拿杯动作。",
+  "anatomy_observations": "抽查帧未见明显手部畸形或额外肢体；眼神上抬和唇角变化较明显，仍是同一发型服装人物。",
+  "limits": [
+    "结束时闭眼且仍带一点笑，没有恢复母图的睁眼阅读状态。",
+    "前段笑容与眼神较明显，整体自然度仍需用户验收；切回阅读需要过渡。"
+  ],
+  "duration_seconds": 3.041667,
+  "frames": 73,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

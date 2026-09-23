@@ -13,7 +13,13 @@ set(control_center_output "${CMAKE_BINARY_DIR}/bin/$<CONFIG>/control-center")
 # Debug needs the developer's Desktop Runtime; every other configuration
 # publishes a complete Windows x64 runtime for installation.
 add_custom_target(AIFriendsControlCenter ALL
-    COMMAND "${AIFRIENDS_DOTNET_EXECUTABLE}"
+    # MSBuild's native custom-build wrapper can decode dotnet's redirected
+    # UTF-8 Chinese output using the Windows legacy code page. Keep this child
+    # toolchain's diagnostics in English, which survives both encodings; this
+    # does not change the terminal code page or the application's UI language.
+    COMMAND "${CMAKE_COMMAND}" -E env
+        "DOTNET_CLI_UI_LANGUAGE=en-US" "VSLANG=1033"
+        "${AIFRIENDS_DOTNET_EXECUTABLE}"
         "$<IF:$<CONFIG:Debug>,build,publish>"
         "${CMAKE_CURRENT_SOURCE_DIR}/AIFriendsControlCenter.csproj"
         --configuration "$<CONFIG>"

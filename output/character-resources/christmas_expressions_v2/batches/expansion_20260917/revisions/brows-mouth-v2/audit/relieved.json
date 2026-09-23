@@ -1,0 +1,24 @@
+{
+  "name": "relieved",
+  "label": "松口气",
+  "file": "sprites/relieved.png",
+  "sha256": "082413dc3531ba7fae122cfc80666cf910cdb20e59c5334676723ef78e8be8aa",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "522c5825-0db8-4831-b5be-062ac742de41",
+  "seed": 2026091904,
+  "workflow": "jobs/relieved.api.json",
+  "workflow_sha256": "b179f423935b1a68bff5cc80a48884d97d65d602653f0510e3424e11ddcbff63",
+  "generated_face": "references/relieved_generated.png",
+  "generated_face_sha256": "fccf27fa6414435bb9b30879b8d93375d33e68c7393ec4e82fc3f201abf1c8f4",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 14620,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "action": "acknowledge",
+  "candidate": "acknowledge_v2",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "cc0ca1c9ef8575548a5504a57d91a2241da1cac36cf594ab9c57c5cb2b39a736",
+  "decision": "rejected_for_unclear_vertical_nod",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets.",
+  "observed_motion": "抬眼后侧头、微笑并垂头闭眼；头部移动比v1更明显，但侧向倾斜占主导，未充分呈现一次清楚的垂直下点头再抬回。",
+  "anatomy_observations": "抽查帧中脸与手部没有明显结构问题，主要问题仍是动作语义。",
+  "limits": ["不能按真点头通过。已追加73帧acknowledge_v3，改为两次清楚的垂直下上点头，移除笑脸和闭眼以集中动作。"],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

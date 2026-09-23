@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "sofa_poster_v1",
+  "kind": "image",
+  "status": "complete",
+  "prompt_id": "a6a35d21-ded8-424e-8f30-4553afb77529",
+  "workflow_sha256": "c7272fee2b00d3e1a26f5f5b49bfc58c3d0a10167d8129d4e2a1b0575f64028c",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/sofa_life_v1/sofa_poster_v1_input.png",
+      "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/sofa_poster_v1",
+  "output_node": "16",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "file": "poster.png",
+  "sha256": "43b8f7318636ec2bdd7e8156e913bac45af940a58a51b9bc82f4204b5415fc46",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/realistic/sofa_poster_v1/result_00001_.png"
+}

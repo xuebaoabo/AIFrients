@@ -1,0 +1,26 @@
+{
+  "name": "touched",
+  "label": "感动",
+  "file": "sprites/touched.png",
+  "sha256": "6c6b6dbb3adaa2906ac6145b1958da2feaeaa09452b8465be4518bad5395517e",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "10ac6344-a7c0-4931-a283-a01d6141fa7b",
+  "seed": 2026091905,
+  "workflow": "jobs/touched.api.json",
+  "workflow_sha256": "2a63cd212a7b0ac72b554736f5aa8182b142b9979097e1c747d7a89cf47ad2b4",
+  "generated_face": "references/touched_generated.png",
+  "generated_face_sha256": "a396e0fe18f8f25cc310794e63bc0491a5dad79fd3f98abe6476b42c340ae3c8",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26497,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "10808243d1aaa973d822112e4f09c69c1714d92b3ac61b95d99d27c0a8e5019b",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:18.790566+00:00"
+}

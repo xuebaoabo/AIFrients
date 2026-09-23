@@ -1,0 +1,26 @@
+{
+  "status": "native_schema_checked_only_not_weight_or_inference_validated",
+  "errors": [],
+  "generated_video": false,
+  "submitted": false,
+  "first_frame_required": "Copy the root-confirmed close sofa mother to build/comfyui-validation/input/aifriends_sofa_close_v2/confirmed_first_frame.png before preparation",
+  "weight_gate": "All five plan entries must have verified final weights before root starts the H3 test",
+  "dimensions": [
+    1024,
+    576
+  ],
+  "frames": 124,
+  "fps": 24,
+  "seconds": 5.166666666666667,
+  "steps": 20,
+  "turbo_enabled": false,
+  "audio": "native joint audio decoded; prompt requests only quiet room tone for the initial technical test",
+  "source": "Official I2V subgraph flattened using installed core node schema; sampler output slot0 matches official links225/226",
+  "limitations": [
+    "No first-last loop claimed; initial test checks model load, memory, identity and motion.",
+    "MiniMaxH3AddGuide absent locally; only basic first/last input available.",
+    "H3 video VAE is different from Wan; initial graph follows official VAEDecode instead of applying the Wan128 temporal setting without validation."
+  ],
+  "save_video_output_node": "15",
+  "prepare_hint": "Use generate-desktop-life.py prepare --style realistic --kind video --output-node 15 after setting the confirmed local LoadImage source."
+}

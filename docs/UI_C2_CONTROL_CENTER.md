@@ -115,6 +115,8 @@ cmake -S . -B build -A x64
 cmake --build build --config Debug --target AIFriendsCharacterHost AIFriendsControlCenter
 ```
 
+Control Center 的 CMake 构建子进程固定使用英文工具诊断（`DOTNET_CLI_UI_LANGUAGE=en-US`、`VSLANG=1033`），避免原生 MSBuild 以旧代码页解码 .NET 的 UTF-8 中文输出而产生乱码。沿用原来的 `cmake --build` 命令即可，不需要修改 PowerShell 编码或系统区域设置；程序界面仍使用中文。
+
 完整 Release 安装包：
 
 ```powershell

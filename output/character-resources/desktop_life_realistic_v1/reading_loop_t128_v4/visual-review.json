@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "action": "reading_loop",
+  "status": "assistant_reviewed_candidate",
+  "video_sha256": "9636188d6150cf5df09a6e8b08bfb8016dfb53f7235c16685e3944b9155ecbc3",
+  "decision": "usable_passive_reading_ping_pong",
+  "user_acceptance": "待用户验收",
+  "frames": 96,
+  "duration_seconds": 4,
+  "observed_motion": "低头阅读微动作往返，书杯和双手保持阅读位置；折返点眼睛睁开，不在喝茶、翻页或眨眼中段倒放。",
+  "review_method": "Viewed full-scene overview and both turnaround/seam contact sheets; decoded every frame. Exact palindrome frame identity and no duplicate consecutive endpoints verified. No realtime browser playback claimed.",
+  "selection": "Use original t128 frames 6..54 then 53..7, skipping the first 0.25s of I2V settling. Independent H264 frames at fixed QP avoid last-P-frame/first-I-frame coding drift.",
+  "limits": [
+    "This is reversed passive micro-motion, not a newly generated continuous performance.",
+    "No different-gesture seamless transition is claimed.",
+    "Loop file is about 9.6 MB to preserve matching independent encoded frames; runtime still decodes a bounded frame queue."
+  ]
+}

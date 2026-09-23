@@ -1,0 +1,26 @@
+{
+  "name": "embarrassed",
+  "label": "尴尬",
+  "file": "sprites/embarrassed.png",
+  "sha256": "b3f547f07c3864fd94c8f7b882d89ed77977d1cf07ca7204d84f97b70c8882ac",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "6a329895-fa87-4c16-90ab-ca841fa02a12",
+  "seed": 2026091807,
+  "workflow": "jobs/embarrassed.api.json",
+  "workflow_sha256": "95bd2dfca63d09039cf81aab27fed0036dc188cc2e87cbbe58c47f1daeda2215",
+  "generated_face": "references/embarrassed_generated.png",
+  "generated_face_sha256": "cc0702a1b72e70f3c8551c262b557c88c71fc9b9129954dcaf5f1e971f14f297",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26066,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

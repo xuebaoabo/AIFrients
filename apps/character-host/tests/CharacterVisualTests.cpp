@@ -337,6 +337,56 @@ void VerifyInteractionRequests(int& failures)
             "negations questions narrative and compound requests do not trigger by keyword", failures);
     }
 }
+
+void VerifyExpressionRequests(int& failures)
+{
+    using E = CharacterExpression;
+    Expect(Controller::ParseExpressionRequest(L"做个生气的表情") == E::Angry
+        && Controller::ParseExpressionRequest(L"请你做一个生气的表情给我看看吧！") == E::Angry,
+        "explicit expression commands accept polite preview wording", failures);
+    Expect(Controller::ParseExpressionRequest(L"鼓嘴") == E::Pouting
+        && Controller::ParseExpressionRequest(L"嘟嘴一下") == E::Pouting
+        && Controller::ParseExpressionRequest(L"认真一点") == E::Serious,
+        "short intentional requests reach expressions without an old pose equivalent", failures);
+    Expect(Controller::ParseExpressionRequest(L"能不能换成感动的表情好吗？") == E::Touched
+        && Controller::ParseExpressionRequest(L"无语的表情") == E::Speechless,
+        "expression preview requests are available for newly added emotions", failures);
+    Expect(Controller::ParseExpressionRequest(L"做个开心的表情") == E::Happy
+        && Controller::ParseExpressionRequest(L"笑一个") == E::Smile
+        && Controller::ParseExpressionRequest(L"做个思考的表情") == E::Thinking,
+        "direct expression requests also preserve existing expressions", failures);
+    Expect(Controller::ParseExpressionRequest(L"做个泪眼的表情") == E::Crying
+        && Controller::ParseExpressionRequest(L"做个自然的表情") == E::Idle
+        && Controller::ParseExpressionRequest(L"做个疑惑的表情") == E::Curious
+        && Controller::ParseExpressionRequest(L"做个俏皮眨眼的表情") == E::Wink,
+        "expression requests understand the same names shown in the preview catalog", failures);
+    for (const std::wstring_view message : {
+        L"", L"生气", L"我很生气", L"我今天很无聊", L"不要鼓嘴", L"别做个生气的表情",
+        L"请不要做个生气的表情", L"我想知道你为什么生气", L"你认真一点了吗",
+        L"他说做个生气的表情", L"如果我让你做个生气的表情呢", L"做个生气的表情，然后笑一个",
+        L"做个不存在的表情", L"做个生气的表情会怎样"})
+    {
+        Expect(!Controller::ParseExpressionRequest(message),
+            "feelings, negation, narrative and compound messages do not trigger expression previews", failures);
+    }
+
+    Controller controller;
+    Controller::Inputs inputs;
+    inputs.expressionFirst = true;
+    controller.OnExpression(E::Angry, Start);
+    Expect(controller.Sample(Start + 100ms, inputs).effect == CharacterEffect::Anger,
+        "new anger expression can carry its matching timed effect", failures);
+    controller.OnExpression(E::Crying, Start + 1s);
+    Expect(controller.Sample(Start + 1100ms, inputs).effect == CharacterEffect::Tears,
+        "new crying expression replaces the prior emotion's decoration", failures);
+    controller.OnExpression(E::Crying, Start + 2700ms);
+    Expect(controller.Sample(Start + 2800ms, inputs).effect == CharacterEffect::None,
+        "repeated new expression does not hold its decoration indefinitely", failures);
+    inputs.effectsEnabled = false;
+    controller.OnExpression(E::Touched, Start + 3s);
+    Expect(controller.Sample(Start + 3100ms, inputs).effect == CharacterEffect::None,
+        "new expression effects respect the existing setting", failures);
+}
 }
 
 int main()
@@ -351,6 +401,7 @@ int main()
     VerifyClearingAndFiniteValues(failures);
     VerifyActionParsing(failures);
     VerifyInteractionRequests(failures);
+    VerifyExpressionRequests(failures);
     if (failures != 0)
     {
         std::cerr << failures << " character visual test(s) failed.\n";

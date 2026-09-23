@@ -1,0 +1,33 @@
+{
+  "status": "complete",
+  "stage": "sampling",
+  "attempt": 4,
+  "pid": 33308,
+  "run_id": "c781f818-6f27-44b9-8479-937381d72648",
+  "recipe_sha256": "a2fe316d373f48f1130ddad75a4f8c8fbad2647951b29a3764ae88c2e6c6c38f",
+  "runner_sha256": "0376fb3bb2c3b56e77b0d43befe5b38fea532bcc681784b953c93533cc7150ee",
+  "tensor_base": "stages\\sampling\\attempt-4-output",
+  "attention_execution": {
+    "reference_graph": "pytorch attention",
+    "actual_native_function": "comfy.ldm.modules.attention.attention_sub_quad",
+    "query_chunk_tokens": 256,
+    "keys_and_values": "complete sequence for every query chunk",
+    "custom_cuda_or_ck_attention": false
+  },
+  "media_structurally_validated": false,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 383.162,
+  "artifacts": [
+    {
+      "path": "stages\\sampling\\attempt-4-output.safetensors",
+      "sha256": "56e964121a50eb61472a8822c75030a1652144e7480f1adee9517771d3a95472",
+      "size_bytes": 1815216
+    },
+    {
+      "path": "stages\\sampling\\attempt-4-output.tree.json",
+      "sha256": "22c6599e725ae028e8f14c1530d35b0b4c911b7e8d0c751ced2a4512c77f3a87",
+      "size_bytes": 303
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+[
+  {
+    "type": "execution_start",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "timestamp": 1789695544126
+    }
+  },
+  {
+    "type": "execution_cached",
+    "data": {
+      "nodes": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "timestamp": 1789695544130
+    }
+  },
+  {
+    "type": "progress_state",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "nodes": {
+        "10": {
+          "value": 0.0,
+          "max": 1.0,
+          "state": "running",
+          "node_id": "10",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "10",
+          "parent_node_id": null,
+          "real_node_id": "10"
+        }
+      }
+    }
+  },
+  {
+    "type": "executing",
+    "data": {
+      "node": "10",
+      "display_node": "10",
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed"
+    }
+  },
+  {
+    "type": "progress_state",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "nodes": {
+        "10": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "10",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "10",
+          "parent_node_id": null,
+          "real_node_id": "10"
+        }
+      }
+    }
+  },
+  {
+    "type": "progress_state",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "nodes": {
+        "10": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "10",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "10",
+          "parent_node_id": null,
+          "real_node_id": "10"
+        },
+        "12": {
+          "value": 0.0,
+          "max": 1.0,
+          "state": "running",
+          "node_id": "12",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "12",
+          "parent_node_id": null,
+          "real_node_id": "12"
+        }
+      }
+    }
+  },
+  {
+    "type": "executing",
+    "data": {
+      "node": "12",
+      "display_node": "12",
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed"
+    }
+  },
+  {
+    "type": "progress_state",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "nodes": {
+        "10": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "10",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "10",
+          "parent_node_id": null,
+          "real_node_id": "10"
+        },
+        "12": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "12",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "12",
+          "parent_node_id": null,
+          "real_node_id": "12"
+        }
+      }
+    }
+  },
+  {
+    "type": "progress_state",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "nodes": {
+        "10": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "10",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "10",
+          "parent_node_id": null,
+          "real_node_id": "10"
+        },
+        "12": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "12",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "12",
+          "parent_node_id": null,
+          "real_node_id": "12"
+        },
+        "13": {
+          "value": 0.0,
+          "max": 1.0,
+          "state": "running",
+          "node_id": "13",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "13",
+          "parent_node_id": null,
+          "real_node_id": "13"
+        }
+      }
+    }
+  },
+  {
+    "type": "executing",
+    "data": {
+      "node": "13",
+      "display_node": "13",
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed"
+    }
+  },
+  {
+    "type": "executed",
+    "data": {
+      "node": "13",
+      "display_node": "13",
+      "output": {
+        "images": [
+          {
+            "filename": "result_00001_.mp4",
+            "subfolder": "desktop_life_pilot_v1\\realistic\\sofa_stand_cream_t128_v1",
+            "type": "output"
+          }
+        ],
+        "animated": [
+          true
+        ]
+      },
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed"
+    }
+  },
+  {
+    "type": "progress_state",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "nodes": {
+        "10": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "10",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "10",
+          "parent_node_id": null,
+          "real_node_id": "10"
+        },
+        "12": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "12",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "12",
+          "parent_node_id": null,
+          "real_node_id": "12"
+        },
+        "13": {
+          "value": 1.0,
+          "max": 1.0,
+          "state": "finished",
+          "node_id": "13",
+          "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+          "display_node_id": "13",
+          "parent_node_id": null,
+          "real_node_id": "13"
+        }
+      }
+    }
+  },
+  {
+    "type": "execution_success",
+    "data": {
+      "prompt_id": "5c0b5e28-2ede-488a-8946-d50ffc3875ed",
+      "timestamp": 1789695650877
+    }
+  }
+]

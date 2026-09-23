@@ -1,0 +1,26 @@
+{
+  "name": "angry",
+  "label": "生气",
+  "file": "sprites/angry.png",
+  "sha256": "5c21af4929e4b80bfb847622b87b50efdb8d71876b916b309e65f020b3b6ef98",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "64a7cf4a-e4cc-45bf-93fa-442abdfe73fe",
+  "seed": 2026091909,
+  "workflow": "jobs/angry.api.json",
+  "workflow_sha256": "784d20c141d44443b05a1356a5934d7e0947b75130ad0b23e23f006d5371ca6b",
+  "generated_face": "references/angry_generated.png",
+  "generated_face_sha256": "37f180fc8d4c474617ca27b250740d9399818ee780030b178f45d8c9e9d4617b",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 27823,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "10808243d1aaa973d822112e4f09c69c1714d92b3ac61b95d99d27c0a8e5019b",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:18.790566+00:00"
+}

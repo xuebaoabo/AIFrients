@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "rejected",
+  "action": "smile",
+  "video_sha256": "bbe31faa8365c46010a450bfc4f1edbdeb8845dcd5f2bcb985de0048ed5732ff",
+  "decision": "rejected_person_exposure_overcorrection",
+  "installed": false,
+  "user_acceptance": "未交付，不用于验收",
+  "reason": "The static wall pulse improved, but applying its offset across the image produces larger inverse brightness pulses on the person. The first experiment also clipped shadow channels.",
+  "review_method": "All decoded frame metrics and nine-frame scene review, with independent face brightness checks. No realtime browser playback claimed.",
+  "replacement": "Regenerate the original seed/workflow with temporal_size=128 instead of postprocessing exposure.",
+  "independent_person_audit": {
+    "action": "smile",
+    "maximum_reconstruction_rgb_mae": 1.7141198052300348,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      0.8729406060605953,
+      0.7457115151515126,
+      -0.0002666666666755191
+    ],
+    "original_face_max_boundary_brightness_jump": 0.8729406060605953,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -3.8330763636363656,
+      -2.9562715151515135,
+      -0.09926303030302108
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.8330763636363656
+  }
+}

@@ -2,6 +2,29 @@
 
 namespace
 {
+bool IsQuoted(std::wstring_view text, std::size_t position) noexcept
+{
+    wchar_t closingQuote = 0;
+    for (const wchar_t value : text.substr(0, position))
+    {
+        if (closingQuote != 0)
+        {
+            if (value == closingQuote) closingQuote = 0;
+            continue;
+        }
+        switch (value)
+        {
+        case L'“': closingQuote = L'”'; break;
+        case L'‘': closingQuote = L'’'; break;
+        case L'「': closingQuote = L'」'; break;
+        case L'『': closingQuote = L'』'; break;
+        case L'"': case L'\'': case L'`': closingQuote = value; break;
+        default: break;
+        }
+    }
+    return closingQuote != 0;
+}
+
 bool IsNegated(std::wstring_view text, std::size_t start, std::size_t length) noexcept
 {
     // Only check immediate wording, so an earlier clause cannot suppress a
@@ -11,7 +34,8 @@ bool IsNegated(std::wstring_view text, std::size_t start, std::size_t length) no
         L"不必", L"不会", L"不能", L"无需", L"毫不", L"未曾", L"不太",
         L"不怎么", L"谈不上", L"没什么", L"没有什么", L"没有那么", L"没那么",
         L"不觉得", L"没觉得", L"没有觉得", L"不感到", L"没有感到",
-        L"不再", L"不算", L"不是真的", L"不一定", L"不必感到", L"不要觉得"};
+        L"不再", L"不算", L"不是真的", L"不一定", L"不必感到", L"不要觉得",
+        L"没有感到很", L"不觉得很", L"并不是很", L"不是很", L"不怎么感到"};
     const std::wstring_view prefix = text.substr(0, start);
     for (const std::wstring_view negation : NegatingPrefixes)
     {
@@ -25,17 +49,48 @@ bool IsNegated(std::wstring_view text, std::size_t start, std::size_t length) no
     return suffix.starts_with(L"不起来") || suffix.starts_with(L"不了");
 }
 
+bool IsOwnTone(std::wstring_view text, std::size_t start) noexcept
+{
+    const std::wstring_view prefix = text.substr(0, start);
+    const std::size_t boundary = prefix.find_last_of(L"，。！？；,!?;\n\r");
+    const std::wstring_view clause = boundary == std::wstring_view::npos
+        ? prefix : prefix.substr(boundary + 1);
+    // A quoted example, hypothetical statement or account of the user's mood
+    // must not become the character's anger, boredom or suspicion.
+    static constexpr std::wstring_view AttributionCues[]{
+        L"你说", L"他说", L"她说", L"说我", L"你觉得", L"你以为", L"你认为", L"以为我",
+        L"觉得我", L"认为我", L"如果", L"假如", L"假设", L"比如", L"例如", L"当我"};
+    for (const auto cue : AttributionCues)
+    {
+        if (clause.find(cue) != std::wstring_view::npos) return false;
+    }
+    static constexpr std::wstring_view OwnPrefixes[]{
+        L"我", L"我很", L"我好", L"我真", L"我真是", L"我真的", L"我真的很",
+        L"我有点", L"我有些", L"我有一点", L"我也", L"我也很", L"我也有点",
+        L"我觉得", L"我觉得很", L"我感到", L"我感到很", L"我现在", L"我现在很",
+        L"我突然", L"我突然很", L"我忍不住", L"让我", L"让我很", L"让我有点",
+        L"我会", L"我要", L"我已经", L"我已经很", L"我都", L"我都快", L"我快"};
+    for (const auto ownPrefix : OwnPrefixes)
+    {
+        if (clause.ends_with(ownPrefix)
+            && !IsNegated(text, start - ownPrefix.size(), ownPrefix.size())) return true;
+    }
+    return false;
+}
+
 template <std::size_t KeywordCount>
 bool ContainsAffirmativeCue(
     std::wstring_view text,
-    const std::wstring_view (&keywords)[KeywordCount]) noexcept
+    const std::wstring_view (&keywords)[KeywordCount],
+    bool requireOwnTone = false) noexcept
 {
     for (const std::wstring_view keyword : keywords)
     {
         std::size_t start = text.find(keyword);
         while (start != std::wstring_view::npos)
         {
-            if (!IsNegated(text, start, keyword.size()))
+            if (!IsQuoted(text, start) && !IsNegated(text, start, keyword.size())
+                && (!requireOwnTone || IsOwnTone(text, start)))
             {
                 return true;
             }
@@ -83,8 +138,29 @@ CharacterExpression InferAssistantExpression(std::wstring_view assistantText) no
         L"好奇", L"想听听", L"想知道", L"愿意说说", L"能告诉我", L"你觉得呢"};
     static constexpr std::wstring_view SmileKeywords[]{
         L"没关系", L"别担心", L"放心", L"陪你", L"慢慢来", L"辛苦了",
-        L"抱抱", L"别难过", L"不要难过", L"当然可以", L"可以呀", L"嗯嗯",
+        L"抱抱", L"别难过", L"不要难过", L"别生气", L"不要生气", L"别着急",
+        L"当然可以", L"可以呀", L"嗯嗯",
         L"没问题", L"😊", L"🙂", L"☺️", L"🌸"};
+    static constexpr std::wstring_view LaughingKeywords[]{
+        L"哈哈哈哈", L"😂", L"🤣"};
+    static constexpr std::wstring_view OwnLaughterKeywords[]{L"笑出声", L"笑得停不下来", L"笑到肚子疼"};
+    static constexpr std::wstring_view ExcitedKeywords[]{L"兴奋", L"激动"};
+    static constexpr std::wstring_view ProudKeywords[]{L"得意", L"骄傲", L"自豪"};
+    static constexpr std::wstring_view RelievedKeywords[]{
+        L"松了一口气", L"松了口气", L"安心了", L"如释重负"};
+    static constexpr std::wstring_view TouchedKeywords[]{L"感动", L"被你暖到了"};
+    static constexpr std::wstring_view WorriedKeywords[]{L"担心", L"担忧", L"不安", L"忐忑"};
+    static constexpr std::wstring_view EmbarrassedKeywords[]{L"尴尬", L"窘迫"};
+    static constexpr std::wstring_view PoutingKeywords[]{L"鼓起嘴", L"嘟起嘴", L"鼓起脸颊", L"闹别扭"};
+    static constexpr std::wstring_view AngryKeywords[]{L"生气", L"愤怒", L"气呼呼"};
+    static constexpr std::wstring_view DeterminedKeywords[]{L"下定决心", L"坚定", L"决心"};
+    static constexpr std::wstring_view SeriousKeywords[]{L"认真", L"严肃"};
+    static constexpr std::wstring_view SkepticalKeywords[]{L"怀疑", L"存疑", L"不太相信"};
+    static constexpr std::wstring_view BoredKeywords[]{L"无聊", L"百无聊赖"};
+    static constexpr std::wstring_view TiredKeywords[]{L"疲惫", L"疲倦", L"累了", L"好累"};
+    static constexpr std::wstring_view CryingKeywords[]{L"哭了", L"哭起来", L"泪流满面", L"掉眼泪"};
+    static constexpr std::wstring_view MischievousKeywords[]{L"坏笑", L"偷笑", L"恶作剧"};
+    static constexpr std::wstring_view SpeechlessKeywords[]{L"无语", L"说不出话", L"语塞"};
 
     // A reply acknowledging distress should not grin because it also says
     // "会开心起来" or "你已经很棒了". Comforting hugs alone remain a warm smile.
@@ -92,6 +168,15 @@ CharacterExpression InferAssistantExpression(std::wstring_view assistantText) no
     {
         return CharacterExpression::Sad;
     }
+    // Stronger or potentially unfriendly emotions require an explicit self
+    // description. Mentioning "你很生气" never makes the companion angry.
+    if (ContainsAffirmativeCue(assistantText, CryingKeywords, true)) return CharacterExpression::Crying;
+    if (ContainsAffirmativeCue(assistantText, WorriedKeywords, true)) return CharacterExpression::Worried;
+    if (ContainsAffirmativeCue(assistantText, AngryKeywords, true)) return CharacterExpression::Angry;
+    if (ContainsAffirmativeCue(assistantText, EmbarrassedKeywords, true)) return CharacterExpression::Embarrassed;
+    if (ContainsAffirmativeCue(assistantText, TouchedKeywords, true)) return CharacterExpression::Touched;
+    if (ContainsAffirmativeCue(assistantText, RelievedKeywords, true)) return CharacterExpression::Relieved;
+    if (ContainsAffirmativeCue(assistantText, TiredKeywords, true)) return CharacterExpression::Tired;
     if (ContainsAffirmativeCue(assistantText, SleepyKeywords))
     {
         return CharacterExpression::Sleepy;
@@ -104,6 +189,17 @@ CharacterExpression InferAssistantExpression(std::wstring_view assistantText) no
     {
         return CharacterExpression::Shy;
     }
+    if (ContainsAffirmativeCue(assistantText, PoutingKeywords, true)) return CharacterExpression::Pouting;
+    if (ContainsAffirmativeCue(assistantText, MischievousKeywords, true)) return CharacterExpression::Mischievous;
+    if (ContainsAffirmativeCue(assistantText, SpeechlessKeywords, true)) return CharacterExpression::Speechless;
+    if (ContainsAffirmativeCue(assistantText, SkepticalKeywords, true)) return CharacterExpression::Skeptical;
+    if (ContainsAffirmativeCue(assistantText, BoredKeywords, true)) return CharacterExpression::Bored;
+    if (ContainsAffirmativeCue(assistantText, DeterminedKeywords, true)) return CharacterExpression::Determined;
+    if (ContainsAffirmativeCue(assistantText, SeriousKeywords, true)) return CharacterExpression::Serious;
+    if (ContainsAffirmativeCue(assistantText, ExcitedKeywords, true)) return CharacterExpression::Excited;
+    if (ContainsAffirmativeCue(assistantText, ProudKeywords, true)) return CharacterExpression::Proud;
+    if (ContainsAffirmativeCue(assistantText, LaughingKeywords)
+        || ContainsAffirmativeCue(assistantText, OwnLaughterKeywords, true)) return CharacterExpression::Laughing;
     if (ContainsAffirmativeCue(assistantText, WinkKeywords))
     {
         return CharacterExpression::Wink;

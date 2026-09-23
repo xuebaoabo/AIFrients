@@ -1,0 +1,66 @@
+{
+  "paused_utc": "2026-09-20T15:40:41.191781+00:00",
+  "requested_by": "user",
+  "run_id": "a9ac9f41-9837-455d-9e19-65bc2d341269",
+  "owned_controller_identity": {
+    "pid": 2860,
+    "create_time": 1789918477.5230243,
+    "run_id": "a9ac9f41-9837-455d-9e19-65bc2d341269",
+    "directory": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_stand_v1",
+    "active_launcher_pid": 38996,
+    "active_launcher_create_time": 1789918560.5613313
+  },
+  "stopped_process_identities": [
+    {
+      "pid": 2860,
+      "create_time": 1789918477.5230243,
+      "name": "python.exe"
+    },
+    {
+      "pid": 38996,
+      "create_time": 1789918560.5613313,
+      "name": "python.exe"
+    },
+    {
+      "pid": 26976,
+      "create_time": 1789918560.5687723,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 53080,
+      "create_time": 1789918560.5834975,
+      "name": "python.exe"
+    }
+  ],
+  "stopped_pids": [
+    2860,
+    38996,
+    26976,
+    53080
+  ],
+  "confirmed_no_owned_processes_alive": true,
+  "last_sampling_progress": {
+    "value": 2,
+    "total": 8,
+    "node_id": null
+  },
+  "complete_stages": [
+    "keyframe",
+    "conditioning"
+  ],
+  "resume": "Reuse completed keyframe and conditioning. Sampling must restart at step 0; no intermediate denoising checkpoint exists.",
+  "resume_argv": [
+    "C:/AI/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/Scripts/python.exe",
+    "-B",
+    "C:\\Projects\\Personal\\AIFriendsNext\\scripts\\h3-staged-runner.py",
+    "run",
+    "--directory",
+    "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_stand_v1",
+    "--ram-floor-gib",
+    "2",
+    "--gpu-floor-gib",
+    "2",
+    "--max-gpu-used-gib",
+    "28"
+  ]
+}

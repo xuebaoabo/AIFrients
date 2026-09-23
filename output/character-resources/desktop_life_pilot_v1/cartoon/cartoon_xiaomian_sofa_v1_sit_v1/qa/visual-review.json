@@ -1,0 +1,45 @@
+{
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "action": "sit_cream",
+  "from": "standing_cream",
+  "to": "seated_cream",
+  "video_sha256": "7b952e43ea495082ab5f350a9188a451abb35b09ff4f3d79bcd055cb06df7f1a",
+  "decision": "usable_sofa_transition_candidate",
+  "caption": "",
+  "input_image": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_sit_v1\\prior-last-frame.png",
+    "sha256": "450c7826655a99d634fd38f1e9689c23660aa923b67c7420931a5a7f45b9dfd1"
+  },
+  "last_image": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_sit_v1\\normalized-tail.png",
+    "sha256": "97e0c669a61289a27c2619ad1f34716d2b24761e53a9da05d3fde40d51a8a0d5"
+  },
+  "reviewed_utc": "2026-09-23T02:08:25.830749+00:00",
+  "reviewed_frames": {
+    "indices": [
+      0,
+      72
+    ],
+    "count": 73,
+    "coverage": "Every decoded frame inspected through all-scene, all-face and all-hands chronological sheets, plus actual first/last endpoint comparisons."
+  },
+  "visual_observation": "The same 2D cartoon Xiaomian bends her knees and lowers onto the right sofa seat by approximately 0.9 seconds. Her hands spread slightly for balance, then return together to her lap around 1.6 seconds. She remains seated, with one blink and a smile, and returns to a closed-mouth seated pose at the end. Two arms and legs remain coherent; no duplicate limb, wrong turn, exit, repeated standing or obvious camera cut is seen. Gray sofa, brown hair, cream knit dress and fixed illustrated room composition remain consistent.",
+  "audio_review": "Generated original audio is archived without subjective or ASR acceptance. Deliver only a separately stream-copied version without audio; caption is intentionally empty.",
+  "user_video_acceptance": "pending",
+  "boundary_measurements": {
+    "first-frame-reference_vs_decoded-first": 3.8013508319854736,
+    "last-frame-reference_vs_decoded-last": 4.169388771057129,
+    "decoded-last_vs_decoded-first": 25.20992088317871,
+    "previous-last_vs_current-first": 3.8013508319854736
+  },
+  "final_eight_frame_steps": {
+    "mean_rgb_255": 0.6453337492766203,
+    "max_rgb_255": 1.4358876546223958,
+    "limits": "Whole-frame RGB differences include texture and compression. Inspect actual end poses; low values alone do not establish a completed physical action."
+  },
+  "limits": [
+    "There is clearly visible open-mouth smiling/mouth motion around 1.3-2.6 seconds despite the requested closed-mouth action. This is accepted only as a physical sitting preview; do not claim no mouth motion or lip-sync.",
+    "Fine hair, hand and knit details are redrawn. Reference-bound first/last frames are not pixel-identical; no guarantee of a perfectly seamless join.",
+    "User acceptance of the actual motion remains pending."
+  ]
+}

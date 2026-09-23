@@ -1,0 +1,462 @@
+"""Run existing native Comfy H3 classes in four isolated, resumable processes."""
+from __future__ import annotations
+import argparse
+import datetime
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+import urllib.error
+import uuid
+
+ROOT=Path(__file__).resolve().parents[1]
+if '--workspace-root' in sys.argv:
+    ROOT=Path(sys.argv[sys.argv.index('--workspace-root')+1]).resolve()
+COMFY=Path('C:/AI/ComfyUI-Installs/ComfyUI/ComfyUI')
+OUT=ROOT/'output/character-resources/desktop_life_pilot_v1/realistic'
+STAGES=('keyframe','conditioning','sampling','decoding')
+FLAGS=['--cache-none','--reserve-vram','16','--disable-pinned-memory','--disable-async-offload','--preview-method','none']
+MODEL_NAMES={'diffusion_models':'minimax_h3_fl2va_pruned_int8_convrot.safetensors','text_encoders':'qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors','video_vae':'minimax_h3_video_vae_fp16.safetensors','audio_vae':'minimax_h3_audio_vae_fp32.safetensors'}
+
+def read(path):return json.loads(path.read_text(encoding='utf-8'))
+def sha(path):
+    result=hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda:stream.read(4*1024*1024),b''):result.update(chunk)
+    return result.hexdigest()
+def write(path,value):
+    temporary=path.with_suffix(path.suffix+'.tmp')
+    temporary.write_text(json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    temporary.replace(path)
+def inside(path,parent):
+    path=Path(path).resolve()
+    if not path.is_relative_to(parent.resolve()):raise ValueError('Path outside expected workspace output')
+    return path
+def server(route):
+    try:
+        with urllib.request.urlopen('http://127.0.0.1:8190'+route,timeout=3) as response:return json.load(response)
+    except urllib.error.URLError as error:
+        if getattr(error.reason,'winerror',None)==10061 or isinstance(error.reason,ConnectionRefusedError):return None
+        raise
+
+def recipe_hash(config):
+    keys=('source_image_sha256','workflow_sha256','model_revision','models','parameters','seed','steps','sampler','scheduler','attention','process_flags','native_source_fingerprints','workspace_root')
+    return hashlib.sha256(json.dumps({k:config[k] for k in keys},sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+def validate_graph(graph):
+    expected={'1':'LoadImage','2':'UNETLoader','3':'CLIPLoader','4':'VAELoader','5':'VAELoader','6':'MiniMaxH3ImageToVideo','7':'BasicGuider','8':'KSamplerSelect','9':'BasicScheduler','10':'RandomNoise','11':'SamplerCustomAdvanced','12':'VAEDecode','13':'VAEDecodeAudio','14':'CreateVideo','15':'SaveVideo','16':'ModelAttentionBackend'}
+    if set(graph)!=set(expected) or any(graph[k]['class_type']!=v for k,v in expected.items()):raise ValueError('Only the reviewed first-frame native graph is supported')
+    p=graph['6']['inputs']
+    if set(p)!={'clip','vae','prompt','width','height','length','first_frame'} or p['clip']!=['3',0] or p['vae']!=['4',0] or p['first_frame']!=['1',0]:raise ValueError('Unsupported H3 conditioning graph contract')
+    if any(type(p[k]) is not int for k in ('width','height','length')) or p['width']<32 or p['height']<32 or p['width']%32 or p['height']%32 or not 5<=p['length']<=362 or p['length']%17!=5 or p['width']*p['height']>1344*768:raise ValueError('Unsupported H3 canvas/frame grid')
+    if type(graph['9']['inputs'].get('steps')) is not int or graph['9']['inputs']['steps']<=0:raise ValueError('Sampler steps must be a positive integer')
+    if graph['2']['inputs']!={'unet_name':MODEL_NAMES['diffusion_models'],'weight_dtype':'default'}:raise ValueError('Different diffusion model is not supported')
+    if graph['3']['inputs']!={'clip_name':MODEL_NAMES['text_encoders'],'type':'minimax','device':'default'}:raise ValueError('Different text encoder contract')
+    if graph['4']['inputs']!={'vae_name':MODEL_NAMES['video_vae']} or graph['5']['inputs']!={'vae_name':MODEL_NAMES['audio_vae']}:raise ValueError('Different VAE contract')
+    links={'7':{'model':['16',0],'conditioning':['6',0]},'11':{'noise':['10',0],'guider':['7',0],'sampler':['8',0],'sigmas':['9',0],'latent_image':['6',1]},'12':{'samples':['11',0],'vae':['4',0]},'13':{'samples':['11',0],'vae':['5',0]},'14':{'images':['12',0],'audio':['13',0],'fps':24.0,'bit_depth':8}}
+    if any(graph[k]['inputs']!=v for k,v in links.items()):raise ValueError('Graph wiring or AV settings differ from the reviewed contract')
+    if graph['9']['inputs'].get('denoise')!=1.0 or graph['9']['inputs'].get('model')!=['16',0]:raise ValueError('Unsupported denoise/model scheduling')
+    if graph['16']['inputs'].get('model')!=['2',0] or graph['16']['inputs'].get('attention')!='pytorch attention':raise ValueError('Staged first probe must use stock attention')
+    save=graph['15']['inputs']
+    if save.get('video')!=['14',0] or save.get('format')!='mp4' or save.get('codec')!='h264' or save.get('codec.encoding.crf')!=18.0:raise ValueError('Different video encoding contract')
+
+def verify_run(directory,config):
+    graph=read(directory/'workflow-reference.api.json');validate_graph(graph)
+    if recipe_hash(config)!=config['recipe_sha256'] or config['process_flags']!=FLAGS:raise ValueError('Run recipe fingerprint changed; do not reuse completed stages')
+    if sha(directory/'first-frame.png')!=config['source_image_sha256'] or sha(directory/'workflow-reference.api.json')!=config['workflow_sha256']:raise ValueError('Run input bytes changed')
+    values={'parameters':graph['6']['inputs'],'seed':graph['10']['inputs']['noise_seed'],'steps':graph['9']['inputs']['steps'],'sampler':graph['8']['inputs']['sampler_name'],'scheduler':graph['9']['inputs']['scheduler'],'attention':graph['16']['inputs']['attention']}
+    if any(config[k]!=v for k,v in values.items()):raise ValueError('Run parameters differ from pinned workflow')
+    for model in config['models']:
+        path=Path(model['target']);stat=path.stat()
+        if stat.st_size!=model['size_bytes']:raise ValueError('Verified model size changed')
+        if stat.st_mtime_ns!=model['verified_mtime_ns'] and sha(path)!=model['expected_sha256']:raise ValueError('Model changed after verification')
+    for source in config['native_source_fingerprints']:
+        if sha(Path(source['path']))!=source['sha256']:raise ValueError('Native Comfy source changed since this run was prepared')
+
+def stage_data(directory,config,name,torch):
+    stage=config['stages'].get(name,{})
+    if stage.get('status')!='complete' or stage.get('recipe_sha256')!=config['recipe_sha256']:raise ValueError('Upstream stage is not complete for this exact recipe')
+    for artifact in stage['artifacts']:
+        if sha(inside(directory/artifact['path'],directory))!=artifact['sha256']:raise ValueError('Upstream stage artifact changed')
+    base=inside(directory/stage['tensor_base'],directory)
+    if {base.with_suffix('.safetensors'),base.with_suffix('.tree.json')}!={inside(directory/a['path'],directory) for a in stage['artifacts']}:raise ValueError('Tensor base is not the exact verified upstream artifact pair')
+    return load_tree(base,torch)
+
+def positive_float(value):
+    value=float(value)
+    if not math.isfinite(value) or value<=0:raise argparse.ArgumentTypeError('Memory bounds must be positive finite values')
+    return value
+
+def terminate_family(process, launcher_created=None, known=()):
+    import psutil
+    candidates={}
+    for identity in known:
+        try:
+            child=psutil.Process(identity['pid'])
+            if abs(child.create_time()-identity['create_time'])<.0001:
+                candidates[child.pid]=child
+                for descendant in child.children(recursive=True):candidates[descendant.pid]=descendant
+        except psutil.NoSuchProcess:pass
+    try:
+        parent=psutil.Process(process.pid)
+        if launcher_created is not None and abs(parent.create_time()-launcher_created)<.0001:
+            for child in parent.children(recursive=True):candidates[child.pid]=child
+    except psutil.NoSuchProcess:pass
+    children=list(candidates.values())
+    stopped=[]
+    for child in reversed(children):
+        try:stopped.append(child.pid);child.terminate()
+        except psutil.NoSuchProcess:pass
+    if process.poll() is None:
+        process.terminate();stopped.append(process.pid)
+    try:process.wait(timeout=15)
+    except subprocess.TimeoutExpired:process.kill();process.wait(timeout=10)
+    if children:
+        _,alive=psutil.wait_procs(children,timeout=10)
+        for child in alive:child.kill()
+        psutil.wait_procs(alive,timeout=10)
+    return stopped
+
+def device_snapshot():
+    stats=server('/system_stats')
+    if stats:return {'free':stats['devices'][0]['vram_free'],'total':stats['devices'][0]['vram_total'],'source':'idle_project_service'}
+    command=[sys.executable,'-B','-c','import torch,json; f,t=torch.cuda.mem_get_info(); print(json.dumps({"free":f,"total":t,"source":"model_free_probe_process"}))']
+    process=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW)
+    created=None
+    try:
+        import psutil
+        created=psutil.Process(process.pid).create_time()
+        output,error=process.communicate(timeout=30)
+        if process.returncode:raise RuntimeError('Model-free device probe failed: '+error.decode(errors='replace')[-500:])
+        return json.loads(output)
+    finally:
+        if process.poll() is None:terminate_family(process,created)
+
+def prepare(args):
+    import re
+    if not re.fullmatch(r'[a-z0-9_]+',args.name):raise ValueError('Use a simple versioned candidate name')
+    target=OUT/args.name
+    if target.exists():raise ValueError('Run already exists; use run to resume or choose a new name')
+    workflow=inside(args.workflow,ROOT);image=inside(args.image,ROOT)
+    graph=read(workflow);validate_graph(graph);completion=read(ROOT/'docs/comfyui-desktop-life/reference-v2/model-download-completion.json')
+    if completion['status']!='all_five_verified_and_discoverable':raise ValueError('H3 bundle is not verified')
+    target.mkdir(parents=True)
+    shutil.copyfile(workflow,target/'workflow-reference.api.json')
+    shutil.copyfile(image,target/'first-frame.png')
+    config={'schema_version':1,'run_id':str(uuid.uuid4()),'name':args.name,'generator':'Local ComfyUI native libraries through project-owned stage-isolated runner','status':'prepared','created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source_image':str(image),'source_image_sha256':sha(image),'workflow_sha256':sha(workflow),'model_completion_sha256':sha(ROOT/'docs/comfyui-desktop-life/reference-v2/model-download-completion.json'),'model_revision':completion['revision'],'models':completion['files'],'parameters':graph['6']['inputs'],'seed':graph['10']['inputs']['noise_seed'],'steps':graph['9']['inputs']['steps'],'sampler':graph['8']['inputs']['sampler_name'],'scheduler':graph['9']['inputs']['scheduler'],'attention':graph['16']['inputs']['attention'],'stages':{},'process_flags':['--cache-none','--reserve-vram','8','--disable-pinned-memory','--disable-async-offload','--preview-method','none'],'execution_contract':['Only video VAE encodes the image, then process exits','Only CLIP encodes prompt/reference image, then process exits','Only diffusion UNet loads during sampling, then process exits','Only VAEs load during AV decoding'],'comfy_prompt_id':None,'comfy_history':None}
+    config['workspace_root']=str(ROOT)
+    config['process_flags']=FLAGS.copy()
+    for model in config['models']:model['verified_mtime_ns']=Path(model['target']).stat().st_mtime_ns
+    config['native_source_fingerprints']=[{'path':str(COMFY/path),'sha256':sha(COMFY/path)} for path in ('comfy/sd.py','comfy/ops.py','comfy/model_management.py','comfy/ldm/minimax/model.py','comfy_extras/nodes_minimax_h3.py','comfy_extras/nodes_custom_sampler.py','comfy_extras/nodes_audio.py','comfy_extras/nodes_video.py')]
+    config['recipe_sha256']=recipe_hash(config)
+    write(target/'run.json',config)
+    print(target,flush=True)
+
+def bootstrap(config):
+    sys.path.insert(0,str(COMFY))
+    import comfy.options
+    comfy.options.enable_args_parsing()
+    sys.argv=[sys.argv[0],*config['process_flags']]
+    import torch
+    import folder_paths
+    import comfy.sd
+    import comfy.utils
+    import nodes
+    for category in ('diffusion_models','text_encoders','vae','loras','embeddings'):
+        folder_paths.add_model_folder_path(category,str(Path('C:/AI/ComfyUI-Shared/models')/category))
+    for category,name in (('diffusion_models',MODEL_NAMES['diffusion_models']),('text_encoders',MODEL_NAMES['text_encoders']),('vae',MODEL_NAMES['video_vae']),('vae',MODEL_NAMES['audio_vae'])):
+        if Path(folder_paths.get_full_path_or_raise(category,name)).resolve()!=(Path('C:/AI/ComfyUI-Shared/models')/category/name).resolve():raise ValueError('A different same-named model would shadow the verified shared file')
+    return torch,nodes
+
+def save_tree(value,base,torch):
+    from safetensors.torch import save_file
+    tensors={}
+    def encode(item):
+        if isinstance(item,torch.Tensor):
+            if (item.is_floating_point() or item.is_complex()) and not bool(torch.isfinite(item).all()):raise ValueError('Refusing non-finite stage output')
+            key=f'tensor_{len(tensors):05d}'
+            tensors[key]=item.detach().to('cpu').contiguous().clone()
+            return {'type':'tensor','key':key}
+        if getattr(item,'is_nested',False) and hasattr(item,'tensors'):
+            return {'type':'comfy_nested_tensor','items':[encode(v) for v in item.tensors]}
+        if isinstance(item,dict):return {'type':'dict','items':{str(k):encode(v) for k,v in item.items()}}
+        if isinstance(item,(list,tuple)):return {'type':'tuple' if isinstance(item,tuple) else 'list','items':[encode(v) for v in item]}
+        if item is None or isinstance(item,(str,bool,int,float)):return {'type':'scalar','value':item}
+        raise TypeError('Unsupported native output metadata type: '+type(item).__name__)
+    tree=encode(value)
+    tensor_path=base.with_suffix('.safetensors');tree_path=base.with_suffix('.tree.json')
+    if tensor_path.exists() or tree_path.exists():raise ValueError('Stage output already exists; inspect or resume, never overwrite')
+    temporary=tensor_path.with_suffix('.safetensors.partial')
+    save_file(tensors,str(temporary));temporary.rename(tensor_path)
+    write(tree_path,tree)
+    return [tensor_path,tree_path]
+
+def load_tree(base,torch):
+    from safetensors.torch import load_file
+    from comfy.nested_tensor import NestedTensor
+    tensors=load_file(str(base.with_suffix('.safetensors')),device='cpu')
+    def decode(item):
+        kind=item['type']
+        if kind=='tensor':return tensors[item['key']]
+        if kind=='comfy_nested_tensor':return NestedTensor([decode(v) for v in item['items']])
+        if kind=='dict':return {k:decode(v) for k,v in item['items'].items()}
+        if kind=='list':return [decode(v) for v in item['items']]
+        if kind=='tuple':return tuple(decode(v) for v in item['items'])
+        if kind=='scalar':return item['value']
+        raise ValueError('Unrecognized self-produced tensor tree node')
+    return decode(read(base.with_suffix('.tree.json')))
+
+def worker(args):
+    import threading
+    directory=inside(args.directory,OUT);config=read(directory/'run.json')
+    stage_dir=inside(directory/'stages'/args.stage,directory);stage_dir.mkdir(parents=True,exist_ok=True)
+    if sha(Path(__file__))!=args.expected_runner_sha:raise ValueError('Worker code differs from the recorded snapshot')
+    verify_run(directory,config)
+    import psutil
+    owner=read(ROOT/'build/h3-staged-runner.lock.json')
+    if owner['run_id']!=config['run_id'] or owner['pid'] not in [p.pid for p in psutil.Process().parents()]:raise ValueError('Worker must belong to its guarded controller')
+    torch,nodes=bootstrap(config)
+    import comfy.sd,comfy.utils,comfy.model_management
+    from comfy_extras.nodes_minimax_h3 import _resize,_empty_av_latent
+    import numpy as np
+    from PIL import Image,ImageOps
+    start=time.monotonic();lock=threading.Lock();stop=threading.Event()
+    state={'stage':args.stage,'attempt':args.attempt,'pid':os.getpid(),'run_id':config['run_id'],'recipe_sha256':config['recipe_sha256'],'status':'running','actual_process_flags':sys.argv[1:],'samples':[],'progress':None}
+    last_self_trim=0.0
+    def record():
+        nonlocal last_self_trim
+        while not stop.is_set():
+            try:
+                # During direct-GPU CLIP loading, the native safetensors state
+                # dictionary keeps already-uploaded CPU mappings alive until
+                # construction returns. Reclaim only this worker's pageable
+                # working set; never trim another app or weaken the hard guard.
+                available=psutil.virtual_memory().available
+                if args.stage=='conditioning' and available<5*1024**3 and time.monotonic()-last_self_trim>3:
+                    import ctypes as C
+                    kernel=C.WinDLL('kernel32',use_last_error=True);kernel.GetCurrentProcess.restype=C.c_void_p
+                    api=C.WinDLL('psapi',use_last_error=True).EmptyWorkingSet;api.argtypes=[C.c_void_p];api.restype=C.c_bool
+                    before=psutil.Process().memory_info().rss
+                    ok=bool(api(kernel.GetCurrentProcess()))
+                    last_self_trim=time.monotonic()
+                    with lock:state.setdefault('self_workingset_reclaims',[]).append({'seconds':round(last_self_trim-start,3),'only_pid':os.getpid(),'success':ok,'ram_free_before':available,'rss_before':before,'ram_free_after':psutil.virtual_memory().available,'rss_after':psutil.Process().memory_info().rss})
+                free,total=torch.cuda.mem_get_info()
+                with lock:
+                    state['elapsed_seconds']=round(time.monotonic()-start,3)
+                    state['samples'].append({'seconds':state['elapsed_seconds'],'device_free_bytes':free,'device_total_bytes':total,'device_used_bytes':total-free,'torch_reserved_bytes':torch.cuda.memory_reserved(),'torch_allocated_bytes':torch.cuda.memory_allocated()})
+                    write(stage_dir/'worker-metrics.json',state)
+            except Exception as e:
+                with lock:state['metric_error']=str(e)
+            stop.wait(1)
+    monitor=threading.Thread(target=record,daemon=True);monitor.start()
+    def progress(value,total,preview=None):
+        with lock:state['progress']={'value':value,'total':total};write(stage_dir/'worker-metrics.json',state)
+        if value==1 or value==total or value%5==0:print(f'{args.stage} progress {value}/{total}',flush=True)
+    comfy.utils.set_progress_bar_global_hook(progress)
+    p=config['parameters']; width,height,length=p['width'],p['height'],p['length']
+    tensor_base=stage_dir/f'attempt-{args.attempt}-output'
+    def image():
+        pixels=np.asarray(ImageOps.exif_transpose(Image.open(directory/'first-frame.png')).convert('RGB'),dtype=np.float32)/255.0
+        return _resize(torch.from_numpy(pixels).unsqueeze(0),width,height,'disabled')
+    try:
+        with torch.inference_mode():
+            if args.stage=='keyframe':
+                # Native VAE constructors otherwise allocate FP32 CPU scaffolding
+                # alongside the checkpoint. Only this isolated worker uses CUDA
+                # as the default construction device; no global setting changes.
+                with torch.device('cuda'):
+                    vae=nodes.VAELoader().load_vae('minimax_h3_video_vae_fp16.safetensors')[0]
+                keyframe=vae.encode(image())
+                latent,count=_empty_av_latent(width,height,length)
+                if keyframe.ndim!=5 or keyframe.shape[0]!=1 or keyframe.shape[1]!=24 or tuple(keyframe.shape[-2:])!=(height//16,width//16):raise ValueError('Unexpected H3 image latent shape')
+                artifacts=save_tree({'keyframe':keyframe,'initial_latent':latent,'frame_count':count},tensor_base,torch)
+            elif args.stage=='conditioning':
+                device=torch.device('cuda')
+                clip=comfy.sd.load_clip(ckpt_paths=['C:/AI/ComfyUI-Shared/models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors'],clip_type=comfy.sd.CLIPType.MINIMAX,model_options={'initial_device':device,'load_device':device,'offload_device':torch.device('cpu')})
+                tokens=clip.tokenize(p['prompt'],images=[image()])
+                cond=clip.encode_from_tokens_scheduled(tokens)
+                if not isinstance(cond,list) or not cond or any(c[0].ndim!=3 or c[0].shape[-1]!=5120 for c in cond):raise ValueError('Unexpected H3 conditioning shape')
+                if any('minimax_token_tags' not in c[1] or c[1]['minimax_token_tags'].numel()!=c[0].shape[1] for c in cond):raise ValueError('H3 token tags do not match text/reference tokens')
+                artifacts=save_tree(cond,tensor_base,torch)
+            elif args.stage=='sampling':
+                import node_helpers
+                from comfy_extras.nodes_custom_sampler import BasicGuider,BasicScheduler,KSamplerSelect,RandomNoise,SamplerCustomAdvanced
+                from comfy_extras.nodes_model_advanced import ModelAttentionBackend
+                key=stage_data(directory,config,'keyframe',torch)
+                cond=stage_data(directory,config,'conditioning',torch)
+                cond=node_helpers.conditioning_set_values(cond,{'minimax_keyframes':[{'resolved_frame_index':0,'latent':key['keyframe']}],'minimax_frame_count':key['frame_count']})
+                model=nodes.UNETLoader().load_unet('minimax_h3_fl2va_pruned_int8_convrot.safetensors','default')[0]
+                model=ModelAttentionBackend().patch(model,config['attention'])[0]
+                guider=BasicGuider.execute(model,cond)[0]
+                sigmas=BasicScheduler.execute(model,config['scheduler'],config['steps'],1.0)[0]
+                sampler=KSamplerSelect.execute(config['sampler'])[0]
+                noise=RandomNoise.execute(config['seed'])[0]
+                result=SamplerCustomAdvanced.execute(noise,guider,sampler,sigmas,key['initial_latent'])[0]
+                if not getattr(result['samples'],'is_nested',False) or [tuple(t.shape) for t in result['samples'].tensors]!=[tuple(t.shape) for t in key['initial_latent']['samples'].tensors]:raise ValueError('Sampler changed native AV latent layout')
+                artifacts=save_tree(result,tensor_base,torch)
+            else:
+                from comfy_extras.nodes_audio import VAEDecodeAudio
+                from comfy_extras.nodes_video import CreateVideo
+                from comfy_api.latest import Types
+                samples=stage_data(directory,config,'sampling',torch)
+                with torch.device('cuda'):
+                    vae=nodes.VAELoader().load_vae('minimax_h3_video_vae_fp16.safetensors')[0]
+                frames=nodes.VAEDecode().decode(vae,samples)[0]
+                with torch.device('cuda'):
+                    audio_vae=nodes.VAELoader().load_vae('minimax_h3_audio_vae_fp32.safetensors')[0]
+                audio=VAEDecodeAudio.execute(audio_vae,samples)[0]
+                expected_frames=stage_data(directory,config,'keyframe',torch)['frame_count']
+                if tuple(frames.shape)!=(expected_frames,height,width,3) or not bool(torch.isfinite(frames).all()):raise ValueError('Decoded video shape/finite validation failed')
+                if audio['sample_rate']!=32000 or audio['waveform'].ndim!=3 or tuple(audio['waveform'].shape[:2])!=(1,2) or not bool(torch.isfinite(audio['waveform']).all()):raise ValueError('Decoded H3 stereo audio validation failed')
+                if abs(audio['waveform'].shape[-1]/audio['sample_rate']-expected_frames/24)>.15:raise ValueError('Decoded audio/video duration mismatch')
+                video=CreateVideo.execute(frames,24.0,audio=audio,bit_depth=8)[0]
+                destination=inside(directory/'sample.mp4',directory)
+                if destination.exists():raise ValueError('Video candidate already exists')
+                provisional=stage_dir/f'attempt-{args.attempt}-sample.mp4'
+                video.save_to(str(provisional),format=Types.VideoContainer('mp4'),codec='h264',crf=18.0)
+                import av
+                with av.open(str(provisional)) as encoded:
+                    if len(encoded.streams.video)!=1 or len(encoded.streams.audio)!=1:raise ValueError('Saved file must contain video plus generated audio')
+                    stream=encoded.streams.video[0]
+                    if (stream.width,stream.height,float(stream.average_rate))!=(width,height,24.0):raise ValueError('Saved media geometry/rate mismatch')
+                    if sum(1 for _ in encoded.decode(video=0))!=expected_frames:raise ValueError('Saved video frame count mismatch')
+                with av.open(str(provisional)) as encoded:
+                    decoded_audio=[f.to_ndarray() for f in encoded.decode(audio=0)]
+                    if not decoded_audio or not all(np.isfinite(a).all() for a in decoded_audio):raise ValueError('Saved audio did not decode to finite samples')
+                provisional.rename(destination)
+                artifacts=[destination]
+        result={'status':'complete','stage':args.stage,'attempt':args.attempt,'pid':os.getpid(),'run_id':config['run_id'],'recipe_sha256':config['recipe_sha256'],'runner_sha256':args.expected_runner_sha,'tensor_base':str(tensor_base.relative_to(directory)) if args.stage!='decoding' else None,'media_structurally_validated':args.stage=='decoding','visual_review':'pending','speech_review':'pending','elapsed_seconds':round(time.monotonic()-start,3),'artifacts':[{'path':str(path.relative_to(directory)),'sha256':sha(path),'size_bytes':path.stat().st_size} for path in artifacts]}
+        write(stage_dir/'worker-result.json',result)
+        with lock:state['status']='complete';write(stage_dir/'worker-metrics.json',state)
+        print(args.stage+' complete',flush=True)
+    except Exception as error:
+        with lock:state['status']='failed';state['error']=type(error).__name__+': '+str(error);write(stage_dir/'worker-metrics.json',state)
+        raise
+    finally:stop.set();monitor.join(timeout=3)
+
+def run_stages(args,directory,config_path,config,lock_path):
+    import psutil
+    verify_run(directory,config)
+    script=Path(__file__).resolve();script_sha=sha(script)
+    snapshots=inside(directory/'runner-snapshots',directory);snapshots.mkdir(exist_ok=True)
+    snapshot=snapshots/(script_sha+'.py')
+    if not snapshot.exists():shutil.copyfile(script,snapshot)
+    for stage in STAGES:
+        previous=config['stages'].get(stage)
+        if previous and previous['status']=='complete':
+            if previous.get('recipe_sha256')!=config['recipe_sha256']:raise ValueError('Completed stage recipe differs')
+            for artifact in previous['artifacts']:
+                path=inside(directory/artifact['path'],directory)
+                if sha(path)!=artifact['sha256']:raise ValueError('A completed stage artifact changed')
+            print('Resume: verified '+stage+' outputs; stage is not repeated.',flush=True);continue
+        queue=server('/queue')
+        if queue and (queue['queue_running'] or queue['queue_pending']):raise ValueError('Project ComfyUI queue is busy; no process started or interrupted')
+        ready=None
+        for _ in range(4):
+            gpu=device_snapshot();ready={'ram_free_bytes':psutil.virtual_memory().available,'device_free_bytes':gpu['free'],'device_total_bytes':gpu['total'],'device_probe_source':gpu['source']}
+            if ready['ram_free_bytes']>=4*1024**3 and ready['device_free_bytes']>=32*1024**3:break
+            time.sleep(1)
+        else:raise RuntimeError('Prior stage memory has not been released; next stage was not started')
+        stage_dir=inside(directory/'stages'/stage,directory);stage_dir.mkdir(parents=True,exist_ok=True)
+        if previous:
+            archive=stage_dir/f'attempt-{previous["attempt"]}-controller.json'
+            if not archive.exists():write(archive,previous)
+            prior_metrics=stage_dir/'worker-metrics.json';archive_metrics=stage_dir/f'attempt-{previous["attempt"]}-worker-metrics.json'
+            if prior_metrics.exists() and not archive_metrics.exists():shutil.copyfile(prior_metrics,archive_metrics)
+        attempt=len(list(stage_dir.glob('attempt-*.log')))+1;log_path=stage_dir/f'attempt-{attempt}.log'
+        command=[sys.executable,'-B',str(snapshot),'worker','--directory',str(directory),'--stage',stage,'--workspace-root',str(ROOT),'--expected-runner-sha',script_sha,'--attempt',str(attempt)]
+        config['status']='running';config['stages'][stage]={'status':'running','attempt':attempt,'run_id':config['run_id'],'recipe_sha256':config['recipe_sha256'],'runner_sha256':script_sha,'command':command,'ready_memory':ready,'memory_samples':[],'observed_worker_pids':[]}
+        entry=config['stages'][stage];write(config_path,config)
+        with log_path.open('wb') as log:
+            process=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT,cwd=str(ROOT),creationflags=subprocess.CREATE_NO_WINDOW)
+            created=None;known=[];started=time.monotonic();last_save=0
+            try:
+                created=psutil.Process(process.pid).create_time()
+                entry['launcher_pid']=process.pid;entry['launcher_create_time']=created;entry['observed_worker_identities']=known;write(config_path,config)
+                owner=read(lock_path);owner['active_launcher_pid']=process.pid;owner['active_launcher_create_time']=created;write(lock_path,owner)
+                print(f'Started isolated {stage} launcher PID {process.pid}; RAM {ready["ram_free_bytes"]/1024**3:.2f} GiB, device free {ready["device_free_bytes"]/1024**3:.2f} GiB',flush=True)
+                while process.poll() is None:
+                    memory=psutil.virtual_memory();sample={'seconds':round(time.monotonic()-started,3),'ram_free_bytes':memory.available}
+                    try:
+                        parent=psutil.Process(process.pid)
+                        if abs(parent.create_time()-created)>=.0001:raise RuntimeError('Stage launcher identity changed')
+                        family=[parent,*parent.children(recursive=True)]
+                        sample['process_family_rss_bytes']=sum(p.memory_info().rss for p in family)
+                        family_ids={p.pid for p in family}
+                        for child in family:
+                            if child.pid!=process.pid and child.pid not in entry['observed_worker_pids']:
+                                entry['observed_worker_pids'].append(child.pid);known.append({'pid':child.pid,'create_time':child.create_time()})
+                    except psutil.Error:family_ids={process.pid}
+                    metrics_file=stage_dir/'worker-metrics.json'
+                    if metrics_file.exists():
+                        try:
+                            worker_metrics=read(metrics_file)
+                            if worker_metrics.get('pid') in family_ids and worker_metrics.get('attempt')==attempt and worker_metrics.get('recipe_sha256')==config['recipe_sha256'] and worker_metrics.get('samples'):
+                                sample.update({k:worker_metrics['samples'][-1][k] for k in ('device_free_bytes','device_used_bytes')})
+                                entry['actual_worker_pid']=worker_metrics['pid'];entry['progress']=worker_metrics.get('progress')
+                        except (OSError,ValueError):pass
+                    entry['memory_samples'].append(sample)
+                    unsafe=memory.available<args.ram_floor_gib*1024**3 or sample.get('device_free_bytes',10**15)<args.gpu_floor_gib*1024**3 or sample.get('device_used_bytes',0)>args.max_gpu_used_gib*1024**3
+                    if unsafe:
+                        entry['hard_guard']={'reason':'Physical-memory headroom guard','sample':sample,'ram_floor_gib':args.ram_floor_gib,'gpu_floor_gib':args.gpu_floor_gib,'max_gpu_used_gib':args.max_gpu_used_gib,'terminated_stage_family_pids':terminate_family(process,created,known)}
+                        print('Hard memory guard terminated only the owned stage process family.',flush=True);break
+                    if time.monotonic()-last_save>=2:write(config_path,config);last_save=time.monotonic()
+                    time.sleep(.5)
+            finally:
+                entry['cleanup_terminated_pids']=terminate_family(process,created,known)
+        entry['exit_code']=process.returncode;entry['elapsed_seconds']=round(time.monotonic()-started,3)
+        if process.returncode!=0:
+            entry['status']='failed';config['status']='failed';write(config_path,config)
+            raise RuntimeError(stage+' worker failed; completed earlier stages preserved for resume')
+        result=read(stage_dir/'worker-result.json')
+        if result.get('run_id')!=config['run_id'] or result.get('recipe_sha256')!=config['recipe_sha256'] or result.get('stage')!=stage or result.get('attempt')!=attempt or result.get('runner_sha256')!=script_sha or result.get('pid') not in [process.pid,*entry['observed_worker_pids']]:raise ValueError('Worker completion identity does not match this attempt')
+        for artifact in result['artifacts']:
+            if sha(inside(directory/artifact['path'],directory))!=artifact['sha256']:raise ValueError('Worker output hash did not match')
+        entry.update(status='complete',artifacts=result['artifacts'],tensor_base=result.get('tensor_base'),media_structurally_validated=result.get('media_structurally_validated',False));write(config_path,config)
+        print('Verified '+stage+' artifacts; worker has exited.',flush=True)
+        if args.stop_after==stage:
+            config['status']='stage_ready_for_review';write(config_path,config)
+            return
+    config['status']='stages_complete';config['media_structurally_validated']=True;config['visual_review']='pending';config['speech_review']='pending';config['video_sha256']=sha(directory/'sample.mp4');write(config_path,config)
+    print('All isolated stages complete: '+str(directory/'sample.mp4'),flush=True)
+
+def run(args):
+    import psutil
+    import msvcrt
+    directory=inside(args.directory,OUT);config_path=directory/'run.json';config=read(config_path)
+    lock_path=inside(ROOT/'build/h3-staged-runner.lock.json',ROOT)
+    with (ROOT/'build/h3-staged-runner.lck').open('a+b') as lock_handle:
+        if lock_handle.tell()==0:lock_handle.write(b'\0');lock_handle.flush()
+        lock_handle.seek(0)
+        try:msvcrt.locking(lock_handle.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError:raise RuntimeError('Another staged controller owns the workspace GPU lock')
+        try:
+            # Kernel lock acquisition is atomic; stale JSON cannot race another controller.
+            for process in psutil.process_iter(['cmdline']):
+                try:
+                    command=process.info['cmdline'] or []
+                    if 'worker' in command and '--directory' in command and '--expected-runner-sha' in command:
+                        candidate=Path(command[command.index('--directory')+1]).resolve()
+                        if candidate.is_relative_to(OUT.resolve()):raise RuntimeError('An orphaned stage remains alive; no concurrent model load will start')
+                except (psutil.AccessDenied,psutil.NoSuchProcess):pass
+            owner={'pid':os.getpid(),'create_time':psutil.Process().create_time(),'run_id':config['run_id'],'directory':str(directory)}
+            write(lock_path,owner)
+            try:run_stages(args,directory,config_path,config,lock_path)
+            finally:
+                if lock_path.exists() and read(lock_path).get('pid')==os.getpid():lock_path.unlink()
+        finally:
+            lock_handle.seek(0);msvcrt.locking(lock_handle.fileno(),msvcrt.LK_UNLCK,1)
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='mode',required=True)
+    p=sub.add_parser('prepare');p.add_argument('--name',required=True);p.add_argument('--workflow',type=Path,required=True);p.add_argument('--image',type=Path,required=True)
+    p=sub.add_parser('run');p.add_argument('--directory',type=Path,required=True);p.add_argument('--ram-floor-gib',type=positive_float,default=2);p.add_argument('--gpu-floor-gib',type=positive_float,default=2);p.add_argument('--max-gpu-used-gib',type=positive_float,default=28);p.add_argument('--stop-after',choices=STAGES)
+    p=sub.add_parser('worker');p.add_argument('--directory',type=Path,required=True);p.add_argument('--stage',choices=STAGES,required=True);p.add_argument('--workspace-root',type=Path,required=True);p.add_argument('--expected-runner-sha',required=True);p.add_argument('--attempt',type=int,required=True)
+    args=parser.parse_args()
+    {'prepare':prepare,'run':run,'worker':worker}[args.mode](args)

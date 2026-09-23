@@ -1,0 +1,26 @@
+{
+  "name": "pouting",
+  "label": "鼓嘴",
+  "file": "sprites/pouting.png",
+  "sha256": "5d368f31e5d23fe71c1dc6d09bba8ce8fbb37b5f8dd0e2d0108f2709f5007a95",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "391412d5-4af4-430d-ba3a-bb3129de2ed9",
+  "seed": 2026091808,
+  "workflow": "jobs/pouting.api.json",
+  "workflow_sha256": "914920a2f500e1a94ecd07d366e8e51ca6ca10e1acaa8524d1b6e36503ee2008",
+  "generated_face": "references/pouting_generated.png",
+  "generated_face_sha256": "4c2ce725c9801c78923f0d115de6f3a5647a5ce05e9c2267ab0f6d9ab27730ef",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 27610,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "action": "tea",
+  "candidate": "tea_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "966834615a995bc1b8eb791ae64b722cbb3f76c8bb455e8f9c3b00efe157046f",
+  "decision": "usable_tea_candidate_with_transition",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hand/cup contact sheets.",
+  "observed_motion": "用画面左侧的手拿起现有杯子，举到嘴边喝一口，再将杯子放回桌面，视线重新落到书上；喝茶动作清晰完整。",
+  "anatomy_observations": "抽查帧未见明显多余手指或肢体；始终只有一个杯子，杯身与杯柄保持可辨识的陶瓷杯结构，抬杯和放杯有轻微运动模糊。",
+  "limits": [
+    "杯子最终放在更靠近书本的位置，没有回到原母图的精确坐标。",
+    "结束时手仍在杯子旁、头部更低；切回阅读需要过渡，不能作为无缝循环。"
+  ],
+  "duration_seconds": 5.041667,
+  "frames": 121,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

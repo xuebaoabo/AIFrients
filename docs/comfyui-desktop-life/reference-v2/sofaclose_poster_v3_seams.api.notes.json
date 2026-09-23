@@ -1,0 +1,50 @@
+{
+  "method": "native deterministic image/mask nodes only; no Qwen, sampler or generative model",
+  "source": "output/character-resources/desktop_life_pilot_v1/realistic/sofaclose_poster_v3/poster.png",
+  "source_sha256": "6db436e455a7fbbddffcf00d7c73772dfb50a2cc20c2171ee4b445c4b8a2c4af",
+  "immutable_rectangle": [
+    200,
+    24,
+    1024,
+    546
+  ],
+  "bands": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 576,
+      "edge_x": 200,
+      "edge_y": 0,
+      "edge_w": 1,
+      "edge_h": 576,
+      "side": "right",
+      "ramp": 12
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 24,
+      "edge_x": 0,
+      "edge_y": 24,
+      "edge_w": 1024,
+      "edge_h": 1,
+      "side": "bottom",
+      "ramp": 4
+    },
+    {
+      "x": 0,
+      "y": 546,
+      "w": 1024,
+      "h": 30,
+      "edge_x": 0,
+      "edge_y": 545,
+      "edge_w": 1024,
+      "edge_h": 1,
+      "side": "top",
+      "ramp": 8
+    }
+  ],
+  "note": "Only narrow transitions in the newly generated padding are blended to the neighboring old pixel; all old pixels remain exact."
+}

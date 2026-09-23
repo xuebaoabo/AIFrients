@@ -1,0 +1,24 @@
+{
+  "name": "touched",
+  "label": "感动",
+  "file": "sprites/touched.png",
+  "sha256": "c5520e04856a7cc4bfa5b9b799125779f517f362a48b401dbc65eccdab6bc4bf",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "8ccaa493-dfca-474c-bbef-a6f62f7922b6",
+  "seed": 2026091705,
+  "workflow": "jobs/touched.api.json",
+  "workflow_sha256": "9968b391a5f7f1f48ae29babe9a8389c77dfc9295a3534695dd20dd5d51888eb",
+  "generated_face": "references/touched_generated.png",
+  "generated_face_sha256": "8e3da4ffc1be27ef8510ddcdb511fb674cd4fe069de826c50f046c08ad40d639",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 14910,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "b4eef2c8dc265fc7860077f292afd491a726b3350f2f9f23fca85d6264d39638",
+  "visual_review_required": true
+}

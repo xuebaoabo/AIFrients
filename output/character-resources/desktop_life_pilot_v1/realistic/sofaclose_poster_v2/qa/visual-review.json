@@ -1,0 +1,24 @@
+{
+  "status": "assistant_reviewed_candidate",
+  "decision": "rejected_refinement_not_applied",
+  "image": "poster.png",
+  "image_sha256": "2deffcce44fe44b6cc3dabe1ef015db3bc1d63167b19b8c4657d5cf92a521999",
+  "width": 1024,
+  "height": 576,
+  "backend": "local ComfyUI Qwen Image Edit 2511, four steps",
+  "edit_target": "output/character-resources/desktop_life_pilot_v1/realistic/sofaclose_poster_v1/poster.png",
+  "requested_refinements": [
+    "Move the whole woman approximately 120 pixels right",
+    "Uniformly reduce the person to 93 percent and leave 25 pixels above the hair",
+    "Use a soft closed-mouth smile and leave the left 40 percent free of the person"
+  ],
+  "observed_result": [
+    "The person remains approximately centered at 52 percent of the image width; the rightward move was not applied",
+    "The hair remains against the top edge; the requested headroom was not created",
+    "Teeth remain visible; the requested closed-mouth smile was not created",
+    "The face, clothing, dark wall and black sofa are largely preserved, with slight redraw and softer detail",
+    "No visible text, icons, subtitles, waveform, buttons, logos or watermarks"
+  ],
+  "production_install": false,
+  "further_generation_submitted": false
+}

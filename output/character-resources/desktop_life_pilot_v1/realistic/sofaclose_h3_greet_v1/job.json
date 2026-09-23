@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "sofaclose_h3_greet_v1",
+  "kind": "video",
+  "status": "failed",
+  "prompt_id": "06f4445c-227a-4477-9070-922a062484f0",
+  "workflow_sha256": "1f87ab11c7a20f8a7a237ab5d83edbff2d6dbf811a07afd1fd8b50a6410adf29",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/aifriends_sofa_close_v2/confirmed_first_frame.png",
+      "sha256": "f26f7a8f54a5760ff517de3e6fa1d890cf56e1d88e00a7f6fbb3bc4d54b230eb"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/sofaclose_h3_greet_v1",
+  "output_node": "15",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "client_id": "aifriends-h3-06f4445c-227a-4477-9070-922a062484f0",
+  "failure_kind": "comfy_process_terminated",
+  "failure_log": "comfy-runtime-failure.log",
+  "server_history_available": false,
+  "video_generated": false
+}

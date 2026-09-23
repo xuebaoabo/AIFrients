@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-22",
+  "status": "standing_endpoint_guide_only",
+  "provider": "builtin_image_gen",
+  "reference": "seated-draft-v1.png",
+  "reference_sha256": "27dd8a96c7ac1ff3d4cc72167cf0a971f8eeddf8018acd0b028cc4102c74069f",
+  "reference_role": "User-accepted cartoon scene and character; change pose only",
+  "prompt": "standing-prompt.txt",
+  "prompt_sha256": "a59bb92565d316d3beac144cf31e2e28aff40ce3eac4635eea86e5ce2f7d6efb",
+  "image": "standing-guide-v1.png",
+  "image_sha256": "ebb93cc13eaf7e07739100d6dfb020fc72a16f21cdc5894e7006790d2c3408be",
+  "original_generated_file": "C:/Users/13959/.codex/generated_images/01a0afc6-7efc-7b62-80e2-d3e7206aae41/exec-65eedfed-d212-4ce6-999b-63b60ba47a82.png",
+  "postprocessing": "None; byte-identical copy into the project",
+  "installed": false,
+  "video_generated": false,
+  "visual_review": "Static endpoint guide suitable for a fixed near camera: character stands in place with head naturally cropped above the top; sofa and main room composition remain aligned. Background pixels are not identical. The user accepted the seated reference, not this future animation."
+}

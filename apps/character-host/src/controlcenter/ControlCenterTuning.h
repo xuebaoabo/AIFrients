@@ -30,6 +30,10 @@ struct ControlCenterTuningContext final
     std::wstring voiceSelectionDiagnostic;
     std::wstring voiceDiagnostic;
     PcmPlayer::Capabilities playbackCapabilities;
+    std::vector<std::string> desktopLifeAvailableActions;
+    std::wstring desktopLifeStatus;
+    bool desktopLifePaused = false;
+    bool desktopLifeActive = false;
 };
 
 // Native presentation metadata is deliberately separate from the persisted

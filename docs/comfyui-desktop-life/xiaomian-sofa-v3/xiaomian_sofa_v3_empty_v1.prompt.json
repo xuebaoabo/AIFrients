@@ -1,0 +1,10 @@
+{
+  "candidate": "xiaomian_sofa_v3_empty_v1",
+  "role": "empty",
+  "source": "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_ready/poster.png",
+  "source_sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+  "positive": "Edit this exact photograph. Keep the exact same fixed near camera, lens, crop, perspective, dark wall and black leather sofa, lighting and color. Do not zoom out or recenter. The left 42 percent remains empty wall and sofa. Exactly one clean 1024 by 576 photograph, no text, watermark, icons, subtitles, UI, new furniture or duplicated limbs. Remove the woman COMPLETELY, including all her hair, face, arms, hands, legs and cream clothes. The room is now empty because she has walked out through screen right. Reveal and naturally reconstruct only the black leather sofa seat/backrest that was hidden by her seated body. Match its existing leather folds and lighting. Preserve the rest of the photograph unchanged. There are ZERO people, zero body fragments, no cream-colored clothing, no ghost outline, no reflection, no cushion added in her place and no new furniture.",
+  "backend": "local ComfyUI Qwen Image Edit",
+  "scope": "Anchor candidate for generated motion; not a generated video or installed runtime asset",
+  "headroom_geometry": null
+}

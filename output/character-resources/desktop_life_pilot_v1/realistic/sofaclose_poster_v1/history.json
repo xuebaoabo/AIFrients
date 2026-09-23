@@ -1,0 +1,267 @@
+{
+  "prompt": [
+    7,
+    "4aeae080-8696-47b9-bbac-5eb49413bf4a",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "reference_v2/sofaclose_poster_v1_identity.png"
+        }
+      },
+      "2": {
+        "class_type": "FluxKontextImageScale",
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ]
+        }
+      },
+      "3": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "4": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "type": "qwen_image",
+          "device": "default"
+        }
+      },
+      "5": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "qwen_image_vae.safetensors"
+        }
+      },
+      "6": {
+        "class_type": "ModelSamplingAuraFlow",
+        "inputs": {
+          "model": [
+            "3",
+            0
+          ],
+          "shift": 3.1
+        }
+      },
+      "7": {
+        "class_type": "CFGNorm",
+        "inputs": {
+          "model": [
+            "6",
+            0
+          ],
+          "strength": 1.0,
+          "pre_cfg": false
+        }
+      },
+      "8": {
+        "class_type": "LoraLoaderModelOnly",
+        "inputs": {
+          "model": [
+            "7",
+            0
+          ],
+          "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+          "strength_model": 1.0
+        }
+      },
+      "9": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": "Create one photorealistic close-up seated portrait for a desktop companion. Reference image 1 defines the woman's IDENTITY ONLY: preserve that SAME fictional adult East Asian woman, about 27 years old, her recognizable facial features, brown eyes, natural nose and lips, natural adult facial proportions and long dark brown hair. Reference image 2 defines ONLY the camera distance, composition, dark wall and black leather sofa. Do NOT copy the other woman's face from image 2. Replace the bright reading room in image 1 completely with the close sofa scene in image 2. The same adult woman from image 1 sits upright on a BLACK LEATHER SOFA, directly facing the camera with warm eye contact and a subtle pleasant closed-mouth smile. She wears a casual BLACK AND WHITE HORIZONTALLY STRIPED three-quarter sleeve top with a modest round neckline and plain black trousers. Her hands rest naturally together on her lap near the lower edge, relaxed fingers, no gesture. CRITICAL FRAMING: a NEAR HALF-BODY portrait, not a full-body or distant room view. Her body is centered at about 68 percent of image width. Her head is LARGE, with the top of her hair close to the TOP EDGE at about 2 percent of image height. Her face, shoulders and torso fill most of the RIGHT 60 percent. The bottom of the frame crops through her lap and hips; knees, legs, feet and floor are OUTSIDE the frame. There is almost no empty wall above her head. Eye-level fixed frontal camera, natural realistic perspective, intimate conversational distance. A plain matte charcoal-black wall fills the upper background; the broad black leather sofa with subtle natural leather folds fills the entire lower background from the LEFT EDGE to the RIGHT EDGE. Leave the LEFT THIRD visually quiet and empty of people or objects, just the same plain dark wall and empty sofa for real interface controls rendered later by the app. Soft neutral frontal light gives her face clear natural skin texture and gentle catchlights; the room stays dark and calm. Exactly ONE person. This output is ONLY the clean photographic background and woman, never a screenshot or interface. REMOVE ALL desktop icons, taskbar, text, subtitles, speech captions, audio waveforms, buttons, playback controls, app logos, corner logos and watermarks shown in reference image 2. No words, no letters, no graphics, no Windows interface anywhere. No book, desk, mug, plant, window, pale wall, distant wide room, visible floor, extra people or duplicated body parts. Preserve the adult identity from image 1, not anime, not cartoon, not a doll. One clean edge-to-edge 16:9 photograph, no borders.",
+          "image2": [
+            "18",
+            0
+          ]
+        }
+      },
+      "10": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": "",
+          "image2": [
+            "18",
+            0
+          ]
+        }
+      },
+      "11": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "9",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "12": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "10",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "13": {
+        "class_type": "EmptySD3LatentImage",
+        "inputs": {
+          "width": 1024,
+          "height": 576,
+          "batch_size": 1
+        }
+      },
+      "14": {
+        "class_type": "KSampler",
+        "inputs": {
+          "model": [
+            "8",
+            0
+          ],
+          "seed": 202609181623,
+          "steps": 4,
+          "cfg": 1.0,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "positive": [
+            "11",
+            0
+          ],
+          "negative": [
+            "12",
+            0
+          ],
+          "latent_image": [
+            "13",
+            0
+          ],
+          "denoise": 1.0
+        }
+      },
+      "15": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "14",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ]
+        }
+      },
+      "16": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "15",
+            0
+          ],
+          "filename_prefix": "desktop_life_pilot_v1/realistic/sofaclose_poster_v1/result"
+        }
+      },
+      "17": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "reference_v2/sofaclose_poster_v1_composition_only.png"
+        }
+      },
+      "18": {
+        "class_type": "FluxKontextImageScale",
+        "inputs": {
+          "image": [
+            "17",
+            0
+          ]
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-desktop-life-pilot",
+      "create_time": 1789697372446
+    },
+    [
+      "16"
+    ]
+  ],
+  "outputs": {
+    "16": {
+      "images": [
+        {
+          "filename": "result_00001_.png",
+          "subfolder": "desktop_life_pilot_v1\\realistic\\sofaclose_poster_v1",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "4aeae080-8696-47b9-bbac-5eb49413bf4a",
+          "timestamp": 1789697372448
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "4aeae080-8696-47b9-bbac-5eb49413bf4a",
+          "timestamp": 1789697372455
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "4aeae080-8696-47b9-bbac-5eb49413bf4a",
+          "timestamp": 1789697507892
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "16": {
+      "node_id": "16",
+      "display_node": "16",
+      "parent_node": null,
+      "real_node_id": "16"
+    }
+  }
+}

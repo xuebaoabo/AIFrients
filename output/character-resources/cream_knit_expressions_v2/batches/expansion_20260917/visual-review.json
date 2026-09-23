@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "style": "cream_knit",
+  "batch": "expansion_20260917",
+  "status": "assistant_reviewed",
+  "user_acceptance": "待用户验收",
+  "manifest_sha256": "b5754a74210752a53ac43a1c0a2e4eace70bc3210cb733390b4229d47e7b4e93",
+  "reviewed_views": [
+    "full facial comparison",
+    "192x288 white background",
+    "192x288 dark background"
+  ],
+  "notes": [
+    "Brow duplication and clipped laughing mouth corrected with revised masks.",
+    "Speechless is a restrained hesitant expression; its eyelids are more open than requested, with subtle differences from serious at small display sizes."
+  ],
+  "assets": [
+    {
+      "name": "laughing",
+      "sha256": "7ae069e69d3d4f5957b93f7f4675a7fe921b745acde567ec1aae43b44a43a99e",
+      "verdict": "pass"
+    },
+    {
+      "name": "excited",
+      "sha256": "53c772329c2945f5be395c3af6d71ae5c40b0975a674569780258fc6b5c2cb5e",
+      "verdict": "pass"
+    },
+    {
+      "name": "proud",
+      "sha256": "bf9518a2994c83b3eb3017cab21dc64536caa9945ba8b3a313e1871b30df4e65",
+      "verdict": "pass"
+    },
+    {
+      "name": "relieved",
+      "sha256": "96a5e18be2243cf63e8449d630f4a3ed9195e0e658eb079aa3567c42b7cb4c3b",
+      "verdict": "pass"
+    },
+    {
+      "name": "touched",
+      "sha256": "6b93612a0a0443e426bb52d997a2f1b59d12ee08b74c01ce7f0c547b440446ed",
+      "verdict": "pass"
+    },
+    {
+      "name": "worried",
+      "sha256": "161fb1fad744110d39645989751d6ab52fd12305930c360c86ab6b92e9554db2",
+      "verdict": "pass"
+    },
+    {
+      "name": "embarrassed",
+      "sha256": "cb6a3e4e36d8a2d3ca42d64198337ad90fd4faeb6a7fe510d476166a40436cd9",
+      "verdict": "pass"
+    },
+    {
+      "name": "pouting",
+      "sha256": "03b0fe8145e407d36474289c498d30835b864cd5a5992ae26bd36b88376b38f9",
+      "verdict": "pass"
+    },
+    {
+      "name": "angry",
+      "sha256": "89153c380739dcac3c6259096f5c8a7f173084bf3874d5cfb3949b6c1b1806bc",
+      "verdict": "pass"
+    },
+    {
+      "name": "determined",
+      "sha256": "7d80321df87cb0fcacaf93357ef0ca59a6ef66ac1bc7bd929ee7c5a36d76fa08",
+      "verdict": "pass"
+    },
+    {
+      "name": "serious",
+      "sha256": "6e32c0cd79ea6176431c729157bee407408b0a1e71144b06686a825e4cf1bd54",
+      "verdict": "pass"
+    },
+    {
+      "name": "skeptical",
+      "sha256": "229ceb51909e7a15a08f18a5df6816632c2894c8c9292a4849961e58e02c92b4",
+      "verdict": "pass"
+    },
+    {
+      "name": "bored",
+      "sha256": "b77e7d9705352ab4d05d12f1e1fa42e587462641f768cd24b856eb0142a4fb45",
+      "verdict": "pass"
+    },
+    {
+      "name": "tired",
+      "sha256": "817664826832037f68b1149ac5859c85f92b3b9089a56847edff25828b92bb2b",
+      "verdict": "pass"
+    },
+    {
+      "name": "crying",
+      "sha256": "0fa0fa9f4bebb694df82e1995bb3595ebce1830de1e5df0785e3c7730c7f2581",
+      "verdict": "pass"
+    },
+    {
+      "name": "mischievous",
+      "sha256": "2369847245bb84327a223d430087e9f92ce58525e3bbccc7bfe475ee5e4cf5aa",
+      "verdict": "pass"
+    },
+    {
+      "name": "speechless",
+      "sha256": "8bbd8f57ea7b273498ceeb7d3c65063e7cfd212e70dd8e5e1410c5d290e0a41e",
+      "verdict": "pass"
+    }
+  ]
+}

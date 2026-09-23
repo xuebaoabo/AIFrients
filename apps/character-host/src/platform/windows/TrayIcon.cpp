@@ -20,6 +20,7 @@ constexpr UINT ExitCommandId = 3;
 constexpr UINT ChatCommandId = 4;
 constexpr UINT OnlineApiUsageCommandId = 5;
 constexpr UINT SettingsCommandId = 6;
+constexpr UINT DesktopLifeCommandId = 7;
 
 NOTIFYICONDATAW CreateIconData(HWND windowHandle)
 {
@@ -224,6 +225,7 @@ void TrayIcon::ShowContextMenu() noexcept
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, FloatingCommandId, L"浮窗模式");
     AppendMenuW(menu, MF_STRING, DesktopCommandId, L"桌面模式");
+    AppendMenuW(menu, MF_STRING, DesktopLifeCommandId, L"真人桌面生活…");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, ExitCommandId, L"退出");
 
@@ -260,6 +262,9 @@ void TrayIcon::ShowContextMenu() noexcept
         break;
     case DesktopCommandId:
         commandCallback_(TrayIconCommand::Desktop);
+        break;
+    case DesktopLifeCommandId:
+        commandCallback_(TrayIconCommand::DesktopLife);
         break;
     case ExitCommandId:
         commandCallback_(TrayIconCommand::Exit);

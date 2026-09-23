@@ -32,7 +32,21 @@ struct DialogueRuntimeConfig final
 
 struct DesktopRuntimeConfig final
 {
+    static constexpr wchar_t StaticSceneId[] = L"static";
+    static constexpr wchar_t RealisticReadingSceneId[] = L"realistic_reading_v1";
+    static constexpr wchar_t RealisticSofaSceneId[] = L"realistic_sofa_v1";
+    static constexpr wchar_t RealisticSofaCloseSceneId[] = L"realistic_sofa_close_v2";
+    static constexpr wchar_t RealisticXiaomianSofaSceneId[] = L"realistic_xiaomian_sofa_v3";
+    static constexpr wchar_t CartoonXiaomianSofaSceneId[] = L"cartoon_xiaomian_sofa_v1";
+
     std::wstring targetMonitorDevice;
+    std::wstring sceneId = StaticSceneId;
+    bool videoAutoplay = true;
+
+    [[nodiscard]] bool IsRealisticScene() const noexcept;
+    [[nodiscard]] bool IsVideoScene() const noexcept;
+    [[nodiscard]] bool IsCloseSofaScene() const noexcept;
+    void Validate() noexcept;
 };
 
 enum class DisplayMode

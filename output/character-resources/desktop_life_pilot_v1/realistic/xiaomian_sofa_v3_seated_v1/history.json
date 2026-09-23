@@ -1,0 +1,276 @@
+{
+  "prompt": [
+    0,
+    "768e84fe-6124-46ad-aa6e-a4133999e3f1",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_seated_v1_scene_target.png"
+        }
+      },
+      "2": {
+        "class_type": "ImageScale",
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ],
+          "width": 1024,
+          "height": 576,
+          "upscale_method": "lanczos",
+          "crop": "disabled"
+        }
+      },
+      "3": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "4": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "type": "qwen_image",
+          "device": "default"
+        }
+      },
+      "5": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "qwen_image_vae.safetensors"
+        }
+      },
+      "6": {
+        "class_type": "ModelSamplingAuraFlow",
+        "inputs": {
+          "model": [
+            "3",
+            0
+          ],
+          "shift": 3.1
+        }
+      },
+      "7": {
+        "class_type": "CFGNorm",
+        "inputs": {
+          "model": [
+            "6",
+            0
+          ],
+          "strength": 1.0,
+          "pre_cfg": false
+        }
+      },
+      "8": {
+        "class_type": "LoraLoaderModelOnly",
+        "inputs": {
+          "model": [
+            "7",
+            0
+          ],
+          "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+          "strength_model": 1.0
+        }
+      },
+      "9": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": "Edit image 1 into a photorealistic ADULT human interpretation of the fictional character Xiaomian whose design is shown in image 2. Image 1 is the scene and composition target. Image 2 is ONLY the character design reference for hairstyle, warm brown color palette, gentle personality and cream knitted clothing. The output must remain a live-action photograph of one adult East Asian woman about 27 years old, with natural adult proportions and realistic skin, never anime or a doll. Keep the exact fixed frontal camera, crop, black leather sofa, dark charcoal wall, sofa folds and lighting of image 1. Keep the woman seated in the same position at about 68 percent of image width, her whole head inside the image with a small strip of wall above her hair, hands gently together on her lap. The LEFT 42 percent remains empty dark wall and empty black sofa. Do not zoom out. Make her look recognizably closer to Xiaomian: long chestnut-brown hair with soft loose waves falling over both shoulders and down her back, light airy forehead bangs with a gentle central part like image 2, warm brown eyes of NORMAL realistic adult size, a softly rounded oval face, gentle cheeks, natural small nose, subtle pink cheeks and a small calm CLOSED-MOUTH smile. Keep her an adult with a warm, approachable, sweet expression and direct natural eye contact. Replace the striped top and black trousers with Xiaomian's CREAM cable-knit sweater dress: long sleeves to the wrists, modest closed round neckline, softly fitted waist, relaxed knee-length skirt fabric over her seated lap, fine realistic knitted texture. Only her head, torso, arms and lap are visible in this close camera view. No striped fabric remains. Five natural fingers per hand, relaxed and lightly clasped, no elaborate gesture. No added necklace, props or furniture. Preserve photographic lighting, natural skin texture, adult facial anatomy and realistic hair strands; do NOT transfer anime linework, oversized eyes, oversized head, tiny body or plastic skin from image 2. Exactly one person and one clean edge-to-edge 16:9 photograph, 1024 by 576. No text, subtitles, watermark, logos, desktop icons, taskbar, interface, decorative graphics, duplicate person, ghosted old hair or extra limbs.",
+          "image2": [
+            "18",
+            0
+          ]
+        }
+      },
+      "10": {
+        "class_type": "TextEncodeQwenImageEditPlus",
+        "inputs": {
+          "clip": [
+            "4",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ],
+          "image1": [
+            "2",
+            0
+          ],
+          "prompt": "",
+          "image2": [
+            "18",
+            0
+          ]
+        }
+      },
+      "11": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "9",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "12": {
+        "class_type": "FluxKontextMultiReferenceLatentMethod",
+        "inputs": {
+          "conditioning": [
+            "10",
+            0
+          ],
+          "reference_latents_method": "index_timestep_zero"
+        }
+      },
+      "13": {
+        "class_type": "VAEEncode",
+        "inputs": {
+          "pixels": [
+            "2",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ]
+        }
+      },
+      "14": {
+        "class_type": "KSampler",
+        "inputs": {
+          "model": [
+            "8",
+            0
+          ],
+          "seed": 202609202230,
+          "steps": 4,
+          "cfg": 1.0,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "positive": [
+            "11",
+            0
+          ],
+          "negative": [
+            "12",
+            0
+          ],
+          "latent_image": [
+            "13",
+            0
+          ],
+          "denoise": 1.0
+        }
+      },
+      "15": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "14",
+            0
+          ],
+          "vae": [
+            "5",
+            0
+          ]
+        }
+      },
+      "16": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "15",
+            0
+          ],
+          "filename_prefix": "desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_v1/result"
+        }
+      },
+      "17": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_seated_v1_accepted_design.png"
+        }
+      },
+      "18": {
+        "class_type": "FluxKontextImageScale",
+        "inputs": {
+          "image": [
+            "17",
+            0
+          ]
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-desktop-life-pilot",
+      "create_time": 1789914587746
+    },
+    [
+      "16"
+    ]
+  ],
+  "outputs": {
+    "16": {
+      "images": [
+        {
+          "filename": "result_00001_.png",
+          "subfolder": "desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_seated_v1",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "768e84fe-6124-46ad-aa6e-a4133999e3f1",
+          "timestamp": 1789914587748
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "768e84fe-6124-46ad-aa6e-a4133999e3f1",
+          "timestamp": 1789914587752
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "768e84fe-6124-46ad-aa6e-a4133999e3f1",
+          "timestamp": 1789914710349
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "16": {
+      "node_id": "16",
+      "display_node": "16",
+      "parent_node": null,
+      "real_node_id": "16"
+    }
+  }
+}

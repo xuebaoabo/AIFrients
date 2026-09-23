@@ -1,0 +1,352 @@
+{
+  "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_stand_v1\\sample.mp4",
+  "video_sha256": "96c24c44e8e5555c6257fd0118d821492af0f3d899f371c0a9b9c58a4b2e255e",
+  "frames": 73,
+  "reference_image_sha256": {
+    "first-frame.png": "3adde68bfa3a7fb6ca59a9a195bb3bb1ad8858c4765f83d4bab3828ecac98d65"
+  },
+  "previous_clip": {
+    "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_greet_v1\\sample.mp4",
+    "sha256": "c458dd195fd4a9e403ee0abba767e7d2856ace17b9c057e22ef0964a34e99f5f",
+    "last_frame_index": 106
+  },
+  "comparisons": {
+    "first-frame-reference_vs_decoded-first": {
+      "whole_frame": {
+        "box": [
+          0,
+          0,
+          1024,
+          576
+        ],
+        "mean_abs_rgb_255": 2.7314062118530273,
+        "p95_abs_rgb_255": 8.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -1.7326948642730713,
+          -2.157135009765625,
+          -2.14211368560791
+        ],
+        "max_row_mean_abs_rgb_255": 3.7034504413604736,
+        "max_column_mean_abs_rgb_255": 5.737847328186035
+      },
+      "static_left_wall": {
+        "box": [
+          41,
+          40,
+          410,
+          265
+        ],
+        "mean_abs_rgb_255": 2.126556158065796,
+        "p95_abs_rgb_255": 5.0,
+        "max_abs_rgb_255": 10.0,
+        "mean_signed_rgb_255": [
+          -1.3290574550628662,
+          -2.0679433345794678,
+          -2.960602283477783
+        ],
+        "max_row_mean_abs_rgb_255": 2.4670279026031494,
+        "max_column_mean_abs_rgb_255": 3.915555477142334
+      },
+      "static_left_sofa": {
+        "box": [
+          82,
+          340,
+          471,
+          547
+        ],
+        "mean_abs_rgb_255": 1.5295878648757935,
+        "p95_abs_rgb_255": 5.0,
+        "max_abs_rgb_255": 19.0,
+        "mean_signed_rgb_255": [
+          -1.1407424211502075,
+          -1.446468710899353,
+          -1.6959750652313232
+        ],
+        "max_row_mean_abs_rgb_255": 3.0094258785247803,
+        "max_column_mean_abs_rgb_255": 2.8293075561523438
+      },
+      "right_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          576
+        ],
+        "mean_abs_rgb_255": 4.1615190505981445,
+        "p95_abs_rgb_255": 12.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -2.2050955295562744,
+          -2.7650389671325684,
+          -2.1464452743530273
+        ],
+        "max_row_mean_abs_rgb_255": 6.402500152587891,
+        "max_column_mean_abs_rgb_255": 5.737847328186035
+      },
+      "upper_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          288
+        ],
+        "mean_abs_rgb_255": 4.051490306854248,
+        "p95_abs_rgb_255": 10.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -2.8853819370269775,
+          -3.286388874053955,
+          -2.528637170791626
+        ],
+        "max_row_mean_abs_rgb_255": 5.597499847412109,
+        "max_column_mean_abs_rgb_255": 5.69444465637207
+      },
+      "lower_person_region": {
+        "box": [
+          553,
+          420,
+          891,
+          576
+        ],
+        "mean_abs_rgb_255": 3.9778549671173096,
+        "p95_abs_rgb_255": 12.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -1.0915073156356812,
+          -1.8365005254745483,
+          -1.8409384489059448
+        ],
+        "max_row_mean_abs_rgb_255": 5.798816680908203,
+        "max_column_mean_abs_rgb_255": 6.681623935699463
+      }
+    },
+    "decoded-last_vs_decoded-first": {
+      "whole_frame": {
+        "box": [
+          0,
+          0,
+          1024,
+          576
+        ],
+        "mean_abs_rgb_255": 67.52469635009766,
+        "p95_abs_rgb_255": 222.0,
+        "max_abs_rgb_255": 255.0,
+        "mean_signed_rgb_255": [
+          -16.29415512084961,
+          -19.226682662963867,
+          -19.192270278930664
+        ],
+        "max_row_mean_abs_rgb_255": 88.08170318603516,
+        "max_column_mean_abs_rgb_255": 198.71006774902344
+      },
+      "static_left_wall": {
+        "box": [
+          41,
+          40,
+          410,
+          265
+        ],
+        "mean_abs_rgb_255": 1.0326327085494995,
+        "p95_abs_rgb_255": 4.0,
+        "max_abs_rgb_255": 11.0,
+        "mean_signed_rgb_255": [
+          0.29607948660850525,
+          0.9467509984970093,
+          1.6506474018096924
+        ],
+        "max_row_mean_abs_rgb_255": 1.5356820821762085,
+        "max_column_mean_abs_rgb_255": 2.5866665840148926
+      },
+      "static_left_sofa": {
+        "box": [
+          82,
+          340,
+          471,
+          547
+        ],
+        "mean_abs_rgb_255": 2.57464337348938,
+        "p95_abs_rgb_255": 12.0,
+        "max_abs_rgb_255": 60.0,
+        "mean_signed_rgb_255": [
+          0.4184270203113556,
+          0.7114365100860596,
+          0.8396607041358948
+        ],
+        "max_row_mean_abs_rgb_255": 4.203941822052002,
+        "max_column_mean_abs_rgb_255": 7.098228454589844
+      },
+      "right_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          576
+        ],
+        "mean_abs_rgb_255": 124.52651977539062,
+        "p95_abs_rgb_255": 229.0,
+        "max_abs_rgb_255": 255.0,
+        "mean_signed_rgb_255": [
+          8.029509544372559,
+          -2.902230978012085,
+          -6.968311786651611
+        ],
+        "max_row_mean_abs_rgb_255": 174.22833251953125,
+        "max_column_mean_abs_rgb_255": 193.75636291503906
+      },
+      "upper_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          288
+        ],
+        "mean_abs_rgb_255": 104.21246337890625,
+        "p95_abs_rgb_255": 224.0,
+        "max_abs_rgb_255": 254.0,
+        "mean_signed_rgb_255": [
+          -46.41815948486328,
+          -59.38661575317383,
+          -60.737648010253906
+        ],
+        "max_row_mean_abs_rgb_255": 123.78916931152344,
+        "max_column_mean_abs_rgb_255": 209.99652099609375
+      },
+      "lower_person_region": {
+        "box": [
+          553,
+          420,
+          891,
+          576
+        ],
+        "mean_abs_rgb_255": 169.11224365234375,
+        "p95_abs_rgb_255": 236.0,
+        "max_abs_rgb_255": 255.0,
+        "mean_signed_rgb_255": [
+          127.70577239990234,
+          119.4767074584961,
+          110.3708267211914
+        ],
+        "max_row_mean_abs_rgb_255": 186.7297821044922,
+        "max_column_mean_abs_rgb_255": 218.3418731689453
+      }
+    },
+    "previous-last_vs_current-first": {
+      "whole_frame": {
+        "box": [
+          0,
+          0,
+          1024,
+          576
+        ],
+        "mean_abs_rgb_255": 2.7314062118530273,
+        "p95_abs_rgb_255": 8.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -1.7326948642730713,
+          -2.157135009765625,
+          -2.14211368560791
+        ],
+        "max_row_mean_abs_rgb_255": 3.7034504413604736,
+        "max_column_mean_abs_rgb_255": 5.737847328186035
+      },
+      "static_left_wall": {
+        "box": [
+          41,
+          40,
+          410,
+          265
+        ],
+        "mean_abs_rgb_255": 2.126556158065796,
+        "p95_abs_rgb_255": 5.0,
+        "max_abs_rgb_255": 10.0,
+        "mean_signed_rgb_255": [
+          -1.3290574550628662,
+          -2.0679433345794678,
+          -2.960602283477783
+        ],
+        "max_row_mean_abs_rgb_255": 2.4670279026031494,
+        "max_column_mean_abs_rgb_255": 3.915555477142334
+      },
+      "static_left_sofa": {
+        "box": [
+          82,
+          340,
+          471,
+          547
+        ],
+        "mean_abs_rgb_255": 1.5295878648757935,
+        "p95_abs_rgb_255": 5.0,
+        "max_abs_rgb_255": 19.0,
+        "mean_signed_rgb_255": [
+          -1.1407424211502075,
+          -1.446468710899353,
+          -1.6959750652313232
+        ],
+        "max_row_mean_abs_rgb_255": 3.0094258785247803,
+        "max_column_mean_abs_rgb_255": 2.8293075561523438
+      },
+      "right_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          576
+        ],
+        "mean_abs_rgb_255": 4.1615190505981445,
+        "p95_abs_rgb_255": 12.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -2.2050955295562744,
+          -2.7650389671325684,
+          -2.1464452743530273
+        ],
+        "max_row_mean_abs_rgb_255": 6.402500152587891,
+        "max_column_mean_abs_rgb_255": 5.737847328186035
+      },
+      "upper_person_region": {
+        "box": [
+          522,
+          0,
+          922,
+          288
+        ],
+        "mean_abs_rgb_255": 4.051490306854248,
+        "p95_abs_rgb_255": 10.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -2.8853819370269775,
+          -3.286388874053955,
+          -2.528637170791626
+        ],
+        "max_row_mean_abs_rgb_255": 5.597499847412109,
+        "max_column_mean_abs_rgb_255": 5.69444465637207
+      },
+      "lower_person_region": {
+        "box": [
+          553,
+          420,
+          891,
+          576
+        ],
+        "mean_abs_rgb_255": 3.9778549671173096,
+        "p95_abs_rgb_255": 12.0,
+        "max_abs_rgb_255": 75.0,
+        "mean_signed_rgb_255": [
+          -1.0915073156356812,
+          -1.8365005254745483,
+          -1.8409384489059448
+        ],
+        "max_row_mean_abs_rgb_255": 5.798816680908203,
+        "max_column_mean_abs_rgb_255": 6.681623935699463
+      }
+    }
+  },
+  "contact_sheets": [
+    "first-frame-reference_vs_decoded-first.png",
+    "decoded-last_vs_decoded-first.png",
+    "previous-last_vs_current-first.png"
+  ],
+  "status": "measurements_only_visual_review_required",
+  "limits": "RGB difference measures texture/pose mismatch and compression changes together. It does not prove perceptual continuity or seamlessness; every boundary still needs visual review. Region names are fixed canvas regions, not detected anatomy."
+}

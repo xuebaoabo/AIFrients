@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "greet_v1",
+  "kind": "video",
+  "status": "complete",
+  "prompt_id": "71b34228-afba-4b39-9c3b-907991414745",
+  "workflow_sha256": "033a72028eab17eac1820579c10c39db5ebd6d754934669a001778f29722f202",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/desktop_life_pilot_v1/realistic_poster_v1.png",
+      "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/greet_v1",
+  "output_node": "13",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "file": "sample.mp4",
+  "sha256": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/realistic/greet_v1/result_00001_.mp4"
+}

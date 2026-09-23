@@ -1,0 +1,22 @@
+{
+  "status": "complete",
+  "stage": "decoding",
+  "attempt": 1,
+  "pid": 4232,
+  "run_id": "c781f818-6f27-44b9-8479-937381d72648",
+  "recipe_sha256": "a2fe316d373f48f1130ddad75a4f8c8fbad2647951b29a3764ae88c2e6c6c38f",
+  "runner_sha256": "2c06f6f81c842b6b96e0f38ed241a33effcd7c6ec2fc344d36b0ba676fb51c2e",
+  "tensor_base": null,
+  "attention_execution": null,
+  "media_structurally_validated": true,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 41.937,
+  "artifacts": [
+    {
+      "path": "sample.mp4",
+      "sha256": "d370ea5399d2cec596eef814c00b4ddb7cfb69e0f3e4f476aec07f315ae51ac3",
+      "size_bytes": 279963
+    }
+  ]
+}

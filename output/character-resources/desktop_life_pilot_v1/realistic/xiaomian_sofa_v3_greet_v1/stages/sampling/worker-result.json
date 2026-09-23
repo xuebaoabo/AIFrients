@@ -1,0 +1,79 @@
+{
+  "status": "complete",
+  "stage": "sampling",
+  "attempt": 1,
+  "pid": 4452,
+  "run_id": "53bd7816-3c54-4c24-8f7a-010391d6261b",
+  "recipe_sha256": "6e6b31110fbfec26fddeafc2af697ffd3426ad2d7b1016bca24eb9280a6995f5",
+  "runner_sha256": "f8be40bf345a41021efec068a6f27ad851a610f6dd061499a6914e6521f69514",
+  "tensor_base": "stages\\sampling\\attempt-1-output",
+  "attention_execution": {
+    "reference_graph": "pytorch attention",
+    "actual_native_function": "comfy.ldm.modules.attention.attention_sub_quad",
+    "query_chunk_tokens": 256,
+    "keys_and_values": "complete sequence for every query chunk",
+    "custom_cuda_or_ck_attention": false
+  },
+  "lora_execution": {
+    "file": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+    "strength": 1.0,
+    "steps": 8,
+    "native_loader": "LoraLoaderModelOnly",
+    "force_full_load": false,
+    "force_patch_weights": false
+  },
+  "weight_storage_before_lora": {
+    "quantized_layer_count": 200,
+    "quantized_storage_bytes": 19267584000,
+    "formats": {
+      "int8_tensorwise": 200
+    },
+    "dense_quantized_layers": []
+  },
+  "weight_storage_after_sampling": {
+    "quantized_layer_count": 200,
+    "quantized_storage_bytes": 19267584000,
+    "formats": {
+      "int8_tensorwise": 200
+    },
+    "dense_quantized_layers": []
+  },
+  "media_structurally_validated": false,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 1482.238,
+  "artifacts": [
+    {
+      "path": "stages\\sampling\\attempt-1-output.safetensors",
+      "sha256": "810d093c481d229199c5159602cb573d855c28cdecb71309d41e6df7f9ff79b2",
+      "size_bytes": 7123632
+    },
+    {
+      "path": "stages\\sampling\\attempt-1-output.tree.json",
+      "sha256": "22c6599e725ae028e8f14c1530d35b0b4c911b7e8d0c751ced2a4512c77f3a87",
+      "size_bytes": 303
+    }
+  ],
+  "reference_binding": {
+    "version": 1,
+    "canvas": [
+      1024,
+      576
+    ],
+    "frame_count": 107,
+    "images": [
+      {
+        "file": "first-frame.png",
+        "sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+        "resize": "disabled",
+        "resolved_frame_index": 0
+      },
+      {
+        "file": "last-frame.png",
+        "sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+        "resize": "center",
+        "resolved_frame_index": 106
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "status": "assistant_reviewed_candidate",
+  "decision": "usable_pipeline_preview_not_final_resolution",
+  "user_acceptance": "Awaiting user judgement; root has displayed this preview",
+  "video_sha256": "d370ea5399d2cec596eef814c00b4ddb7cfb69e0f3e4f476aec07f315ae51ac3",
+  "observed_motion": "同一位成年小棉坐在黑色沙发右侧，正面看向观众并连续说话；逐渐轻微前倾，结尾安静倾听。镜头与背景稳定，未在抽查帧看到换脸、额外人物或场景切换。",
+  "speech_check": {
+    "offline_asr": "你回来了今天想一起做什么",
+    "requested": "你回来啦，今天想一起做什么？",
+    "result": "Core greeting meaning matches; ASR transcribes 了 rather than requested 啦, so exact syllable-level wording is not claimed."
+  },
+  "visual_review_method": "Viewed 12 actual whole frames and enlarged face frames; checked all-frame stable-wall exposure measurements; root also received playable original MP4.",
+  "limits": [
+    "512×288为技术预览尺寸，不标为高清或正式成品。",
+    "尾端姿态比起点更前倾，未做无缝循环或多动作切换承诺。",
+    "ASR核对内容，不能单独证明嗓音自然度或精确唇音同步。",
+    "低清晰度限制了对细小手指/发丝细节的检查。"
+  ],
+  "exposure": {
+    "max_adjacent_static_wall_rgb_step": 0.10213994979858398,
+    "no_old_24_frame_exposure_pulse_observed": true
+  }
+}

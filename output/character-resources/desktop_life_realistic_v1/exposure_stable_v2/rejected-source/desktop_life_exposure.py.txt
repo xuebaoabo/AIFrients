@@ -1,0 +1,62 @@
+"""Exposure-only correction for the fixed-camera realistic desk scene.
+
+The upper-left empty wall stays outside the person/props in all eight reviewed
+desk clips. Estimate a channel offset using a 10%-trimmed mean of pixelwise
+differences from the first frame. Apply a translation in RGB, never a gain,
+contrast stretch, spatial warp, temporal blend, or interpolated video frame.
+A fixed 16-code smooth endpoint guard attenuates the offset near black/white;
+midtones receive the full offset and existing shadow detail is not clipped.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+REFERENCE_CROP = (250, 40, 400, 160)
+VALIDATION_CROP = (425, 35, 495, 135)
+
+
+def patch(frame: np.ndarray, rect: tuple[int, int, int, int]) -> np.ndarray:
+    left, top, right, bottom = rect
+    return frame[top:bottom, left:right]
+
+
+def exposure_normalize(frames: list[np.ndarray], *, reference_crop=REFERENCE_CROP) -> tuple[list[np.ndarray], dict]:
+    reference = patch(frames[0], reference_crop).astype(np.float32)
+    normalized, offsets, clipped = [], [], []
+    for frame in frames:
+        differences = (reference - patch(frame, reference_crop).astype(np.float32)).reshape(-1, 3)
+        differences.sort(axis=0)
+        trim = len(differences) // 10
+        offset = differences[trim:-trim].mean(axis=0)
+        original = frame.astype(np.float32)
+        # Fade only the correction toward the endpoint it would move toward.
+        # Smoothstep keeps the correction continuous at 0/16/239/255, with
+        # no histogram fitting or per-frame contrast gain.
+        distance = np.where(offset < 0, original, 255 - original)
+        t = np.clip(distance / 16, 0, 1)
+        protection = t * t * (3 - 2 * t)
+        values = original + offset * protection
+        clipped.append(float(np.mean((values < 0) | (values > 255))))
+        normalized.append(np.clip(np.rint(values), 0, 255).astype(np.uint8))
+        offsets.append(offset.tolist())
+    return normalized, {"reference_frame": 0, "crop_ltrb": list(reference_crop),
+                        "estimator": "10 percent trimmed mean of per-pixel RGB differences",
+                        "operation": "per-frame constant RGB addition in midtones; fixed 16-code smoothstep guard near the approached black/white endpoint; no contrast gain",
+                        "endpoint_guard_codes": 16,
+                        "per_source_frame_rgb_offset": offsets,
+                        "maximum_clipped_channel_fraction": max(clipped),
+                        "maximum_absolute_channel_offset": float(np.abs(offsets).max())}
+
+
+def exposure_metrics(frames: list[np.ndarray], *, reference_crop=REFERENCE_CROP, validation_crop=VALIDATION_CROP) -> dict:
+    result = {}
+    for name, rect in {"reference_wall": reference_crop, "independent_wall": validation_crop}.items():
+        levels = np.array([patch(frame, rect).mean(axis=(0, 1)) for frame in frames])
+        brightness = levels.mean(axis=1)
+        differences = np.abs(np.diff(brightness))
+        result[name] = {"crop_ltrb": list(rect), "brightness_std": float(brightness.std()),
+                       "brightness_range": float(np.ptp(brightness)),
+                       "maximum_adjacent_brightness_jump": float(differences.max()),
+                       "p95_adjacent_brightness_jump": float(np.percentile(differences, 95)),
+                       "brightness_per_frame": brightness.tolist()}
+    return result

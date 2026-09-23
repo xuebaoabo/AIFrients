@@ -1,0 +1,35 @@
+{
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "action": "stand_cream",
+  "from": "seated_cream",
+  "to": "standing_cream",
+  "video_sha256": "996ff06df9c84a80f0a6aa16e0a4c79b98d7d7431fc34c06a233863f98e811c0",
+  "decision": "usable_sofa_transition_candidate",
+  "caption": "",
+  "frames": 73,
+  "duration_seconds": 3.0416666666666665,
+  "input_image": {
+    "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_stand_v1/prior-last-frame.png",
+    "sha256": "20c3eb065e69b429bd26960d68c8eaaeb3aa2cc81e878e59bc8c12b1e9881f75",
+    "run_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_v1/run.json",
+    "run_sha256": "ab376887e3dc63c237b0406f243186eb60e8f4364c126aa47ec45750f7f68864",
+    "run_id": "140ab3af-f7df-415e-bfee-31977375da2a",
+    "workflow_sha256": "a9541415645ed5f9c4194be9f20691dbbd531439bc020192519cd20827956580",
+    "workflow_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_v1/workflow-reference.api.json",
+    "last_frame": {
+      "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_stand_v1/normalized-tail.png",
+      "sha256": "930e52e224760580505f70fade1fb3f0a86b82482fd01a5eae0a35c9033e5830"
+    }
+  },
+  "visual_review_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_v1/qa/visual-review.json",
+  "visual_review_source_sha256": "d383d31677bbf42a84aa26aeed562340a4bb01e6d1d6bcb173f3940e10e91a9b",
+  "equivalence_record": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_silent_v1/provenance.json",
+  "equivalence_record_sha256": "c2de66067ae3ac07c925d3a45007185667cb1fff0dd2a377f1362381cca2413d",
+  "visual_observation": "The exact previously reviewed motion is retained; every decoded RGB frame, PTS and H264 packet is identical.",
+  "audio_review": "Delivery has no audio stream. Original generated AV is retained separately.",
+  "user_video_acceptance": "pending",
+  "limits": [
+    "This derivation does not approve a new motion or the removed audio.",
+    "Equal source/delivery frames do not establish seamless joins with other clips."
+  ]
+}

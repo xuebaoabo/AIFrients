@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "sofa_stand_cream_v1",
+  "kind": "video",
+  "status": "complete",
+  "prompt_id": "845519bd-f3ef-475f-be39-d23b7b2736a4",
+  "workflow_sha256": "2041417a275fe1fd1ca2459c20840b4faad2a0537056f509afb7fca4cee024cf",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/sofa_life_v1/sofa_stand_cream_v1_input.png",
+      "sha256": "32039d473ead230da1f8466f31ef63b9ce276de34dbf3a240944cfa10a6f4d9c"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/sofa_stand_cream_v1",
+  "output_node": "13",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "file": "sample.mp4",
+  "sha256": "e1e5241c37ce5fbd5ee5a4a6b51ad598868242c1e01bf3894ff8a1808d3a3405",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/realistic/sofa_stand_cream_v1/result_00001_.mp4"
+}

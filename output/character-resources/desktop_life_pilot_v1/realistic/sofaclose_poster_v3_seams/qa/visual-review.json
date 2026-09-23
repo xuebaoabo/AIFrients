@@ -1,0 +1,26 @@
+{
+  "status": "assistant_reviewed_candidate",
+  "decision": "usable_for_motion_experiment_pending_user_review",
+  "image": "poster.png",
+  "image_sha256": "f26f7a8f54a5760ff517de3e6fa1d890cf56e1d88e00a7f6fbb3bc4d54b230eb",
+  "width": 1024,
+  "height": 576,
+  "source": "sofaclose_poster_v1/poster.png",
+  "method": "One local Qwen masked outpaint after explicit native-node geometry, followed by deterministic native-node narrow seam ramps entirely within new padding",
+  "passed_visual_checks": [
+    "Large close seated face and torso on the right, with the face center approximately 68 percent across the frame",
+    "A small dark-wall margin approximately 24 pixels above the head; no visible floor or distant full-body framing",
+    "The left 40 percent contains only empty wall and sofa, without hands, hair or torso intruding",
+    "One dark wall and one continuous black leather sofa with a natural left armrest; no obvious second sofa or repeated person",
+    "Natural seated body proportions and hands retained from the source after equal-axis scaling",
+    "No visible desktop icons, taskbar, captions, waveform, buttons, logos or watermarks",
+    "The source-derived rectangle of 430128 pixels is exactly identical to the deterministic scaled source, maximum pixel error zero"
+  ],
+  "limitations": [
+    "A smiling mouth with visible teeth is intentionally retained; no closed-mouth claim",
+    "The newly filled wall and sofa have subtle tonal differences; narrow seam ramps reduce the hard boundaries but do not prove video continuity",
+    "The extreme bottom padding contains generated continuation of black trousers and the cropped lap; it is not part of the original protected pixel rectangle",
+    "This is a still candidate for an H3 motion experiment, not a user-approved final identity, speaking clip or production asset"
+  ],
+  "production_install": false
+}

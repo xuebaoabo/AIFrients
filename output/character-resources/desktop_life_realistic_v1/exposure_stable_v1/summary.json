@@ -1,0 +1,98 @@
+{
+  "status": "candidates_require_visual_review",
+  "clips": [
+    {
+      "action": "reading",
+      "frames": 97,
+      "improves": false,
+      "wall_std_before": 1.7972374456027993,
+      "wall_std_after": 0.22801125250177404,
+      "wall_max_jump_before": 4.855714285714271,
+      "wall_max_jump_after": 0.9821428571428612,
+      "max_clip_fraction": 0.021682174117476853
+    },
+    {
+      "action": "greet",
+      "frames": 97,
+      "improves": false,
+      "wall_std_before": 1.8220777497697456,
+      "wall_std_after": 0.2738619451336081,
+      "wall_max_jump_before": 4.963523809523792,
+      "wall_max_jump_after": 1.0560000000000116,
+      "max_clip_fraction": 0.021418818721064815
+    },
+    {
+      "action": "blink",
+      "frames": 97,
+      "improves": false,
+      "wall_std_before": 1.8585153693719387,
+      "wall_std_after": 0.22606004403647328,
+      "wall_max_jump_before": 5.143809523809523,
+      "wall_max_jump_after": 1.0282857142857154,
+      "max_clip_fraction": 0.020667747214988427
+    },
+    {
+      "action": "tea",
+      "frames": 121,
+      "improves": false,
+      "wall_std_before": 1.7003354851235795,
+      "wall_std_after": 0.2599336486466949,
+      "wall_max_jump_before": 4.584952380952359,
+      "wall_max_jump_after": 1.0863333333333287,
+      "max_clip_fraction": 0.020758734809027776
+    },
+    {
+      "action": "page_turn",
+      "frames": 97,
+      "improves": false,
+      "wall_std_before": 1.7828591894296595,
+      "wall_std_after": 0.3502230817032683,
+      "wall_max_jump_before": 4.872619047619054,
+      "wall_max_jump_after": 1.1040476190476056,
+      "max_clip_fraction": 0.01787086769386574
+    },
+    {
+      "action": "smile",
+      "frames": 73,
+      "improves": false,
+      "wall_std_before": 1.7636758806462767,
+      "wall_std_after": 0.4138234883067302,
+      "wall_max_jump_before": 4.993428571428581,
+      "wall_max_jump_after": 1.114714285714257,
+      "max_clip_fraction": 0.020040441442418983
+    },
+    {
+      "action": "rest",
+      "frames": 97,
+      "improves": false,
+      "wall_std_before": 1.8507851212105437,
+      "wall_std_after": 0.41128137205027876,
+      "wall_max_jump_before": 5.040666666666652,
+      "wall_max_jump_after": 0.9664285714285938,
+      "max_clip_fraction": 0.019750524450231483
+    },
+    {
+      "action": "listen",
+      "frames": 97,
+      "improves": false,
+      "wall_std_before": 1.7579414356464709,
+      "wall_std_after": 0.325260697493142,
+      "wall_max_jump_before": 4.766904761904755,
+      "wall_max_jump_after": 0.9770952380952167,
+      "max_clip_fraction": 0.02068865740740741
+    }
+  ],
+  "protected_original_files": {
+    "assets\\scenes\\realistic_reading_v1\\avatar.png": "0b5abcd157fbcb1fb50c447976c2ecd0e4aa9387e09ed565580de03695e24724",
+    "assets\\scenes\\realistic_reading_v1\\manifest.json": "8575d4ffad7ed545094350b9d60d1169eabcc6c41a69af862d495e7fd27dc189",
+    "assets\\scenes\\realistic_reading_v1\\poster.png": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009",
+    "assets\\scenes\\realistic_reading_v1\\clips\\blink.mp4": "b0c079b6d2ee7e41a2f69feeb6c7042e83e9c96183299e418403d5c7a824c213",
+    "assets\\scenes\\realistic_reading_v1\\clips\\greet.mp4": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+    "assets\\scenes\\realistic_reading_v1\\clips\\listen.mp4": "269bbf8b1e524aa38918bd77f29bee2cd946c94a999336ca845e22aafe799bc6",
+    "assets\\scenes\\realistic_reading_v1\\clips\\page_turn.mp4": "9c06b9cfa322f53039a0ad3c377e779656ec293d7b30a8a772e3f1b60da0cdf4",
+    "assets\\scenes\\realistic_reading_v1\\clips\\reading.mp4": "64d9ccc8b0341b65953ff84ed002b0e87eaaf3526b2b69447ee938ffe8781280",
+    "assets\\scenes\\realistic_reading_v1\\clips\\rest.mp4": "ecc9b23ddd3ac7e9c78b0446e11e3f280d488d6f53d446a7e0bee0c9afc88696",
+    "assets\\scenes\\realistic_reading_v1\\clips\\smile.mp4": "9850a35f5709a0ab59d438d90d232be847a6679dfe4e5e1c62decd3b0149daf3",
+    "assets\\scenes\\realistic_reading_v1\\clips\\tea.mp4": "966834615a995bc1b8eb791ae64b722cbb3f76c8bb455e8f9c3b00efe157046f"
+  }
+}

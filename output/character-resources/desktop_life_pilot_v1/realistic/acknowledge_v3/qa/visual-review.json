@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "action": "acknowledge",
+  "candidate": "acknowledge_v3",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "460e6834f0f8d52e97c7354af4cf76b2cebd4d02db38d4a965de296a0259a301",
+  "decision": "rejected_for_missing_nod",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets.",
+  "observed_motion": "主要是低头阅读、缓慢闭眼与微小头部下降，没有清楚的垂直下上点头循环；不满足点头回应。",
+  "anatomy_observations": "抽查帧未见明显结构异常，失败原因是动作缺失。",
+  "limits": ["三轮不同提示词与种子仍未得到可验收真点头，不导入为点头动作，也不将它当第八个不同动作凑数。"],
+  "duration_seconds": 3.041667,
+  "frames": 73,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

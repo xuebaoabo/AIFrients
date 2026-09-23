@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scene_id": "realistic_sofa_close_v2",
+  "title": "小棉的近景沙发问候",
+  "width": 1024,
+  "height": 576,
+  "generator": "Local MiniMax H3 native AV",
+  "user_acceptance": "待用户验收",
+  "clips": [
+    {
+      "file": "clips/greet.mp4",
+      "action": "desktop.greet",
+      "sha256": "0729b786d3e14870f5cca87ed49761bb4730f118c5d30d5d0fbc515c15ff35d1",
+      "source": "output/character-resources/desktop_life_pilot_v1/realistic/sofaclose_h3_greet_1024_turbo8_v1/sample.mp4",
+      "frames": 107,
+      "duration_seconds": 4.458333333333333,
+      "caption": "你回来了，今天想一起做什么？"
+    }
+  ],
+  "playback": "Manual play once, preload successor paused, hold opaque final frame; native audio is master clock",
+  "limits": [
+    "Fixed spoken greeting; arbitrary chat still uses the existing TTS.",
+    "This greeting is not a seamless loop or a complete sit/leave/change/return sequence."
+  ]
+}

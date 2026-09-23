@@ -1,0 +1,184 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "desktop_life_pilot_v1/xiaomian_reference.png"
+    }
+  },
+  "2": {
+    "class_type": "FluxKontextImageScale",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "4": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "5": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "shift": 3.1
+    }
+  },
+  "7": {
+    "class_type": "CFGNorm",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "strength": 1.0,
+      "pre_cfg": false
+    }
+  },
+  "8": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "7",
+        0
+      ],
+      "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "9": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "2",
+        0
+      ],
+      "prompt": "Create a new wide horizontal desktop wallpaper scene starring the SAME single illustrated adult woman from the reference. Preserve her recognizable face, warm brown eyes, very long softly wavy brown hair and bangs, and cream long-sleeved cable-knit dress. Change her pose from standing to sitting comfortably at a light wooden desk by a window. A medium-wide three-quarter view shows her complete head, shoulders, torso and forearms, with generous space above her hair. Place her in the RIGHT HALF of the composition, occupying roughly the right 45 percent; the left half is a calm softly lit cream wall and uncluttered desk surface suitable behind desktop icons. She is quietly reading an open plain book, eyes directed slightly downward, with both hands relaxed and naturally resting beside the book. A simple ivory ceramic mug sits nearby, with a clearly separate silhouette. Cozy tasteful room, soft daylight from a window on the right, a small green plant in the distant background, warm wood and ivory colors. Preserve the original cute high-quality anime illustration style, fine consistent linework, soft detailed shading and mature adult proportions. One woman only, physically coherent desk and seated pose, natural hands, stable lighting. The book pages contain no readable text. This is one continuous fully illustrated room, not a collage and not a character pasted over a photo. No captions, interface, icons, logos, watermark or frame border."
+    }
+  },
+  "10": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "2",
+        0
+      ],
+      "prompt": ""
+    }
+  },
+  "11": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "9",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "12": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "10",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "13": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 576,
+      "batch_size": 1
+    }
+  },
+  "14": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "8",
+        0
+      ],
+      "seed": 2026091801,
+      "steps": 4,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "11",
+        0
+      ],
+      "negative": [
+        "12",
+        0
+      ],
+      "latent_image": [
+        "13",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "15": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/virtual/poster_v1/result"
+    }
+  }
+}

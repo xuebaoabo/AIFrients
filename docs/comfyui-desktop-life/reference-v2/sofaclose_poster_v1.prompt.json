@@ -1,0 +1,24 @@
+{
+  "use_case": "identity-preserve",
+  "candidate": "sofaclose_poster_v1",
+  "backend": "local ComfyUI Qwen Edit 2511",
+  "width": 1024,
+  "height": 576,
+  "steps": 4,
+  "seed": 202609181623,
+  "input_roles": [
+    {
+      "role": "identity",
+      "path": "assets/scenes/realistic_reading_v1/poster.png",
+      "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+    },
+    {
+      "role": "composition_only",
+      "path": "build/desktop-reference-qa/frame-0092.png",
+      "sha256": "0c74ab9332faa2ec9655f0d26cf08a196c334117b317c68a92737669b1db6c04"
+    }
+  ],
+  "positive": "Create one photorealistic close-up seated portrait for a desktop companion. Reference image 1 defines the woman's IDENTITY ONLY: preserve that SAME fictional adult East Asian woman, about 27 years old, her recognizable facial features, brown eyes, natural nose and lips, natural adult facial proportions and long dark brown hair. Reference image 2 defines ONLY the camera distance, composition, dark wall and black leather sofa. Do NOT copy the other woman's face from image 2. Replace the bright reading room in image 1 completely with the close sofa scene in image 2. The same adult woman from image 1 sits upright on a BLACK LEATHER SOFA, directly facing the camera with warm eye contact and a subtle pleasant closed-mouth smile. She wears a casual BLACK AND WHITE HORIZONTALLY STRIPED three-quarter sleeve top with a modest round neckline and plain black trousers. Her hands rest naturally together on her lap near the lower edge, relaxed fingers, no gesture. CRITICAL FRAMING: a NEAR HALF-BODY portrait, not a full-body or distant room view. Her body is centered at about 68 percent of image width. Her head is LARGE, with the top of her hair close to the TOP EDGE at about 2 percent of image height. Her face, shoulders and torso fill most of the RIGHT 60 percent. The bottom of the frame crops through her lap and hips; knees, legs, feet and floor are OUTSIDE the frame. There is almost no empty wall above her head. Eye-level fixed frontal camera, natural realistic perspective, intimate conversational distance. A plain matte charcoal-black wall fills the upper background; the broad black leather sofa with subtle natural leather folds fills the entire lower background from the LEFT EDGE to the RIGHT EDGE. Leave the LEFT THIRD visually quiet and empty of people or objects, just the same plain dark wall and empty sofa for real interface controls rendered later by the app. Soft neutral frontal light gives her face clear natural skin texture and gentle catchlights; the room stays dark and calm. Exactly ONE person. This output is ONLY the clean photographic background and woman, never a screenshot or interface. REMOVE ALL desktop icons, taskbar, text, subtitles, speech captions, audio waveforms, buttons, playback controls, app logos, corner logos and watermarks shown in reference image 2. No words, no letters, no graphics, no Windows interface anywhere. No book, desk, mug, plant, window, pale wall, distant wide room, visible floor, extra people or duplicated body parts. Preserve the adult identity from image 1, not anime, not cartoon, not a doll. One clean edge-to-edge 16:9 photograph, no borders.",
+  "scope": "one preview mother image only; no video generation; no runtime installation",
+  "visual_review": "pending"
+}

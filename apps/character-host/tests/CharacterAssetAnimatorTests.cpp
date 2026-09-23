@@ -135,6 +135,37 @@ void VerifyExpressionFirstDefinition(Results& results)
     for (const auto& [expression, fallback] : fallbackExpressions)
         results.Expect(chibi.GetAssetRelativePath(expression) == chibi.GetAssetRelativePath(fallback),
             "classic artwork uses a suitable same-outfit emotion fallback");
+
+    for (const auto appearance : {L"cream_knit_v1", L"winter_v1", L"christmas_v1",
+        L"pajamas_v1", L"academy_v1", L"future_v1", L"chibi_v1", L"walk_3d_trial_v1"})
+    {
+        const auto definition = CharacterDefinition::CreateXiaomian(appearance);
+        results.Expect(definition.GetExpressionAssets().size() == 28,
+            "every appearance can resolve all 28 expression states");
+        std::set<CharacterExpression> registered;
+        for (const auto& asset : definition.GetExpressionAssets())
+            results.Expect(registered.insert(asset.expression).second,
+                "an appearance registers each expression exactly once");
+        for (const auto& info : CharacterExpressions)
+        {
+            if (info.expression <= CharacterExpression::Curious) continue;
+            if (std::wstring_view(appearance) == L"cream_knit_v1"
+                || std::wstring_view(appearance) == L"winter_v1"
+                || std::wstring_view(appearance) == L"christmas_v1")
+            {
+                auto name = std::wstring(appearance);
+                name.resize(name.size() - 3);
+                const auto expected = std::filesystem::path(L"assets/characters/xiaomian")
+                    / (name + L"_expressions_v2") / (std::string(info.id) + ".png");
+                results.Expect(definition.GetAssetRelativePath(info.expression) == expected,
+                    "each new emotion uses its own outfit's expansion artwork");
+            }
+            else
+                results.Expect(definition.GetAssetRelativePath(info.expression)
+                    == definition.GetAssetRelativePath(info.fallback),
+                    "an unsupported emotion uses only its appearance's own fallback artwork");
+        }
+    }
 }
 
 void VerifyRegistration(const CharacterDefinition& cream, Results& results)
@@ -626,8 +657,8 @@ void VerifyThreeDimensionalWalking(Results& results)
         && normal.GetAnimationClips().empty(),
         "the 3D appearance is independent and respects disabled directional walking");
     results.Expect(normal.GetPoseAssets().empty() && normal.GetEffectAssets().empty()
-        && normal.GetExpressionAssets().size() == 11,
-        "the 3D trial has eleven expression bindings without borrowed poses or effects");
+        && normal.GetExpressionAssets().size() == 28,
+        "the 3D trial has 28 expression bindings without borrowed poses or effects");
     for (const auto& expression : normal.GetExpressionAssets())
         results.Expect(expression.relativePath == root / L"idle.png",
             "every unsupported 3D emotion stays on its own idle image");

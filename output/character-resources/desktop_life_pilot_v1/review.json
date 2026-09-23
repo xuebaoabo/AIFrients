@@ -1,0 +1,48 @@
+{
+  "status": "assistant_checked_candidates",
+  "user_acceptance": "pending",
+  "desktop_player_integrated": false,
+  "seamless_loop_ready": false,
+  "browser_checks": {
+    "both_videos_play": true,
+    "style_switch": true,
+    "virtual_seek_fraction": 0.5,
+    "realistic_seek_fraction": 0.75,
+    "loop_default": false,
+    "range_server_verified": true
+  },
+  "frames_visually_reviewed": [
+    0,
+    6,
+    12,
+    18,
+    24,
+    30,
+    36,
+    42,
+    48
+  ],
+  "samples": [
+    {
+      "style": "virtual",
+      "video_sha256": "6eeda8467020d5a9b9d16e83e61d77a6b1459066d80a9fd3e04077ab9c63253f",
+      "poster_sha256": "a0b535b93366f929775c0e68eadb601d9526249ee0f72f71cb066646d95cb9e1",
+      "duration_seconds": 2.041667,
+      "actual_action": "reading to closed-eye smile",
+      "notes": "No obvious identity, hand or prop distortion in inspected frames; start and end poses differ."
+    },
+    {
+      "style": "realistic",
+      "video_sha256": "26cc88ed6575251d980b94c78c1103631a270295d99c58146a9abce0c279dfbc",
+      "poster_sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009",
+      "duration_seconds": 2.041667,
+      "actual_action": "reading to raised gaze",
+      "notes": "No obvious identity, hand or prop distortion in inspected frames; start and end poses differ."
+    }
+  ],
+  "limitations": [
+    "virtual gaze does not turn toward viewer and ends with closed eyes",
+    "realistic gaze remains away from camera; smile is subtle",
+    "no seamless loop or interaction branch is implemented"
+  ]
+}

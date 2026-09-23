@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "action": "sit_cream",
+  "from": "standing_cream",
+  "to": "seated_cream",
+  "operation": "H264 packet copy into video-only MP4; no re-encoding",
+  "reason": "Quiet cartoon motion; ordinary speech remains with application TTS.",
+  "source_video": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_v1/sample.mp4",
+  "source_video_sha256": "7b952e43ea495082ab5f350a9188a451abb35b09ff4f3d79bcd055cb06df7f1a",
+  "source_visual_review": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_v1/qa/visual-review.json",
+  "source_visual_review_sha256": "472a361365b9c26aa37366733a8e8839fc37793efb7391f6209b159be636be9e",
+  "source_visual_review_snapshot": {
+    "scene_id": "cartoon_xiaomian_sofa_v1",
+    "action": "sit_cream",
+    "from": "standing_cream",
+    "to": "seated_cream",
+    "video_sha256": "7b952e43ea495082ab5f350a9188a451abb35b09ff4f3d79bcd055cb06df7f1a",
+    "decision": "usable_sofa_transition_candidate",
+    "caption": "",
+    "input_image": {
+      "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_sit_v1\\prior-last-frame.png",
+      "sha256": "450c7826655a99d634fd38f1e9689c23660aa923b67c7420931a5a7f45b9dfd1"
+    },
+    "last_image": {
+      "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_sit_v1\\normalized-tail.png",
+      "sha256": "97e0c669a61289a27c2619ad1f34716d2b24761e53a9da05d3fde40d51a8a0d5"
+    },
+    "reviewed_utc": "2026-09-23T02:08:25.830749+00:00",
+    "reviewed_frames": {
+      "indices": [
+        0,
+        72
+      ],
+      "count": 73,
+      "coverage": "Every decoded frame inspected through all-scene, all-face and all-hands chronological sheets, plus actual first/last endpoint comparisons."
+    },
+    "visual_observation": "The same 2D cartoon Xiaomian bends her knees and lowers onto the right sofa seat by approximately 0.9 seconds. Her hands spread slightly for balance, then return together to her lap around 1.6 seconds. She remains seated, with one blink and a smile, and returns to a closed-mouth seated pose at the end. Two arms and legs remain coherent; no duplicate limb, wrong turn, exit, repeated standing or obvious camera cut is seen. Gray sofa, brown hair, cream knit dress and fixed illustrated room composition remain consistent.",
+    "audio_review": "Generated original audio is archived without subjective or ASR acceptance. Deliver only a separately stream-copied version without audio; caption is intentionally empty.",
+    "user_video_acceptance": "pending",
+    "boundary_measurements": {
+      "first-frame-reference_vs_decoded-first": 3.8013508319854736,
+      "last-frame-reference_vs_decoded-last": 4.169388771057129,
+      "decoded-last_vs_decoded-first": 25.20992088317871,
+      "previous-last_vs_current-first": 3.8013508319854736
+    },
+    "final_eight_frame_steps": {
+      "mean_rgb_255": 0.6453337492766203,
+      "max_rgb_255": 1.4358876546223958,
+      "limits": "Whole-frame RGB differences include texture and compression. Inspect actual end poses; low values alone do not establish a completed physical action."
+    },
+    "limits": [
+      "There is clearly visible open-mouth smiling/mouth motion around 1.3-2.6 seconds despite the requested closed-mouth action. This is accepted only as a physical sitting preview; do not claim no mouth motion or lip-sync.",
+      "Fine hair, hand and knit details are redrawn. Reference-bound first/last frames are not pixel-identical; no guarantee of a perfectly seamless join.",
+      "User acceptance of the actual motion remains pending."
+    ]
+  },
+  "input_image": {
+    "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_sit_v1/prior-last-frame.png",
+    "sha256": "450c7826655a99d634fd38f1e9689c23660aa923b67c7420931a5a7f45b9dfd1",
+    "run_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_v1/run.json",
+    "run_sha256": "bfd67fe9491e2f5ff5737a6402233ad6def2149720d0523f2965ed6020a0dc33",
+    "run_id": "6812c3aa-0062-4b9e-be2b-7689c0418cb6",
+    "workflow_sha256": "0c42a1ba48aea9643ea5eb5bfd4730e71459f63492c6ceb51cd6bd20f8b2de4e",
+    "workflow_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_v1/workflow-reference.api.json",
+    "last_frame": {
+      "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_sit_v1/normalized-tail.png",
+      "sha256": "97e0c669a61289a27c2619ad1f34716d2b24761e53a9da05d3fde40d51a8a0d5"
+    }
+  },
+  "video_sha256": "67fbe4d338ba91768757bf30edbcc3558836f28bf62d23cfd88b46e96ae0b379",
+  "decoded_frame_count": 73,
+  "duration_seconds": 3.0416666666666665,
+  "decoded_rgb_and_pts_identical_for_every_frame": true,
+  "h264_packet_bytes_identical": true,
+  "codec_metadata": {
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "fps": "24",
+    "audio_streams": 0,
+    "extra_streams": 0,
+    "codec_extradata_sha256": "0087775dbd551cc3f06bdb25089304c475b5b529aecb933fdb897dcc4743b3fc"
+  },
+  "frame_checks": [
+    {
+      "pts_seconds": [
+        0,
+        1
+      ],
+      "rgb24_sha256": "a2fbc216f0058a364bde262c95aabe73cac7e71d572bcaf2d14f2657f71d01a2"
+    },
+    {
+      "pts_seconds": [
+        1,
+        24
+      ],
+      "rgb24_sha256": "ea8393d8228e52a88d3f2d184ebada18dff9c5e78177232b76a38eb91d8c29ea"
+    },
+    {
+      "pts_seconds": [
+        1,
+        12
+      ],
+      "rgb24_sha256": "946817b48b2c6220c65667ce5e96ff3fa780e67264d4bacda12f708cb04ffd9d"
+    },
+    {
+      "pts_seconds": [
+        1,
+        8
+      ],
+      "rgb24_sha256": "7a5ff34593f6e316ab58f4d6b50344b6a6d93270d3557df259d68e82f4c0fabc"
+    },
+    {
+      "pts_seconds": [
+        1,
+        6
+      ],
+      "rgb24_sha256": "ccc141d9edcff7d2f7091a2f43b1d26389f5a071e1abc7bd1737a2f7f85cd450"
+    },
+    {
+      "pts_seconds": [
+        5,
+        24
+      ],
+      "rgb24_sha256": "dfed76bc7918ec23f6dcb97365937c037282d3c7a5b291a27dabc6d4804c30fe"
+    },
+    {
+      "pts_seconds": [
+        1,
+        4
+      ],
+      "rgb24_sha256": "5b21504e7c6025f8975bd6c7cb06027344647f5bd2a30c555cf2bd40febfd189"
+    },
+    {
+      "pts_seconds": [
+        7,
+        24
+      ],
+      "rgb24_sha256": "e82f49454d23ee4d97bc4241c01e6d070799dfedde41edd44b8289aa6bbce10d"
+    },
+    {
+      "pts_seconds": [
+        1,
+        3
+      ],
+      "rgb24_sha256": "22238558e0a0fcf51f46d5328e6a4e804541fdbea90b4a5f7b45e47a1ef40801"
+    },
+    {
+      "pts_seconds": [
+        3,
+        8
+      ],
+      "rgb24_sha256": "bbe74e3dce859cfd599079811a94f084a5daea054e4f39ef731a9d30f016a32b"
+    },
+    {
+      "pts_seconds": [
+        5,
+        12
+      ],
+      "rgb24_sha256": "41363d183976fc2217ce6ad49baadfbcc9db0421f8c6972d119ed587ce9dcfb2"
+    },
+    {
+      "pts_seconds": [
+        11,
+        24
+      ],
+      "rgb24_sha256": "f70cd72c49ec14f5fbb37970eec3cc0e3611d6a5347d1f410d118b710a988f14"
+    },
+    {
+      "pts_seconds": [
+        1,
+        2
+      ],
+      "rgb24_sha256": "fc060cf221b3f274d43620feb949dbe90768ad865c38ddd3a5156c09943ff17a"
+    },
+    {
+      "pts_seconds": [
+        13,
+        24
+      ],
+      "rgb24_sha256": "da74bb77123011c8a72d21c12d8375b9ca71afe4be27e9ed2367079ff80126e0"
+    },
+    {
+      "pts_seconds": [
+        7,
+        12
+      ],
+      "rgb24_sha256": "05db4336760d08f9d5a0d112ef7937c30d60ec136cb24182d0390ead929f7e98"
+    },
+    {
+      "pts_seconds": [
+        5,
+        8
+      ],
+      "rgb24_sha256": "4a447f1058896dbe2dd97a61ee46d98936d8e56cd8dd50af93d73607160fe61c"
+    },
+    {
+      "pts_seconds": [
+        2,
+        3
+      ],
+      "rgb24_sha256": "c200be47574385bfeaa6a5fb4a3c99b2ed2c13bc6f0cc3bb1af14c787e2b2783"
+    },
+    {
+      "pts_seconds": [
+        17,
+        24
+      ],
+      "rgb24_sha256": "731e14ca7bcaff8e43e2e95869ea1cae9cec1d8c0294741b1710d278891ff029"
+    },
+    {
+      "pts_seconds": [
+        3,
+        4
+      ],
+      "rgb24_sha256": "d1c967a9bc66232d9bcad3d3ad41be6f3b6072ac72e01ecc848a55d479b5727d"
+    },
+    {
+      "pts_seconds": [
+        19,
+        24
+      ],
+      "rgb24_sha256": "786d1fc300fc4702fa2c1e15f94a221c8b9e9f2a23a7ce4b0f602470d1978998"
+    },
+    {
+      "pts_seconds": [
+        5,
+        6
+      ],
+      "rgb24_sha256": "342b517065120ad592c5d36b45b31d3965ae27d8acd278a4b041c95d180672d9"
+    },
+    {
+      "pts_seconds": [
+        7,
+        8
+      ],
+      "rgb24_sha256": "5f5696652996140e0b6ad764f521657a713e85276914d84d8d5e62ff59173c85"
+    },
+    {
+      "pts_seconds": [
+        11,
+        12
+      ],
+      "rgb24_sha256": "dcfb88ed49d3fae83e7610b619055a04238ee0ccf46c9e9d969a1ab6bda80867"
+    },
+    {
+      "pts_seconds": [
+        23,
+        24
+      ],
+      "rgb24_sha256": "f2a9ed1bd604d51bbfd51711c73dd9735262c1236430d6c56e0e43f87f3cd067"
+    },
+    {
+      "pts_seconds": [
+        1,
+        1
+      ],
+      "rgb24_sha256": "50cd6f1e0a293f3b0296bec593bec8a321f67ac28695f9f7d2b8a8e6e480846d"
+    },
+    {
+      "pts_seconds": [
+        25,
+        24
+      ],
+      "rgb24_sha256": "1ab57b8d31d8ee0d4838ccd56509283fff849a1db40f6a843bef7a7e1848b96a"
+    },
+    {
+      "pts_seconds": [
+        13,
+        12
+      ],
+      "rgb24_sha256": "c067e7801d8e12e09ea97337e1cc591ab41feaf659d254e079b6669b00c415f8"
+    },
+    {
+      "pts_seconds": [
+        9,
+        8
+      ],
+      "rgb24_sha256": "ffb78f031a85c98b0b219ad50342b6bfcc127257e484c41ba2e26411fd4a6936"
+    },
+    {
+      "pts_seconds": [
+        7,
+        6
+      ],
+      "rgb24_sha256": "607f30a9757d99e980770507524016e895ba42f22bbd24c67e0acdf0a752af36"
+    },
+    {
+      "pts_seconds": [
+        29,
+        24
+      ],
+      "rgb24_sha256": "dc62605b79c631d3e48f858b0ed829deaf31d270535b9b8d8b183b3b753aee09"
+    },
+    {
+      "pts_seconds": [
+        5,
+        4
+      ],
+      "rgb24_sha256": "e0edc8c90c7954c20337dece7361e4130518d42bf529adb5490152ca45753360"
+    },
+    {
+      "pts_seconds": [
+        31,
+        24
+      ],
+      "rgb24_sha256": "9efc6fe078d413813218d81692414d8e8e88a03051237d9c0a749fc13531afd2"
+    },
+    {
+      "pts_seconds": [
+        4,
+        3
+      ],
+      "rgb24_sha256": "1ef0f5537f89acd70edcf2406e8c3cb9f9d9f9b574fe4e29d1e2923e281c3701"
+    },
+    {
+      "pts_seconds": [
+        11,
+        8
+      ],
+      "rgb24_sha256": "5e27180d292d5e38ab3b15f3541288dcfae787524e37a01bbf66ada41233ef1e"
+    },
+    {
+      "pts_seconds": [
+        17,
+        12
+      ],
+      "rgb24_sha256": "176d980ee793ae78e00ba2038ec82258534c7393e57f2621343a5a6710f81a22"
+    },
+    {
+      "pts_seconds": [
+        35,
+        24
+      ],
+      "rgb24_sha256": "1e6e25fdc5e4bfc7fd8cb73747fdc4635a03ce543843d477ef7c40a095bf7122"
+    },
+    {
+      "pts_seconds": [
+        3,
+        2
+      ],
+      "rgb24_sha256": "adf6e99ab31e936124f7a035324f389f27baf1e72eb4520432edc8e71617ea95"
+    },
+    {
+      "pts_seconds": [
+        37,
+        24
+      ],
+      "rgb24_sha256": "e7f8b1658528e8293cedb63da9797adc83db9ff1ec694386588ee04563b7d8db"
+    },
+    {
+      "pts_seconds": [
+        19,
+        12
+      ],
+      "rgb24_sha256": "f8be393ea7cfd8351ef70da746333b52992b464d882da5b98880082faf3e3618"
+    },
+    {
+      "pts_seconds": [
+        13,
+        8
+      ],
+      "rgb24_sha256": "c65b2f2db9ffb9c7cb4d11080aa9670733f51161efdaef3683df29837dac0c1b"
+    },
+    {
+      "pts_seconds": [
+        5,
+        3
+      ],
+      "rgb24_sha256": "1577beca868cc86eb08bb7aa183e9a770dfe8dca3be99be3d3b80a7515c8163c"
+    },
+    {
+      "pts_seconds": [
+        41,
+        24
+      ],
+      "rgb24_sha256": "bf6a307f016a58d24995bdec3f99ce20b093faf57011087d71a68a67ed8123af"
+    },
+    {
+      "pts_seconds": [
+        7,
+        4
+      ],
+      "rgb24_sha256": "eff43a3bc6714c4fa1d3e8cd024afbbb7a5625a0541627a382f3845c3b745cb0"
+    },
+    {
+      "pts_seconds": [
+        43,
+        24
+      ],
+      "rgb24_sha256": "2cdb22717519622d2990d66303eab28247ed811363a882d8744e747287de42ed"
+    },
+    {
+      "pts_seconds": [
+        11,
+        6
+      ],
+      "rgb24_sha256": "f15d7890f3f710e959fd6cd6181b1b7548680929d72e2d3283f1016ebb7f0e7b"
+    },
+    {
+      "pts_seconds": [
+        15,
+        8
+      ],
+      "rgb24_sha256": "78647a6e3e9fc04e556cec04fe528fea0e4595040d8342c2b1ae0b0c9bc8669c"
+    },
+    {
+      "pts_seconds": [
+        23,
+        12
+      ],
+      "rgb24_sha256": "e1d72f78c48c51fe4c8ca4a571862d775fa5ff5f75fb3b6053750ea1b6aa8a31"
+    },
+    {
+      "pts_seconds": [
+        47,
+        24
+      ],
+      "rgb24_sha256": "c1af14baeda644fb3d9565735c4434c1dee4fae7b4741945a36c29a6378a7cdb"
+    },
+    {
+      "pts_seconds": [
+        2,
+        1
+      ],
+      "rgb24_sha256": "8e9e48cfb1c0a57510aef4bd379aa2160259b376ca82aa0f5f8668445fec6adc"
+    },
+    {
+      "pts_seconds": [
+        49,
+        24
+      ],
+      "rgb24_sha256": "9b56578e958fb9b3d5d77292b80be356fdbee3cc2bdef84c384633b3b3233f6e"
+    },
+    {
+      "pts_seconds": [
+        25,
+        12
+      ],
+      "rgb24_sha256": "87d8068e447946283b6a46f6f10498f14d8a6edd81011b67d54a03bccc9bad5e"
+    },
+    {
+      "pts_seconds": [
+        17,
+        8
+      ],
+      "rgb24_sha256": "fa5aa603626717d11284567b686601740fe8856576447e1a2bae5303672137a6"
+    },
+    {
+      "pts_seconds": [
+        13,
+        6
+      ],
+      "rgb24_sha256": "cba8be12639589d760ec34e65fe4a800f260692e10b12dfe6c61938a5bf51786"
+    },
+    {
+      "pts_seconds": [
+        53,
+        24
+      ],
+      "rgb24_sha256": "5e450eaa9387a6d7510c51a8101b432bd6629b3030c272c4957fecc429012c00"
+    },
+    {
+      "pts_seconds": [
+        9,
+        4
+      ],
+      "rgb24_sha256": "21460a48e3e0c7538efd783b31c295b383cef81f6248dda39edc8e77aca1119a"
+    },
+    {
+      "pts_seconds": [
+        55,
+        24
+      ],
+      "rgb24_sha256": "7c71c5bcb77277323878e46c763a74e598c62e6e80a677837639d8c9eecf2d1a"
+    },
+    {
+      "pts_seconds": [
+        7,
+        3
+      ],
+      "rgb24_sha256": "d14b3210167644cf7056813264aee4209a65f68b545bb50b67413d8b1fc67618"
+    },
+    {
+      "pts_seconds": [
+        19,
+        8
+      ],
+      "rgb24_sha256": "41d2d4787483a0003a4296270aed1a7a4a94c5fb7dee6d20967e7a7b34e42afe"
+    },
+    {
+      "pts_seconds": [
+        29,
+        12
+      ],
+      "rgb24_sha256": "f4a673ff9fc2090b1855a8e4ab5700423f520cf593a0ed7a7bc0291f31a64a12"
+    },
+    {
+      "pts_seconds": [
+        59,
+        24
+      ],
+      "rgb24_sha256": "58d990b35f2753f683c5fd479694e508f36b29b88f6763084b703ab5024c082f"
+    },
+    {
+      "pts_seconds": [
+        5,
+        2
+      ],
+      "rgb24_sha256": "7c08cdde90bc318141a40626cd3c2fb1ad59574c611401e22a535e858984d74b"
+    },
+    {
+      "pts_seconds": [
+        61,
+        24
+      ],
+      "rgb24_sha256": "8cdd57f0406d82b095228a67901f2521e9a262378393d25bec3763f3d817a065"
+    },
+    {
+      "pts_seconds": [
+        31,
+        12
+      ],
+      "rgb24_sha256": "e78b9b727378e6f8bb092e2a2d8c633c266c7f1795ce853ac5e604bbc1c838e1"
+    },
+    {
+      "pts_seconds": [
+        21,
+        8
+      ],
+      "rgb24_sha256": "247340a6b7f926041b185396554fcc028188e0a095b82b80c6d01a53abc38eb3"
+    },
+    {
+      "pts_seconds": [
+        8,
+        3
+      ],
+      "rgb24_sha256": "055c73d00162cc59fd3891c5e35d6e3716d10e29370a1c923e495222dc14621a"
+    },
+    {
+      "pts_seconds": [
+        65,
+        24
+      ],
+      "rgb24_sha256": "e2cb44268f5512d55bba1d064afd7a2b092d7ed4763489f33fc00bfb97280a72"
+    },
+    {
+      "pts_seconds": [
+        11,
+        4
+      ],
+      "rgb24_sha256": "700c66b42dea733bfe6ebee555a2bc6e8e5c7bc41efe805eba27ff8894c5e997"
+    },
+    {
+      "pts_seconds": [
+        67,
+        24
+      ],
+      "rgb24_sha256": "35c7e37ea28c134567613af59bdb1e4faf189b15b04917058578bbd103840d9c"
+    },
+    {
+      "pts_seconds": [
+        17,
+        6
+      ],
+      "rgb24_sha256": "8d32ea80f01a56f2b5deda4a2e6a5d2e2a3b345a4759f405f04adc64ce5a56dd"
+    },
+    {
+      "pts_seconds": [
+        23,
+        8
+      ],
+      "rgb24_sha256": "e119d7137ce8875124f58443719d8fcc305d5d88ed198aa8097930ac59c35f69"
+    },
+    {
+      "pts_seconds": [
+        35,
+        12
+      ],
+      "rgb24_sha256": "1f8e176f1127f45f98967132d80a2a12acaaed0074ab73a6dc4599a2044101a7"
+    },
+    {
+      "pts_seconds": [
+        71,
+        24
+      ],
+      "rgb24_sha256": "a425410c68c5bbb95b2fdc87f0783782c731c65e9d69a19199c58f16b98779e9"
+    },
+    {
+      "pts_seconds": [
+        3,
+        1
+      ],
+      "rgb24_sha256": "154c4cb03d899ea94a11e05df904868650f5e57dbe8849bb7b1631f9b9db4d0f"
+    }
+  ],
+  "h264_packet_sha256": [
+    "7ee19777d9f6a70dff3f96185682b39a1eb662406705ca8e7a3d9ad1f202fa9f",
+    "ef6afa7fb172105a07e3debdd21aca9fb2e2b72d5559066ed4eeb5b195f75a50",
+    "fef778027e4db1de9e94a206ce95e5f04c5dd4572bb5ba0d372ef2481fb0311f",
+    "a716b17e0c656e4a5574217073c0c5cbe11791786ba4f35c9c65f809ebbac61a",
+    "c5c44ad92aa02e08d61c8dbea0e65468fe9b799208b2d18d1f94f107170fb247",
+    "386cbf509abca3050ec9aef6fd61b42daf3b856fb1405fcfc81c55b892cae0fb",
+    "ef4648b5e5445115da2c55f5b682b46f305f544685125727523e6512dfca2897",
+    "fa04a319d22380c52fc7c4436825d4485ed507ef44a9d9a4765ea21c97e59096",
+    "953ef8a3f9fd53dcb2e9773a6387a4103f5b6a6c80bc590153ea480c75b9152a",
+    "98b052903ef4d25538eb12780680081dbacd47da01d376ec27e4f06b4ce61fe5",
+    "4e610ad015e5744f3576d41e168bf8b69253058e8ddf8697886111dc4f1839df",
+    "e14d7b48f6b1c6b2e1e176e724e7a988fd89cfcfc1bb46c7ff1c605c702dc725",
+    "c508a8a23d2538db5325e2d3d95eb65d36e633ba4e667f9e04079c59d8a2a935",
+    "edc0e47753bfcffc1ad296e35756e2666a1945a1c872428e37334ba21b16c7af",
+    "7bd398a7e59d02e69e6c31eacd78e17c0461e8fa3d709a8837b416ee15ccb5b7",
+    "10eb3924d870fbfda854dd590e9e8654d22ca794c3c4b2469d133c690f72f052",
+    "99952a0bf64af102046e0cdc5d1af45dcd92a6737c8cc82bf0e77580d877e812",
+    "97785f63f61882321f7fe6364dc2016b0bb8c1880b5d275e138d748f2720f52d",
+    "c34ec0fe8f6d645919e5211aceea780e5bdf049ee1487b0ee70ffe82d23b9004",
+    "602b029f8e95467c73cb9175bbadce9e6263fd80b3ad5567697fdd7694f8846c",
+    "46f8f57ecb82b93c78fb09293f744decf3ae1f1d78cbfff447164b549148a2a4",
+    "70380921a5fbb0f2bb76ad06efd28b20826bdf222b56c1103dcce734d31d07b4",
+    "97b567419b88f83201cbbf1e23b0d699f9a12eab8b4e88d97a851faca86b138e",
+    "38978ec3fff669046cb2e3acbc09934e31db3aae150270b53180e5d2cd56cb39",
+    "e1bad30a2b2099049fc0449115aaa817de77e4fe0325ee70bb1b168413a32130",
+    "a837fb21f05c0b967ce0fbf5160d20483b39f06f98e0711a557fd3dff91f7f86",
+    "95a8df128ebf214227d79ff0ab7adfb76e150ef951e9d3743aa9eaae48fea481",
+    "1dd3432d0a46a65346f92a220115d43f5b846b7a595ba1527e3e176ecb77aef1",
+    "f43dc5eea17f066263addfdd4895644b4d37ecf6b23978e0b3389338f702acc6",
+    "15b8afd46709f85d5746a2933c86c4d8d05ad34dd82395eec44035e849d6c9f6",
+    "edf2c2f32cb7779afaed5b0c22164799ce78ce04f349beb51b2c1d6825eb6f75",
+    "1aa4c7aa6a1d980bc98bba628faf0c456338b14a38322905cac76008acc2eb42",
+    "58b82bb3f4047c31ea34857c37c35db3a0b8edabeb145331acbd6895af922929",
+    "82864f1b20cb38b076d4b5aba0e976092ebca3acff240e7656a19d22a268dd0f",
+    "274a2ede6fd1fc58ad752b93132ecfee4a83547d2e2eb38282a4dd5076cda023",
+    "443cb0909081096c5bd04eb7d8f65b4af039ebb336b5e5dd4bf661d25b7048c9",
+    "b0d72a11118ac9f1b16e7bb5528d2bd52c831e38b789b5cce1ccc8291f0f61ec",
+    "28bde27ddac493def6c6dd1af96ad3484d591d1cf3d5838226fdb744bcf817e4",
+    "1bde693697407d0db8c645dbafbdc646dd64f62b68067a8de65da2ca7de58c0b",
+    "f471d77ea5f3065637516855da1d9bb43085557b5efbdd434773d70e148da2be",
+    "9bd263bf707e4ddd604f0c49114520094fb0a84798c063ccceedf5beaca6ebe6",
+    "014f5ffd3b161ca3a95510df02bfd36bc888a0bf5cf3655431d22e018677f1f7",
+    "55b0d6783503036b95a4a17df88494fb52e1deb63ae52edc74f5bf38466c06f3",
+    "1090fe70e839aafe9a5098729df94bf21830874290752da3ef38e56c069e9c3d",
+    "03cd07d5c0434b0df8faac2029808320279c0fdfd22edd6b529c2ed267f6a182",
+    "e169c8710041a9304eba4829e75e6eb8d2cacfff427f450617e3c910e9eaf5a6",
+    "cad90c927068e6731edde547e5b4f9748248b570350cc7e96c4b9753b31ffe26",
+    "7c89a5b15388b185f260c06017b67ce7ac3fa23015f43f57716c3be254b45e98",
+    "80da733e2883ba6dc4f8ef6bcbd9e2b178b2617ba39f5720c7a47b67249a3b65",
+    "b59d74f2345b7a5c2821a040b3b1a30d65389e0e9e55add37d634f8a99c45ca9",
+    "eba37253f53c58d9175444d616c908f24cc32ec16c790b88b6d9ce5b3c42a099",
+    "bfd01d9db1f047306b1fd15da7fd5face797471f867ea5463339e022513ab123",
+    "6c8364b963c591ed4656c2bc89afb5df9cfd97ecbaa80cb703aba98ef0b6dd2c",
+    "2dcb90f587493b099e070cae362bb2369d76f2b7493e5b80bc4f4f0d947e6ac4",
+    "c1892fcc5c34dfdd44288a16f52ea272ebbd5747cfda6175b0fbf39d98f4ab36",
+    "cf2b2b099f006418600195c8b80d96db8ae4c8d2311019f9cbb5c91f4c90ab1b",
+    "5ae1a8f1d28f5291970dc8f942c30eb8ca2aadfa89ddcd7211d83d014e8a1c23",
+    "c47fa1a3e27555e3697d5832591d91bc96bb96ac993f48f54af07e56869de595",
+    "25486a48c578592d0faefbe827753d4ab8a62a35b488f932266e61b34fb87cd3",
+    "b7b1a1b420e85ee810156bd8405e8b9f76914a7192ae43d6675bb98303afefd7",
+    "4b1dfd40b5b9423c14d6522c5788452ba7fac0ad22b9d557783d019ad992a1af",
+    "e66282a2975a914a7ff2f0fa694b1dbf862246e9ef5b8513214ac9baeccbfd73",
+    "99483f543f84d2d5f28db3c2a8adaa06c7ddba316050ae1e0d9a217372aa3dcd",
+    "2a3043348524b2b36540cf5512bc5e2185456a2352b58a908746d8616840fccd",
+    "b53209bae4cb9d2a549c26709aebaee734fb3d6dba67fe675259d4be2b799f6b",
+    "15aef8127c028e6a1251f801f90bee5a445a5b36f9d121aafcca297dff1a625f",
+    "a881e5f247fcb59e84817d0ef078a49d349179ceafc4272b2e35113d76743ba0",
+    "50f3e0ffcd0e0448e4edcdb0bb893de202d5f45ea1b65dd151d62efc0c08ef63",
+    "cdd8085b2c51046660710b33edfcdb1017feab4717afdf9e2cc3698099c67bc0",
+    "95b5214f774872ae3bf4389807668f9c4a94a31192a39a05059e388114f4d5dd",
+    "5a3db5a6c5f2419753fe4585382f38f52575e1b5be8b7e2629dc2eae3cbc79b2",
+    "b2b68b947b85b335db7f224affbb9572c6f92b9bb22ea3ee622b84a568a48639",
+    "4d6479c5fe3697642ce7df65da07d56eb69a93ff4568fc66218db5b39f9f05d0"
+  ],
+  "audio_streams": 0,
+  "source_av_retained": true,
+  "video_reencoded": false,
+  "user_video_acceptance": "pending"
+}

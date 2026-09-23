@@ -1,0 +1,186 @@
+{
+  "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_sit_v1\\sample.mp4",
+  "sha256": "d34565852a75cc3b2c2867b138a345aac2a70e586e4e4b96952013f7a320588b",
+  "width": 1024,
+  "height": 576,
+  "fps": 24.0,
+  "codec": "h264",
+  "frame_count": 73,
+  "duration_seconds": 3.0416666666666665,
+  "audio_streams": [
+    {
+      "codec": "aac",
+      "sample_rate": 32000,
+      "channels": 2
+    }
+  ],
+  "audio_measurements": {
+    "decoded_seconds": 3.072,
+    "av_duration_difference_seconds": 0.030333333333333545,
+    "all_samples_finite": true,
+    "source_channel_peak_abs": [
+      0.03414948284626007,
+      0.03363126516342163
+    ],
+    "source_channel_samples_at_or_above_full_scale": [
+      0,
+      0
+    ],
+    "mono_analysis_peak_abs": 0.04792822524905205,
+    "mono_analysis_samples_at_or_above_full_scale": 0,
+    "activity_threshold_rms": 0.005,
+    "activity_window_seconds": 0.01,
+    "first_active_window_seconds": 1.09,
+    "last_active_window_end_seconds": 1.46,
+    "limits": "Mono analysis uses FFmpeg equal-power downmix and may exceed individual channel amplitude. Only source_channel_* describes original per-channel full-scale headroom. Signal activity is not speech segmentation, voice quality or lip-sync validation."
+  },
+  "strictly_increasing_frame_timestamps": true,
+  "max_adjacent_frame_rgb_mean_step": 13.264293529369214,
+  "median_adjacent_frame_rgb_mean_step": 4.5046132405598955,
+  "identical_adjacent_frame_pairs": 0,
+  "stable_wall_box": [
+    51,
+    46,
+    409,
+    259
+  ],
+  "max_adjacent_wall_rgb_step": 1.0705797672271729,
+  "wall_boundaries_every24": [
+    {
+      "frame": 24,
+      "delta_rgb": [
+        0.007134050130844116,
+        0.01492375135421753,
+        0.02645111083984375
+      ]
+    },
+    {
+      "frame": 48,
+      "delta_rgb": [
+        -0.003593258559703827,
+        -0.0016654729843139648,
+        -0.011881351470947266
+      ]
+    },
+    {
+      "frame": 72,
+      "delta_rgb": [
+        0.14299577474594116,
+        0.7403022050857544,
+        1.0705797672271729
+      ]
+    }
+  ],
+  "sampled_frames": [
+    0,
+    7,
+    13,
+    20,
+    26,
+    33,
+    39,
+    46,
+    52,
+    59,
+    65,
+    72
+  ],
+  "all_face_sheets": [
+    "all-face-000-023.png",
+    "all-face-024-047.png",
+    "all-face-048-071.png",
+    "all-face-072-072.png"
+  ],
+  "all_scene_sheets": [
+    "all-scene-000-023.png",
+    "all-scene-024-047.png",
+    "all-scene-048-071.png",
+    "all-scene-072-072.png"
+  ],
+  "status": "measurements_only_visual_and_speech_review_required",
+  "all_hand_sheets": [
+    "all-hands-000-023.png",
+    "all-hands-024-047.png",
+    "all-hands-048-071.png",
+    "all-hands-072-072.png"
+  ],
+  "adjacent_frame_rgb_mean_steps": [
+    5.1194000244140625,
+    7.517721105504919,
+    6.574152063440393,
+    8.428270128038195,
+    8.120268645109954,
+    11.031507703993055,
+    8.694269816080729,
+    10.44525937680845,
+    9.688650060583043,
+    12.098818178530093,
+    10.797692758065683,
+    13.264293529369214,
+    11.02451804832176,
+    12.717575073242188,
+    10.628048366970486,
+    12.053653293185764,
+    9.363570601851851,
+    11.216796309859664,
+    8.747423525209781,
+    10.628015023690683,
+    8.181723135489005,
+    9.70297693323206,
+    7.130750868055555,
+    8.707941125940394,
+    5.805903682002315,
+    7.18617926703559,
+    4.439280757197627,
+    5.280090897171585,
+    3.1130744086371527,
+    3.8711253978587963,
+    2.4301927354600696,
+    3.5255759910300926,
+    2.8471832275390625,
+    4.185709070276331,
+    3.5800097430193865,
+    4.551357693142361,
+    3.966671413845486,
+    5.112566347475405,
+    4.258221096462673,
+    5.502829092520255,
+    4.639487937644676,
+    5.716370194046585,
+    4.45786878797743,
+    4.944212171766493,
+    3.9855504918981484,
+    4.780145150643808,
+    3.7518853081597223,
+    4.748803032769097,
+    3.7797682020399304,
+    4.8197784423828125,
+    3.332456800672743,
+    3.952204386393229,
+    2.976055003978588,
+    3.992694996021412,
+    3.1836621319806135,
+    4.236379552770544,
+    2.9053819444444446,
+    3.4556845205801503,
+    2.204739040798611,
+    2.1090370460792824,
+    1.433441162109375,
+    1.793039392541956,
+    1.3337379738136574,
+    2.249215020073785,
+    1.5726476598668981,
+    2.2242951569733798,
+    1.2958057544849537,
+    1.4450644033926505,
+    0.9356819435402199,
+    0.9197020354094328,
+    0.6627847177010996,
+    1.3822174072265625
+  ],
+  "final_eight_frame_steps": {
+    "mean_rgb_255": 1.3047748848243996,
+    "max_rgb_255": 2.2242951569733798,
+    "limits": "Whole-frame RGB differences include texture and compression. Inspect actual end poses; low values alone do not establish a completed physical action."
+  }
+}

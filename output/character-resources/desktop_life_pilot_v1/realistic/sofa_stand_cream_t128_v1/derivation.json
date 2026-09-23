@@ -1,0 +1,26 @@
+{
+  "operation": "redecode_same_cached_latent",
+  "original_candidate": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofa_stand_cream_v1",
+  "original_sha256": "e1e5241c37ce5fbd5ee5a4a6b51ad598868242c1e01bf3894ff8a1808d3a3405",
+  "changed_node": "10 / VAEDecodeTiled",
+  "original_temporal_size": 32,
+  "selected_temporal_size": 128,
+  "spatial_tile_size": 512,
+  "spatial_overlap": 64,
+  "temporal_overlap": 8,
+  "cached_nodes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "resampled": false,
+  "color_postprocessing": false,
+  "reason": "Eliminate exposure pulses introduced by 24-frame temporal tile boundaries",
+  "output_sha256": "f6dffd34a4094fa144535b5c1e3ad3c0f48add5d4ac624a66fab526887c2d8c5"
+}

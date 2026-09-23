@@ -1,0 +1,12 @@
+{
+  "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofaclose_h3_greet_1024_turbo8_v1\\sample.mp4",
+  "video_sha256": "0729b786d3e14870f5cca87ed49761bb4730f118c5d30d5d0fbc515c15ff35d1",
+  "transcription": "你回来了今天想一起做什么",
+  "method": "Existing AIFriendsAsrRuntime.dll / whisper.cpp1.8.3 large-v3-turbo-q8_0, CPU, native model hash validation, no prompt conditioning or LLM cleanup",
+  "sample_rate": 16000,
+  "samples": 71680,
+  "audio_seconds": 4.48,
+  "elapsed_seconds": 122.03,
+  "expected_phrase": "你回来啦，今天想一起做什么？",
+  "limits": "ASR is an independent content check; it does not establish voice quality, exact phonemes or lip-sync quality by itself."
+}

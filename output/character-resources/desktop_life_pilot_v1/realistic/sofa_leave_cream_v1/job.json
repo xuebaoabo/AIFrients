@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "sofa_leave_cream_v1",
+  "kind": "video",
+  "status": "complete",
+  "prompt_id": "411cb30e-f87b-4c66-b45f-061f17b45528",
+  "workflow_sha256": "15a824f03013f6eac5347c9c5229560ee7ae7c25a5984fbff798e01dff506776",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/sofa_life_v1/sofa_leave_cream_v1_input.png",
+      "sha256": "15027875a4abf441f012261131b4a69514221b741d419cdb1ccfe8424dd2e689"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/sofa_leave_cream_v1",
+  "output_node": "13",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "file": "sample.mp4",
+  "sha256": "01a55b332d946d14e5743201073d79eb270682df754337b20edb524407e981cc",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/realistic/sofa_leave_cream_v1/result_00001_.mp4"
+}

@@ -1,0 +1,19 @@
+{
+  "candidate": "xiaomian_sofa_v3_seated_v3",
+  "role": "headroom",
+  "source": "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_v2/poster.png",
+  "source_sha256": "eaf7b4ad952fe40181d778c99c950b42b283febfc11f68e241441354e43a6cd9",
+  "positive": "Outpaint ONLY the narrow gray TOP, LEFT and RIGHT padding of this photograph. The existing center image is already in its correct position and scale. Do not move or redraw it. Continue the same dark wall, black leather sofa and lighting seamlessly into the side strips. The top strip is dark wall with a small amount of the very top of the woman's hair naturally completed where it meets the current photo. Keep a small visible dark margin above all her hair. Preserve this exact adult woman, her realistic face, chestnut waves and forehead bangs, cream knitted dress, hands and seated pose. No new objects, no halo, seam, frame, gray border, duplicate hair, text or graphics.",
+  "backend": "local ComfyUI Qwen Image Edit",
+  "scope": "Anchor candidate for generated motion; not a generated video or installed runtime asset",
+  "headroom_geometry": {
+    "uniform_scale": "31/32",
+    "original_region": [
+      16,
+      18,
+      1008,
+      576
+    ],
+    "original_scaled_pixels_restored": true
+  }
+}

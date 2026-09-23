@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "created_local_date": "2026-09-22",
+  "kind": "static_clothing_reference_images",
+  "generator": "built-in image_gen tool",
+  "local_gpu_used": false,
+  "local_qwen_or_h3_used": false,
+  "production_assets_modified": false,
+  "video_generated": false,
+  "outfit": "Pale powder blue round-neck long-sleeve cable-knit home dress, ribbed cuffs and hem, based on the cream dress silhouette.",
+  "requested_invariants": [
+    "Same fictional adult Xiaomian, age 27",
+    "Same brown wavy long hair and bangs",
+    "Same fixed close camera, black leather sofa and dark wall",
+    "Standing head remains above frame",
+    "Only clothing intended to change"
+  ],
+  "input_images": [
+    {
+      "role": "seated edit target",
+      "path": "C:/Projects/Personal/AIFriendsNext/output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_greet_v1/qa/first-frame.png",
+      "width": 1024,
+      "height": 576,
+      "sha256": "7e8bcfead7096a0843218af217181cfc074ace0051f90d48aa4ad96d4cd3ee49"
+    },
+    {
+      "role": "standing edit target",
+      "path": "C:/Projects/Personal/AIFriendsNext/output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_stand_v2/qa/last-frame.png",
+      "width": 1024,
+      "height": 576,
+      "sha256": "bde27b3606d6bf56c5054db5e74dd0ed3eb30823c02c1d31153545fd084271fb"
+    }
+  ],
+  "generations": [
+    {
+      "pose": "seated",
+      "selected": true,
+      "original": "seated-blue-original.png",
+      "final": "seated-blue-1024x576.png",
+      "prompt": "seated-prompt.txt",
+      "input_order": [
+        "seated edit target"
+      ],
+      "builtin_output": "C:/Users/13959/.codex/generated_images/01a0c85d-3c1b-7142-b695-89919c8045e7/exec-8f31af83-c70e-45c5-9846-9c69fda4aee8.png"
+    },
+    {
+      "pose": "standing",
+      "selected": false,
+      "original": "standing-blue-draft-original.png",
+      "prompt": "standing-draft-prompt.txt",
+      "input_order": [
+        "standing edit target",
+        "seated-blue-original.png as clothing reference"
+      ],
+      "builtin_output": "C:/Users/13959/.codex/generated_images/01a0c85d-3c1b-7142-b695-89919c8045e7/exec-66d526ef-187d-4b04-ba89-1f1acb1d637a.png",
+      "rejection_reason": "Visible upward displacement of cuffs, fingertips and dress hem by approximately 30-40 source pixels."
+    },
+    {
+      "pose": "standing",
+      "selected": true,
+      "qualification": "Reference only; not an exact registered endpoint.",
+      "original": "standing-blue-original.png",
+      "final": "standing-blue-1024x576.png",
+      "prompt": "standing-correction-prompt.txt",
+      "input_order": [
+        "standing edit target",
+        "seated-blue-original.png as color reference"
+      ],
+      "builtin_output": "C:/Users/13959/.codex/generated_images/01a0c85d-3c1b-7142-b695-89919c8045e7/exec-2d9ed4c0-368c-412b-974b-a10216605698.png",
+      "targeted_corrections": 1
+    }
+  ],
+  "normalization": {
+    "record": "normalization.json",
+    "script": "normalize-references.ps1",
+    "original_size": [
+      1672,
+      941
+    ],
+    "crop_xywh": [
+      0,
+      0.25,
+      1672,
+      940.5
+    ],
+    "output_size": [
+      1024,
+      576
+    ],
+    "uniform_scale": 0.6124401913875598,
+    "description": "Only 0.25 pixels cropped from top and bottom, then one identical X/Y scale. No stretching. Originals retained."
+  },
+  "visual_review": {
+    "method": "Viewed both source images, all generated candidates and both normalized finals.",
+    "seated": "Recognizably preserves seated Xiaomian identity, hair/bangs, smile, hands, right-side framing and black-sofa setting. Clothing pale blue as requested. Generation is not pixel identical outside the garment.",
+    "standing": "Head correctly remains entirely outside the top edge. Pale blue clothing matches the seated version. Corrected candidate reduces but does not eliminate geometry drift: fingertips and hem remain roughly 15-25 pixels higher in 1024x576 coordinates; sleeve folds, body silhouette and sofa texture were partly redrawn.",
+    "suitability": "Use these as blue-outfit reference images or establish a separate blue-outfit motion loop. Do not hard-cut the existing cream standing endpoint directly to this blue standing image or claim unchanged pixels. Actual H3 movement and transition quality still require generation and review."
+  }
+}

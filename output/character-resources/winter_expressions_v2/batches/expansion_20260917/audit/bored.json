@@ -1,0 +1,26 @@
+{
+  "name": "bored",
+  "label": "无聊",
+  "file": "sprites/bored.png",
+  "sha256": "4af540762c62488a3684fe97181c3ab4b74a4f0f6083474acbf8bdc29d54557f",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "3fea337f-53d9-4f2d-a378-71f4efc52514",
+  "seed": 2026091813,
+  "workflow": "jobs/bored.api.json",
+  "workflow_sha256": "778cdc1d3393edf77cf8ecb276d77356ff90951c9d314e6275ef56bdd2918872",
+  "generated_face": "references/bored_generated.png",
+  "generated_face_sha256": "c054bbc17e3dc6144c923e65096c8eb544f27a3e01a2f9f04810970fa841ad8a",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26830,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

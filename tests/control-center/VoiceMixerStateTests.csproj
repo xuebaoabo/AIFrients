@@ -12,5 +12,8 @@
     <Compile Include="../../apps/control-center/TuningViewModel.VoiceMixer.cs" />
     <Compile Include="../../apps/control-center/TuningSnapshot.cs" />
     <Compile Include="../../apps/control-center/CollectionUpdates.cs" />
+    <Compile Include="../../apps/control-center/GeneralViewModel.cs" />
+    <Compile Include="../../apps/control-center/ManagementViewModel.cs" />
+    <Compile Include="../../apps/control-center/SettingsSession.cs" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,33 @@
+{
+  "candidate": "sofaclose_h3_greet_1024_turbo8_v1",
+  "resolution": [
+    1024,
+    576
+  ],
+  "frames": 107,
+  "fps": 24,
+  "steps": 8,
+  "lora": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+  "strength": 1.0,
+  "int8_strategy": "Native LoraLoaderModelOnly registers patch; model-patcher merges/requantizes resident INT8 layers, lazily dequantizes only offloaded layers. No force_full_load, force_patch_weights or whole-model dequantization.",
+  "lora_failure_gate": [
+    "ERROR lora",
+    "NOT LOADED"
+  ],
+  "query_attention": "Native sub_quad, 256-query slices retaining all K/V",
+  "vae_strategy": "Existing H3 VideoVAE handles its own 256px spatial and 17-frame temporal semantic tiling, streams completed video chunks to CPU. No Wan temporal128 override.",
+  "vae_baseline_512": {
+    "peak_torch_allocated_gib": 9.7093,
+    "peak_observed_device_used_gib": 10.474
+  },
+  "native_decode_activation_estimate_bytes": {
+    "512x288": 642771417,
+    "1024x576": 902485670
+  },
+  "guards": {
+    "min_ram_free_gib": 2,
+    "max_estimated_device_used_gib": 28,
+    "reserve_vram_gib": 16
+  },
+  "quality_status": "Requires fresh visual/audio QA; eight steps does not reduce per-step peak memory."
+}

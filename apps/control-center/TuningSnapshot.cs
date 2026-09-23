@@ -118,6 +118,9 @@ internal sealed record TuningActionMetadata
     [JsonPropertyName("id")]
     public string Id { get; init; } = string.Empty;
 
+    [JsonPropertyName("category")]
+    public string Category { get; init; } = string.Empty;
+
     [JsonPropertyName("label")]
     public string Label { get; init; } = string.Empty;
 

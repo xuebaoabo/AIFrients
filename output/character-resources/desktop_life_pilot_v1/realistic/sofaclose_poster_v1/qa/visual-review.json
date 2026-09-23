@@ -1,0 +1,29 @@
+{
+  "status": "assistant_reviewed_candidate",
+  "decision": "needs_revision_before_runtime_install",
+  "image": "poster.png",
+  "image_sha256": "a7691df8f10e30e74545636d6535a963b149e1281b65725780d61ae59c2d19eb",
+  "width": 1024,
+  "height": 576,
+  "backend": "local ComfyUI Qwen Image Edit 2511, four steps",
+  "scope": "one preview mother image only; no video or production installation",
+  "reference_roles": {
+    "identity": "assets/scenes/realistic_reading_v1/poster.png, fictional adult Xiaomian",
+    "composition_only": "build/desktop-reference-qa/frame-0092.png"
+  },
+  "passed_visual_checks": [
+    "Close frontal seated framing with a large head and torso, direct eye contact, no distant room or visible floor",
+    "Plain dark wall and black leather sofa cover the entire frame without borders",
+    "Black-and-white striped casual top and black trousers",
+    "The left approximately one-third remains empty wall and sofa for native interface elements",
+    "No visible desktop icons, taskbar, subtitles, waveform, buttons, logos or watermarks",
+    "One woman, with no obvious duplicated body parts or gross hand deformation"
+  ],
+  "limitations": [
+    "The woman is centered at approximately 52 percent of width rather than the requested right-side position near 68 percent; do not call the framing fully accepted",
+    "The smile shows teeth rather than the requested subtle closed-mouth expression",
+    "Identity preservation from the accepted three-quarter desk photograph remains visually uncertain; this is not user-approved identity QA",
+    "Only one still image was generated, so no motion, speech, lip sync, wardrobe continuity or video playback quality is established"
+  ],
+  "production_install": false
+}

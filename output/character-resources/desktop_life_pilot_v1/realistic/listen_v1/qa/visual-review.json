@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "action": "listen",
+  "candidate": "listen_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "269bbf8b1e524aa38918bd77f29bee2cd946c94a999336ca845e22aafe799bc6",
+  "decision": "usable_listening_candidate",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets.",
+  "observed_motion": "从阅读中抬眼看向用户，保持中性闭嘴的注意视线片刻，再低头看书；没有微笑、挥手或拿杯，形成独立的倾听回应。",
+  "anatomy_observations": "抽查帧中身份、头发、服装和手部稳定，杯子与书桌未见明显变形或位移。",
+  "limits": ["结束时头稍低于母图，建议过渡切回阅读；不声明首尾无缝。"],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

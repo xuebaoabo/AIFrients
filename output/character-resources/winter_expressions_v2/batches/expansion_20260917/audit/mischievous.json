@@ -1,0 +1,26 @@
+{
+  "name": "mischievous",
+  "label": "坏笑",
+  "file": "sprites/mischievous.png",
+  "sha256": "7894504784b07e7bbe42c7d35e13f1c88fab331ad94e64cd45016cc54e137d3d",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "9be6e8a4-5655-4b3b-980f-ba4096ca4a9a",
+  "seed": 2026091816,
+  "workflow": "jobs/mischievous.api.json",
+  "workflow_sha256": "ab651f45fce4a161a563ce26b02e343ee4e569504e2c7e4dd66fdd90df6405d1",
+  "generated_face": "references/mischievous_generated.png",
+  "generated_face_sha256": "4c4a724252cdd220a1e710fce42d05e70a99aa6225b6da5c9cf7ff87748721c6",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26858,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

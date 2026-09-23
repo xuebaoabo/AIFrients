@@ -11,6 +11,7 @@ enum class TrayIconCommand
     OnlineApiUsage,
     Floating,
     Desktop,
+    DesktopLife,
     Exit
 };
 

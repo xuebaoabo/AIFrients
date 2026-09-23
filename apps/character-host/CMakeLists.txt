@@ -242,12 +242,17 @@ target_link_libraries(AIFriendsCharacterHost PRIVATE
     advapi32
 )
 
-add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_directory
-        "${PROJECT_SOURCE_DIR}/assets"
-        "$<TARGET_FILE_DIR:AIFriendsCharacterHost>/assets"
-    COMMENT "Copying renderer assets beside AIFriendsCharacterHost"
+# Resource-only updates must reach the launch directory even when no C++ file
+# requires a relink. This dependency runs for the user's normal host target.
+add_custom_target(AIFriendsCharacterAssets
+    COMMAND "${CMAKE_COMMAND}"
+        "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}/assets"
+        "-DDESTINATION_DIR=$<TARGET_FILE_DIR:AIFriendsCharacterHost>/assets"
+        -P "${PROJECT_SOURCE_DIR}/cmake/CopyChangedAssets.cmake"
+    COMMENT "Synchronizing changed renderer assets beside AIFriendsCharacterHost"
+    VERBATIM
 )
+add_dependencies(AIFriendsCharacterHost AIFriendsCharacterAssets)
 
 add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_directory
@@ -630,3 +635,91 @@ add_custom_command(TARGET AIFriendsFloatingReminderTests POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_directory
         "${PROJECT_SOURCE_DIR}/assets/ui" "$<TARGET_FILE_DIR:AIFriendsFloatingReminderTests>/assets/ui"
 )
+
+target_sources(AIFriendsCharacterHost PRIVATE
+    src/character/DesktopLifeCatalog.h
+    src/character/DesktopLifeController.h
+    src/character/DesktopLifeController.cpp
+    src/character/DesktopLifeRequests.h
+    src/character/DesktopLifeRequests.cpp
+    src/renderer/DesktopVideoPlayer.h
+    src/renderer/DesktopVideoPlayer.cpp
+    src/renderer/DesktopMediaAudioClock.h
+    src/renderer/DesktopMediaAudioClock.cpp
+    src/renderer/DesktopVideoLayout.h
+    src/platform/windows/DesktopLifeWindow.h
+    src/platform/windows/DesktopLifeWindow.cpp
+)
+target_link_libraries(AIFriendsCharacterHost PRIVATE mfplat mfreadwrite mfuuid oleaut32 wtsapi32)
+
+add_executable(AIFriendsDesktopVideoPlayerTests
+    tests/DesktopVideoPlayerTests.cpp
+    src/renderer/DesktopVideoPlayer.cpp
+    src/renderer/DesktopMediaAudioClock.cpp
+)
+target_compile_features(AIFriendsDesktopVideoPlayerTests PRIVATE cxx_std_20)
+target_include_directories(AIFriendsDesktopVideoPlayerTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(AIFriendsDesktopVideoPlayerTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(AIFriendsDesktopVideoPlayerTests PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
+if(MSVC)
+    target_compile_options(AIFriendsDesktopVideoPlayerTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+endif()
+
+add_executable(AIFriendsDesktopLifeControllerTests
+    tests/DesktopLifeControllerTests.cpp
+    src/character/DesktopLifeController.cpp
+    src/renderer/DesktopVideoPlayer.cpp
+    src/renderer/DesktopMediaAudioClock.cpp
+    src/memory/MemoryJson.cpp
+)
+target_compile_features(AIFriendsDesktopLifeControllerTests PRIVATE cxx_std_20)
+target_include_directories(AIFriendsDesktopLifeControllerTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(AIFriendsDesktopLifeControllerTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(AIFriendsDesktopLifeControllerTests PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
+if(MSVC)
+    target_compile_options(AIFriendsDesktopLifeControllerTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+endif()
+
+add_executable(AIFriendsDesktopLifeInstalledSmoke
+    tests/DesktopLifeInstalledSmoke.cpp
+    src/character/DesktopLifeController.cpp
+    src/renderer/DesktopVideoPlayer.cpp
+    src/renderer/DesktopMediaAudioClock.cpp
+    src/memory/MemoryJson.cpp
+)
+target_compile_features(AIFriendsDesktopLifeInstalledSmoke PRIVATE cxx_std_20)
+target_include_directories(AIFriendsDesktopLifeInstalledSmoke PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(AIFriendsDesktopLifeInstalledSmoke PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(AIFriendsDesktopLifeInstalledSmoke PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
+if(MSVC)
+    target_compile_options(AIFriendsDesktopLifeInstalledSmoke PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+endif()
+
+add_executable(AIFriendsDesktopMediaAudioClockTests
+    tests/DesktopMediaAudioClockTests.cpp
+    src/renderer/DesktopMediaAudioClock.cpp
+)
+add_executable(AIFriendsDesktopVideoAudioTests
+    tests/DesktopVideoAudioTests.cpp
+    src/renderer/DesktopVideoPlayer.cpp
+    src/renderer/DesktopMediaAudioClock.cpp
+)
+foreach(desktop_audio_test IN ITEMS AIFriendsDesktopMediaAudioClockTests AIFriendsDesktopVideoAudioTests)
+    target_compile_features(${desktop_audio_test} PRIVATE cxx_std_20)
+    target_include_directories(${desktop_audio_test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_compile_definitions(${desktop_audio_test} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(${desktop_audio_test} PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
+    if(MSVC)
+        target_compile_options(${desktop_audio_test} PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+    endif()
+endforeach()
+
+add_executable(AIFriendsDesktopLifeRequestsTests
+    tests/DesktopLifeRequestsTests.cpp
+    src/character/DesktopLifeRequests.cpp
+)
+target_compile_features(AIFriendsDesktopLifeRequestsTests PRIVATE cxx_std_20)
+target_include_directories(AIFriendsDesktopLifeRequestsTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(AIFriendsDesktopLifeRequestsTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+endif()

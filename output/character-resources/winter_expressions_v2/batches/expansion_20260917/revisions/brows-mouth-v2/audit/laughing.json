@@ -1,0 +1,24 @@
+{
+  "name": "laughing",
+  "label": "大笑",
+  "file": "sprites/laughing.png",
+  "sha256": "c91089edf06018a2cb70a7adbc9b9ac95f5c418da3322554ae83db6435d76aaf",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "c39701bb-c1ff-4ccc-9297-c62ecb11b1d8",
+  "seed": 2026091801,
+  "workflow": "jobs/laughing.api.json",
+  "workflow_sha256": "06e8cd449eb907385736f021526271791681fc664933382f9386d40767c7932a",
+  "generated_face": "references/laughing_generated.png",
+  "generated_face_sha256": "b65feb11f045604e2c7ddff06b261f03d7a77292d9ee3210df6f65834d4a8986",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 14584,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "09000cebb969c17f63e5b2e4c39f4b737e6684087bbe073064db627e3f78674f",
+  "visual_review_required": true
+}

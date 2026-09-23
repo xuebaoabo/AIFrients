@@ -1,0 +1,51 @@
+{
+  "status": "measurements_only_visual_review_required",
+  "candidate": "greet_v1",
+  "source_sha256": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+  "video": {
+    "sha256": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+    "bytes": 773041,
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "declared_fps": 24.0,
+    "declared_frame_count": 97,
+    "container_duration_seconds": 4.041667,
+    "stream_duration_seconds": 4.041667,
+    "audio_track_count": 0,
+    "audio_tracks": [],
+    "width": 1024,
+    "height": 576,
+    "decoded_frame_count": 97,
+    "duration_seconds": 4.041667,
+    "decoded_fps_from_timestamps": 24.0,
+    "first_timestamp_seconds": 0.0,
+    "last_timestamp_seconds": 4.0,
+    "frames_without_timestamp": 0,
+    "non_increasing_timestamp_intervals": 0,
+    "adjacent_exact_duplicate_pairs": 0,
+    "adjacent_exact_duplicate_fraction": 0.0,
+    "unique_decoded_rgb_frames": 97,
+    "repeated_decoded_rgb_frames": 0,
+    "longest_identical_frame_run": 1,
+    "first_last_exact_match": false,
+    "first_last_mean_absolute_rgb_difference_0_255": 6.872882,
+    "mean_adjacent_absolute_rgb_difference_0_255": 1.541932,
+    "maximum_adjacent_absolute_rgb_difference_0_255": 5.225406
+  },
+  "sampled_frame_indices": [
+    0,
+    12,
+    24,
+    36,
+    48,
+    60,
+    72,
+    84,
+    96
+  ],
+  "contact_sheets": [
+    "overview.png",
+    "face.png",
+    "hands.png"
+  ]
+}

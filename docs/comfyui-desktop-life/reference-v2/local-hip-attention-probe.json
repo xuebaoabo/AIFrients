@@ -1,0 +1,41 @@
+{
+  "scope": "Only small synthetic attention; no model weights or environment mutation",
+  "device": "AMD Radeon(TM) 8060S Graphics",
+  "hip_attention_available": true,
+  "head_dim": 128,
+  "results": [
+    {
+      "dtype": "torch.float16",
+      "masked": false,
+      "status": "pass",
+      "finite": true,
+      "mean_absolute_error_vs_stock_sdpa": 0.0018339543603360653,
+      "max_absolute_error_vs_stock_sdpa": 0.0146484375
+    },
+    {
+      "dtype": "torch.float16",
+      "masked": true,
+      "status": "pass",
+      "finite": true,
+      "mean_absolute_error_vs_stock_sdpa": 0.002642868785187602,
+      "max_absolute_error_vs_stock_sdpa": 0.029296875
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "masked": false,
+      "status": "pass",
+      "finite": true,
+      "mean_absolute_error_vs_stock_sdpa": 0.0019309475319460034,
+      "max_absolute_error_vs_stock_sdpa": 0.015625
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "masked": true,
+      "status": "pass",
+      "finite": true,
+      "mean_absolute_error_vs_stock_sdpa": 0.0027094255201518536,
+      "max_absolute_error_vs_stock_sdpa": 0.0234375
+    }
+  ],
+  "peak_tensor_allocation_bytes": 80277504
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "scene_id": "realistic_sofa_v1",
+  "title": "小棉的沙发生活",
+  "width": 1024,
+  "height": 640,
+  "initial_state": "seated_cream",
+  "generator": "local ComfyUI / Qwen Image Edit 2511 / Wan2.2 TI2V 5B",
+  "user_acceptance": "待用户验收",
+  "segments": [
+    {
+      "file": "stand_cream.mp4",
+      "from": "seated_cream",
+      "to": "standing_cream",
+      "label": "从沙发站起来",
+      "source": "output/character-resources/desktop_life_pilot_v1/realistic/sofa_stand_cream_t128_v1/sample.mp4",
+      "sha256": "f6dffd34a4094fa144535b5c1e3ad3c0f48add5d4ac624a66fab526887c2d8c5",
+      "frames": 97,
+      "duration_seconds": 4.041666666666667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/sofa_stand_cream_t128_v1/qa/visual-review.json",
+      "derivation": {
+        "operation": "redecode_same_cached_latent",
+        "original_candidate": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofa_stand_cream_v1",
+        "original_sha256": "e1e5241c37ce5fbd5ee5a4a6b51ad598868242c1e01bf3894ff8a1808d3a3405",
+        "changed_node": "10 / VAEDecodeTiled",
+        "original_temporal_size": 32,
+        "selected_temporal_size": 128,
+        "spatial_tile_size": 512,
+        "spatial_overlap": 64,
+        "temporal_overlap": 8,
+        "cached_nodes": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "resampled": false,
+        "color_postprocessing": false,
+        "reason": "Eliminate exposure pulses introduced by 24-frame temporal tile boundaries",
+        "output_sha256": "f6dffd34a4094fa144535b5c1e3ad3c0f48add5d4ac624a66fab526887c2d8c5"
+      }
+    },
+    {
+      "file": "sit_cream.mp4",
+      "from": "standing_cream",
+      "to": "seated_cream",
+      "label": "坐回沙发",
+      "source": "output/character-resources/desktop_life_pilot_v1/realistic/sofa_sit_cream_reverse_v2/sample.mp4",
+      "sha256": "b89cc81e370cd259df9474653526ae2bab9958f20e741131ec7ea36ac036677d",
+      "frames": 97,
+      "duration_seconds": 4.041666666666667,
+      "review": "output/character-resources/desktop_life_pilot_v1/realistic/sofa_sit_cream_reverse_v2/qa/visual-review.json",
+      "derivation": {
+        "operation": "temporal_reverse_of_sit_stand",
+        "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofa_stand_cream_t128_v1\\sample.mp4",
+        "source_sha256": "f6dffd34a4094fa144535b5c1e3ad3c0f48add5d4ac624a66fab526887c2d8c5",
+        "output_sha256": "b89cc81e370cd259df9474653526ae2bab9958f20e741131ec7ea36ac036677d",
+        "frames": 97,
+        "fps": "24",
+        "encoding": "decoded YUV frames directly re-encoded to H.264 yuv420p CRF12; no RGB round-trip",
+        "purpose": "Exact pose correspondence for inverse seated/standing edge; visual movement review still required",
+        "review": "pending"
+      }
+    }
+  ],
+  "limits": [
+    "这里只安装经过实际帧检查的动作；缺失的状态边不可用。",
+    "不同生成片段的解码边界可能仍有细微纹理差异，不宣称像素级无缝。"
+  ],
+  "poster_source": "output/character-resources/desktop_life_pilot_v1/realistic/sofa_stand_cream_t128_v1/qa/first-frame.png",
+  "poster_sha256": "ef454cd8461f13a73f6ecf57e4ab265a7c98f6175618205294297a659a07f629"
+}

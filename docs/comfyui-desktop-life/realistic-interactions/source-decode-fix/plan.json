@@ -1,0 +1,154 @@
+[
+  {
+    "action": "reading",
+    "original_clip": "clips/reading.mp4",
+    "original_sha256": "64d9ccc8b0341b65953ff84ed002b0e87eaaf3526b2b69447ee938ffe8781280",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/reading_v1",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\reading_v1\\workflow.api.json",
+    "candidate": "reading_t128_v1",
+    "seed": 202609180100,
+    "frames": 97,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\reading_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  },
+  {
+    "action": "greet",
+    "original_clip": "clips/greet.mp4",
+    "original_sha256": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/greet_v1",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\greet_v1\\workflow.api.json",
+    "candidate": "greet_t128_v1",
+    "seed": 202609180101,
+    "frames": 97,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\greet_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  },
+  {
+    "action": "blink",
+    "original_clip": "clips/blink.mp4",
+    "original_sha256": "b0c079b6d2ee7e41a2f69feeb6c7042e83e9c96183299e418403d5c7a824c213",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v2",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\rest_v2\\workflow.api.json",
+    "candidate": "blink_t128_v1",
+    "seed": 202609180206,
+    "frames": 97,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\blink_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  },
+  {
+    "action": "tea",
+    "original_clip": "clips/tea.mp4",
+    "original_sha256": "966834615a995bc1b8eb791ae64b722cbb3f76c8bb455e8f9c3b00efe157046f",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/tea_v1",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\tea_v1\\workflow.api.json",
+    "candidate": "tea_t128_v1",
+    "seed": 202609180103,
+    "frames": 121,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\tea_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  },
+  {
+    "action": "page_turn",
+    "original_clip": "clips/page_turn.mp4",
+    "original_sha256": "9c06b9cfa322f53039a0ad3c377e779656ec293d7b30a8a772e3f1b60da0cdf4",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/page_turn_v1",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\page_turn_v1\\workflow.api.json",
+    "candidate": "page_turn_t128_v1",
+    "seed": 202609180104,
+    "frames": 97,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\page_turn_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  },
+  {
+    "action": "smile",
+    "original_clip": "clips/smile.mp4",
+    "original_sha256": "9850a35f5709a0ab59d438d90d232be847a6679dfe4e5e1c62decd3b0149daf3",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/smile_v1",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\smile_v1\\workflow.api.json",
+    "candidate": "smile_t128_v1",
+    "seed": 202609180105,
+    "frames": 73,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\smile_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  },
+  {
+    "action": "rest",
+    "original_clip": "clips/rest.mp4",
+    "original_sha256": "ecc9b23ddd3ac7e9c78b0446e11e3f280d488d6f53d446a7e0bee0c9afc88696",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/rest_v1",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\rest_v1\\workflow.api.json",
+    "candidate": "rest_t128_v1",
+    "seed": 202609180106,
+    "frames": 97,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\rest_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  },
+  {
+    "action": "listen",
+    "original_clip": "clips/listen.mp4",
+    "original_sha256": "269bbf8b1e524aa38918bd77f29bee2cd946c94a999336ca845e22aafe799bc6",
+    "original_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/listen_v1",
+    "original_workflow": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\listen_v1\\workflow.api.json",
+    "candidate": "listen_t128_v1",
+    "seed": 202609180107,
+    "frames": 97,
+    "changes": {
+      "VAEDecodeTiled.temporal_size": [
+        32,
+        128
+      ]
+    },
+    "job": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\listen_t128_v1\\job.json",
+    "new_generation": true,
+    "note": "Re-run original model, seed, inputs and prompts; only temporal decode window and output location change. Subject to full candidate QA."
+  }
+]

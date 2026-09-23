@@ -88,10 +88,35 @@ constexpr std::array InteractionRequests{
     std::pair{L"难过的表情", CharacterPose::Sad}
 };
 
+constexpr std::array ExpressionRequestAliases{
+    std::pair{L"平静", CharacterExpression::Idle},
+    std::pair{L"眨眼", CharacterExpression::Wink},
+    std::pair{L"星星眼", CharacterExpression::Starry},
+    std::pair{L"好奇", CharacterExpression::Curious},
+    std::pair{L"激动", CharacterExpression::Excited},
+    std::pair{L"骄傲", CharacterExpression::Proud},
+    std::pair{L"释然", CharacterExpression::Relieved},
+    std::pair{L"担忧", CharacterExpression::Worried},
+    std::pair{L"嘟嘴", CharacterExpression::Pouting},
+    std::pair{L"愤怒", CharacterExpression::Angry},
+    std::pair{L"严肃", CharacterExpression::Serious},
+    std::pair{L"疲倦", CharacterExpression::Tired},
+    std::pair{L"哭泣", CharacterExpression::Crying},
+    std::pair{L"大哭", CharacterExpression::Crying},
+    std::pair{L"调皮", CharacterExpression::Mischievous}
+};
+
 bool IsInteractionDelimiter(wchar_t value) noexcept
 {
     constexpr std::wstring_view delimiters = L" \t\r\n\v\f\u3000.,!?;:，。！？；：、~～…\"'“”‘’「」『』()（）[]【】";
     return delimiters.find(value) != std::wstring_view::npos;
+}
+
+std::wstring_view TrimInteractionRequest(std::wstring_view message) noexcept
+{
+    while (!message.empty() && IsInteractionDelimiter(message.front())) message.remove_prefix(1);
+    while (!message.empty() && IsInteractionDelimiter(message.back())) message.remove_suffix(1);
+    return message;
 }
 
 long double ElapsedSeconds(
@@ -344,13 +369,27 @@ void CharacterVisualController::OnExpression(
     switch (expression)
     {
     case CharacterExpression::Happy:
+    case CharacterExpression::Laughing:
+    case CharacterExpression::Excited:
+    case CharacterExpression::Proud:
         TriggerEffect(CharacterEffect::Sparkle, ExpressionEffectDuration, now);
         break;
     case CharacterExpression::Shy:
+    case CharacterExpression::Embarrassed:
         TriggerEffect(CharacterEffect::Blush, ExpressionEffectDuration, now);
         break;
     case CharacterExpression::Surprised:
+    case CharacterExpression::Worried:
         TriggerEffect(CharacterEffect::Sweat, ExpressionEffectDuration, now);
+        break;
+    case CharacterExpression::Touched:
+        TriggerEffect(CharacterEffect::Hearts, ExpressionEffectDuration, now);
+        break;
+    case CharacterExpression::Angry:
+        TriggerEffect(CharacterEffect::Anger, ExpressionEffectDuration, now);
+        break;
+    case CharacterExpression::Crying:
+        TriggerEffect(CharacterEffect::Tears, ExpressionEffectDuration, now);
         break;
     default:
         break;
@@ -386,20 +425,88 @@ std::optional<CharacterEffect> CharacterVisualController::ParseEffectAction(
 std::optional<CharacterPose> CharacterVisualController::ParseInteractionRequest(
     std::wstring_view message) noexcept
 {
-    while (!message.empty() && IsInteractionDelimiter(message.front()))
-    {
-        message.remove_prefix(1);
-    }
-    while (!message.empty() && IsInteractionDelimiter(message.back()))
-    {
-        message.remove_suffix(1);
-    }
+    message = TrimInteractionRequest(message);
     for (const auto& [request, pose] : InteractionRequests)
     {
         if (message == request)
         {
             return pose;
         }
+    }
+    return std::nullopt;
+}
+
+std::optional<CharacterExpression> CharacterVisualController::ParseExpressionRequest(
+    std::wstring_view message) noexcept
+{
+    message = TrimInteractionRequest(message);
+    // Exact commands only: "我很生气" and "不要做个生气的表情" are chat,
+    // not an instruction to replace the assistant's reply expression.
+    static constexpr std::wstring_view PolitePrefixes[]{L"请你", L"请", L"能不能", L"可以"};
+    for (const auto prefix : PolitePrefixes)
+    {
+        if (message.starts_with(prefix))
+        {
+            message = TrimInteractionRequest(message.substr(prefix.size()));
+            break;
+        }
+    }
+    static constexpr std::wstring_view PoliteSuffixes[]{L"好不好", L"可以吗", L"好吗", L"吧", L"吗"};
+    for (const auto suffix : PoliteSuffixes)
+    {
+        if (message.ends_with(suffix))
+        {
+            message = TrimInteractionRequest(message.substr(0, message.size() - suffix.size()));
+            break;
+        }
+    }
+    static constexpr std::wstring_view PreviewSuffixes[]{L"给我看看", L"给我看", L"看看", L"一下"};
+    for (const auto suffix : PreviewSuffixes)
+    {
+        if (message.ends_with(suffix))
+        {
+            message = TrimInteractionRequest(message.substr(0, message.size() - suffix.size()));
+            break;
+        }
+    }
+
+    bool explicitRequest = false;
+    static constexpr std::wstring_view RequestPrefixes[]{
+        L"给我做一个", L"给我做个", L"做一个", L"做个", L"给我一个", L"换成", L"露出", L"来个"};
+    for (const auto prefix : RequestPrefixes)
+    {
+        if (message.starts_with(prefix))
+        {
+            message = message.substr(prefix.size());
+            explicitRequest = true;
+            break;
+        }
+    }
+    static constexpr std::wstring_view RequestSuffixes[]{L"一点的表情", L"的表情", L"表情", L"一点"};
+    for (const auto suffix : RequestSuffixes)
+    {
+        if (message.ends_with(suffix))
+        {
+            message = message.substr(0, message.size() - suffix.size());
+            explicitRequest = true;
+            break;
+        }
+    }
+    if (!explicitRequest)
+    {
+        if (message == L"鼓嘴" || message == L"嘟嘴") return CharacterExpression::Pouting;
+        if (message == L"笑一个") return CharacterExpression::Smile;
+        if (message == L"大笑一个") return CharacterExpression::Laughing;
+        if (message == L"坏笑一个") return CharacterExpression::Mischievous;
+        return std::nullopt;
+    }
+    for (const auto& info : CharacterExpressions)
+    {
+        if (message == info.label) return info.expression;
+    }
+    for (const auto& [name, expression] : ExpressionRequestAliases)
+    {
+        if (message == name) return expression;
     }
     return std::nullopt;
 }

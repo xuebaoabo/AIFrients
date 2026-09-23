@@ -6,6 +6,8 @@
 #include <chrono>
 #include <exception>
 #include <iostream>
+#include <set>
+#include <stdexcept>
 #include <string_view>
 #include <utility>
 
@@ -71,6 +73,53 @@ void VerifySpeechOutlivesReaction(Results& results)
     results.Expect(!visuals.IsSpeaking()
         && speech.Resolve(runtime.GetExpression()) == Expression::Idle,
         "the matching playback completion releases the saved emotion");
+}
+
+void VerifyExpandedExpressionRuntime(Results& results)
+{
+    results.Expect(CharacterExpressions.size() == 28, "the expression catalog exposes 28 emotions");
+    std::set<Expression> values;
+    std::set<std::string_view> ids;
+    CharacterRuntime runtime(Expression::Idle);
+    CharacterSpeechExpression speech;
+    std::uint64_t speechId = 100;
+    for (const auto& info : CharacterExpressions)
+    {
+        results.Expect(values.insert(info.expression).second && ids.insert(info.id).second
+            && !info.label.empty() && FindCharacterExpression(info.fallback),
+            "catalog expressions and preview ids are unique with valid labels and fallbacks");
+        results.Expect(ParseCharacterExpressionId(info.id) == info.expression,
+            "each tuning preview id resolves to the same runtime expression");
+        runtime.SetExpressionForDebug(info.expression);
+        results.Expect(runtime.GetExpression() == info.expression,
+            "every expanded expression can be manually previewed");
+        if (info.expression == Expression::Thinking) continue;
+        runtime.OnUserMessageStarted();
+        runtime.OnAssistantReplyCompleted(info.expression);
+        results.Expect(runtime.GetExpression() == info.expression
+            && runtime.GetActivityState() == CharacterActivityState::Reacting,
+            "every non-thinking expression can complete a real assistant reply");
+        speech.Prepare(++speechId, info.expression);
+        speech.Begin(speechId);
+        runtime.Tick(CharacterRuntime::Clock::now() + 7s);
+        results.Expect(runtime.GetExpression() == Expression::Idle
+            && speech.Resolve(runtime.GetExpression()) == info.expression,
+            "each expanded emotion survives the reaction timer during speech");
+        speech.End(speechId);
+        results.Expect(speech.Resolve(runtime.GetExpression()) == Expression::Idle,
+            "speech completion releases each expanded emotion");
+    }
+    for (const auto id : {"", "Laughing", "laughing.extra", "pose.laughing", " angry", "unknown"})
+        results.Expect(!ParseCharacterExpressionId(id), "preview action ids must match exactly");
+    for (const auto expression : {Expression::Thinking, static_cast<Expression>(999)})
+    {
+        bool rejected = false;
+        try { runtime.OnAssistantReplyCompleted(expression); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        results.Expect(rejected, "expansion preserves the pending-thinking and invalid-reaction guards");
+    }
+    results.Expect(!FindCharacterExpression(static_cast<Expression>(999)),
+        "an unknown enum value cannot enter the expression catalog");
 }
 
 void VerifySpeechRequestIsolation(Results& results)
@@ -307,6 +356,7 @@ int main()
     Results results;
     try
     {
+        VerifyExpandedExpressionRuntime(results);
         VerifySpeechOutlivesReaction(results);
         VerifySpeechRequestIsolation(results);
         VerifyExpressionFirstStates(results);

@@ -1,0 +1,32 @@
+{
+  "action": "tea",
+  "label": "喝一口茶",
+  "candidate": "tea_v1",
+  "seed": 202609180103,
+  "frames": 121,
+  "fps": 24,
+  "width": 1024,
+  "height": 576,
+  "source": "output/character-resources/desktop_life_pilot_v1/realistic/poster_v1/poster.png",
+  "source_sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009",
+  "positive": "A natural realistic continuous lifestyle shot of the SAME fictional adult woman from the input image. Keep exactly the same face, long brown hair with bangs, ivory cable-knit sweater, body proportions, chair, wooden desk, open book, existing ivory ceramic mug on the LEFT side of the image, window, room and lighting. The camera is completely locked on a tripod: no pan, zoom, dolly, shake or reframing. She begins in the exact input seated reading pose, eyes directed down at the book. She gently reaches with her RIGHT hand (on the LEFT side of the image) toward the EXISTING ivory mug to the left of the book. She wraps that hand naturally around the mug body, lifts that same mug to her lips, takes one small sip, then lowers it and places it upright back on the exact original tabletop spot. She releases the mug and brings her right hand back beside the open book. Her left hand stays on the book throughout. One single solid ceramic mug with one unchanged handle, realistic grip, no spilling, no new objects. The lift, sip and return all occur within this one continuous shot. The action is gentle but clearly visible, anatomically natural and unhurried. In the final part she returns her gaze downward to the open book, both hands resting in their original positions beside the book, mouth relaxed and closed, shoulders and head back in the starting seated pose. End calmly at the same reading composition. Consistent skin texture and character identity throughout.",
+  "negative": "camera motion, camera zoom, pan, dolly, camera shake, reframing, scene cut, changing face, identity change, changing clothes, hairstyle change, morphing, flickering, warped room, shifting furniture, duplicate person, extra limbs, extra fingers, fused fingers, missing fingers, deformed hands, warped mug, disappearing mug, duplicated mug, floating objects, talking, lip sync, open-mouth laugh, sudden jerky motion, standing up, walking, dancing, subtitles, captions, text overlay, watermark, logo, blur, low quality",
+  "video_decode": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 32,
+      "temporal_overlap": 8
+    }
+  },
+  "review_status": "candidate_requires_motion_and_anatomy_review"
+}

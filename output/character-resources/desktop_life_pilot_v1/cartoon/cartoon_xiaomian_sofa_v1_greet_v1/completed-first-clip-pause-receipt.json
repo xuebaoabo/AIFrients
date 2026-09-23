@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-09-22T10:49:25.992102+00:00",
+  "status": "requested_first_cartoon_clip_complete_then_paused_by_user",
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "run_id": "46c1243a-5d3f-4c77-a409-7eb892c6864b",
+  "completed_unit": "One 73-frame cartoon greeting plus full visual and one-pass native-audio QA only",
+  "run_status_preserved": "stages_complete",
+  "completed_stages": [
+    "keyframe",
+    "conditioning",
+    "sampling",
+    "decoding"
+  ],
+  "video_sha256": "a7c98f9bd24de9d3f95b158c27969368973d0c75f15e1e1fafa363c245a755c9",
+  "visual_review_sha256": "cc7b1a162f26d5e2c2179e094a0f225bf7f7846be24c02d8f9e7215c90810612",
+  "verified_stage_process_identities": [
+    {
+      "pid": 4756,
+      "create_time": 1790072096.1188307
+    },
+    {
+      "pid": 5628,
+      "create_time": 1790072204.7837057
+    },
+    {
+      "pid": 24480,
+      "create_time": 1790072096.1086345
+    },
+    {
+      "pid": 27612,
+      "create_time": 1790073426.3273976
+    },
+    {
+      "pid": 33420,
+      "create_time": 1790073426.301549
+    },
+    {
+      "pid": 42188,
+      "create_time": 1790072204.775684
+    },
+    {
+      "pid": 44176,
+      "create_time": 1790072065.3467045
+    },
+    {
+      "pid": 45808,
+      "create_time": 1790072065.3651407
+    },
+    {
+      "pid": 48904,
+      "create_time": 1790072096.13445
+    },
+    {
+      "pid": 51896,
+      "create_time": 1790072065.3343897
+    },
+    {
+      "pid": 53368,
+      "create_time": 1790072204.79884
+    },
+    {
+      "pid": 61768,
+      "create_time": 1790073426.3097506
+    }
+  ],
+  "known_stage_processes_alive": [],
+  "remaining_project_h3_or_asr_jobs": [],
+  "gpu_lock_json_exists": false,
+  "generation_session_exit_code": 0,
+  "asr_session_exit_code": 0,
+  "later_cartoon_videos_started": false,
+  "realistic_jobs_resumed": false,
+  "next_action": "Wait for the user to explicitly continue tomorrow. Do not start standing/sitting/outfit or any other video automatically. Root separately handles silent video-stream delivery, installation and native playback verification."
+}

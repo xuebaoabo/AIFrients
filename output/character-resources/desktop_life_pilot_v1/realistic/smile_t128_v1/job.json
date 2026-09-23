@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "smile_t128_v1",
+  "kind": "video",
+  "status": "prepared",
+  "prompt_id": "c54b291c-cbcf-40e8-a360-31f804aeca30",
+  "workflow_sha256": "7c710471418ab2ed992643271cf3dd65188a1cbbba4dcb1691c65f5ee6389e58",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/desktop_life_pilot_v1/realistic_poster_v1.png",
+      "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/smile_t128_v1",
+  "output_node": "13",
+  "generator": "local ComfyUI",
+  "visual_review": "pending"
+}

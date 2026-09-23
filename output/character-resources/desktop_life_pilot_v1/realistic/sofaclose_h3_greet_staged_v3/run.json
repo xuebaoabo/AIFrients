@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "run_id": "7ea573af-6d01-4ec1-86c2-b5edd2a0d3f1",
+  "name": "sofaclose_h3_greet_staged_v3",
+  "generator": "Local ComfyUI native libraries through project-owned stage-isolated runner",
+  "status": "failed",
+  "created_utc": "2026-09-18T03:06:19.973440+00:00",
+  "source_image": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofaclose_poster_v3_seams\\poster.png",
+  "source_image_sha256": "f26f7a8f54a5760ff517de3e6fa1d890cf56e1d88e00a7f6fbb3bc4d54b230eb",
+  "workflow_sha256": "a0d5fc188c53121502464111948f4a6571b492a81c9f1e924afc34a4fe3e96d7",
+  "model_completion_sha256": "b89effd02b5d9d085ca4bdd4a4b7360ff160fe1bbda1d653cb948e3ec52482df",
+  "model_revision": "7e75982b97cd5a41d2dcfa1904ee88d0686d6fd1",
+  "models": [
+    {
+      "target": "C:\\AI\\ComfyUI-Shared\\models\\vae\\minimax_h3_audio_vae_fp32.safetensors",
+      "size_bytes": 605254808,
+      "expected_sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+      "sha_verified_by_downloader": true,
+      "listed_in_running_comfyui": true,
+      "partial_exists": false,
+      "lock_exists": false
+    },
+    {
+      "target": "C:\\AI\\ComfyUI-Shared\\models\\loras\\minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "size_bytes": 1956193000,
+      "expected_sha256": "2339acdf19bfe123f46b971ea35d367a84adb85de43627e1eceafa5a5b2b111e",
+      "sha_verified_by_downloader": true,
+      "listed_in_running_comfyui": true,
+      "partial_exists": false,
+      "lock_exists": false
+    },
+    {
+      "target": "C:\\AI\\ComfyUI-Shared\\models\\vae\\minimax_h3_video_vae_fp16.safetensors",
+      "size_bytes": 5207808496,
+      "expected_sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522",
+      "sha_verified_by_downloader": true,
+      "listed_in_running_comfyui": true,
+      "partial_exists": false,
+      "lock_exists": false
+    },
+    {
+      "target": "C:\\AI\\ComfyUI-Shared\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "size_bytes": 15687142551,
+      "expected_sha256": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6",
+      "sha_verified_by_downloader": true,
+      "listed_in_running_comfyui": true,
+      "partial_exists": false,
+      "lock_exists": false
+    },
+    {
+      "target": "C:\\AI\\ComfyUI-Shared\\models\\diffusion_models\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "size_bytes": 20970379616,
+      "expected_sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a",
+      "sha_verified_by_downloader": true,
+      "listed_in_running_comfyui": true,
+      "partial_exists": false,
+      "lock_exists": false
+    }
+  ],
+  "parameters": {
+    "clip": [
+      "3",
+      0
+    ],
+    "vae": [
+      "4",
+      0
+    ],
+    "prompt": "A single continuous photorealistic close-up of the SAME fictional adult woman, age 27, seated on the black leather sofa from the first frame. Preserve her recognizable face, long brown hair, black-and-white striped everyday top, dark trousers, the dark wall, sofa, lighting and exact composition. She remains on the right half of the image and looks directly toward the viewer. With a warm, natural smile she gently speaks one short line in clear Mandarin Chinese: “你回来啦，今天想一起做什么？” Her lips and small facial movements naturally match her own spoken words. She finishes the greeting and relaxes into a calm attentive listening expression, still looking at the viewer. Both hands remain comfortably on her lap. Gentle human breathing, one natural blink, subtle facial expression only. The left third stays empty dark wall and sofa. Camera completely locked, no pan, zoom, cuts, reframing or transitions. No standing up, no outfit change, no second person, no identity change. Audio: one natural adult female Mandarin voice with soft friendly conversational delivery, synchronized with the visible speaker; faint quiet indoor room tone. No music, no other voices, no sound effects. No text, subtitles, captions, UI or watermark.",
+    "width": 512,
+    "height": 288,
+    "length": 107,
+    "first_frame": [
+      "1",
+      0
+    ]
+  },
+  "seed": 202609180911,
+  "steps": 20,
+  "sampler": "res_multistep",
+  "scheduler": "simple",
+  "attention": "pytorch attention",
+  "stages": {
+    "keyframe": {
+      "status": "failed",
+      "attempt": 1,
+      "runner_sha256": "20cd50aea7d6b0e723934795e684f0508a8cf0d16d180cb325acf870403fa477",
+      "command": [
+        "C:\\AI\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\.venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\Projects\\Personal\\AIFriendsNext\\scripts\\h3-staged-runner.py",
+        "worker",
+        "--directory",
+        "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofaclose_h3_greet_staged_v3",
+        "--stage",
+        "keyframe"
+      ],
+      "ready_memory": {
+        "ram_free_bytes": 17859940352,
+        "device_free_bytes": 46924918784
+      },
+      "memory_samples": [
+        {
+          "seconds": 0.0,
+          "ram_free_bytes": 17859444736,
+          "worker_rss_bytes": 2838528
+        },
+        {
+          "seconds": 0.503,
+          "ram_free_bytes": 17819582464,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 1.003,
+          "ram_free_bytes": 17795448832,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 1.504,
+          "ram_free_bytes": 17706999808,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 2.005,
+          "ram_free_bytes": 17616982016,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 2.507,
+          "ram_free_bytes": 17512132608,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 3.008,
+          "ram_free_bytes": 17530585088,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 3.509,
+          "ram_free_bytes": 17503043584,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 4.01,
+          "ram_free_bytes": 17476046848,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 4.513,
+          "ram_free_bytes": 17390284800,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 5.014,
+          "ram_free_bytes": 17386741760,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 5.515,
+          "ram_free_bytes": 17377886208,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 6.016,
+          "ram_free_bytes": 17359527936,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 6.518,
+          "ram_free_bytes": 17355632640,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 7.018,
+          "ram_free_bytes": 17322082304,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 7.519,
+          "ram_free_bytes": 17285681152,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 8.02,
+          "ram_free_bytes": 17279647744,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 8.523,
+          "ram_free_bytes": 17252847616,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 9.024,
+          "ram_free_bytes": 17224204288,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 9.525,
+          "ram_free_bytes": 17252392960,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 10.026,
+          "ram_free_bytes": 17239277568,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 10.527,
+          "ram_free_bytes": 17231388672,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 11.028,
+          "ram_free_bytes": 17211572224,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 11.529,
+          "ram_free_bytes": 17215004672,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 12.03,
+          "ram_free_bytes": 17217507328,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 12.532,
+          "ram_free_bytes": 17216401408,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 13.033,
+          "ram_free_bytes": 17205862400,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 13.534,
+          "ram_free_bytes": 17207685120,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 14.035,
+          "ram_free_bytes": 17203929088,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 14.537,
+          "ram_free_bytes": 17208287232,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 15.038,
+          "ram_free_bytes": 17200726016,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 15.538,
+          "ram_free_bytes": 17201848320,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 16.039,
+          "ram_free_bytes": 17206689792,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 16.542,
+          "ram_free_bytes": 17201680384,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 17.043,
+          "ram_free_bytes": 17204084736,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 17.544,
+          "ram_free_bytes": 17208946688,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 18.045,
+          "ram_free_bytes": 17200193536,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 18.547,
+          "ram_free_bytes": 17238749184,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 19.048,
+          "ram_free_bytes": 17238192128,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 19.549,
+          "ram_free_bytes": 17223221248,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 20.05,
+          "ram_free_bytes": 17226674176,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 20.552,
+          "ram_free_bytes": 17225236480,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 21.053,
+          "ram_free_bytes": 17224400896,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 21.554,
+          "ram_free_bytes": 17230737408,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 22.054,
+          "ram_free_bytes": 17226764288,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 22.557,
+          "ram_free_bytes": 17233489920,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 23.058,
+          "ram_free_bytes": 17231777792,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 23.559,
+          "ram_free_bytes": 17199165440,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 24.059,
+          "ram_free_bytes": 17225084928,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 24.561,
+          "ram_free_bytes": 17208582144,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 25.062,
+          "ram_free_bytes": 17196785664,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 25.563,
+          "ram_free_bytes": 17198239744,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 26.064,
+          "ram_free_bytes": 17138622464,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 26.568,
+          "ram_free_bytes": 17149100032,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 27.069,
+          "ram_free_bytes": 17171750912,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 27.57,
+          "ram_free_bytes": 16566808576,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 28.08,
+          "ram_free_bytes": 15457894400,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 28.584,
+          "ram_free_bytes": 15010287616,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 29.097,
+          "ram_free_bytes": 13510643712,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 29.598,
+          "ram_free_bytes": 11392782336,
+          "worker_rss_bytes": 4935680
+        },
+        {
+          "seconds": 30.117,
+          "ram_free_bytes": 9411780608,
+          "worker_rss_bytes": 4923392
+        },
+        {
+          "seconds": 30.62,
+          "ram_free_bytes": 7510102016,
+          "worker_rss_bytes": 4923392
+        },
+        {
+          "seconds": 31.135,
+          "ram_free_bytes": 6528712704,
+          "worker_rss_bytes": 4923392
+        },
+        {
+          "seconds": 31.637,
+          "ram_free_bytes": 5650591744,
+          "worker_rss_bytes": 4923392
+        },
+        {
+          "seconds": 32.148,
+          "ram_free_bytes": 4670685184,
+          "worker_rss_bytes": 4923392
+        },
+        {
+          "seconds": 32.651,
+          "ram_free_bytes": 3657220096,
+          "worker_rss_bytes": 4923392
+        },
+        {
+          "seconds": 33.159,
+          "ram_free_bytes": 2938122240,
+          "worker_rss_bytes": 4923392
+        },
+        {
+          "seconds": 33.661,
+          "ram_free_bytes": 2139467776,
+          "worker_rss_bytes": 4923392
+        }
+      ],
+      "pid": 39824,
+      "hard_guard": {
+        "reason": "Memory below configured floor",
+        "sample": {
+          "seconds": 33.661,
+          "ram_free_bytes": 2139467776,
+          "worker_rss_bytes": 4923392
+        },
+        "ram_floor_gib": 2.0,
+        "gpu_floor_gib": 2.0,
+        "terminated_only_pid": 39824
+      },
+      "exit_code": 1,
+      "elapsed_seconds": 33.67
+    }
+  },
+  "process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "8",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "execution_contract": [
+    "Only video VAE encodes the image, then process exits",
+    "Only CLIP encodes prompt/reference image, then process exits",
+    "Only diffusion UNet loads during sampling, then process exits",
+    "Only VAEs load during AV decoding"
+  ],
+  "comfy_prompt_id": null,
+  "comfy_history": null
+}

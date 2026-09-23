@@ -1,0 +1,30 @@
+{
+  "use_case": "identity-preserve",
+  "backend": "local ComfyUI Qwen Image Edit 2511",
+  "candidate": "xiaomian_sofa_v3_seated_v1",
+  "input_roles": [
+    {
+      "role": "scene_target",
+      "source": "assets/scenes/realistic_sofa_close_v2/poster.png",
+      "sha256": "278c0176ca51cd3344011a0002cd0aa34a228c09792a802dc5c03e2ee1a9189c"
+    },
+    {
+      "role": "accepted_design",
+      "source": "build/comfyui-validation/input/desktop_life_pilot_v1/xiaomian_reference.png",
+      "sha256": "2634f0d346542bcfb369480d107f811774701acd01492e1f57218bf242597cc3"
+    }
+  ],
+  "positive": "Edit image 1 into a photorealistic ADULT human interpretation of the fictional character Xiaomian whose design is shown in image 2. Image 1 is the scene and composition target. Image 2 is ONLY the character design reference for hairstyle, warm brown color palette, gentle personality and cream knitted clothing. The output must remain a live-action photograph of one adult East Asian woman about 27 years old, with natural adult proportions and realistic skin, never anime or a doll. Keep the exact fixed frontal camera, crop, black leather sofa, dark charcoal wall, sofa folds and lighting of image 1. Keep the woman seated in the same position at about 68 percent of image width, her whole head inside the image with a small strip of wall above her hair, hands gently together on her lap. The LEFT 42 percent remains empty dark wall and empty black sofa. Do not zoom out. Make her look recognizably closer to Xiaomian: long chestnut-brown hair with soft loose waves falling over both shoulders and down her back, light airy forehead bangs with a gentle central part like image 2, warm brown eyes of NORMAL realistic adult size, a softly rounded oval face, gentle cheeks, natural small nose, subtle pink cheeks and a small calm CLOSED-MOUTH smile. Keep her an adult with a warm, approachable, sweet expression and direct natural eye contact. Replace the striped top and black trousers with Xiaomian's CREAM cable-knit sweater dress: long sleeves to the wrists, modest closed round neckline, softly fitted waist, relaxed knee-length skirt fabric over her seated lap, fine realistic knitted texture. Only her head, torso, arms and lap are visible in this close camera view. No striped fabric remains. Five natural fingers per hand, relaxed and lightly clasped, no elaborate gesture. No added necklace, props or furniture. Preserve photographic lighting, natural skin texture, adult facial anatomy and realistic hair strands; do NOT transfer anime linework, oversized eyes, oversized head, tiny body or plastic skin from image 2. Exactly one person and one clean edge-to-edge 16:9 photograph, 1024 by 576. No text, subtitles, watermark, logos, desktop icons, taskbar, interface, decorative graphics, duplicate person, ghosted old hair or extra limbs.",
+  "invariants": [
+    "adult photorealism",
+    "black sofa and camera",
+    "right-side composition",
+    "accepted source sprites unchanged"
+  ],
+  "requested_changes": [
+    "Xiaomian chestnut waves and light bangs",
+    "gentle adult face",
+    "cream cable-knit dress"
+  ],
+  "scope": "New versioned mother image; do not replace accepted v2 or character sprites"
+}

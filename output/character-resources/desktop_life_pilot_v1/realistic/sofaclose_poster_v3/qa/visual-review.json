@@ -1,0 +1,13 @@
+{
+  "status": "assistant_reviewed_candidate",
+  "decision": "use_native_seam_refinement_in_sofaclose_poster_v3_seams",
+  "image": "poster.png",
+  "image_sha256": "6db436e455a7fbbddffcf00d7c73772dfb50a2cc20c2171ee4b445c4b8a2c4af",
+  "observations": [
+    "Explicit geometry achieves the requested right-side close framing and headroom",
+    "The original scaled rectangle, including the face and body, has zero changed pixels",
+    "Hard horizontal boundaries at top and bottom remain faintly visible",
+    "A separate deterministic seam pass only modifies new padding and preserves the original rectangle"
+  ],
+  "production_install": false
+}

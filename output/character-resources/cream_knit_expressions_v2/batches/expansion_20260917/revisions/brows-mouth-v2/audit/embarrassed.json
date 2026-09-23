@@ -1,0 +1,24 @@
+{
+  "name": "embarrassed",
+  "label": "尴尬",
+  "file": "sprites/embarrassed.png",
+  "sha256": "b3bbd747c1c2300f440e0527aec968060106eb0890dab2100836df4390b6eb75",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "7fac29ad-f87b-4a90-b8de-25c49a4fe4c5",
+  "seed": 2026091707,
+  "workflow": "jobs/embarrassed.api.json",
+  "workflow_sha256": "63cc4a3a7a250411fb4554465f1f28431138ee7e2781e72ba71c944b38073912",
+  "generated_face": "references/embarrassed_generated.png",
+  "generated_face_sha256": "a75ed6ebfc1600e76c5bbced108075d9334fb8468afc67346b5bc0723e636437",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13212,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "b4eef2c8dc265fc7860077f292afd491a726b3350f2f9f23fca85d6264d39638",
+  "visual_review_required": true
+}

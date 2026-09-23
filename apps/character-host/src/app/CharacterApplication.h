@@ -4,6 +4,7 @@
 #include "character/CharacterAssetAnimator.h"
 #include "character/CharacterBlinkAnimator.h"
 #include "character/CharacterDefinition.h"
+#include "character/DesktopLifeController.h"
 #include "character/CharacterExpression.h"
 #include "character/CharacterInteractionController.h"
 #include "character/CharacterLifeAnimator.h"
@@ -37,6 +38,7 @@
 #include "recovery/StartupRecoveryManager.h"
 #include "renderer/CharacterRenderer.h"
 #include "renderer/SceneRenderer.h"
+#include "platform/windows/DesktopLifeWindow.h"
 #include "tts/TtsCoordinator.h"
 #include "tuning/RuntimeModelDiscovery.h"
 #include "tuning/RuntimeTuningConfig.h"
@@ -62,6 +64,8 @@ private:
     static LRESULT CALLBACK ControlCenterSubclassProcedure(
         HWND window, UINT message, WPARAM wParam, LPARAM lParam,
         UINT_PTR subclassId, DWORD_PTR referenceData);
+    static LRESULT CALLBACK DesktopLifeLifecycleProcedure(HWND window, UINT message,
+        WPARAM wParam, LPARAM lParam, UINT_PTR subclassId, DWORD_PTR referenceData);
     void StartControlCenterIpc() noexcept;
     void StopControlCenterIpc() noexcept;
     void OpenControlCenter(std::wstring_view page) noexcept;
@@ -90,6 +94,9 @@ private:
     void UnregisterGlobalHotKeys() noexcept;
     void HandleGlobalHotKey(int hotKeyId) noexcept;
     void HandleTrayIconCommand(TrayIconCommand command) noexcept;
+    [[nodiscard]] bool HandleDesktopLifeAction(std::string_view action) noexcept;
+    [[nodiscard]] bool UpdateDesktopLife(CharacterRuntime::Clock::time_point now);
+    [[nodiscard]] RECT GetReplyAnchorRectangle() const noexcept;
     void ShowChatComposerForInteraction() noexcept;
     void ToggleFloatingMenu() noexcept;
     void OpenFloatingTool(FloatingMenuAction action) noexcept;
@@ -137,6 +144,9 @@ private:
     void HandleSpeechReplyEvent(const TtsSpeechEvent& event) noexcept;
     void NotifyReplyBubbleShown() noexcept;
     void DismissReplyBubble() noexcept;
+    void ShowReplyText(std::wstring_view text, bool autoHide = true, bool assistantSpeaker = true) noexcept;
+    void HideReplyTextAfter(unsigned int delayMs) noexcept;
+    [[nodiscard]] bool IsReplyPresentationVisible() const noexcept;
     void HandleTuningPlacementChanged(
         const CharacterPlacementTuning& placement) noexcept;
     void HandleFloatingScaleChanged(float scale) noexcept;
@@ -241,6 +251,7 @@ private:
     CharacterAssetAnimator characterAssetAnimator_;
     CharacterSpeechExpression characterSpeechExpression_;
     std::optional<CharacterPose> pendingReplyPose_;
+    std::optional<CharacterExpression> pendingReplyExpression_;
     std::optional<CharacterPose> speechReplyPose_;
     std::uint64_t speechReplyPoseRequestId_ = 0;
     CharacterLifeAnimator characterLifeAnimator_;
@@ -279,6 +290,8 @@ private:
     FirstRunWindow firstRunWindow_;
     CharacterRenderer renderer_;
     SceneRenderer sceneRenderer_;
+    DesktopLifeController desktopLifeController_;
+    DesktopLifeWindow desktopLifeWindow_;
     ConversationCoordinator conversationCoordinator_;
     ReminderWindow reminderWindow_{conversationCoordinator_.GetReminderService()};
     ReminderToastWindow reminderToastWindow_;
@@ -329,5 +342,14 @@ private:
     bool isApplyingRoamWindowPosition_ = false;
     bool headTouchBlockedForPointerSequence_ = false;
     bool firstRunActive_ = false;
+    bool desktopLifeSessionLocked_ = false;
+    bool desktopLifeSystemSuspended_ = false;
+    bool desktopLifeSessionNotifications_ = false;
+    std::filesystem::path desktopLifeAvatarPath_;
+    std::optional<CharacterRuntime::Clock::time_point> desktopDialogueDeadline_;
+    std::uint64_t desktopClipCaptionGeneration_ = 0;
+    bool desktopClipCaptionVisible_ = false;
+    bool desktopClipAudioSuppressed_ = false;
+    bool pendingReplyDesktopAction_ = false;
     bool floatingToolEscapePendingRelease_ = false;
 };

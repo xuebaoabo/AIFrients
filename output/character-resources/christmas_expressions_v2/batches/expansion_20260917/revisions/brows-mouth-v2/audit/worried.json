@@ -1,0 +1,24 @@
+{
+  "name": "worried",
+  "label": "担心",
+  "file": "sprites/worried.png",
+  "sha256": "6316f46ac753e2ffdfc233f06bddf60dad2175513ab01eed522d9523c634d875",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "1c9ac865-58e7-408c-b7e1-fda96bd122ee",
+  "seed": 2026091906,
+  "workflow": "jobs/worried.api.json",
+  "workflow_sha256": "ac6ee2f6f960015e29d430c1b6e86328d84f080ae99d2141aeca99365d6151a6",
+  "generated_face": "references/worried_generated.png",
+  "generated_face_sha256": "857a1428414e41a6e7eb359498f6b710f42dfe15a7472088c3b18e2585774241",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13614,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}

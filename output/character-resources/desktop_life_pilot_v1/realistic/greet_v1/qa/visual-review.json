@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "action": "greet",
+  "candidate": "greet_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+  "decision": "usable_greeting_candidate",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and raised-hand/book/mug contact sheets.",
+  "observed_motion": "从阅读抬眼看向用户，画面左侧手抬起做清楚的小幅挥手，随后放回书页旁并低头；构成独立打招呼动作。",
+  "anatomy_observations": "抽查帧中手掌保持正常五指形态；快速抬手阶段有轻微运动模糊，未见明显额外手指或肢体；脸、衣服、杯子和书桌基本稳定。",
+  "limits": [
+    "结束手指位置与原母图略有差异，不能声明无缝循环。",
+    "抬手中间帧有正常运动模糊，仍需用户对整体自然度验收。"
+  ],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

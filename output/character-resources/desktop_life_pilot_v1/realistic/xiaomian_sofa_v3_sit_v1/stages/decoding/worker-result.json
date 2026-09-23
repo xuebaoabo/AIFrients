@@ -1,0 +1,56 @@
+{
+  "status": "complete",
+  "stage": "decoding",
+  "attempt": 1,
+  "pid": 10596,
+  "run_id": "e203fac2-bdc5-486c-bbd1-22c2d68ea8cc",
+  "recipe_sha256": "8ac067fe73de10d787f59fec33fb8aaf3c1dc33ad489529ba3b1a44d99fb67ee",
+  "runner_sha256": "b150ce6b96b930eda89bc8b5d2bb0cc60c26048fae9067fc8cd2cda685988e33",
+  "actual_process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "16",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "tensor_base": null,
+  "attention_execution": null,
+  "lora_execution": null,
+  "weight_storage_before_lora": null,
+  "weight_storage_after_sampling": null,
+  "media_structurally_validated": true,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 64.869,
+  "artifacts": [
+    {
+      "path": "sample.mp4",
+      "sha256": "d34565852a75cc3b2c2867b138a345aac2a70e586e4e4b96952013f7a320588b",
+      "size_bytes": 847914
+    }
+  ],
+  "reference_binding": {
+    "version": 1,
+    "canvas": [
+      1024,
+      576
+    ],
+    "frame_count": 73,
+    "images": [
+      {
+        "file": "first-frame.png",
+        "sha256": "bde27b3606d6bf56c5054db5e74dd0ed3eb30823c02c1d31153545fd084271fb",
+        "resize": "disabled",
+        "resolved_frame_index": 0
+      },
+      {
+        "file": "last-frame.png",
+        "sha256": "7e8bcfead7096a0843218af217181cfc074ace0051f90d48aa4ad96d4cd3ee49",
+        "resize": "center",
+        "resolved_frame_index": 72
+      }
+    ]
+  }
+}

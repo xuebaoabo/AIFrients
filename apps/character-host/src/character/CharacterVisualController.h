@@ -50,6 +50,9 @@ public:
         std::string_view fullAction) noexcept;
     [[nodiscard]] static std::optional<CharacterPose> ParseInteractionRequest(
         std::wstring_view message) noexcept;
+    // Explicit full-message requests bypass the older pose-to-expression map.
+    [[nodiscard]] static std::optional<CharacterExpression> ParseExpressionRequest(
+        std::wstring_view message) noexcept;
     [[nodiscard]] static std::optional<CharacterExpression> ExpressionForPose(CharacterPose pose) noexcept;
 
 private:

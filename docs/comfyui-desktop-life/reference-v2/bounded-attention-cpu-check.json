@@ -1,0 +1,22 @@
+{
+  "scope": "CPU tensors only, native sub_quad with 256-query chunks vs full stock SDPA",
+  "query_shape": [
+    1,
+    2,
+    273,
+    128
+  ],
+  "key_shape": [
+    1,
+    2,
+    289,
+    128
+  ],
+  "output_shape": [
+    1,
+    273,
+    256
+  ],
+  "max_absolute_error": 2.682209014892578e-07,
+  "passed": true
+}

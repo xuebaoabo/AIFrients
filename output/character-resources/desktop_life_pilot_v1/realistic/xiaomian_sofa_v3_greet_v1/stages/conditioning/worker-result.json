@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "stage": "conditioning",
+  "attempt": 1,
+  "pid": 16884,
+  "run_id": "53bd7816-3c54-4c24-8f7a-010391d6261b",
+  "recipe_sha256": "6e6b31110fbfec26fddeafc2af697ffd3426ad2d7b1016bca24eb9280a6995f5",
+  "runner_sha256": "f8be40bf345a41021efec068a6f27ad851a610f6dd061499a6914e6521f69514",
+  "tensor_base": "stages\\conditioning\\attempt-1-output",
+  "attention_execution": null,
+  "lora_execution": null,
+  "weight_storage_before_lora": null,
+  "weight_storage_after_sampling": null,
+  "media_structurally_validated": false,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 63.144,
+  "artifacts": [
+    {
+      "path": "stages\\conditioning\\attempt-1-output.safetensors",
+      "sha256": "00ac6d293641e4cf449c6eb29943c1642c335ac5690c31bbe54b67d8d2173b81",
+      "size_bytes": 29359472
+    },
+    {
+      "path": "stages\\conditioning\\attempt-1-output.tree.json",
+      "sha256": "09d15cd8a198e514e07688dff58b94d0a8b2e773166336f86d5e6e7a8dbe68ff",
+      "size_bytes": 2650
+    }
+  ],
+  "reference_binding": {
+    "version": 1,
+    "canvas": [
+      1024,
+      576
+    ],
+    "frame_count": 107,
+    "images": [
+      {
+        "file": "first-frame.png",
+        "sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+        "resize": "disabled",
+        "resolved_frame_index": 0
+      },
+      {
+        "file": "last-frame.png",
+        "sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+        "resize": "center",
+        "resolved_frame_index": 106
+      }
+    ]
+  }
+}

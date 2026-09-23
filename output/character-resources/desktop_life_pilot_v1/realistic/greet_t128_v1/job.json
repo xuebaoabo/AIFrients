@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "greet_t128_v1",
+  "kind": "video",
+  "status": "prepared",
+  "prompt_id": "9deca833-8178-4b34-8318-cfa362d9b8a4",
+  "workflow_sha256": "5d3e19bc7c32a5909c892fedfcd35410ccd8a086999863a6811d6304252e394d",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/desktop_life_pilot_v1/realistic_poster_v1.png",
+      "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/greet_t128_v1",
+  "output_node": "13",
+  "generator": "local ComfyUI",
+  "visual_review": "pending"
+}

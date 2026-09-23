@@ -1,0 +1,24 @@
+{
+  "name": "mischievous",
+  "label": "坏笑",
+  "file": "sprites/mischievous.png",
+  "sha256": "c5f44ab464b0461d97e87edd4a084f6fd317185e5bb60bace9cd7369e5075db7",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "ce6f5556-4395-40ba-963c-9190468e8a45",
+  "seed": 2026091916,
+  "workflow": "jobs/mischievous.api.json",
+  "workflow_sha256": "d3ebb87d1203f283943e5722cbff2d6780c9c687d64e3b2414e41780cec62500",
+  "generated_face": "references/mischievous_generated.png",
+  "generated_face_sha256": "bc3fad5b1f18632f270555301863feb834a55264721fbb99ea01817ce62efbdb",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13360,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}

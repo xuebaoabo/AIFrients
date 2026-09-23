@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "reviewed_utc": "2026-09-22T09:50:38.134238+00:00",
+  "scene_id": "realistic_xiaomian_sofa_v3",
+  "reviewed_pairs": [
+    {
+      "before": "greet",
+      "after": "greet",
+      "before_video_sha256": "c458dd195fd4a9e403ee0abba767e7d2856ace17b9c057e22ef0964a34e99f5f",
+      "after_video_sha256": "c458dd195fd4a9e403ee0abba767e7d2856ace17b9c057e22ef0964a34e99f5f",
+      "contact_sheet": "greet_to_greet.png",
+      "contact_sheet_sha256": "370e2ffdf42b311f52bf3f7f670868c94650463d85383a55624378add0a5c79c",
+      "whole_frame_mae_rgb_255": 1.5686103105545044,
+      "decision": "visually_coherent_preview_boundary",
+      "observations": [
+        "Actual adjacent endpoint images were viewed side by side. Camera, character identity, sofa, hand placement and body scale remain close; the difference image shows fine texture/color and small pose differences.",
+        "No crossfade, interpolation, copied substitute frame or source-video change was applied. A small RGB difference is not a pixel-perfect or perceptually seamlessness claim."
+      ]
+    },
+    {
+      "before": "greet",
+      "after": "stand_cream",
+      "before_video_sha256": "c458dd195fd4a9e403ee0abba767e7d2856ace17b9c057e22ef0964a34e99f5f",
+      "after_video_sha256": "333947a9284e73e93ae558b729e5c24f8c3eb0d35a39f79db8c0fb5f175a6bdc",
+      "contact_sheet": "greet_to_stand_cream.png",
+      "contact_sheet_sha256": "62be4429d3ad43056fc597be239f387a076d25575698f5efc69bfa3683a42577",
+      "whole_frame_mae_rgb_255": 2.7725095748901367,
+      "decision": "visually_coherent_preview_boundary",
+      "observations": [
+        "Actual adjacent endpoint images were viewed side by side. Camera, character identity, sofa, hand placement and body scale remain close; the difference image shows fine texture/color and small pose differences.",
+        "No crossfade, interpolation, copied substitute frame or source-video change was applied. A small RGB difference is not a pixel-perfect or perceptually seamlessness claim."
+      ]
+    },
+    {
+      "before": "stand_cream",
+      "after": "sit_cream",
+      "before_video_sha256": "333947a9284e73e93ae558b729e5c24f8c3eb0d35a39f79db8c0fb5f175a6bdc",
+      "after_video_sha256": "d34565852a75cc3b2c2867b138a345aac2a70e586e4e4b96952013f7a320588b",
+      "contact_sheet": "stand_cream_to_sit_cream.png",
+      "contact_sheet_sha256": "f331c92d4eb9bd1e2569fa07c154e1fc03772984e3aea3c4d0511404c3d0a832",
+      "whole_frame_mae_rgb_255": 1.9458177089691162,
+      "decision": "visually_coherent_preview_boundary",
+      "observations": [
+        "Actual adjacent endpoint images were viewed side by side. Camera, character identity, sofa, hand placement and body scale remain close; the difference image shows fine texture/color and small pose differences.",
+        "No crossfade, interpolation, copied substitute frame or source-video change was applied. A small RGB difference is not a pixel-perfect or perceptually seamlessness claim."
+      ]
+    },
+    {
+      "before": "sit_cream",
+      "after": "greet",
+      "before_video_sha256": "d34565852a75cc3b2c2867b138a345aac2a70e586e4e4b96952013f7a320588b",
+      "after_video_sha256": "c458dd195fd4a9e403ee0abba767e7d2856ace17b9c057e22ef0964a34e99f5f",
+      "contact_sheet": "sit_cream_to_greet.png",
+      "contact_sheet_sha256": "0400f7e59c853cdc4cb26d8104f8629e4a071944ee73ebc8dc69d26d9c84dd16",
+      "whole_frame_mae_rgb_255": 2.847104072570801,
+      "decision": "visually_coherent_preview_boundary",
+      "observations": [
+        "Actual adjacent endpoint images were viewed side by side. Camera, character identity, sofa, hand placement and body scale remain close; the difference image shows fine texture/color and small pose differences.",
+        "No crossfade, interpolation, copied substitute frame or source-video change was applied. A small RGB difference is not a pixel-perfect or perceptually seamlessness claim."
+      ]
+    },
+    {
+      "before": "sit_cream",
+      "after": "stand_cream",
+      "before_video_sha256": "d34565852a75cc3b2c2867b138a345aac2a70e586e4e4b96952013f7a320588b",
+      "after_video_sha256": "333947a9284e73e93ae558b729e5c24f8c3eb0d35a39f79db8c0fb5f175a6bdc",
+      "contact_sheet": "sit_cream_to_stand_cream.png",
+      "contact_sheet_sha256": "26e9f9945c3eea43ef4449fbe55ebcd78fd99991250572d975801b3289e05034",
+      "whole_frame_mae_rgb_255": 1.7908003330230713,
+      "decision": "visually_coherent_preview_boundary",
+      "observations": [
+        "Actual adjacent endpoint images were viewed side by side. Camera, character identity, sofa, hand placement and body scale remain close; the difference image shows fine texture/color and small pose differences.",
+        "No crossfade, interpolation, copied substitute frame or source-video change was applied. A small RGB difference is not a pixel-perfect or perceptually seamlessness claim."
+      ]
+    },
+    {
+      "before": "stand_cream",
+      "after": "leave_cream",
+      "before_video_sha256": "333947a9284e73e93ae558b729e5c24f8c3eb0d35a39f79db8c0fb5f175a6bdc",
+      "after_video_sha256": "89e7ae4069d0f2664100c692e0e03d17663bf46c0817887d96bfdf89262aac48",
+      "contact_sheet": "stand_cream_to_leave_cream.png",
+      "contact_sheet_sha256": "b2450a351358ea5a6a854455eacfd93890b96ffdfb6bddc3d3f3081195ad9fde",
+      "whole_frame_mae_rgb_255": 2.018655300140381,
+      "decision": "visually_coherent_preview_boundary",
+      "observations": [
+        "Viewed actual standing endpoints side by side and independently reviewed the leave overview, exact final empty image and empty-tail comparison. Body scale, cream outfit, hands and camera remain aligned at the join.",
+        "The person leaves physically through screen right; the preview is not a opacity fade. Exact pixel continuity and subjective sound quality are not claimed."
+      ]
+    }
+  ],
+  "status": "seat_stand_route_and_exit_boundary_reviewed_return_pending",
+  "missing_actions": [
+    "return_cream"
+  ],
+  "limits": "Only the listed exact video pairs have been viewed. Native playback and final subjective audiovisual acceptance are separate checks."
+}

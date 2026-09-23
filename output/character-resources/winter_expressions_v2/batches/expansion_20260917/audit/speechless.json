@@ -1,0 +1,26 @@
+{
+  "name": "speechless",
+  "label": "无语",
+  "file": "sprites/speechless.png",
+  "sha256": "44466b29fcbff784aba61299b0295af323f6be60efd61d0c26e41db2f7264ae8",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "6edbadaf-b30b-4131-b9fa-4aeecc0294c2",
+  "seed": 2026091817,
+  "workflow": "jobs/speechless.api.json",
+  "workflow_sha256": "876d89c926a52b25280946e2d70f820e558135a840e7f85c176c929eac746759",
+  "generated_face": "references/speechless_generated.png",
+  "generated_face_sha256": "5efcf51cb085928197d2c0679cfa8f99b0ee906fdad5bb707c6658bb6127a718",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 29980,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

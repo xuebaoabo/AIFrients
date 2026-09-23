@@ -1,0 +1,124 @@
+{
+  "recorded_utc": "2026-09-23T01:42:53.077153+00:00",
+  "run_id": "6812c3aa-0062-4b9e-be2b-7689c0418cb6",
+  "owner": {
+    "pid": 12080,
+    "create_time": 1790126811.8316133,
+    "run_id": "6812c3aa-0062-4b9e-be2b-7689c0418cb6",
+    "directory": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_sit_v1",
+    "active_launcher_pid": 33472,
+    "active_launcher_create_time": 1790126944.422336
+  },
+  "checked_identities": [
+    {
+      "pid": 12080,
+      "create_time": 1790126811.8316133,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 33472,
+      "create_time": 1790126944.422336,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 70112,
+      "create_time": 1790126818.5229528,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 25684,
+      "create_time": 1790126818.5428143,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 14860,
+      "create_time": 1790126841.7996871,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 55836,
+      "create_time": 1790126841.817329,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 62476,
+      "create_time": 1790126844.9717982,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 23112,
+      "create_time": 1790126944.4327924,
+      "exists": false,
+      "same_identity": false
+    },
+    {
+      "pid": 57512,
+      "create_time": 1790126944.4509597,
+      "exists": false,
+      "same_identity": false
+    }
+  ],
+  "active_h3_processes": [],
+  "run_status": "running",
+  "stages": {
+    "keyframe": {
+      "status": "complete",
+      "attempt": 1,
+      "elapsed_seconds": 17.02,
+      "progress": null
+    },
+    "conditioning": {
+      "status": "complete",
+      "attempt": 1,
+      "elapsed_seconds": 94.772,
+      "progress": null
+    },
+    "sampling": {
+      "status": "running",
+      "attempt": 1,
+      "elapsed_seconds": null,
+      "progress": null
+    }
+  },
+  "sampling_last_controller_memory": [
+    {
+      "seconds": 116.099,
+      "ram_free_bytes": 5197148160,
+      "process_family_rss_bytes": 30576640,
+      "device_free_bytes": 35446894592,
+      "device_used_bytes": 11656089600
+    }
+  ],
+  "worker_last_samples": [
+    {
+      "seconds": 106.992,
+      "device_free_bytes": 35446894592,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 11656089600,
+      "torch_reserved_bytes": 11133779968,
+      "torch_allocated_bytes": 7585107456,
+      "torch_peak_allocated_bytes": 9324558848,
+      "torch_peak_reserved_bytes": 11133779968
+    },
+    {
+      "seconds": 108.004,
+      "device_free_bytes": 35446894592,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 11656089600,
+      "torch_reserved_bytes": 11133779968,
+      "torch_allocated_bytes": 7156954624,
+      "torch_peak_allocated_bytes": 9324558848,
+      "torch_peak_reserved_bytes": 11133779968
+    }
+  ],
+  "worker_progress": null,
+  "worker_status": "running",
+  "diagnosis": "Unexpected process-family exit. No active matching identities remain; original controller/worker logs contain no exception traceback. Cause unconfirmed; do not attribute to OOM, hardware or user action. Completed keyframe/conditioning remain for validated reuse."
+}

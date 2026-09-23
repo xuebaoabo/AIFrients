@@ -1,0 +1,24 @@
+{
+  "name": "pouting",
+  "label": "鼓嘴",
+  "file": "sprites/pouting.png",
+  "sha256": "3eb96d9fb9b4bbe06472a248842053d89f45df81c453acd7bd38406d5042530a",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "fdc6d66d-6963-4c38-94e4-b7edbfd9ba94",
+  "seed": 2026091908,
+  "workflow": "jobs/pouting.api.json",
+  "workflow_sha256": "6033def53dabccd9928b03f4a16b50ad415a14c7b924ef00552df8d883fc21a4",
+  "generated_face": "references/pouting_generated.png",
+  "generated_face_sha256": "dee62a5d8758f192bf0b7f4fd14a5e1991dffe32a8312780fe8b24974c361511",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13520,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}

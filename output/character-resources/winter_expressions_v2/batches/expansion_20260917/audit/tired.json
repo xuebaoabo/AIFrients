@@ -1,0 +1,26 @@
+{
+  "name": "tired",
+  "label": "疲惫",
+  "file": "sprites/tired.png",
+  "sha256": "9280b28be74dcaf3ca121b351ff2fd947a0946a8b93fd034c8968da54cfa9c2d",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "9a3ee8cc-cc9b-405d-8b02-558e69a41db4",
+  "seed": 2026091814,
+  "workflow": "jobs/tired.api.json",
+  "workflow_sha256": "55b57dffb6f1499ec8f0a796e99daf246e86e4bb0a740258a86a0efc4ecb22b3",
+  "generated_face": "references/tired_generated.png",
+  "generated_face_sha256": "a307e876799247e7c13422811d4696dd769d58f875a76f9f1e6897b88b11b9b3",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 27991,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

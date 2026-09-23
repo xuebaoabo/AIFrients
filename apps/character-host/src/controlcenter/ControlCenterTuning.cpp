@@ -1,6 +1,8 @@
 #include "controlcenter/ControlCenterTuning.h"
 
 #include "character/CharacterAppearanceCatalog.h"
+#include "character/CharacterExpression.h"
+#include "character/DesktopLifeCatalog.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/DisplayMonitorInfo.h"
 
@@ -325,9 +327,31 @@ void DialogueFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCen
     form.Boolean("reminder.voiceEnabled", L"提醒语音", config.reminder.voiceEnabled);
 }
 
-void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
+void CharacterFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
 {
-    form.Group("appearance", L"外观与表情", L"用静态表情回应聊天和互动，语音朗读沿用原有设置。奶油针织、温暖冬装和圣诞心意提供完整表情，其它外观按已有素材显示。修改实时生效，保存后下次启动仍会保留。");
+    form.Group("desktopLife", L"桌面生活",
+        L"选择书桌陪伴、沙发互动或近景问候。选择后实时生效，保存后下次启动沿用；当前画面可做的动作会亮起。");
+    form.Choice("desktop.sceneId", L"桌面场景", config.desktop.sceneId,
+        {{DesktopRuntimeConfig::StaticSceneId, L"静态陪伴"},
+         {DesktopRuntimeConfig::RealisticReadingSceneId, L"真人窗边书桌"},
+         {DesktopRuntimeConfig::RealisticSofaSceneId, L"真人沙发客厅（小样）"},
+         {DesktopRuntimeConfig::RealisticSofaCloseSceneId, L"真人近景沙发（初版）"},
+         {DesktopRuntimeConfig::RealisticXiaomianSofaSceneId, L"真人小棉·奶油针织（小样）"},
+         {DesktopRuntimeConfig::CartoonXiaomianSofaSceneId, L"卡通小棉·沙发生活（小样）"}},
+        true, config.desktop.sceneId == DesktopRuntimeConfig::CartoonXiaomianSofaSceneId
+            ? L"卡通小棉在桌面沙发上陪伴你，点击亮起的动作开始互动；尚未安装的动作暂不可用。悬浮模式继续使用当前角色外观。"
+            : config.desktop.sceneId == DesktopRuntimeConfig::RealisticSofaCloseSceneId
+            ? L"真人场景在桌面模式播放。近景初版为面对面的固定问候片段，点击按钮手动播放；悬浮模式继续使用当前角色外观。"
+            : config.desktop.sceneId == DesktopRuntimeConfig::RealisticXiaomianSofaSceneId
+                ? L"真人场景在桌面模式播放。小棉穿着奶油针织衫面对面陪伴你，点击亮起的动作开始互动；尚未准备好的动作暂不可用。悬浮模式继续使用当前角色外观。"
+                : L"真人场景在桌面模式播放，点击亮起的动作开始互动；悬浮模式继续使用当前角色外观。");
+    form.Boolean("desktop.videoAutoplay", L"自动安静阅读", config.desktop.videoAutoplay,
+        config.desktop.sceneId == DesktopRuntimeConfig::RealisticReadingSceneId,
+        L"仅书桌场景自动安静阅读；沙发互动和近景问候由你选择，完成后保持当前姿势。");
+    form.ReadOnly("desktop.lifeStatus", L"当前状态", context.desktopLifeStatus.empty()
+        ? L"选择视频场景后，可打开桌面互动。" : context.desktopLifeStatus);
+
+    form.Group("appearance", L"外观与表情", L"用于悬浮角色和静态桌面；桌面生活视频使用独立素材。奶油针织、温暖冬装和圣诞心意提供完整表情，其它外观按已有素材显示。修改实时生效，保存后下次启动沿用。");
     Options appearances;
     for (const auto& appearance : GetCharacterAppearances())
         appearances.emplace_back(appearance.id, appearance.label);
@@ -361,7 +385,7 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config)
         CharacterTuningConfig::MinimumFloatingScale, CharacterTuningConfig::MaximumFloatingScale,
         0.05, 1, true, L"只影响悬浮模式；桌面模式下修改，切回悬浮后显示。放大受屏幕可用区域限制，位置仍通过拖动调整。", true);
 
-    form.Group("placement", L"桌面位置与显示器", L"只调整桌面模式的位置、大小和目标显示器，修改实时生效。");
+    form.Group("placement", L"桌面位置与显示器", L"人物位置和大小用于静态桌面；目标显示器也适用于真人桌面生活。修改实时生效。");
     auto& placement = config.character.placement;
     form.Numeric("character.placement.x", L"水平位置 X", placement.x,
         CharacterPlacementTuning::MinimumX, CharacterPlacementTuning::MaximumX, 1, 1, true, {}, true);
@@ -534,7 +558,7 @@ std::string Fields(std::string_view page, AIFriendsRuntimeConfig& config,
     Form form(values, context);
     if (page == "ai") DialogueFields(form, config, context);
     else if (page == "voice") VoiceFields(form, config, context);
-    else if (page == "character") CharacterFields(form, config);
+    else if (page == "character") CharacterFields(form, config, context);
     else throw std::invalid_argument("未知的调参页面。");
     return form.Finish();
 }
@@ -543,10 +567,12 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
     const ControlCenterTuningContext& context)
 {
     std::string json = "[";
-    auto add = [&](std::string_view id, std::wstring_view label, bool enabled = true, bool confirm = false)
+    auto add = [&](std::string_view id, std::wstring_view label, bool enabled = true,
+        bool confirm = false, std::string_view category = {})
     {
         if (json.size() > 1) json += ',';
         json += "{\"id\":" + Quoted(id) + ",\"label\":" + Quoted(label)
+            + ",\"category\":" + Quoted(category)
             + ",\"description\":" + Quoted(id == "clearDeepSeekKey"
                 ? L"将从 Windows 凭据管理器中删除已保存的 DeepSeek 密钥。"
                 : L"")
@@ -563,19 +589,34 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
     }
     if (page == "character")
     {
-        add("idle", L"自然");
-        add("smile", L"微笑");
-        add("happy", L"开心");
-        add("shy", L"害羞");
-        add("thinking", L"思考");
-        add("surprised", L"惊讶");
-        if (HasExpandedCharacterExpressions(config.character.appearanceId))
+        const bool desktopLifeEnabled = config.desktop.IsVideoScene();
+        const std::wstring_view actionScene = desktopLifeEnabled
+            ? std::wstring_view(config.desktop.sceneId)
+            : std::wstring_view(DesktopRuntimeConfig::RealisticReadingSceneId);
+        const bool hasAvailableActions = desktopLifeEnabled && std::any_of(
+            context.desktopLifeAvailableActions.begin(), context.desktopLifeAvailableActions.end(),
+            [actionScene](const auto& id)
+            {
+                return FindDesktopLifeAction(id, actionScene) != nullptr;
+            });
+        add("desktop.openControls", L"打开桌面互动", true, false, "desktopLife");
+        add("desktop.pause", L"暂停画面", desktopLifeEnabled && context.desktopLifeActive
+            && !context.desktopLifePaused, false, "desktopLife");
+        add("desktop.resume", L"继续陪伴", desktopLifeEnabled
+            && (context.desktopLifeActive || hasAvailableActions), false, "desktopLife");
+        for (const auto& interaction : DesktopLifeActions)
         {
-            add("sad", L"难过");
-            add("sleepy", L"困倦");
-            add("wink", L"俏皮眨眼");
-            add("starry", L"期待星星眼");
-            add("curious", L"疑惑");
+            if (interaction.sceneId != actionScene) continue;
+            const bool available = std::find(context.desktopLifeAvailableActions.begin(),
+                context.desktopLifeAvailableActions.end(), interaction.id) != context.desktopLifeAvailableActions.end();
+            add(interaction.id, interaction.label, desktopLifeEnabled && available, false, "desktopLife");
+        }
+        add("desktop.chat", L"聊聊天", desktopLifeEnabled, false, "desktopLife");
+        for (const auto& expression : CharacterExpressions)
+        {
+            if (!HasExpandedCharacterExpressions(config.character.appearanceId)
+                && expression.expression > CharacterExpression::Surprised) continue;
+            add(expression.id, expression.label, true, false, "expression");
         }
         if (config.character.appearanceId == L"cream_knit_v1")
         {

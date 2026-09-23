@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "action": "reading",
+  "candidate": "reading_t128_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "24866d0dad770a8aedf9cdb2a6a062eb44f216cb7f16b9f097dadf0e0e0f4485",
+  "decision": "usable_reading_temporal128_candidate",
+  "review_method": "Viewed nine decoded scene/face/hand frames and actual original-versus-candidate temporal-boundary contact sheet. Analyzed all frames for wall and person brightness continuity. No realtime browser playback claimed.",
+  "observed_motion": "同一位角色持续低头阅读，头部与视线只有细微移动；双手停在书旁，杯子和书页没有喝茶、翻页等不可逆动作。第48帧眼睛睁开，可把前49帧作为四秒正反阅读循环的候选，不把它宣传为完整眨眼动作。",
+  "anatomy_observations": "抽查的场景、面部和双手中未见新增肢体、换脸或书杯变形；保持原阅读动作与构图。",
+  "new_generation": true,
+  "generation_change": "保留原工作流、输入、seed和采样参数，仅将VAEDecodeTiled.temporal_size从32改为128，重新生成源视频。无后期曝光、调色、补帧或混帧。",
+  "frames": 97,
+  "duration_seconds": 4.041666666666667,
+  "limits": [
+    "该片是静静阅读的微动作，不构成完整眨眼、翻页或新互动资源。",
+    "它与其他独立动作的终止姿势仍可能不同，不声明跨动作无缝衔接。",
+    "视觉抽样和逐帧指标不代替用户在实际桌面播放时的体验验收。"
+  ]
+}

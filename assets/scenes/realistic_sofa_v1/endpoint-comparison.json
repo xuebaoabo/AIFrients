@@ -1,0 +1,29 @@
+{
+  "status": "measurements_only_visual_review_required",
+  "boundaries": [
+    {
+      "from_clip": "stand_cream.mp4",
+      "to_clip": "sit_cream.mp4",
+      "shared_state": "standing_cream",
+      "mean_absolute_rgb_difference": 0.4290669759114583,
+      "person_region_mean_absolute_rgb_difference": 0.5232798423423424,
+      "p99_absolute_channel_difference": 3.0,
+      "max_absolute_channel_difference": 9
+    },
+    {
+      "from_clip": "sit_cream.mp4",
+      "to_clip": "stand_cream.mp4",
+      "shared_state": "seated_cream",
+      "mean_absolute_rgb_difference": 0.33316650390625,
+      "person_region_mean_absolute_rgb_difference": 0.4165948761261261,
+      "p99_absolute_channel_difference": 3.0,
+      "max_absolute_channel_difference": 10
+    }
+  ],
+  "initial_poster_to_stand": {
+    "mean_absolute_rgb_difference": 0.0,
+    "person_region_mean_absolute_rgb_difference": 0.0,
+    "p99_absolute_channel_difference": 0.0,
+    "max_absolute_channel_difference": 0
+  }
+}

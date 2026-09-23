@@ -1,0 +1,24 @@
+{
+  "name": "angry",
+  "label": "生气",
+  "file": "sprites/angry.png",
+  "sha256": "167aa67dfa2a7531a7bed23053c25b09f697c646e1fa219df45f1bff40582e21",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "64a7cf4a-e4cc-45bf-93fa-442abdfe73fe",
+  "seed": 2026091909,
+  "workflow": "jobs/angry.api.json",
+  "workflow_sha256": "784d20c141d44443b05a1356a5934d7e0947b75130ad0b23e23f006d5371ca6b",
+  "generated_face": "references/angry_generated.png",
+  "generated_face_sha256": "37f180fc8d4c474617ca27b250740d9399818ee780030b178f45d8c9e9d4617b",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13865,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}

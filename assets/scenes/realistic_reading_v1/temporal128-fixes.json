@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "scene_id": "realistic_reading_v1",
+  "status": "partial",
+  "new_generation": true,
+  "temporal_size": 128,
+  "user_acceptance": "待用户验收",
+  "original_manifest_sha256": "8575d4ffad7ed545094350b9d60d1169eabcc6c41a69af862d495e7fd27dc189",
+  "original_clips": {
+    "reading": "64d9ccc8b0341b65953ff84ed002b0e87eaaf3526b2b69447ee938ffe8781280",
+    "greet": "f411057704cbba8c57ccd9aadd972527a4f40d88e2943e7693d5232273484648",
+    "blink": "b0c079b6d2ee7e41a2f69feeb6c7042e83e9c96183299e418403d5c7a824c213",
+    "tea": "966834615a995bc1b8eb791ae64b722cbb3f76c8bb455e8f9c3b00efe157046f",
+    "page_turn": "9c06b9cfa322f53039a0ad3c377e779656ec293d7b30a8a772e3f1b60da0cdf4",
+    "smile": "9850a35f5709a0ab59d438d90d232be847a6679dfe4e5e1c62decd3b0149daf3",
+    "rest": "ecc9b23ddd3ac7e9c78b0446e11e3f280d488d6f53d446a7e0bee0c9afc88696",
+    "listen": "269bbf8b1e524aa38918bd77f29bee2cd946c94a999336ca845e22aafe799bc6"
+  },
+  "poster_sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009",
+  "avatar_sha256": "0b5abcd157fbcb1fb50c447976c2ecd0e4aa9387e09ed565580de03695e24724",
+  "missing_actions": [
+    "greet",
+    "blink",
+    "tea",
+    "page_turn",
+    "smile",
+    "rest",
+    "listen"
+  ],
+  "clips": [
+    {
+      "action": "reading",
+      "file": "clips/reading_stable.mp4",
+      "sha256": "24866d0dad770a8aedf9cdb2a6a062eb44f216cb7f16b9f097dadf0e0e0f4485",
+      "original_file": "clips/reading.mp4",
+      "original_sha256": "64d9ccc8b0341b65953ff84ed002b0e87eaaf3526b2b69447ee938ffe8781280",
+      "new_generation": true,
+      "temporal_size": 128,
+      "prompt_id": "15fbfb7e-28f9-47b8-bb5b-6639545d2d87",
+      "candidate_job_id": "15fbfb7e-28f9-47b8-bb5b-6639545d2d87",
+      "source_candidate": "output/character-resources/desktop_life_pilot_v1/realistic/reading_t128_v1",
+      "job_sha256": "f9ac0d48bd87f403a7b37be9598093888deb102d23646aa3d277072d584aa8f2",
+      "workflow": "output/character-resources/desktop_life_pilot_v1/realistic/reading_t128_v1/workflow.api.json",
+      "workflow_sha256": "536e48d42872d05f913dc570d18ce229c9c719f3587153a932f07b83b80b72bb",
+      "inputs": [
+        {
+          "path": "build/comfyui-validation/input/desktop_life_pilot_v1/realistic_poster_v1.png",
+          "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+        }
+      ],
+      "comparison": "output/character-resources/desktop_life_pilot_v1/realistic/reading_t128_v1/qa/temporal-comparison.json",
+      "comparison_sha256": "e90f597b4dc6f605f0f94bc3b9e7e91ae921b2f61f0a8d9126aa4ae1a13988ab",
+      "visual_review": "output/character-resources/desktop_life_pilot_v1/realistic/reading_t128_v1/qa/visual-review.json",
+      "visual_review_sha256": "5f082ec83b5eb3fbac6cc75282c84cd88a3aea7252f5dd6275fc21f42acb5e3b",
+      "user_acceptance": "待用户验收",
+      "observed_motion": "同一位角色持续低头阅读，头部与视线只有细微移动；双手停在书旁，杯子和书页没有喝茶、翻页等不可逆动作。第48帧眼睛睁开，可把前49帧作为四秒正反阅读循环的候选，不把它宣传为完整眨眼动作。",
+      "decoded_format": {
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "width": 1024,
+        "height": 576,
+        "fps": 24.0,
+        "audio_track_count": 0,
+        "decoded_frame_count": 97,
+        "duration_seconds": 4.041666666666667
+      },
+      "limits": [
+        "该片是静静阅读的微动作，不构成完整眨眼、翻页或新互动资源。",
+        "它与其他独立动作的终止姿势仍可能不同，不声明跨动作无缝衔接。",
+        "视觉抽样和逐帧指标不代替用户在实际桌面播放时的体验验收。",
+        "Different gesture clips remain separate generations; no seamless transition or loop is claimed."
+      ]
+    }
+  ],
+  "limits": [
+    "Quantitative checks and assistant visual review do not constitute user acceptance.",
+    "Different gestures and clip endpoints are not guaranteed seamless.",
+    "Only source temporal128 regeneration is installed; no exposure or color postprocessing is permitted."
+  ]
+}

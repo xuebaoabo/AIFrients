@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "sofaclose_poster_v3",
+  "kind": "image",
+  "status": "complete",
+  "prompt_id": "f37988db-b686-4e14-9ed3-7f3dff10fbe7",
+  "workflow_sha256": "b6c0c720c99f73b369c0a312350bf191acbdbc107bb69b1279ef3de86fdb7ae5",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/reference_v2/sofaclose_poster_v3_source.png",
+      "sha256": "a7691df8f10e30e74545636d6535a963b149e1281b65725780d61ae59c2d19eb"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/sofaclose_poster_v3",
+  "output_node": "16",
+  "generator": "local ComfyUI",
+  "visual_review": "use_native_seam_refinement_in_sofaclose_poster_v3_seams",
+  "file": "poster.png",
+  "sha256": "6db436e455a7fbbddffcf00d7c73772dfb50a2cc20c2171ee4b445c4b8a2c4af",
+  "comfy_output": "build/comfyui-validation/output/desktop_life_pilot_v1/realistic/sofaclose_poster_v3/result_00004_.png"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "proud",
+  "label": "得意",
+  "file": "sprites/proud.png",
+  "sha256": "f8983016a549984224faf420d27d5fbb70e4c3227c8ee0c84bdc505e535a019c",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "9c8cbd76-1d63-4704-b2bb-8d6e7c7132e8",
+  "seed": 2026091903,
+  "workflow": "jobs/proud.api.json",
+  "workflow_sha256": "46d7d1e6647fdee25ab7ed9ff33b736fe05505108c45ae451a42afe5ed24d3d7",
+  "generated_face": "references/proud_generated.png",
+  "generated_face_sha256": "d2f19e0252cb0b2fc41589f9c9e52b44b6e742b564f8fc38eccf3ffd6ad8ede3",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13657,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}

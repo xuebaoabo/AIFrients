@@ -1,0 +1,21 @@
+{
+  "prepared": true,
+  "gpu_submitted": false,
+  "name": "xiaomian_sofa_v3_greet_v1",
+  "scene_id": "realistic_xiaomian_sofa_v3",
+  "action": "greet",
+  "command_action": "greet",
+  "expected_start_state": "seated_cream",
+  "expected_end_state": "seated_cream",
+  "expected_caption": "你回来了，今天想一起做什么？",
+  "first_image": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_seated_ready\\poster.png",
+  "last_image": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_seated_ready\\poster.png",
+  "source_video_endpoint": null,
+  "frames": 107,
+  "fps": 24,
+  "duration_seconds": 4.458333333333333,
+  "seed": 202609200101,
+  "next_steps": "Review the complete output, then extract its actual decoded last frame for the successor. Endpoint conditioning reduces drift; it does not guarantee pixel-identical endpoints or seamless transitions.",
+  "first_image_sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+  "last_image_sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be"
+}

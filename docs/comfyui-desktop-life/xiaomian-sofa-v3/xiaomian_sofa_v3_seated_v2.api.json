@@ -1,0 +1,216 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_seated_v2_scene_target.png"
+    }
+  },
+  "2": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "width": 1024,
+      "height": 576,
+      "upscale_method": "lanczos",
+      "crop": "disabled"
+    }
+  },
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "4": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "5": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "shift": 3.1
+    }
+  },
+  "7": {
+    "class_type": "CFGNorm",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "strength": 1.0,
+      "pre_cfg": false
+    }
+  },
+  "8": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "7",
+        0
+      ],
+      "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "9": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "2",
+        0
+      ],
+      "prompt": "Edit ONLY the hairstyle of the adult woman in image 1 to make it closer to Xiaomian in image 2. Keep the exact same adult woman's face, facial geometry, realistic brown eyes, smile, skin, body, seated pose, hands, cream cable-knit dress, camera, framing, light, black leather sofa and dark wall from image 1 unchanged. She remains a realistic adult woman about 27 years old. Replace her mostly exposed forehead hairstyle with a clearly visible light airy CURTAIN FRINGE: soft chestnut-brown bangs sweep down across the forehead to just above the eyebrows, with a small gentle gap near the center. Match the flowing curved fringe and long soft waves in the character reference, translated into realistic individual hair strands. The bangs must be clearly present across the forehead, not only two tiny wisps on an otherwise bare forehead. Lengthen the soft chestnut waves over both shoulders to her waist/lap, keeping the same hair color and realistic thickness. Keep her face and eyes unobscured and the entire hair inside the image. Maintain the exact subject position and image size. Image 2 is hairstyle reference only: do not import cartoon proportions, oversized eyes, outlines or childlike anatomy. No other changes, no new accessories, text, logos, watermark, graphic overlay or extra person.",
+      "image2": [
+        "18",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "2",
+        0
+      ],
+      "prompt": "",
+      "image2": [
+        "18",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "9",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "12": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "10",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "13": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "2",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "14": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "8",
+        0
+      ],
+      "seed": 202609202231,
+      "steps": 4,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "11",
+        0
+      ],
+      "negative": [
+        "12",
+        0
+      ],
+      "latent_image": [
+        "13",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "15": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "filename_prefix": "cream_knit_smile_pilot"
+    }
+  },
+  "17": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_seated_v2_accepted_design.png"
+    }
+  },
+  "18": {
+    "class_type": "FluxKontextImageScale",
+    "inputs": {
+      "image": [
+        "17",
+        0
+      ]
+    }
+  }
+}

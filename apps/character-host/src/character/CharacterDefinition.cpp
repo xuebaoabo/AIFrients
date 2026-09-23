@@ -2,6 +2,7 @@
 #include "character/CharacterAppearanceCatalog.h"
 #include "character/CharacterWalkDirection.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <optional>
@@ -12,6 +13,28 @@ namespace
 {
     const std::filesystem::path PackRoot = L"assets/characters/xiaomian/character_pack_v03";
     const std::filesystem::path WalkingTrialRoot = L"assets/characters/xiaomian/walk_3d_trial_v1";
+
+    void AddExpandedExpressionAssets(std::vector<CharacterExpressionAsset>& assets,
+        const std::filesystem::path& expansionRoot = {})
+    {
+        for (const auto& info : CharacterExpressions)
+        {
+            if (std::any_of(assets.begin(), assets.end(), [&](const auto& asset)
+                { return asset.expression == info.expression; })) continue;
+            if (!expansionRoot.empty())
+            {
+                assets.push_back({info.expression,
+                    expansionRoot / (std::string(info.id) + ".png")});
+                continue;
+            }
+            const auto fallback = std::find_if(assets.begin(), assets.end(), [&](const auto& asset)
+                { return asset.expression == info.fallback; });
+            if (fallback == assets.end())
+                throw std::logic_error("An expression fallback must be registered before its expansion.");
+            const auto relativePath = fallback->relativePath;
+            assets.push_back({info.expression, relativePath});
+        }
+    }
 
     struct AppearanceGeometry final
     {
@@ -219,12 +242,9 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
     if (appearanceId == L"walk_3d_trial_v1")
     {
         std::vector<CharacterExpressionAsset> expressions;
-        for (const auto expression : {CharacterExpression::Idle, CharacterExpression::Smile,
-                CharacterExpression::Happy, CharacterExpression::Shy, CharacterExpression::Thinking,
-                CharacterExpression::Surprised, CharacterExpression::Sad, CharacterExpression::Sleepy,
-                CharacterExpression::Wink, CharacterExpression::Starry, CharacterExpression::Curious})
+        for (const auto& info : CharacterExpressions)
         {
-            expressions.push_back({expression, WalkingTrialRoot / L"idle.png"});
+            expressions.push_back({info.expression, WalkingTrialRoot / L"idle.png"});
         }
         CharacterDefinition definition(
             "xiaomian", CharacterExpression::Idle, 344, 416,
@@ -270,6 +290,11 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
             },
             {});
         definition.appearanceId_ = appearanceId;
+        AddExpandedExpressionAssets(definition.expressionAssets_, hasExpressions
+            ? std::filesystem::path(L"assets/characters/xiaomian")
+                / (appearanceId == L"christmas_v1" ? L"christmas_expressions_v2"
+                    : appearanceId == L"winter_v1" ? L"winter_expressions_v2" : L"cream_knit_expressions_v2")
+            : std::filesystem::path{});
         if (appearanceId == L"cream_knit_v1")
         {
             definition.poseAssets_ = CreateCreamPoseAssets();
@@ -376,6 +401,7 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
                     {std::filesystem::path{L"assets/characters/xiaomian/chibi_v1/xiaomian_walk_left_08.png"}, std::chrono::milliseconds(120)}
                 })
         });
+    AddExpandedExpressionAssets(definition.expressionAssets_);
     definition.effectAssets_ = CreateEffectAssets(appearanceId);
     return definition;
 }

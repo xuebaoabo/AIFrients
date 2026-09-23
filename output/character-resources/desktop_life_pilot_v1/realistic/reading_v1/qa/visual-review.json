@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "action": "reading",
+  "candidate": "reading_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "64d9ccc8b0341b65953ff84ed002b0e87eaaf3526b2b69447ee938ffe8781280",
+  "decision": "usable_reading_candidate",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets.",
+  "observed_motion": "持续低头阅读，轻微自然头部与口周变化；两手停留书本旁，杯子与书桌稳定。",
+  "anatomy_observations": "在抽查的九帧中未见明显多指、额外肢体、换脸或杯子变形。",
+  "limits": [
+    "九帧抽查未充分确认完整眨眼动作，不把眨眼作为已完成互动能力。",
+    "首尾像素不相同，不能声明无缝循环；切换时需要播放器过渡。"
+  ],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

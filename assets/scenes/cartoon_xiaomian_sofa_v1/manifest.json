@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "title": "卡通小棉·沙发生活（小样）",
+  "width": 1024,
+  "height": 576,
+  "fps": 24,
+  "initial_state": "seated_cream",
+  "playback": {
+    "mode": "manual_directed_transitions",
+    "preload_paused": true,
+    "hold_opaque_final_frame": true,
+    "crossfade": false,
+    "autoplay": false
+  },
+  "limits": [
+    "Only explicitly reviewed installed actions are available.",
+    "Native speech is the clip's fixed reviewed line; arbitrary chat uses the existing TTS.",
+    "Visual review and exact source hashes do not assert pixel-perfect seamless boundaries."
+  ],
+  "user_acceptance": "pending",
+  "clips": [
+    {
+      "action": "greet",
+      "interaction": "desktop.greet",
+      "label": "面对面打招呼",
+      "file": "clips/greet.mp4",
+      "from": "seated_cream",
+      "to": "seated_cream",
+      "source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_greet_silent_v1/sample.mp4",
+      "sha256": "329ec6fe4e81c754bc684dc5c19c2bacf25c32e83206cd72b5418140fdd5d24a",
+      "codec": "h264",
+      "width": 1024,
+      "height": 576,
+      "fps": 24,
+      "frames": 73,
+      "duration_seconds": 3.0416666666666665,
+      "first_timestamp_seconds": 0.0,
+      "last_timestamp_seconds": 3.0,
+      "audio_streams": 0,
+      "first_frame_rgb_sha256": "d08646101086aa62a51101f47b41ca9a9da135a030e483b065ede2247048f70b",
+      "caption": "",
+      "input_image": {
+        "source": "output/character-resources/cartoon_xiaomian_sofa_v1/seated-ready-v1.png",
+        "sha256": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b"
+      },
+      "review": {
+        "source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_greet_silent_v1/qa/visual-review.json",
+        "sha256": "82de74272f9302e2e6a3cab4425f4b2b154369ab130580bf095fa76a79e208c0",
+        "decision": "usable_native_av_preview",
+        "snapshot": {
+          "scene_id": "cartoon_xiaomian_sofa_v1",
+          "action": "greet",
+          "from": "seated_cream",
+          "to": "seated_cream",
+          "video_sha256": "329ec6fe4e81c754bc684dc5c19c2bacf25c32e83206cd72b5418140fdd5d24a",
+          "decision": "usable_native_av_preview",
+          "caption": "",
+          "input_image": {
+            "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\seated-ready-v1.png",
+            "sha256": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b"
+          },
+          "visual_review_source": "output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_v1\\qa\\visual-review.json",
+          "visual_review_source_sha256": "cc7b1a162f26d5e2c2179e094a0f225bf7f7846be24c02d8f9e7215c90810612",
+          "equivalence_record": "output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_silent_v1\\provenance.json",
+          "visual_observation": "The original reviewed 2D blink and gentle head-tilt motion is retained with every decoded RGB frame and PTS identical.",
+          "audio_review": "No audio stream in this delivery; original generated AV remains preserved separately.",
+          "user_video_acceptance": "pending",
+          "limits": [
+            "Only the first greeting is complete; no sit/stand/outfit videos are included.",
+            "First/last reference binding does not assert a pixel-perfect seamless loop."
+          ]
+        }
+      },
+      "user_acceptance": "pending"
+    },
+    {
+      "action": "stand_cream",
+      "interaction": "desktop.sofaStand",
+      "label": "从沙发站起来",
+      "file": "clips/stand_cream.mp4",
+      "from": "seated_cream",
+      "to": "standing_cream",
+      "source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_silent_v1/sample.mp4",
+      "sha256": "996ff06df9c84a80f0a6aa16e0a4c79b98d7d7431fc34c06a233863f98e811c0",
+      "codec": "h264",
+      "width": 1024,
+      "height": 576,
+      "fps": 24,
+      "frames": 73,
+      "duration_seconds": 3.0416666666666665,
+      "first_timestamp_seconds": 0.0,
+      "last_timestamp_seconds": 3.0,
+      "audio_streams": 0,
+      "first_frame_rgb_sha256": "66d47d4f11a363ebf4ef712ce714a49162c4ebc03f0cb953a50fc78cd3872dda",
+      "caption": "",
+      "input_image": {
+        "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_stand_v1/prior-last-frame.png",
+        "sha256": "20c3eb065e69b429bd26960d68c8eaaeb3aa2cc81e878e59bc8c12b1e9881f75"
+      },
+      "review": {
+        "source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_silent_v1/qa/visual-review.json",
+        "sha256": "29d5891fb647b30918fd2dbfd55c7e645593dcaf11d8a2937d95995577f9f95b",
+        "decision": "usable_sofa_transition_candidate",
+        "snapshot": {
+          "scene_id": "cartoon_xiaomian_sofa_v1",
+          "action": "stand_cream",
+          "from": "seated_cream",
+          "to": "standing_cream",
+          "video_sha256": "996ff06df9c84a80f0a6aa16e0a4c79b98d7d7431fc34c06a233863f98e811c0",
+          "decision": "usable_sofa_transition_candidate",
+          "caption": "",
+          "frames": 73,
+          "duration_seconds": 3.0416666666666665,
+          "input_image": {
+            "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_stand_v1/prior-last-frame.png",
+            "sha256": "20c3eb065e69b429bd26960d68c8eaaeb3aa2cc81e878e59bc8c12b1e9881f75",
+            "run_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_v1/run.json",
+            "run_sha256": "ab376887e3dc63c237b0406f243186eb60e8f4364c126aa47ec45750f7f68864",
+            "run_id": "140ab3af-f7df-415e-bfee-31977375da2a",
+            "workflow_sha256": "a9541415645ed5f9c4194be9f20691dbbd531439bc020192519cd20827956580",
+            "workflow_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_v1/workflow-reference.api.json",
+            "last_frame": {
+              "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_stand_v1/normalized-tail.png",
+              "sha256": "930e52e224760580505f70fade1fb3f0a86b82482fd01a5eae0a35c9033e5830"
+            }
+          },
+          "visual_review_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_v1/qa/visual-review.json",
+          "visual_review_source_sha256": "d383d31677bbf42a84aa26aeed562340a4bb01e6d1d6bcb173f3940e10e91a9b",
+          "equivalence_record": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_stand_silent_v1/provenance.json",
+          "equivalence_record_sha256": "c2de66067ae3ac07c925d3a45007185667cb1fff0dd2a377f1362381cca2413d",
+          "visual_observation": "The exact previously reviewed motion is retained; every decoded RGB frame, PTS and H264 packet is identical.",
+          "audio_review": "Delivery has no audio stream. Original generated AV is retained separately.",
+          "user_video_acceptance": "pending",
+          "limits": [
+            "This derivation does not approve a new motion or the removed audio.",
+            "Equal source/delivery frames do not establish seamless joins with other clips."
+          ]
+        }
+      },
+      "user_acceptance": "pending"
+    },
+    {
+      "action": "sit_cream",
+      "interaction": "desktop.sofaSit",
+      "label": "坐回沙发",
+      "file": "clips/sit_cream.mp4",
+      "from": "standing_cream",
+      "to": "seated_cream",
+      "source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_silent_v1/sample.mp4",
+      "sha256": "67fbe4d338ba91768757bf30edbcc3558836f28bf62d23cfd88b46e96ae0b379",
+      "codec": "h264",
+      "width": 1024,
+      "height": 576,
+      "fps": 24,
+      "frames": 73,
+      "duration_seconds": 3.0416666666666665,
+      "first_timestamp_seconds": 0.0,
+      "last_timestamp_seconds": 3.0,
+      "audio_streams": 0,
+      "first_frame_rgb_sha256": "a2fbc216f0058a364bde262c95aabe73cac7e71d572bcaf2d14f2657f71d01a2",
+      "caption": "",
+      "input_image": {
+        "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_sit_v1/prior-last-frame.png",
+        "sha256": "450c7826655a99d634fd38f1e9689c23660aa923b67c7420931a5a7f45b9dfd1"
+      },
+      "review": {
+        "source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_silent_v1/qa/visual-review.json",
+        "sha256": "8dcaf31452f19d27adcc64ef656c18487bad68bdc4bd512e5f0345f0a9872f7f",
+        "decision": "usable_sofa_transition_candidate",
+        "snapshot": {
+          "scene_id": "cartoon_xiaomian_sofa_v1",
+          "action": "sit_cream",
+          "from": "standing_cream",
+          "to": "seated_cream",
+          "video_sha256": "67fbe4d338ba91768757bf30edbcc3558836f28bf62d23cfd88b46e96ae0b379",
+          "decision": "usable_sofa_transition_candidate",
+          "caption": "",
+          "frames": 73,
+          "duration_seconds": 3.0416666666666665,
+          "input_image": {
+            "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_sit_v1/prior-last-frame.png",
+            "sha256": "450c7826655a99d634fd38f1e9689c23660aa923b67c7420931a5a7f45b9dfd1",
+            "run_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_v1/run.json",
+            "run_sha256": "bfd67fe9491e2f5ff5737a6402233ad6def2149720d0523f2965ed6020a0dc33",
+            "run_id": "6812c3aa-0062-4b9e-be2b-7689c0418cb6",
+            "workflow_sha256": "0c42a1ba48aea9643ea5eb5bfd4730e71459f63492c6ceb51cd6bd20f8b2de4e",
+            "workflow_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_v1/workflow-reference.api.json",
+            "last_frame": {
+              "source": "output/character-resources/h3-action-inputs/cartoon_xiaomian_sofa_v1_sit_v1/normalized-tail.png",
+              "sha256": "97e0c669a61289a27c2619ad1f34716d2b24761e53a9da05d3fde40d51a8a0d5"
+            }
+          },
+          "visual_review_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_v1/qa/visual-review.json",
+          "visual_review_source_sha256": "472a361365b9c26aa37366733a8e8839fc37793efb7391f6209b159be636be9e",
+          "equivalence_record": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_sit_silent_v1/provenance.json",
+          "equivalence_record_sha256": "fc05b2ba829d2168ae9437ee8a277af6738b1fedf3e4976a98588074838947d9",
+          "visual_observation": "The exact previously reviewed motion is retained; every decoded RGB frame, PTS and H264 packet is identical.",
+          "audio_review": "Delivery has no audio stream. Original generated AV is retained separately.",
+          "user_video_acceptance": "pending",
+          "limits": [
+            "This derivation does not approve a new motion or the removed audio.",
+            "Equal source/delivery frames do not establish seamless joins with other clips."
+          ]
+        }
+      },
+      "user_acceptance": "pending"
+    }
+  ],
+  "missing_clips": [
+    "greet_blue",
+    "leave_cream",
+    "return_cream",
+    "change_blue",
+    "sit_blue",
+    "stand_blue",
+    "leave_blue",
+    "return_blue",
+    "change_cream"
+  ],
+  "poster": "poster.png",
+  "poster_source": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_greet_silent_v1/qa/first-frame.png",
+  "poster_sha256": "97e0c669a61289a27c2619ad1f34716d2b24761e53a9da05d3fde40d51a8a0d5",
+  "poster_frame_source_action": "greet",
+  "poster_frame_index": 0,
+  "poster_rgb_sha256": "d08646101086aa62a51101f47b41ca9a9da135a030e483b065ede2247048f70b",
+  "avatar": "avatar.png",
+  "avatar_sha256": "72446747a03b5b26641e72c9067c59075fdfa64b3e3e86f52622a25ad4769f41",
+  "avatar_crop": [
+    528,
+    8,
+    816,
+    296
+  ]
+}

@@ -2,6 +2,7 @@
 #include "character/CharacterDefinition.h"
 #include "character/CharacterWalkDirection.h"
 #include "renderer/CharacterRenderer.h"
+#include "renderer/DesktopVideoLayout.h"
 #include "renderer/SceneRenderer.h"
 
 #include <Windows.h>
@@ -22,17 +23,30 @@
 #include <string_view>
 #include <vector>
 
+struct SceneRendererTestAccess final
+{
+    static void DrawDialogue(SceneRenderer& scene, ID2D1RenderTarget& target, float width, float height)
+    {
+        scene.DrawDesktopDialogue(target, width, height);
+    }
+    static Microsoft::WRL::ComPtr<IDWriteTextLayout> Layout(const SceneRenderer& scene)
+    {
+        return scene.desktopDialogueLayout_;
+    }
+};
+
 namespace
 {
 using Microsoft::WRL::ComPtr;
 constexpr unsigned int WindowWidth = 480;
 constexpr unsigned int WindowHeight = 720;
-constexpr std::array Expressions{
-    CharacterExpression::Idle, CharacterExpression::Smile, CharacterExpression::Happy,
-    CharacterExpression::Shy, CharacterExpression::Thinking, CharacterExpression::Surprised,
-    CharacterExpression::Sad, CharacterExpression::Sleepy, CharacterExpression::Wink,
-    CharacterExpression::Starry, CharacterExpression::Curious
-};
+constexpr auto Expressions = []
+{
+    std::array<CharacterExpression, CharacterExpressions.size()> expressions{};
+    for (std::size_t index = 0; index < expressions.size(); ++index)
+        expressions[index] = CharacterExpressions[index].expression;
+    return expressions;
+}();
 
 struct TestResults final
 {
@@ -172,7 +186,7 @@ void WriteCorruptImage(const std::filesystem::path& destination)
     if (!output) throw std::runtime_error("Could not write the invalid image fixture.");
 }
 
-void WriteOnePixelPng(const std::filesystem::path& destination)
+void WriteSolidPng(const std::filesystem::path& destination, UINT width, UINT height)
 {
     ComPtr<IWICImagingFactory> factory;
     CheckResult(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
@@ -186,17 +200,22 @@ void WriteOnePixelPng(const std::filesystem::path& destination)
     ComPtr<IWICBitmapFrameEncode> frame;
     CheckResult(encoder->CreateNewFrame(frame.GetAddressOf(), nullptr), "Create fixture frame");
     CheckResult(frame->Initialize(nullptr), "Initialize fixture frame");
-    CheckResult(frame->SetSize(1, 1), "Set fixture dimensions");
+    CheckResult(frame->SetSize(width, height), "Set fixture dimensions");
     WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGRA;
     CheckResult(frame->SetPixelFormat(&format), "Set fixture pixel format");
     if (!IsEqualGUID(format, GUID_WICPixelFormat32bppBGRA))
     {
         throw std::runtime_error("Fixture encoder did not accept BGRA pixels.");
     }
-    std::array<BYTE, 4> pixel{0, 0, 255, 255};
-    CheckResult(frame->WritePixels(1, 4, static_cast<UINT>(pixel.size()), pixel.data()), "Write fixture pixel");
+    std::vector<BYTE> pixels(static_cast<std::size_t>(width) * height * 4, 255);
+    CheckResult(frame->WritePixels(height, width * 4, static_cast<UINT>(pixels.size()), pixels.data()), "Write fixture pixels");
     CheckResult(frame->Commit(), "Commit fixture frame");
     CheckResult(encoder->Commit(), "Commit fixture PNG");
+}
+
+void WriteOnePixelPng(const std::filesystem::path& destination)
+{
+    WriteSolidPng(destination, 1, 1);
 }
 
 bool SameRectangle(const RECT& left, const RECT& right) noexcept
@@ -354,6 +373,8 @@ void VerifyOptionalFailuresAndCache(CharacterRenderer& renderer, const std::file
     const auto wrongSizePath = FixturePath(fixtureRoot, poses[1].relativePath);
     WriteCorruptImage(corruptPath);
     WriteOnePixelPng(wrongSizePath);
+    WriteCorruptImage(FixturePath(fixtureRoot, definition.GetAssetRelativePath(CharacterExpression::Laughing)));
+    WriteOnePixelPng(FixturePath(fixtureRoot, definition.GetAssetRelativePath(CharacterExpression::Excited)));
     renderer.LoadCharacterAssets(definition, fixtureRoot);
     results.Expect(renderer.IsPoseAvailable(poses[0].pose), "existing pose files are registered before lazy decode");
     results.Expect(!renderer.IsEffectAvailable(CharacterEffect::Hearts), "missing optional effect disables only that effect");
@@ -466,7 +487,7 @@ void VerifyDirectionalWalkingAssets(CharacterRenderer& renderer, const std::file
         results.Expect(std::filesystem::is_regular_file(assetRoot / asset.relativePath),
             "each required expression exists in the actual asset root");
     }
-    results.Expect(expressionPaths.size() == 11, "the outfit provides eleven distinct expression paths");
+    results.Expect(expressionPaths.size() == 28, "the outfit provides 28 distinct expression paths");
 
     // Exercise the shipped artwork before constructing any failure fixtures.
     // These 64 selections use the same WIC/Direct2D loader as the desktop pet.
@@ -763,9 +784,13 @@ void VerifyDesktopScene(CharacterRenderer& renderer, const std::filesystem::path
     {
         const auto definition = CharacterDefinition::CreateXiaomian(appearance.id);
         renderer.LoadCharacterAssets(definition, assetRoot);
-        renderer.SetExpression(CharacterExpression::Idle);
         renderer.SetVisualState({});
-        draw({});
+        for (const auto expression : Expressions)
+        {
+            renderer.SetExpression(expression);
+            draw({});
+        }
+        renderer.SetExpression(CharacterExpression::Idle);
         const auto pose = definition.GetPoseAssets().empty()
             ? CharacterPose::None : definition.GetPoseAssets().front().pose;
         renderer.SetVisualState(CharacterVisualState{pose});
@@ -783,6 +808,154 @@ void VerifyDesktopScene(CharacterRenderer& renderer, const std::filesystem::path
             "desktop effects preserve the same animated body bounds");
         ++results.sceneAppearances;
     }
+}
+
+void VerifyDesktopDialogue(SceneRenderer& scene, const std::filesystem::path& assetRoot,
+    const std::filesystem::path& outputRoot, TestResults& results,
+    const std::filesystem::path& previewPoster, std::wstring_view previewCaption);
+
+void VerifyDesktopVideo(CharacterRenderer& renderer, HWND window,
+    const std::filesystem::path& assetRoot, const std::filesystem::path& outputRoot,
+    TestResults& results, const std::filesystem::path& previewPoster = {},
+    std::wstring_view previewCaption = {})
+{
+    const auto approximately = [](float actual, float expected)
+    {
+        return std::abs(actual - expected) < 0.01f;
+    };
+    const auto wide = CalculateDesktopVideoCoverLayout(1024.0f, 576.0f, 1920.0f, 1080.0f);
+    results.Expect(approximately(wide.scale, 1.875f) && approximately(wide.offsetX, 0.0f) && approximately(wide.offsetY, 0.0f),
+        "a matching 16:9 desktop shows the full video without cropping or stretching");
+    const auto taller = CalculateDesktopVideoCoverLayout(1024.0f, 576.0f, 2560.0f, 1600.0f);
+    results.Expect(approximately(taller.scale, 25.0f / 9.0f)
+        && approximately(taller.offsetX, -1280.0f / 9.0f) && approximately(taller.offsetY, 0.0f),
+        "the reported 2560x1600 desktop fills its height and crops only the horizontal edges");
+    const auto ultrawide = CalculateDesktopVideoCoverLayout(1024.0f, 576.0f, 3440.0f, 1440.0f);
+    results.Expect(approximately(ultrawide.scale, 3.359375f)
+        && approximately(ultrawide.offsetX, 0.0f) && approximately(ultrawide.offsetY, -247.5f),
+        "an ultrawide desktop fills its width and crops only the vertical edges");
+    for (const auto viewport : {D2D1::SizeF(2560, 1600), D2D1::SizeF(3440, 1440), D2D1::SizeF(1080, 1920)})
+    {
+        const auto layout = CalculateDesktopVideoCoverLayout(1024, 576, viewport.width, viewport.height);
+        results.Expect(layout.offsetX <= 0 && layout.offsetY <= 0
+            && layout.offsetX + 1024 * layout.scale >= viewport.width - 0.01f
+            && layout.offsetY + 576 * layout.scale >= viewport.height - 0.01f,
+            "cover keeps all four desktop edges inside the image without letterboxing");
+        results.Expect(approximately(layout.offsetX + 512 * layout.scale, viewport.width / 2)
+            && approximately(layout.offsetY + 288 * layout.scale, viewport.height / 2),
+            "the source center stays at the viewport center for interaction-anchor mapping");
+        const auto posterLayout = CalculateDesktopVideoCoverLayout(16, 9, viewport.width, viewport.height);
+        results.Expect(approximately(posterLayout.offsetX, layout.offsetX)
+            && approximately(posterLayout.offsetY, layout.offsetY)
+            && approximately(posterLayout.scale * 16, layout.scale * 1024),
+            "poster and decoded frames share the same destination despite different source resolutions");
+    }
+    results.Expect(CalculateDesktopVideoCoverLayout(0, 576, 2560, 1600).scale == 0
+        && CalculateDesktopVideoCoverLayout(1024, 576, 0, 1600).scale == 0,
+        "empty source and minimized viewports produce an empty transform");
+    const auto definition = CharacterDefinition::CreateXiaomian(L"chibi_v1");
+    renderer.LoadCharacterAssets(definition, assetRoot);
+    renderer.SetExpression(CharacterExpression::Idle);
+    results.Expect(renderer.IsPresentationReady(),
+        "the independent video test explicitly loads and selects its baseline character image");
+    AIFriendsRuntimeConfig config = AIFriendsRuntimeConfig::BuiltInDefaults();
+    SceneRenderer scene(renderer, config);
+    scene.LoadAssets(assetRoot);
+    const auto poster = outputRoot / L"video-poster-16x9.png";
+    WriteSolidPng(poster, 16, 9);
+    scene.SetDesktopVideoPoster(poster);
+    results.Expect(!scene.IsDesktopDialogueVisible(), "video starts without stale desktop dialogue");
+    const auto drawVideo = [&]
+    {
+        scene.Render();
+        ++results.sceneRenders;
+        ++results.renders;
+        results.Expect(renderer.IsPresentationReady() && scene.IsDesktopVideoPresentationActive(),
+            "video presentation preserves the existing presentation-ready contract");
+        results.Expect(SameRectangle(renderer.GetCharacterClientRectangle(), RECT{}),
+            "complete video/poster presentation omits the old character layer");
+    };
+    drawVideo();
+
+    VerifyDesktopDialogue(scene, assetRoot, outputRoot, results, previewPoster, previewCaption);
+
+    const auto makeFrame = [](std::uint64_t generation, std::uint64_t index,
+                              std::uint32_t width, std::uint32_t height)
+    {
+        auto frame = std::make_shared<DesktopVideoPlayer::Frame>();
+        frame->generation = generation;
+        frame->index = index;
+        frame->width = width;
+        frame->height = height;
+        frame->stride = width * 4;
+        frame->bgra.assign(static_cast<std::size_t>(frame->stride) * height, 255);
+        return frame;
+    };
+    auto frame = makeFrame(1, 0, 160, 90);
+    scene.SetDesktopVideoFrame(frame);
+    drawVideo();
+    drawVideo(); // Reusing the same immutable frame does not require another upload.
+    auto nextFrame = makeFrame(1, 1, 160, 90);
+    nextFrame->bgra[0] = 0;
+    scene.SetDesktopVideoFrame(nextFrame);
+    drawVideo();
+    for (const float opacity : {0.0f, 0.5f, 1.0f, -0.2f, 1.2f})
+    {
+        scene.SetDesktopVideoFrame(nextFrame, opacity);
+        drawVideo();
+    }
+    scene.SetDesktopVideoFrame(makeFrame(2, 0, 320, 180));
+    drawVideo();
+    auto invalid = makeFrame(3, 0, 160, 90);
+    invalid->bgra.pop_back();
+    bool rejected = false;
+    try { scene.SetDesktopVideoFrame(invalid); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    results.Expect(rejected, "a truncated decoded frame is rejected before replacing the displayed frame");
+    drawVideo();
+    invalid = makeFrame(3, 0, 160, 90);
+    invalid->stride += 4;
+    rejected = false;
+    try { scene.SetDesktopVideoFrame(invalid); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    results.Expect(rejected, "video frame upload rejects an inconsistent row stride");
+
+    renderer.Resize(1280, 720);
+    drawVideo();
+    renderer.Resize(2560, 1600);
+    drawVideo();
+    renderer.Resize(3440, 1440);
+    drawVideo();
+    renderer.Resize(WindowWidth, WindowHeight);
+    drawVideo();
+
+    // Exercise the app's device recreation order without causing a driver reset.
+    scene.SetDesktopDialogue(L"设备恢复后，继续陪你。", true);
+    scene.SetDesktopSpeechLevel(0.4f);
+    drawVideo();
+    scene.Shutdown();
+    results.Expect(scene.IsDesktopDialogueVisible(), "graphics shutdown retains the active CPU dialogue text");
+    renderer.Shutdown();
+    renderer.Initialize(window, WindowWidth, WindowHeight);
+    renderer.LoadCharacterAssets(definition, assetRoot);
+    renderer.SetExpression(CharacterExpression::Idle);
+    results.Expect(renderer.IsPresentationReady(),
+        "device recreation restores the baseline image before the video presentation resumes");
+    scene.LoadAssets(assetRoot);
+    drawVideo();
+    results.Expect(scene.IsDesktopDialogueVisible() && SceneRendererTestAccess::Layout(scene) != nullptr,
+        "device recovery recreates the text layout and draws the retained dialogue");
+    scene.SetDesktopVideoFrame(nullptr);
+    drawVideo(); // The poster is lazily recreated on the replacement D2D device.
+    scene.ClearDesktopVideoPresentation();
+    results.Expect(!scene.IsDesktopDialogueVisible() && SceneRendererTestAccess::Layout(scene) == nullptr,
+        "leaving video releases desktop dialogue so it cannot leak into Floating or the static scene");
+    scene.Render();
+    ++results.sceneRenders;
+    ++results.renders;
+    const auto bounds = renderer.GetCharacterClientRectangle();
+    results.Expect(!scene.IsDesktopVideoPresentationActive() && bounds.right > bounds.left,
+        "clearing video restores the original desktop scene and character path");
 }
 
 struct PreviewTile final
@@ -824,6 +997,117 @@ void WritePreviewPng(IWICImagingFactory& factory, IWICBitmap& bitmap, const std:
     CheckResult(frame->WriteSource(&bitmap, nullptr), "Write preview image");
     CheckResult(frame->Commit(), "Commit preview PNG frame");
     CheckResult(encoder->Commit(), "Commit preview PNG");
+}
+
+void VerifyDesktopDialogue(SceneRenderer& scene, const std::filesystem::path& assetRoot,
+    const std::filesystem::path& outputRoot, TestResults& results,
+    const std::filesystem::path& previewPoster, std::wstring_view previewCaption)
+{
+    constexpr unsigned int Width = 1280, Height = 720;
+    ComPtr<IWICImagingFactory> wic;
+    CheckResult(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
+        IID_PPV_ARGS(wic.GetAddressOf())), "Create dialogue preview WIC factory");
+    ComPtr<IWICBitmap> bitmap;
+    CheckResult(wic->CreateBitmap(Width, Height, GUID_WICPixelFormat32bppPBGRA,
+        WICBitmapCacheOnLoad, bitmap.GetAddressOf()), "Create dialogue preview bitmap");
+    ComPtr<ID2D1Factory> factory;
+    CheckResult(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, factory.GetAddressOf()),
+        "Create dialogue preview render factory");
+    ComPtr<ID2D1RenderTarget> target;
+    const auto properties = D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
+        D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+    CheckResult(factory->CreateWicBitmapRenderTarget(bitmap.Get(), properties, target.GetAddressOf()),
+        "Create dialogue preview render target");
+    const auto posterPath = previewPoster.empty()
+        ? assetRoot / L"assets/scenes/realistic_reading_v1/poster.png" : previewPoster;
+    const auto poster = std::filesystem::exists(posterPath)
+        ? LoadPreviewBitmap(*wic.Get(), *target.Get(), posterPath) : ComPtr<ID2D1Bitmap>{};
+    const auto capture = [&](float width = 1280.0f, float height = 720.0f)
+    {
+        target->BeginDraw();
+        target->Clear(D2D1::ColorF(0.68f, 0.65f, 0.59f));
+        if (poster != nullptr)
+        {
+            const auto size = poster->GetPixelSize();
+            const auto cover = CalculateDesktopVideoCoverLayout(static_cast<float>(size.width),
+                static_cast<float>(size.height), Width, Height);
+            target->DrawBitmap(poster.Get(), D2D1::RectF(cover.offsetX, cover.offsetY,
+                cover.offsetX + size.width * cover.scale, cover.offsetY + size.height * cover.scale));
+        }
+        SceneRendererTestAccess::DrawDialogue(scene, *target.Get(), width, height);
+        CheckResult(target->EndDraw(), "Draw production desktop dialogue offscreen");
+        ComPtr<IWICBitmapLock> locked;
+        const WICRect rectangle{0, 0, Width, Height};
+        CheckResult(bitmap->Lock(&rectangle, WICBitmapLockRead, locked.GetAddressOf()), "Read dialogue preview pixels");
+        UINT stride = 0, byteCount = 0;
+        BYTE* pixels = nullptr;
+        CheckResult(locked->GetStride(&stride), "Read dialogue preview stride");
+        CheckResult(locked->GetDataPointer(&byteCount, &pixels), "Read dialogue preview data");
+        std::vector<BYTE> output(static_cast<std::size_t>(Width) * Height * 4);
+        for (unsigned int y = 0; y < Height; ++y)
+            std::copy_n(pixels + static_cast<std::size_t>(stride) * y, Width * 4,
+                output.data() + static_cast<std::size_t>(Width) * y * 4);
+        return output;
+    };
+    scene.ClearDesktopDialogue();
+    const auto baseline = capture();
+    const std::wstring_view Caption = previewCaption.empty()
+        ? std::wstring_view(L"我在这里，慢慢说。\n今天也想陪你一会儿。") : previewCaption;
+    scene.SetDesktopDialogue(Caption, true);
+    scene.SetDesktopSpeechLevel(0.0f);
+    const auto quiet = capture();
+    const auto layout = SceneRendererTestAccess::Layout(scene);
+    results.Expect(scene.IsDesktopDialogueVisible() && layout != nullptr && quiet != baseline,
+        "the real DirectWrite dialogue pass paints visible text over the video");
+    const auto quietAgain = capture();
+    results.Expect(quietAgain == quiet && SceneRendererTestAccess::Layout(scene) == layout,
+        "an unchanged zero-level frame stays pixel-identical and reuses its text layout without idle animation");
+    WritePreviewPng(*wic.Get(), *bitmap.Get(), outputRoot / L"desktop-dialogue-assistant-quiet.png");
+    scene.SetDesktopDialogue(Caption, true);
+    scene.SetDesktopSpeechLevel(1.0f);
+    const auto speaking = capture();
+    results.Expect(SceneRendererTestAccess::Layout(scene) == layout && speaking != quiet,
+        "a real speech-level change changes the envelope while reusing the text layout");
+    bool rightUnchanged = true;
+    std::size_t changedPixels = 0;
+    for (unsigned int y = 0; y < Height; ++y)
+        for (unsigned int x = 0; x < Width; ++x)
+        {
+            const std::size_t index = (static_cast<std::size_t>(y) * Width + x) * 4;
+            const bool changed = !std::equal(speaking.begin() + index, speaking.begin() + index + 4,
+                baseline.begin() + index);
+            if (changed) ++changedPixels;
+            if (x >= Width / 2 && changed) rightUnchanged = false;
+        }
+    results.Expect(rightUnchanged && changedPixels > 300 && changedPixels < Width * Height / 30,
+        "dialogue changes only sparse left-side text/envelope pixels and never draws a card or covers the right-side person");
+    WritePreviewPng(*wic.Get(), *bitmap.Get(), outputRoot / L"desktop-dialogue-assistant.png");
+    scene.SetDesktopDialogue(Caption, false);
+    const auto user = capture();
+    results.Expect(SceneRendererTestAccess::Layout(scene) == layout && user != speaking,
+        "changing speaker changes the text color without rebuilding identical wording");
+    WritePreviewPng(*wic.Get(), *bitmap.Get(), outputRoot / L"desktop-dialogue-user.png");
+    scene.SetDesktopDialogue(Caption, true);
+    for (const float value : {0.0f, -1.0f, std::numeric_limits<float>::quiet_NaN(),
+                             std::numeric_limits<float>::infinity()})
+    {
+        scene.SetDesktopSpeechLevel(value);
+        results.Expect(capture() == quiet, "invalid, negative and zero speech levels render a quiet static baseline");
+    }
+    scene.SetDesktopSpeechLevel(1.0f);
+    const auto maximum = capture();
+    scene.SetDesktopSpeechLevel(100.0f);
+    results.Expect(capture() == maximum, "out-of-range speech levels clamp to the measured envelope's maximum");
+    scene.SetDesktopDialogue(L"换一句话，布局跟着更新。", true);
+    (void)capture();
+    const auto changedLayout = SceneRendererTestAccess::Layout(scene);
+    results.Expect(changedLayout != layout, "new dialogue text invalidates the prior layout");
+    (void)capture(800, 1000);
+    results.Expect(SceneRendererTestAccess::Layout(scene) != changedLayout,
+        "a changed viewport invalidates the cached font and wrapping geometry");
+    scene.SetDesktopDialogue(L" \r\n\t", true);
+    results.Expect(!scene.IsDesktopDialogueVisible() && capture() == baseline,
+        "blank dialogue clears both its text and envelope pixels");
 }
 
 void WritePreviewSheet(const std::filesystem::path& assetRoot, const std::filesystem::path& destination,
@@ -937,23 +1221,35 @@ int wmain(int argc, wchar_t** argv)
         const bool sceneOnly = argc > 2 && std::wstring_view(argv[2]) == L"--scene-only";
         const bool walkOnly = argc > 2 && std::wstring_view(argv[2]) == L"--walk-only";
         const bool threeDimensionalWalkOnly = argc > 2 && std::wstring_view(argv[2]) == L"--3d-walk-only";
-        if (!sceneOnly && !walkOnly && !threeDimensionalWalkOnly)
+        const bool desktopVideoOnly = argc > 2 && std::wstring_view(argv[2]) == L"--desktop-video-only";
+        // Optional test-only preview inputs; assets on disk are never replaced.
+        const auto previewPoster = desktopVideoOnly && argc > 3
+            ? std::filesystem::absolute(argv[3]) : std::filesystem::path{};
+        if (!previewPoster.empty() && !std::filesystem::is_regular_file(previewPoster))
+            throw std::invalid_argument("The requested dialogue preview poster does not exist.");
+        const std::wstring_view previewCaption = desktopVideoOnly && argc > 4
+            ? std::wstring_view(argv[4]) : std::wstring_view{};
+        if (!sceneOnly && !walkOnly && !threeDimensionalWalkOnly && !desktopVideoOnly)
         {
             VerifyCatalogMatrix(renderer, assetRoot, results);
             VerifyBoundsAndFailedSwitch(renderer, assetRoot, outputRoot, results);
             VerifyOptionalFailuresAndCache(renderer, assetRoot, outputRoot, results);
         }
-        if (!sceneOnly && !threeDimensionalWalkOnly)
+        if (!sceneOnly && !threeDimensionalWalkOnly && !desktopVideoOnly)
         {
             for (const auto appearanceId : {L"cream_knit_v1", L"winter_v1", L"christmas_v1"})
                 VerifyDirectionalWalkingAssets(renderer, assetRoot, outputRoot / appearanceId, results, appearanceId);
         }
-        if (!sceneOnly && !walkOnly)
+        if (!sceneOnly && !walkOnly && !desktopVideoOnly)
             VerifyThreeDimensionalWalkingAssets(renderer, assetRoot, outputRoot, results);
         if (!walkOnly && !threeDimensionalWalkOnly)
         {
-            VerifyDesktopScene(renderer, assetRoot, results);
-            WritePreviewSheets(assetRoot, outputRoot);
+            if (!desktopVideoOnly)
+            {
+                VerifyDesktopScene(renderer, assetRoot, results);
+                WritePreviewSheets(assetRoot, outputRoot);
+            }
+            VerifyDesktopVideo(renderer, window.Get(), assetRoot, outputRoot, results, previewPoster, previewCaption);
         }
         results.Expect(!IsWindowVisible(window.Get()), "rendering never shows or activates a test window");
         renderer.Shutdown();

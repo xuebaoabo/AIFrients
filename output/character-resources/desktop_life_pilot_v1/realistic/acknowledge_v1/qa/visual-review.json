@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "action": "acknowledge",
+  "candidate": "acknowledge_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "8b7e89b951903f126fd82e8f50c6458372efccd5d5e0666b51b8be452627339e",
+  "decision": "rejected_for_requested_nod",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets.",
+  "observed_motion": "抬眼、闭眼微笑并回到阅读；微笑自然，但未充分呈现一次清楚的下点头再抬回动作。",
+  "anatomy_observations": "抽查帧中脸、手指、杯子和书桌稳定，主要问题是动作语义未达到点头请求。",
+  "limits": ["不将本片以点头动作名导入凑数。已用更明确的下点头再抬回提示词准备 acknowledge_v2。"],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

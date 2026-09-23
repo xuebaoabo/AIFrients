@@ -1,0 +1,481 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-17T15:17:09.533282+00:00",
+  "style": "cream_knit",
+  "batch": "expansion_20260917",
+  "profile": {
+    "appearance_id": "cream_knit_v1",
+    "label": "奶油针织",
+    "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+    "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+    "crop": [
+      256,
+      0,
+      768,
+      512
+    ],
+    "eye_polygons": [
+      [
+        [
+          405,
+          236
+        ],
+        [
+          418,
+          216
+        ],
+        [
+          450,
+          211
+        ],
+        [
+          475,
+          226
+        ],
+        [
+          482,
+          249
+        ],
+        [
+          466,
+          273
+        ],
+        [
+          437,
+          278
+        ],
+        [
+          414,
+          263
+        ]
+      ],
+      [
+        [
+          521,
+          223
+        ],
+        [
+          540,
+          203
+        ],
+        [
+          574,
+          197
+        ],
+        [
+          603,
+          210
+        ],
+        [
+          609,
+          232
+        ],
+        [
+          592,
+          257
+        ],
+        [
+          560,
+          266
+        ],
+        [
+          534,
+          251
+        ]
+      ],
+      [
+        [
+          370,
+          210
+        ],
+        [
+          388,
+          183
+        ],
+        [
+          417,
+          171
+        ],
+        [
+          453,
+          170
+        ],
+        [
+          481,
+          191
+        ],
+        [
+          503,
+          221
+        ],
+        [
+          500,
+          246
+        ],
+        [
+          462,
+          221
+        ],
+        [
+          425,
+          210
+        ],
+        [
+          393,
+          221
+        ]
+      ],
+      [
+        [
+          501,
+          183
+        ],
+        [
+          522,
+          154
+        ],
+        [
+          553,
+          150
+        ],
+        [
+          583,
+          158
+        ],
+        [
+          620,
+          181
+        ],
+        [
+          633,
+          201
+        ],
+        [
+          619,
+          223
+        ],
+        [
+          576,
+          204
+        ],
+        [
+          540,
+          205
+        ],
+        [
+          518,
+          216
+        ]
+      ]
+    ],
+    "mouth_ellipse": [
+      470,
+      278,
+      554,
+      333
+    ],
+    "feather_px": 5,
+    "clothing_description": "cream knitted dress",
+    "review_note": "Expanded-expression mask study: preserve old eye polygons, add separate feathered bands covering original and displaced eyebrows, and moderately expand the mouth. Calibrated against this appearance source; raw generated expressions and final candidates still require visual review. Tears remain restricted to the original eye region, and cheeks/face outline are not expanded."
+  },
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "url": "http://127.0.0.1:8190",
+  "input": "expressions_v2/cream_knit/expansion_20260917/face.png",
+  "input_sha256": "ff96bd3c82de908fc1b162f2ac06fe6af18c6bfea6a3d2ef6451ed79ccc6b926",
+  "mask_sha256": "d69ec03446215cc9d3565fa7dd29b20e55e9584b29e463970815cad7b7bf0795",
+  "template_sha256": "fe8e7d5bbcce83a157c80e79676f6b328d96e180f993c220408f2227bd724ddf",
+  "jobs": [
+    {
+      "name": "laughing",
+      "label": "大笑",
+      "seed": 2026091701,
+      "status": "collected",
+      "prompt_id": "e319fc54-a46f-4860-af79-b29bf8639086",
+      "workflow": "jobs/laughing.api.json",
+      "workflow_sha256": "874f64ee2791a4bb6f8fb5302183c3ea6816dc79e359b96b9b56569a76a9d8fc",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/laughing",
+      "updated_at": "2026-09-17T15:19:55.485486+00:00",
+      "submitted_at": "2026-09-17T15:18:01.836999+00:00",
+      "queue_number": 0,
+      "output_sha256": "7ae069e69d3d4f5957b93f7f4675a7fe921b745acde567ec1aae43b44a43a99e",
+      "collected_at": "2026-09-17T15:19:55.485461+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "excited",
+      "label": "兴奋",
+      "seed": 2026091702,
+      "status": "collected",
+      "prompt_id": "5da10830-ddd2-4981-847e-b31a52387d93",
+      "workflow": "jobs/excited.api.json",
+      "workflow_sha256": "316cd2b8d9d63f7c13ed74aec025198225f284e5c8e2991869270df503431a38",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/excited",
+      "updated_at": "2026-09-17T15:27:05.261476+00:00",
+      "submitted_at": "2026-09-17T15:26:12.914304+00:00",
+      "queue_number": 4,
+      "output_sha256": "53c772329c2945f5be395c3af6d71ae5c40b0975a674569780258fc6b5c2cb5e",
+      "collected_at": "2026-09-17T15:27:05.261449+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "proud",
+      "label": "得意",
+      "seed": 2026091703,
+      "status": "collected",
+      "prompt_id": "db2c95c8-aaaa-407f-bd2a-e8d5ee063114",
+      "workflow": "jobs/proud.api.json",
+      "workflow_sha256": "1ddf39af409064a85c721d4c1349a8d06effe4972bf58d8bb57077d294145830",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/proud",
+      "updated_at": "2026-09-17T15:27:54.936667+00:00",
+      "submitted_at": "2026-09-17T15:26:12.954148+00:00",
+      "queue_number": 5,
+      "output_sha256": "bf9518a2994c83b3eb3017cab21dc64536caa9945ba8b3a313e1871b30df4e65",
+      "collected_at": "2026-09-17T15:27:54.936640+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "relieved",
+      "label": "松口气",
+      "seed": 2026091704,
+      "status": "collected",
+      "prompt_id": "b19d99f6-317e-4004-9b28-60fdd9090b1e",
+      "workflow": "jobs/relieved.api.json",
+      "workflow_sha256": "e6d4b2588ea4ac609f96679b25eea44b83517d7fd0d523a267be48f60c04cd78",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/relieved",
+      "updated_at": "2026-09-17T15:28:35.652871+00:00",
+      "submitted_at": "2026-09-17T15:26:12.986771+00:00",
+      "queue_number": 6,
+      "output_sha256": "96a5e18be2243cf63e8449d630f4a3ed9195e0e658eb079aa3567c42b7cb4c3b",
+      "collected_at": "2026-09-17T15:28:35.652850+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "touched",
+      "label": "感动",
+      "seed": 2026091705,
+      "status": "collected",
+      "prompt_id": "8ccaa493-dfca-474c-bbef-a6f62f7922b6",
+      "workflow": "jobs/touched.api.json",
+      "workflow_sha256": "9968b391a5f7f1f48ae29babe9a8389c77dfc9295a3534695dd20dd5d51888eb",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/touched",
+      "updated_at": "2026-09-17T15:29:16.506903+00:00",
+      "submitted_at": "2026-09-17T15:26:12.997629+00:00",
+      "queue_number": 7,
+      "output_sha256": "6b93612a0a0443e426bb52d997a2f1b59d12ee08b74c01ce7f0c547b440446ed",
+      "collected_at": "2026-09-17T15:29:16.506876+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "worried",
+      "label": "担心",
+      "seed": 2026091706,
+      "status": "collected",
+      "prompt_id": "020ee93c-f9dc-4256-a726-5c791009f4f3",
+      "workflow": "jobs/worried.api.json",
+      "workflow_sha256": "d7292d63f87bbc1ab6ba01a23663a276726b1a3e48f5e92cce1ea7863470ccfa",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/worried",
+      "updated_at": "2026-09-17T15:29:57.905211+00:00",
+      "submitted_at": "2026-09-17T15:26:13.039361+00:00",
+      "queue_number": 8,
+      "output_sha256": "161fb1fad744110d39645989751d6ab52fd12305930c360c86ab6b92e9554db2",
+      "collected_at": "2026-09-17T15:29:57.905179+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "embarrassed",
+      "label": "尴尬",
+      "seed": 2026091707,
+      "status": "collected",
+      "prompt_id": "7fac29ad-f87b-4a90-b8de-25c49a4fe4c5",
+      "workflow": "jobs/embarrassed.api.json",
+      "workflow_sha256": "63cc4a3a7a250411fb4554465f1f28431138ee7e2781e72ba71c944b38073912",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/embarrassed",
+      "updated_at": "2026-09-17T15:30:39.003649+00:00",
+      "submitted_at": "2026-09-17T15:26:13.054619+00:00",
+      "queue_number": 9,
+      "output_sha256": "cb6a3e4e36d8a2d3ca42d64198337ad90fd4faeb6a7fe510d476166a40436cd9",
+      "collected_at": "2026-09-17T15:30:39.003621+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "pouting",
+      "label": "鼓嘴",
+      "seed": 2026091708,
+      "status": "collected",
+      "prompt_id": "b52a1fac-fcf8-4687-9201-af49c2d7ca2c",
+      "workflow": "jobs/pouting.api.json",
+      "workflow_sha256": "2ee43a87cda086df5aded2511a1057c729eaf1ea905e9b677eda2e6e4da1307c",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/pouting",
+      "updated_at": "2026-09-17T15:21:10.642033+00:00",
+      "submitted_at": "2026-09-17T15:18:01.883259+00:00",
+      "queue_number": 1,
+      "output_sha256": "03b0fe8145e407d36474289c498d30835b864cd5a5992ae26bd36b88376b38f9",
+      "collected_at": "2026-09-17T15:21:10.642013+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "angry",
+      "label": "生气",
+      "seed": 2026091709,
+      "status": "collected",
+      "prompt_id": "cc27aa89-687b-4c98-8451-d5a10731ade2",
+      "workflow": "jobs/angry.api.json",
+      "workflow_sha256": "3bc1b57d181ce27b7bd9033cf454dff3c76fb2bb7a55916ad4d375a2af915771",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/angry",
+      "updated_at": "2026-09-17T15:22:27.299208+00:00",
+      "submitted_at": "2026-09-17T15:18:01.909166+00:00",
+      "queue_number": 2,
+      "output_sha256": "89153c380739dcac3c6259096f5c8a7f173084bf3874d5cfb3949b6c1b1806bc",
+      "collected_at": "2026-09-17T15:22:27.299185+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "determined",
+      "label": "坚定",
+      "seed": 2026091710,
+      "status": "collected",
+      "prompt_id": "a7121e8a-f724-437a-8590-9eb5ba097406",
+      "workflow": "jobs/determined.api.json",
+      "workflow_sha256": "be48f6d72a62aa246fdb32252e1193aef41791f1f05d69253e215cd0a234d92f",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/determined",
+      "updated_at": "2026-09-17T15:31:21.023934+00:00",
+      "submitted_at": "2026-09-17T15:26:13.079068+00:00",
+      "queue_number": 10,
+      "output_sha256": "7d80321df87cb0fcacaf93357ef0ca59a6ef66ac1bc7bd929ee7c5a36d76fa08",
+      "collected_at": "2026-09-17T15:31:21.023832+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "serious",
+      "label": "认真",
+      "seed": 2026091711,
+      "status": "collected",
+      "prompt_id": "97091f0c-d3bc-409e-b000-e34e323098d4",
+      "workflow": "jobs/serious.api.json",
+      "workflow_sha256": "cf678356e502bc8199a36c32b92407c0c59e0a0c1789cf96dd9eb481acd70079",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/serious",
+      "updated_at": "2026-09-17T15:32:02.725751+00:00",
+      "submitted_at": "2026-09-17T15:26:13.109753+00:00",
+      "queue_number": 11,
+      "output_sha256": "6e32c0cd79ea6176431c729157bee407408b0a1e71144b06686a825e4cf1bd54",
+      "collected_at": "2026-09-17T15:32:02.725725+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "skeptical",
+      "label": "怀疑",
+      "seed": 2026091712,
+      "status": "collected",
+      "prompt_id": "0a4502de-bd3c-4161-9272-a83ec600938d",
+      "workflow": "jobs/skeptical.api.json",
+      "workflow_sha256": "df084a37d669e1f79aa68d7958bed9e03f9f6e37d4d956ebb529e14e8a184ce2",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/skeptical",
+      "updated_at": "2026-09-17T15:32:44.391796+00:00",
+      "submitted_at": "2026-09-17T15:26:13.121321+00:00",
+      "queue_number": 12,
+      "output_sha256": "229ceb51909e7a15a08f18a5df6816632c2894c8c9292a4849961e58e02c92b4",
+      "collected_at": "2026-09-17T15:32:44.391766+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "bored",
+      "label": "无聊",
+      "seed": 2026091713,
+      "status": "collected",
+      "prompt_id": "6c8085c3-fd70-47ac-b3ec-80fa1848d96e",
+      "workflow": "jobs/bored.api.json",
+      "workflow_sha256": "e425019e5dd9f6850d689799ec8bd59d8cb0583ebace699a087409e60ff8cc06",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/bored",
+      "updated_at": "2026-09-17T15:33:17.174104+00:00",
+      "submitted_at": "2026-09-17T15:26:13.138494+00:00",
+      "queue_number": 13,
+      "output_sha256": "b77e7d9705352ab4d05d12f1e1fa42e587462641f768cd24b856eb0142a4fb45",
+      "collected_at": "2026-09-17T15:33:17.174071+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "tired",
+      "label": "疲惫",
+      "seed": 2026091714,
+      "status": "collected",
+      "prompt_id": "aea44dc4-cb8d-4ce0-ab04-93d78dca9c55",
+      "workflow": "jobs/tired.api.json",
+      "workflow_sha256": "b9e648cdc2795e22f8d0a85050059e34ba17e391340fb3c139c9ff5ff4a8b3c4",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/tired",
+      "updated_at": "2026-09-17T15:33:59.913481+00:00",
+      "submitted_at": "2026-09-17T15:26:13.153803+00:00",
+      "queue_number": 14,
+      "output_sha256": "817664826832037f68b1149ac5859c85f92b3b9089a56847edff25828b92bb2b",
+      "collected_at": "2026-09-17T15:33:59.913461+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "crying",
+      "label": "泪眼",
+      "seed": 2026091715,
+      "status": "collected",
+      "prompt_id": "6d7fb8de-2cce-46b4-8112-136d25e08ecf",
+      "workflow": "jobs/crying.api.json",
+      "workflow_sha256": "1e624562eeb804f4738c0d726dd82a582b4e9a7067b10b83f32f97727f0aea06",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/crying",
+      "updated_at": "2026-09-17T15:23:44.761493+00:00",
+      "submitted_at": "2026-09-17T15:18:01.922409+00:00",
+      "queue_number": 3,
+      "output_sha256": "0fa0fa9f4bebb694df82e1995bb3595ebce1830de1e5df0785e3c7730c7f2581",
+      "collected_at": "2026-09-17T15:23:44.761418+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "mischievous",
+      "label": "坏笑",
+      "seed": 2026091716,
+      "status": "collected",
+      "prompt_id": "51f40665-9889-402b-aa9b-759cdf7e0195",
+      "workflow": "jobs/mischievous.api.json",
+      "workflow_sha256": "0d7f9ae486a2d22e0a49969f2bd5cd39ecda0e07640cefc3250fdf45a0b3a97b",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/mischievous",
+      "updated_at": "2026-09-17T15:34:44.046763+00:00",
+      "submitted_at": "2026-09-17T15:26:13.168344+00:00",
+      "queue_number": 15,
+      "output_sha256": "2369847245bb84327a223d430087e9f92ce58525e3bbccc7bfe475ee5e4cf5aa",
+      "collected_at": "2026-09-17T15:34:44.046736+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    },
+    {
+      "name": "speechless",
+      "label": "无语",
+      "seed": 2026091717,
+      "status": "collected",
+      "prompt_id": "2843216a-885c-4ffc-8bbe-a3f0e463d4b8",
+      "workflow": "jobs/speechless.api.json",
+      "workflow_sha256": "ca91633adbe3a5a4f835e1c7c5a48f8808f3fdf26579a6c2fe94e2c838864fcc",
+      "output_prefix": "expressions_v2/cream_knit/expansion_20260917/speechless",
+      "updated_at": "2026-09-17T15:35:27.721028+00:00",
+      "submitted_at": "2026-09-17T15:26:13.181544+00:00",
+      "queue_number": 16,
+      "output_sha256": "8bbd8f57ea7b273498ceeb7d3c65063e7cfd212e70dd8e5e1410c5d290e0a41e",
+      "collected_at": "2026-09-17T15:35:27.721005+00:00",
+      "compositing_revision": "brows-mouth-v2",
+      "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+    }
+  ],
+  "review_status": "candidate_visual_review_required",
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+}

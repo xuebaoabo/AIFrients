@@ -1,0 +1,26 @@
+{
+  "name": "excited",
+  "label": "兴奋",
+  "file": "sprites/excited.png",
+  "sha256": "d7570238c6023e4cba954d6699a46647d6a4f3b9126861c6a7554ea028c3fe95",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "bbe963fa-0778-4069-b3e2-d91c439b0ab6",
+  "seed": 2026091802,
+  "workflow": "jobs/excited.api.json",
+  "workflow_sha256": "ce7eb21c8b6ab87268c3d06e4120a1cd0fbd0b5708348d1fed92cc97fafd27d2",
+  "generated_face": "references/excited_generated.png",
+  "generated_face_sha256": "77de0cb8fb16e17d41009d5ab65a3a58f6ab3a8a74e290591e146038fe52833e",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 27636,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

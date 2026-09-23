@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "action": "rest",
+  "candidate": "rest_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "待用户验收",
+  "video_sha256": "ecc9b23ddd3ac7e9c78b0446e11e3f280d488d6f53d446a7e0bee0c9afc88696",
+  "decision": "usable_rest_closed_eyes_variant",
+  "review_method": "Viewed nine evenly spaced decoded frames in full scene, face and hands contact sheets.",
+  "observed_motion": "从睁眼阅读缓慢闭眼放松，头肩有轻微呼吸变化，嘴保持中性；与微笑动作不同，但到结尾仍闭眼。",
+  "anatomy_observations": "抽查帧中脸、手、杯子和书本稳定，未见明显多余手指或肢体。",
+  "limits": ["可按已确认的按钮含义‘闭眼休息’使用；没有再次睁眼，不能描述成‘休息后醒来’，需要过渡回母图。已提交rest_v2作为完整闭眼再睁眼的对比候选。"],
+  "duration_seconds": 4.041667,
+  "frames": 97,
+  "contact_sheets": ["overview.png", "face.png", "hands.png"]
+}

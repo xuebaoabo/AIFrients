@@ -212,6 +212,11 @@ void CharacterRenderer::LoadCharacterAssets(
     std::unordered_map<CharacterExpression, ComPtr<ID2D1Bitmap1>> loadedBitmaps;
     loadedBitmaps.reserve(assets.size());
     loadedBitmaps.emplace(defaultAsset->expression, defaultBitmap);
+    // Several expressions intentionally use the same image on appearances
+    // without dedicated artwork. Share that texture instead of decoding it
+    // again for each expression (a full-size sprite is about 6 MiB).
+    std::map<std::filesystem::path, ComPtr<ID2D1Bitmap1>> loadedExpressionFiles;
+    loadedExpressionFiles.emplace(defaultAsset->relativePath.lexically_normal(), defaultBitmap);
 
     for (const CharacterExpressionAsset& asset : assets)
     {
@@ -223,8 +228,16 @@ void CharacterRenderer::LoadCharacterAssets(
         const std::filesystem::path imagePath = assetRoot / asset.relativePath;
         try
         {
+            const auto relativePath = asset.relativePath.lexically_normal();
+            const auto existing = loadedExpressionFiles.find(relativePath);
+            if (existing != loadedExpressionFiles.end())
+            {
+                loadedBitmaps.emplace(asset.expression, existing->second);
+                continue;
+            }
             ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(imagePath);
             ValidateBitmapGeometry(*bitmap.Get(), imageGeometry, imagePath);
+            loadedExpressionFiles.emplace(relativePath, bitmap);
             loadedBitmaps.emplace(asset.expression, std::move(bitmap));
         }
         catch (const GraphicsDeviceLostError&)

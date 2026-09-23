@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "reviewed_utc": "2026-09-20T12:12:19.096658+00:00",
+  "decision": "usable_native_av_preview",
+  "video": "output/character-resources/desktop_life_pilot_v1/realistic/sofaclose_h3_greet_1024_turbo8_v1/sample.mp4",
+  "video_sha256": "0729b786d3e14870f5cca87ed49761bb4730f118c5d30d5d0fbc515c15ff35d1",
+  "caption": "你回来了，今天想一起做什么？",
+  "user_acceptance": "pending",
+  "review_method": "Viewed full-scene and hands contact sheets at 12 chronological points, and every one of the 107 decoded face frames in five chronological contact sheets. Decoded every video/audio frame and checked local CPU ASR independently. No realtime audiovisual or auditory-quality acceptance is claimed.",
+  "viewed_images": [
+    "qa/overview.png",
+    "qa/hands.png",
+    "qa/all-face-000-023.png",
+    "qa/all-face-024-047.png",
+    "qa/all-face-048-071.png",
+    "qa/all-face-072-095.png",
+    "qa/all-face-096-106.png"
+  ],
+  "observations": [
+    "The fictional adult woman remains on the right, facing the camera; recognizable face, hair, striped clothing, black sofa and dark wall stay stable.",
+    "Blinking, broad smiling, mouth motion, a forward lean and head tilt develop continuously across the inspected frame sequence. No obvious double face, duplicated limb or abrupt scene cut was visible in those inspections.",
+    "Hands move from clasped to a small joined-hand gesture and back; this is more animated than the originally requested hands-resting pose.",
+    "The final seated lean and head angle differ from the first frame. This is a manual play-once greeting with held endpoint, not a seamless loop.",
+    "The left area stays available for real native captions/options. There are no generated captions, icons, controls or black letterbox bars in the source frame.",
+    "Original stereo decoded peaks are 0.9355635643 and 0.9239958525, with no full-scale exceedances in either original channel. The separate mono analysis downmix has a 1.303683 peak because FFmpeg equal-power downmix sums the channels; this does not establish clipping or overload in the original stereo source. No gain derivative or second lossy encoding was needed."
+  ],
+  "measurements": {
+    "width": 1024,
+    "height": 576,
+    "frames": 107,
+    "fps": 24,
+    "video_seconds": 4.458333333333333,
+    "audio_seconds": 4.48,
+    "source_channel_peak_abs": [
+      0.9355635643005371,
+      0.923995852470398
+    ],
+    "source_channel_samples_at_or_above_full_scale": [
+      0,
+      0
+    ],
+    "max_adjacent_wall_rgb_step": 0.4238595962524414
+  },
+  "speech_content_check": {
+    "source": "qa/local-transcription.json",
+    "sha256": "bc20114e5d4c6faf8f9b5dec20793e91d96cad50ca3a4bebdbbeea6041634fbe",
+    "transcription": "你回来了今天想一起做什么",
+    "caption_punctuation": "Punctuation added to the independently recognized sentence; words were not replaced with the prompt.",
+    "limitations": "ASR validates recognized words only. Voice timbre, subjective audio quality and phoneme-level lip synchronization still require user audiovisual acceptance."
+  },
+  "limits": [
+    "First greeting preview only; standing, exit, changing clothes and return are not included.",
+    "Fixed generated speech, not arbitrary live-chat lip sync.",
+    "Not a seamless repeated loop or an endpoint-matched next action.",
+    "Preview approval does not imply final user acceptance of character, acting, voice or lip synchronization."
+  ]
+}

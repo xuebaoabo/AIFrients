@@ -1,0 +1,193 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_standing_v1_source.png"
+    }
+  },
+  "2": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "width": 1024,
+      "height": 576,
+      "upscale_method": "lanczos",
+      "crop": "disabled"
+    }
+  },
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "4": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "5": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "shift": 3.1
+    }
+  },
+  "7": {
+    "class_type": "CFGNorm",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "strength": 1.0,
+      "pre_cfg": false
+    }
+  },
+  "8": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "7",
+        0
+      ],
+      "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "9": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "2",
+        0
+      ],
+      "prompt": "Edit this exact photograph. Keep the exact same fixed near camera, lens, crop, perspective, dark wall and black leather sofa, lighting and color. Do not zoom out or recenter. The left 42 percent remains empty wall and sofa. Exactly one clean 1024 by 576 photograph, no text, watermark, icons, subtitles, UI, new furniture or duplicated limbs. The SAME adult woman, about 27, has stood up directly in front of her previous seat on the RIGHT side of this sofa. This is the standing END POSE of the same shot. Her feet are on the floor outside the bottom of the close camera frame. She has a naturally upright adult body, same cream cable-knit round-neck long-sleeve knee-length dress, chestnut long waves and light fringe. Because the camera stays fixed at seated conversational height, her head and shoulders are naturally OUTSIDE ABOVE the top of the image. Do NOT shrink her whole body or zoom out to fit her face in. The upper edge crops through her upper torso; waist and skirt occupy the right half, her arms hang relaxed at her sides, and only the upper portions of her legs may be visible near the lower edge. Her width stays approximately the same as the seated adult's torso in the input. Keep the sofa backrest at exactly the same height and scale. There is no person remaining seated behind her. A natural physically plausible standing pose, not a giant body, tiny head, hovering person or full-body distant portrait."
+    }
+  },
+  "10": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "2",
+        0
+      ],
+      "prompt": ""
+    }
+  },
+  "11": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "9",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "12": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "10",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "13": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "2",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "14": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "8",
+        0
+      ],
+      "seed": 202609202241,
+      "steps": 4,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "11",
+        0
+      ],
+      "negative": [
+        "12",
+        0
+      ],
+      "latent_image": [
+        "13",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "15": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_standing_v1/result"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "serious",
+  "label": "认真",
+  "file": "sprites/serious.png",
+  "sha256": "09147cb69465f473e0533bdfde0fb1f611179f6ce1959b1e6bfda9c21298510e",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "0ea27077-0db0-4466-84fe-0f473dd4f827",
+  "seed": 2026091811,
+  "workflow": "jobs/serious.api.json",
+  "workflow_sha256": "21bb03ccd2880d4fc4b2c45a20933deb4e309f069554c2f075a0e82ee19c0426",
+  "generated_face": "references/serious_generated.png",
+  "generated_face_sha256": "c634bd25574a34a91c8eb21216e680868c8ba8f8d00fe5997757ae8b260216ef",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13757,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "09000cebb969c17f63e5b2e4c39f4b737e6684087bbe073064db627e3f78674f",
+  "visual_review_required": true
+}

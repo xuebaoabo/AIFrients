@@ -1,0 +1,108 @@
+{
+  "type": "dict",
+  "items": {
+    "keyframe": {
+      "type": "tensor",
+      "key": "tensor_00000"
+    },
+    "initial_latent": {
+      "type": "dict",
+      "items": {
+        "samples": {
+          "type": "comfy_nested_tensor",
+          "items": [
+            {
+              "type": "tensor",
+              "key": "tensor_00001"
+            },
+            {
+              "type": "tensor",
+              "key": "tensor_00002"
+            }
+          ]
+        }
+      }
+    },
+    "frame_count": {
+      "type": "scalar",
+      "value": 107
+    },
+    "last_keyframe": {
+      "type": "tensor",
+      "key": "tensor_00003"
+    },
+    "reference_binding": {
+      "type": "dict",
+      "items": {
+        "version": {
+          "type": "scalar",
+          "value": 1
+        },
+        "canvas": {
+          "type": "list",
+          "items": [
+            {
+              "type": "scalar",
+              "value": 1024
+            },
+            {
+              "type": "scalar",
+              "value": 576
+            }
+          ]
+        },
+        "frame_count": {
+          "type": "scalar",
+          "value": 107
+        },
+        "images": {
+          "type": "list",
+          "items": [
+            {
+              "type": "dict",
+              "items": {
+                "file": {
+                  "type": "scalar",
+                  "value": "first-frame.png"
+                },
+                "sha256": {
+                  "type": "scalar",
+                  "value": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be"
+                },
+                "resize": {
+                  "type": "scalar",
+                  "value": "disabled"
+                },
+                "resolved_frame_index": {
+                  "type": "scalar",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "type": "dict",
+              "items": {
+                "file": {
+                  "type": "scalar",
+                  "value": "last-frame.png"
+                },
+                "sha256": {
+                  "type": "scalar",
+                  "value": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be"
+                },
+                "resize": {
+                  "type": "scalar",
+                  "value": "center"
+                },
+                "resolved_frame_index": {
+                  "type": "scalar",
+                  "value": 106
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

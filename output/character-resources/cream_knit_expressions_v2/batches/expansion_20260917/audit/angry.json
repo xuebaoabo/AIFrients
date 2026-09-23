@@ -1,0 +1,26 @@
+{
+  "name": "angry",
+  "label": "生气",
+  "file": "sprites/angry.png",
+  "sha256": "89153c380739dcac3c6259096f5c8a7f173084bf3874d5cfb3949b6c1b1806bc",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "cc27aa89-687b-4c98-8451-d5a10731ade2",
+  "seed": 2026091709,
+  "workflow": "jobs/angry.api.json",
+  "workflow_sha256": "3bc1b57d181ce27b7bd9033cf454dff3c76fb2bb7a55916ad4d375a2af915771",
+  "generated_face": "references/angry_generated.png",
+  "generated_face_sha256": "02096df2a137b3abb2b93cdd64e2c8a480cae8777db514ac773e026074f7c216",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 27152,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "d69ec03446215cc9d3565fa7dd29b20e55e9584b29e463970815cad7b7bf0795",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+}

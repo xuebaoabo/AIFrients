@@ -1,0 +1,895 @@
+{
+  "stage": "conditioning",
+  "attempt": 1,
+  "pid": 48904,
+  "run_id": "46c1243a-5d3f-4c77-a409-7eb892c6864b",
+  "recipe_sha256": "379a0dd24a7246d45579050adc649d12c32d23aff4e6b1d233c4bf2c97fce5b2",
+  "status": "complete",
+  "actual_process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "36",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "samples": [
+    {
+      "seconds": 0.363,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 162467840,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0,
+      "torch_peak_allocated_bytes": 1024,
+      "torch_peak_reserved_bytes": 2097152
+    },
+    {
+      "seconds": 1.379,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 162467840,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0,
+      "torch_peak_allocated_bytes": 1024,
+      "torch_peak_reserved_bytes": 2097152
+    },
+    {
+      "seconds": 2.39,
+      "device_free_bytes": 46940516352,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 162467840,
+      "torch_reserved_bytes": 2097152,
+      "torch_allocated_bytes": 0,
+      "torch_peak_allocated_bytes": 1024,
+      "torch_peak_reserved_bytes": 2097152
+    },
+    {
+      "seconds": 3.403,
+      "device_free_bytes": 45610004480,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 1492979712,
+      "torch_reserved_bytes": 780140544,
+      "torch_allocated_bytes": 778043392,
+      "torch_peak_allocated_bytes": 778043392,
+      "torch_peak_reserved_bytes": 780140544
+    },
+    {
+      "seconds": 4.415,
+      "device_free_bytes": 46079700992,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 1023283200,
+      "torch_reserved_bytes": 847249408,
+      "torch_allocated_bytes": 844187136,
+      "torch_peak_allocated_bytes": 844187136,
+      "torch_peak_reserved_bytes": 847249408
+    },
+    {
+      "seconds": 5.429,
+      "device_free_bytes": 45215674368,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 1887309824,
+      "torch_reserved_bytes": 1711276032,
+      "torch_allocated_bytes": 1655763968,
+      "torch_peak_allocated_bytes": 1655763968,
+      "torch_peak_reserved_bytes": 1711276032
+    },
+    {
+      "seconds": 7.631,
+      "device_free_bytes": 43353403392,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 3749580800,
+      "torch_reserved_bytes": 3575644160,
+      "torch_allocated_bytes": 3426477056,
+      "torch_peak_allocated_bytes": 3426477056,
+      "torch_peak_reserved_bytes": 3575644160
+    },
+    {
+      "seconds": 8.64,
+      "device_free_bytes": 42489376768,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 4613607424,
+      "torch_reserved_bytes": 4439670784,
+      "torch_allocated_bytes": 4238053888,
+      "torch_peak_allocated_bytes": 4238053888,
+      "torch_peak_reserved_bytes": 4439670784
+    },
+    {
+      "seconds": 9.653,
+      "device_free_bytes": 41646321664,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 5456662528,
+      "torch_reserved_bytes": 5282725888,
+      "torch_allocated_bytes": 5049272320,
+      "torch_peak_allocated_bytes": 5049272320,
+      "torch_peak_reserved_bytes": 5282725888
+    },
+    {
+      "seconds": 10.663,
+      "device_free_bytes": 40782295040,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 6320689152,
+      "torch_reserved_bytes": 6146752512,
+      "torch_allocated_bytes": 5860285952,
+      "torch_peak_allocated_bytes": 5860285952,
+      "torch_peak_reserved_bytes": 6146752512
+    },
+    {
+      "seconds": 11.672,
+      "device_free_bytes": 40006348800,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7096635392,
+      "torch_reserved_bytes": 6922698752,
+      "torch_allocated_bytes": 6597571072,
+      "torch_peak_allocated_bytes": 6597571072,
+      "torch_peak_reserved_bytes": 6922698752
+    },
+    {
+      "seconds": 13.849,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 14.872,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 15.882,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 16.894,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 17.903,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 18.919,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 19.934,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 20.945,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 21.953,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 22.968,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 23.981,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6954448384,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 24.996,
+      "device_free_bytes": 39619321856,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7483662336,
+      "torch_reserved_bytes": 7275020288,
+      "torch_allocated_bytes": 6948078080,
+      "torch_peak_allocated_bytes": 6954448384,
+      "torch_peak_reserved_bytes": 7275020288
+    },
+    {
+      "seconds": 26.013,
+      "device_free_bytes": 39606738944,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 7496245248,
+      "torch_reserved_bytes": 7287603200,
+      "torch_allocated_bytes": 6958694912,
+      "torch_peak_allocated_bytes": 6958694912,
+      "torch_peak_reserved_bytes": 7287603200
+    },
+    {
+      "seconds": 27.024,
+      "device_free_bytes": 38817693696,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8285290496,
+      "torch_reserved_bytes": 8040480768,
+      "torch_allocated_bytes": 7038321152,
+      "torch_peak_allocated_bytes": 7693910528,
+      "torch_peak_reserved_bytes": 8040480768
+    },
+    {
+      "seconds": 28.033,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7050904064,
+      "torch_peak_allocated_bytes": 7706493440,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 29.04,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7043531264,
+      "torch_peak_allocated_bytes": 7718289920,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 30.047,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 31.064,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 32.079,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 33.093,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 34.106,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 35.124,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 36.132,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 37.143,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 38.156,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 39.168,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 40.184,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 41.193,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7002945024,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 42.21,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 6996574720,
+      "torch_peak_allocated_bytes": 7730610688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 43.226,
+      "device_free_bytes": 38477955072,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 8625029120,
+      "torch_reserved_bytes": 8380219392,
+      "torch_allocated_bytes": 7099703808,
+      "torch_peak_allocated_bytes": 7755186688,
+      "torch_peak_reserved_bytes": 8380219392
+    },
+    {
+      "seconds": 44.234,
+      "device_free_bytes": 37333520384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9769463808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7459134976,
+      "torch_peak_allocated_bytes": 8550064640,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 45.242,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7230169088,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 46.258,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7373324288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 47.266,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7381516288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 48.276,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 49.289,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 50.3,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 51.306,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7095922176,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 52.319,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7381516288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 53.329,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7095922176,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 54.344,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7095922176,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 55.366,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7177224192,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 56.38,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7126191616,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 57.392,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7373324288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 58.411,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7373324288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 59.422,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7373324288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 60.437,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7373324288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 62.641,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7381516288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 63.658,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 64.67,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 65.676,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 66.688,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7177224192,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 67.695,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7235812864,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 68.705,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7177224192,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 69.712,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7177224192,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 70.729,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7235812864,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 71.75,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7221977088,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 72.762,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7373324288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 73.769,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7373324288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 74.779,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7381516288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 75.786,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7381516288,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 76.798,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 77.807,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 78.824,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 79.838,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7177224192,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 80.862,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 81.871,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7150026752,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 82.878,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 83.892,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 84.912,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7235812864,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 85.923,
+      "device_free_bytes": 37197328384,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9905655808,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 7147405312,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    },
+    {
+      "seconds": 86.931,
+      "device_free_bytes": 37192261632,
+      "device_total_bytes": 47102984192,
+      "device_used_bytes": 9910722560,
+      "torch_reserved_bytes": 9500098560,
+      "torch_allocated_bytes": 6910796800,
+      "torch_peak_allocated_bytes": 8778047488,
+      "torch_peak_reserved_bytes": 9500098560
+    }
+  ],
+  "progress": null,
+  "conditioning_execution": {
+    "initial_device": "cpu",
+    "load_device": "cuda",
+    "offload_device": "cpu",
+    "native_partial_loading": true,
+    "actual_process_flags": [
+      "--cache-none",
+      "--reserve-vram",
+      "36",
+      "--disable-pinned-memory",
+      "--disable-async-offload",
+      "--preview-method",
+      "none"
+    ]
+  },
+  "elapsed_seconds": 86.931,
+  "self_workingset_reclaims": [
+    {
+      "seconds": 7.627,
+      "only_pid": 48904,
+      "success": true,
+      "ram_free_before": 5339475968,
+      "rss_before": 6093443072,
+      "ram_free_after": 8018280448,
+      "rss_after": 938348544
+    },
+    {
+      "seconds": 13.845,
+      "only_pid": 48904,
+      "success": true,
+      "ram_free_before": 5242175488,
+      "rss_before": 4549095424,
+      "ram_free_after": 9003311104,
+      "rss_after": 208195584
+    },
+    {
+      "seconds": 62.639,
+      "only_pid": 48904,
+      "success": true,
+      "ram_free_before": 5246545920,
+      "rss_before": 4904198144,
+      "ram_free_after": 9086570496,
+      "rss_after": 274882560
+    }
+  ]
+}

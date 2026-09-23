@@ -1,0 +1,32 @@
+{
+  "accepted_mother": "xiaomian_sofa_v3_seated_ready",
+  "accepted_empty_guide": "xiaomian_sofa_v3_empty_ready",
+  "standing_guides_rejected": true,
+  "records": [
+    {
+      "name": "xiaomian_sofa_v3_seated_ready",
+      "sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+      "decision": "assistant_selected_reference",
+      "is_video": false
+    },
+    {
+      "name": "xiaomian_sofa_v3_empty_ready",
+      "sha256": "3b1ac71f0611fc0c9fec9c65a1bee5c2c308157089930f44b041d5876c2c4c58",
+      "decision": "assistant_selected_reference",
+      "is_video": false
+    },
+    {
+      "name": "xiaomian_sofa_v3_standing_v1",
+      "sha256": "3212063880faeed0c783dcb589ba2b38efb6e0451cd06506defd758cdb53a29c",
+      "decision": "rejected_camera_widened",
+      "is_video": false
+    },
+    {
+      "name": "xiaomian_sofa_v3_standing_v2",
+      "sha256": "3c1c0cec2ceb97f385fc84bfc16ca1c6a42e35ad2b8386e674894f51c673ba0a",
+      "decision": "rejected_camera_widened",
+      "is_video": false
+    }
+  ],
+  "protected_992x558_region_unchanged": true
+}

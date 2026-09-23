@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "scene_id": "realistic_xiaomian_sofa_v3",
+  "action": "stand_cream",
+  "from": "seated_cream",
+  "to": "standing_cream",
+  "caption": "",
+  "video_sha256": "96c24c44e8e5555c6257fd0118d821492af0f3d899f371c0a9b9c58a4b2e255e",
+  "decision": "rejected_stand_endpoint_moves_out",
+  "reviewed_utc": "2026-09-22T08:06:33.086318+00:00",
+  "frames": 73,
+  "duration_seconds": 3.0416666666666665,
+  "manually_viewed_complete_sequence": false,
+  "observations": [
+    "The standing motion itself completes near 2.2 seconds with a fixed camera and preserved character scale.",
+    "The generated clip then turns and walks right despite the requested standing endpoint; frame 72 is already at the edge of the scene. It cannot represent a stable standing node for the requested interaction graph.",
+    "Reviewed the 12-frame overview, all full-scene and hand-region frames 48..71, and the actual last frame. This decisive endpoint failure was sufficient to reject without claiming a full-sequence or subjective audio acceptance."
+  ],
+  "limits": [
+    "No usable transition decision is given. Original media is retained unchanged.",
+    "An actual upright intermediate frame may be extracted as an explicitly separate, hash-bound last-image candidate for a new generation; that does not approve this video."
+  ],
+  "audio_measurements": {
+    "decoded_seconds": 3.072,
+    "av_duration_difference_seconds": 0.030333333333333545,
+    "all_samples_finite": true,
+    "source_channel_peak_abs": [
+      0.15186040103435516,
+      0.1502441167831421
+    ],
+    "source_channel_samples_at_or_above_full_scale": [
+      0,
+      0
+    ],
+    "mono_analysis_peak_abs": 0.2136201560497284,
+    "mono_analysis_samples_at_or_above_full_scale": 0,
+    "activity_threshold_rms": 0.012004210799932481,
+    "activity_window_seconds": 0.01,
+    "first_active_window_seconds": 1.15,
+    "last_active_window_end_seconds": 2.76,
+    "limits": "Mono analysis uses FFmpeg equal-power downmix and may exceed individual channel amplitude. Only source_channel_* describes original per-channel full-scale headroom. Signal activity is not speech segmentation, voice quality or lip-sync validation."
+  },
+  "audio_subjective_review": "Not performed; rejected for visual state completion before an audio acceptance pass."
+}

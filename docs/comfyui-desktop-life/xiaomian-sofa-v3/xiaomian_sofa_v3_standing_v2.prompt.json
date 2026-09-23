@@ -1,0 +1,14 @@
+{
+  "candidate": "xiaomian_sofa_v3_standing_v2",
+  "role": "standing",
+  "source": "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_ready/poster.png",
+  "source_sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+  "positive": "Image 1 defines the adult woman, cream cable-knit dress, hair, ONE sofa and room. Image 2 is ONLY a guide to the close-camera standing crop: the woman's head is outside the top of the picture, and ONLY her torso, skirt and part of her legs are visible in front of the same sofa. Follow image 2's cropped standing framing while rendering the cream knit outfit and unchanged room from image 1. Do NOT copy the plaid skirt, stockings, other person, text, icons, desktop, logos or graphics in image 2. Edit this exact photograph. Keep the exact same fixed near camera, lens, crop, perspective, dark wall and black leather sofa, lighting and color. Do not zoom out or recenter. The left 42 percent remains empty wall and sofa. Exactly one clean 1024 by 576 photograph, no text, watermark, icons, subtitles, UI, new furniture or duplicated limbs. The SAME adult woman, about 27, has stood up directly in front of her previous seat on the RIGHT side of this sofa. This is the standing END POSE of the same shot. Her feet are on the floor outside the bottom of the close camera frame. She has a naturally upright adult body, same cream cable-knit round-neck long-sleeve knee-length dress, chestnut long waves and light fringe. Because the camera stays fixed at seated conversational height, her head and shoulders are naturally OUTSIDE ABOVE the top of the image. Do NOT shrink her whole body or zoom out to fit her face in. The upper edge crops through her upper torso; waist and skirt occupy the right half, her arms hang relaxed at her sides, and only the upper portions of her legs may be visible near the lower edge. Her width stays approximately the same as the seated adult's torso in the input. Keep the sofa backrest at exactly the same height and scale. There is no person remaining seated behind her. A natural physically plausible standing pose, not a giant body, tiny head, hovering person or full-body distant portrait. No head or face may be visible in this standing crop. No second sofa, floor, wide room, full-body portrait, split image or inset. It is one continuous close camera view.",
+  "backend": "local ComfyUI Qwen Image Edit",
+  "pose_reference": {
+    "source": "build/desktop-reference-qa/frame-0231.png",
+    "sha256": "52c48a5f7fd4956662c691762083eb9437bb9d39c891ad24ffd5de8c06b3348e"
+  },
+  "scope": "Anchor candidate for generated motion; not a generated video or installed runtime asset",
+  "headroom_geometry": null
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "style": "winter",
+  "batch": "expansion_20260917",
+  "status": "assistant_reviewed",
+  "user_acceptance": "待用户验收",
+  "reviewed_at": "2026-09-17T16:04:41.348702+00:00",
+  "manifest_sha256": "9d60eeee0a1c86397f1892f8675d9e651acd7e8ac3428f0ee55c3ff21572e059",
+  "reviewed_previews": [
+    "expression-preview.png",
+    "desktop-white.png",
+    "desktop-dark.png"
+  ],
+  "notes": [
+    "已实际逐项查看修正眉/嘴遮罩后的17张面部联系表及192x288白底、深底全身预览。",
+    "未见双眉、明显五官重复、合成接缝、裁切或透明边缘变化；围巾、头发、外套、手脚位置保持一致。",
+    "bored/tired与部分忧虑神态在小尺寸下差异较细；speechless偏委屈，需用户对具体神态作最终选择。"
+  ],
+  "assets": [
+    {
+      "name": "laughing",
+      "sha256": "02e9c049939cb39b1ac1440d7f72b25b6934804f64975f53275a2c7eae138efb",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "excited",
+      "sha256": "d7570238c6023e4cba954d6699a46647d6a4f3b9126861c6a7554ea028c3fe95",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "proud",
+      "sha256": "6208de0014fd4d9bb45ba634dd19ec3d3a8c8eccaf94425c32e310e5132f043c",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "relieved",
+      "sha256": "2651a0fa5de429ed016f92663f283eeb9ad18ce1eb8b84800b99bb514b16a649",
+      "verdict": "pass",
+      "notes": "闭眼、放松眉形与小口形可辨；偏安静呼气，动作语义仍待用户主观验收。"
+    },
+    {
+      "name": "touched",
+      "sha256": "fcddc76495027cb181cdb256662dc81f9b430a509a141598a897b4320cbee37a",
+      "verdict": "pass",
+      "notes": "眼眶湿润且嘴角上扬，与crying的下垂嘴角区别清楚；192x288下泪光较细。"
+    },
+    {
+      "name": "worried",
+      "sha256": "413039ef91da9ee538ebaa74f7a5e2f8bf0dfdfb6fe615a083c2f85096fb2549",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "embarrassed",
+      "sha256": "b3f547f07c3864fd94c8f7b882d89ed77977d1cf07ca7204d84f97b70c8882ac",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "pouting",
+      "sha256": "5d368f31e5d23fe71c1dc6d09bba8ce8fbb37b5f8dd0e2d0108f2709f5007a95",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "angry",
+      "sha256": "987b1d44f9858291d45c93dc63fc724f9b01bb7e6ce6c2ebe836a31d4f335984",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "determined",
+      "sha256": "01b12c67344e042b9a19c3c3f6b138410aa8657332f41749ac0bfed088cef106",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "serious",
+      "sha256": "f64b90a03e34ebe9886b87fdc6f0f983234ed8f19087525c7b15600267b0a88a",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "skeptical",
+      "sha256": "7e05f630b793cd5dad61b0b4768f8a7c973e7bfbb903913b5f47ea285fed9b49",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "bored",
+      "sha256": "4af540762c62488a3684fe97181c3ab4b74a4f0f6083474acbf8bdc29d54557f",
+      "verdict": "pass",
+      "notes": "偏侧眼神、松弛小嘴，可与疲惫的更低眼睑和微张口区分，但小尺寸差异较细。"
+    },
+    {
+      "name": "tired",
+      "sha256": "9280b28be74dcaf3ca121b351ff2fd947a0946a8b93fd034c8968da54cfa9c2d",
+      "verdict": "pass",
+      "notes": "更低眼睑与松弛张口可辨；小尺寸与bored接近。"
+    },
+    {
+      "name": "crying",
+      "sha256": "228f6349a7edb68fc207dd2a008eb5111be29bb8a8f3a2fb0fab5a3e6c5069c2",
+      "verdict": "pass",
+      "notes": "含泪眼眶与悲伤嘴形清楚；泪水限制在现有眼区，小尺寸细节较弱。"
+    },
+    {
+      "name": "mischievous",
+      "sha256": "7894504784b07e7bbe42c7d35e13f1c88fab331ad94e64cd45016cc54e137d3d",
+      "verdict": "pass",
+      "notes": "已查看面部与192x288白/深背景：表情可辨，无明显双眉、拼接边界或透明轮廓异常。"
+    },
+    {
+      "name": "speechless",
+      "sha256": "44466b29fcbff784aba61299b0295af323f6be60efd61d0c26e41db2f7264ae8",
+      "verdict": "pass",
+      "notes": "画面完整无合成缺陷，但神态较委屈，未完全呈现提示词设想的平直眉与紧抿嘴；列为用户主观验收项。"
+    }
+  ]
+}

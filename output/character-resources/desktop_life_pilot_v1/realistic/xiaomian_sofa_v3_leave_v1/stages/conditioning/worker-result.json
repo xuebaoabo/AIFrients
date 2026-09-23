@@ -1,0 +1,76 @@
+{
+  "status": "complete",
+  "stage": "conditioning",
+  "attempt": 1,
+  "pid": 36268,
+  "run_id": "14a52e72-8dcd-4d1a-bc32-393b5c613591",
+  "recipe_sha256": "5023eb347063f34becdd9716ec1cc44b4df14ecf77599644d273e8cfeb910f41",
+  "runner_sha256": "b150ce6b96b930eda89bc8b5d2bb0cc60c26048fae9067fc8cd2cda685988e33",
+  "actual_process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "36",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "tensor_base": "stages\\conditioning\\attempt-1-output",
+  "attention_execution": null,
+  "lora_execution": null,
+  "weight_storage_before_lora": null,
+  "weight_storage_after_sampling": null,
+  "media_structurally_validated": false,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 87.303,
+  "artifacts": [
+    {
+      "path": "stages\\conditioning\\attempt-1-output.safetensors",
+      "sha256": "422dd2f99e58c08f076b35afb8611942cbef2723ff0f7f5b8e93f348cd50e1ea",
+      "size_bytes": 28970200
+    },
+    {
+      "path": "stages\\conditioning\\attempt-1-output.tree.json",
+      "sha256": "e558cd4144c649e4feae830f1716528c22bc772c2568d18d1928ce28edf2e566",
+      "size_bytes": 2648
+    }
+  ],
+  "reference_binding": {
+    "version": 1,
+    "canvas": [
+      1024,
+      576
+    ],
+    "frame_count": 73,
+    "images": [
+      {
+        "file": "first-frame.png",
+        "sha256": "bde27b3606d6bf56c5054db5e74dd0ed3eb30823c02c1d31153545fd084271fb",
+        "resize": "disabled",
+        "resolved_frame_index": 0
+      },
+      {
+        "file": "last-frame.png",
+        "sha256": "3b1ac71f0611fc0c9fec9c65a1bee5c2c308157089930f44b041d5876c2c4c58",
+        "resize": "center",
+        "resolved_frame_index": 72
+      }
+    ]
+  },
+  "conditioning_execution": {
+    "initial_device": "cpu",
+    "load_device": "cuda",
+    "offload_device": "cpu",
+    "native_partial_loading": true,
+    "actual_process_flags": [
+      "--cache-none",
+      "--reserve-vram",
+      "36",
+      "--disable-pinned-memory",
+      "--disable-async-offload",
+      "--preview-method",
+      "none"
+    ]
+  }
+}

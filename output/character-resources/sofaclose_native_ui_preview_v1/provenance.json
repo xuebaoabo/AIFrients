@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "type": "native_ui_static_preview",
+  "video_generation_claimed": false,
+  "caption": "你回来啦，今天想一起做什么？",
+  "width": 1280,
+  "height": 720,
+  "source_poster": "output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofaclose_poster_v3_seams\\poster.png",
+  "source_poster_sha256": "f26f7a8f54a5760ff517de3e6fa1d890cf56e1d88e00a7f6fbb3bc4d54b230eb",
+  "renderer": "Production SceneRenderer::DrawDesktopDialogue, DirectWrite and Direct2D WIC offscreen target",
+  "renderer_source_sha256": "23ea190c1fd23f833cbc6a3dfdbe837a310acc3cf10ba459e4bf66aa3faefbf2",
+  "test_source_sha256": "387230e17f1155545ff2db259f33f88aaafc61dfc2a6f7f5cb6bdb0e165f9f05",
+  "test_result": {
+    "renders": 19,
+    "assertions": 74,
+    "failures": 0,
+    "visible_windows": 0
+  },
+  "test_output": "build\\bin\\Release\\characterpack-render-test-output\\47432-180958421",
+  "images": [
+    {
+      "file": "assistant-quiet.png",
+      "sha256": "afa09d923e5daf5efe7390f9f4fab58038604577a73753ee749ae3b17546a6e1",
+      "role": "assistant",
+      "speech_level_fixture": 0
+    },
+    {
+      "file": "assistant-level1.png",
+      "sha256": "c632805bcc40b903a7aa4521a70007307ab0d274eb622188d9e2a50caa34de9d",
+      "role": "assistant",
+      "speech_level_fixture": 1
+    },
+    {
+      "file": "user-level1.png",
+      "sha256": "045a6ce22f071b9a788940b26c5fcd99121784f4b829251006b94ba51deb9532",
+      "role": "user",
+      "speech_level_fixture": 1
+    }
+  ],
+  "limits": [
+    "Static native UI previews on the selected mother image, not a generated video or model success demonstration.",
+    "Levels 0 and 1 are explicit fixed UI fixtures; no audio or realtime speech is represented."
+  ]
+}

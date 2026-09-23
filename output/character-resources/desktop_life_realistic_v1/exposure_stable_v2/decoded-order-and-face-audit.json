@@ -1,0 +1,154 @@
+[
+  {
+    "action": "blink",
+    "maximum_reconstruction_rgb_mae": 1.7501446759259258,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      0.8344969696969713,
+      0.9478933333333259,
+      1.052227878787889,
+      -0.11610181818181786
+    ],
+    "original_face_max_boundary_brightness_jump": 1.052227878787889,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -2.5702109090909033,
+      -2.8640145454545376,
+      -3.289090909090902,
+      0.023975757575755097
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.289090909090902
+  },
+  {
+    "action": "greet",
+    "maximum_reconstruction_rgb_mae": 1.743768197518808,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      0.8605187878787888,
+      1.0291539393939502,
+      0.831592727272735,
+      0.0016969696969653114
+    ],
+    "original_face_max_boundary_brightness_jump": 1.0291539393939502,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -3.1127127272727364,
+      -2.562758787878792,
+      -2.797711515151505,
+      -0.010865454545452735
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.1127127272727364
+  },
+  {
+    "action": "listen",
+    "maximum_reconstruction_rgb_mae": 1.7576322202329282,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      0.9504727272727251,
+      0.2302787878787882,
+      0.7765139393939364,
+      -0.21054545454545348
+    ],
+    "original_face_max_boundary_brightness_jump": 0.9504727272727251,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -3.65588363636364,
+      -3.701488484848497,
+      -2.5863078787878777,
+      -0.19973333333334153
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.701488484848497
+  },
+  {
+    "action": "page_turn",
+    "maximum_reconstruction_rgb_mae": 1.7653277361834492,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      0.8753309090909056,
+      0.4836751515151576,
+      1.1934060606060655,
+      -0.14075636363635624
+    ],
+    "original_face_max_boundary_brightness_jump": 1.1934060606060655,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -3.38830545454546,
+      -3.759500606060598,
+      -2.625178181818171,
+      -0.1101430303030213
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.759500606060598
+  },
+  {
+    "action": "reading",
+    "maximum_reconstruction_rgb_mae": 1.7443146882233795,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      0.999903030303031,
+      1.0935563636363668,
+      1.205915151515157,
+      -0.1138230303030241
+    ],
+    "original_face_max_boundary_brightness_jump": 1.205915151515157,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -3.1939878787878797,
+      -2.5691296969696964,
+      -2.590632727272734,
+      -0.03738181818181374
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.1939878787878797
+  },
+  {
+    "action": "rest",
+    "maximum_reconstruction_rgb_mae": 1.726072523328993,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      1.0375563636363552,
+      1.2443006060606052,
+      1.101609696969689,
+      -0.0992096969696945
+    ],
+    "original_face_max_boundary_brightness_jump": 1.2443006060606052,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -3.3899490909090986,
+      -3.2162036363636304,
+      -3.318060606060598,
+      -0.1920727272727305
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.3899490909090986
+  },
+  {
+    "action": "smile",
+    "maximum_reconstruction_rgb_mae": 1.7141198052300348,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      0.8729406060605953,
+      0.7457115151515126,
+      -0.0002666666666755191
+    ],
+    "original_face_max_boundary_brightness_jump": 0.8729406060605953,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -3.8330763636363656,
+      -2.9562715151515135,
+      -0.09926303030302108
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.8330763636363656
+  },
+  {
+    "action": "tea",
+    "maximum_reconstruction_rgb_mae": 1.8387027316623263,
+    "frames_match_original_order": true,
+    "original_face_brightness_jumps_at_tile_boundaries": [
+      1.1703806060606041,
+      1.330322424242425,
+      0.8107684848484809,
+      0.9691587878787971,
+      -0.24992969696970135
+    ],
+    "original_face_max_boundary_brightness_jump": 1.330322424242425,
+    "stable_face_brightness_jumps_at_tile_boundaries": [
+      -2.8822206060606135,
+      -1.9063272727272818,
+      -3.0316218181818186,
+      -3.062855757575761,
+      -0.3426860606060558
+    ],
+    "stable_face_max_boundary_brightness_jump": 3.062855757575761
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "name": "serious",
+  "label": "认真",
+  "file": "sprites/serious.png",
+  "sha256": "6e32c0cd79ea6176431c729157bee407408b0a1e71144b06686a825e4cf1bd54",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "97091f0c-d3bc-409e-b000-e34e323098d4",
+  "seed": 2026091711,
+  "workflow": "jobs/serious.api.json",
+  "workflow_sha256": "cf678356e502bc8199a36c32b92407c0c59e0a0c1789cf96dd9eb481acd70079",
+  "generated_face": "references/serious_generated.png",
+  "generated_face_sha256": "0e485b056e6478d3dc46053817a6de2e5fe339ba20ac73b26954777ff6e881ce",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26389,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "d69ec03446215cc9d3565fa7dd29b20e55e9584b29e463970815cad7b7bf0795",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+}

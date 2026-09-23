@@ -1,0 +1,138 @@
+{
+  "prompt": [
+    8,
+    "6de6b297-0571-4e6b-94f5-9c1a1efd57b0",
+    {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_empty_ready_room.png"
+        }
+      },
+      "2": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "xiaomian_sofa_v3/xiaomian_sofa_v3_empty_ready_empty.png"
+        }
+      },
+      "3": {
+        "class_type": "ImageCrop",
+        "inputs": {
+          "image": [
+            "2",
+            0
+          ],
+          "width": 432,
+          "height": 576,
+          "x": 496,
+          "y": 0
+        }
+      },
+      "4": {
+        "class_type": "SolidMask",
+        "inputs": {
+          "value": 1.0,
+          "width": 432,
+          "height": 576
+        }
+      },
+      "5": {
+        "class_type": "FeatherMask",
+        "inputs": {
+          "mask": [
+            "4",
+            0
+          ],
+          "left": 16,
+          "right": 16,
+          "top": 0,
+          "bottom": 0
+        }
+      },
+      "6": {
+        "class_type": "ImageCompositeMasked",
+        "inputs": {
+          "destination": [
+            "1",
+            0
+          ],
+          "source": [
+            "3",
+            0
+          ],
+          "x": 496,
+          "y": 0,
+          "resize_source": false,
+          "mask": [
+            "5",
+            0
+          ]
+        }
+      },
+      "16": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "6",
+            0
+          ],
+          "filename_prefix": "desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_empty_ready/result"
+        }
+      }
+    },
+    {
+      "client_id": "aifriends-desktop-life-pilot",
+      "create_time": 1789916079466
+    },
+    [
+      "16"
+    ]
+  ],
+  "outputs": {
+    "16": {
+      "images": [
+        {
+          "filename": "result_00001_.png",
+          "subfolder": "desktop_life_pilot_v1\\realistic\\xiaomian_sofa_v3_empty_ready",
+          "type": "output"
+        }
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "6de6b297-0571-4e6b-94f5-9c1a1efd57b0",
+          "timestamp": 1789916116338
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "6de6b297-0571-4e6b-94f5-9c1a1efd57b0",
+          "timestamp": 1789916116345
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "6de6b297-0571-4e6b-94f5-9c1a1efd57b0",
+          "timestamp": 1789916118890
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "16": {
+      "node_id": "16",
+      "display_node": "16",
+      "parent_node": null,
+      "real_node_id": "16"
+    }
+  }
+}

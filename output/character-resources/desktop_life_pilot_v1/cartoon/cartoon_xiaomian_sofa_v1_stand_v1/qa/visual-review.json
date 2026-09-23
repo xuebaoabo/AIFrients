@@ -1,0 +1,45 @@
+{
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "action": "stand_cream",
+  "from": "seated_cream",
+  "to": "standing_cream",
+  "video_sha256": "770b9b4aab4d65bb8032ecfe21433019beb45146b1e6d0ff5c8a4e8f6b11ba0e",
+  "decision": "usable_sofa_transition_candidate",
+  "caption": "",
+  "input_image": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_stand_v1\\prior-last-frame.png",
+    "sha256": "20c3eb065e69b429bd26960d68c8eaaeb3aa2cc81e878e59bc8c12b1e9881f75"
+  },
+  "last_image": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_stand_v1\\normalized-tail.png",
+    "sha256": "930e52e224760580505f70fade1fb3f0a86b82482fd01a5eae0a35c9033e5830"
+  },
+  "reviewed_utc": "2026-09-23T01:26:35.555168+00:00",
+  "reviewed_frames": {
+    "indices": [
+      0,
+      72
+    ],
+    "count": 73,
+    "coverage": "Every decoded frame inspected through all-scene, all-face and all-hands chronological sheets, plus source/actual boundary comparisons."
+  },
+  "visual_observation": "The same 2D cartoon Xiaomian leans forward, rises by about 1.3 seconds, and stands still for the remaining half without steps, turn or exit. Her head naturally moves above the fixed near-camera top edge. Hands separate from the lap and rest by her sides; two arms and legs remain coherent. Brown hair, cream dress, gray sofa and room layout retain their illustrated style and fixed composition. No obvious double face, duplicate limb, camera cut or black border was seen in the inspected frames.",
+  "audio_review": "Generated original audio is archived without subjective or ASR acceptance; delivery must be separately stream-copied without an audio track. No fixed spoken caption.",
+  "user_video_acceptance": "pending",
+  "boundary_measurements": {
+    "first-frame-reference_vs_decoded-first": 4.115217208862305,
+    "last-frame-reference_vs_decoded-last": 5.016411304473877,
+    "decoded-last_vs_decoded-first": 25.451828002929688,
+    "previous-last_vs_current-first": 4.115217208862305
+  },
+  "final_eight_frame_steps": {
+    "mean_rgb_255": 0.3520360169587312,
+    "max_rgb_255": 0.8897529884620949,
+    "limits": "Whole-frame RGB differences include texture and compression. Inspect actual end poses; low values alone do not establish a completed physical action."
+  },
+  "limits": [
+    "A small mouth opening occurs during the initial lean despite the requested closed-mouth motion; this is a silent physical-action candidate, not lip-sync validation.",
+    "Generation redraws fine hair, hand and knit details. First/end images are reference-conditioned, not pixel-identical; no claim of perfectly seamless joining.",
+    "User acceptance of this motion remains pending."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "paused_utc": "2026-09-18T04:55:16.421976+00:00",
+  "requested_by": "user",
+  "last_sampling_progress": {
+    "value": 4,
+    "total": 8,
+    "node_id": null
+  },
+  "complete_stages": [
+    "keyframe",
+    "conditioning"
+  ],
+  "resume": "Reuse completed keyframe and conditioning. Sampling must restart at step 0; no intermediate denoising checkpoint exists.",
+  "resume_argv": [
+    "C:/AI/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/Scripts/python.exe",
+    "-B",
+    "C:\\Projects\\Personal\\AIFriendsNext\\scripts\\h3-staged-runner.py",
+    "run",
+    "--directory",
+    "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofaclose_h3_greet_1024_turbo8_v1",
+    "--ram-floor-gib",
+    "2",
+    "--gpu-floor-gib",
+    "2",
+    "--max-gpu-used-gib",
+    "28"
+  ],
+  "stopped_worker_pids": [
+    22300,
+    10380
+  ],
+  "stopped_launcher_pid": 7452,
+  "stopped_controller_pid": 26600
+}

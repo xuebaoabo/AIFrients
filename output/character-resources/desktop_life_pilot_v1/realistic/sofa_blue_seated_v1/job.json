@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "sofa_blue_seated_v1",
+  "kind": "image",
+  "status": "cancelled_before_execution",
+  "prompt_id": "1c419cfd-098d-406f-9f69-ad0e7155b8be",
+  "workflow_sha256": "180372ba8adc9afcae09f3b3855094919f9dad5c6413cf9c3cbfc07fe8305f74",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/sofa_life_v1/sofa_blue_seated_v1_input.png",
+      "sha256": "ef454cd8461f13a73f6ecf57e4ab265a7c98f6175618205294297a659a07f629"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/sofa_blue_seated_v1",
+  "output_node": "16",
+  "generator": "local ComfyUI",
+  "visual_review": "pending",
+  "cancel_reason": "User supplied a different close-up sofa reference. Exact pending queue deletion succeeded; endpoint returned an empty response body."
+}

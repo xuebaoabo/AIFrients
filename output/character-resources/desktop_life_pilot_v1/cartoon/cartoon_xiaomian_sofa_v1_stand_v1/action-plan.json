@@ -1,0 +1,67 @@
+{
+  "prepared": true,
+  "gpu_submitted": false,
+  "name": "cartoon_xiaomian_sofa_v1_stand_v1",
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "output_family": "cartoon",
+  "action": "stand_cream",
+  "command_action": "stand",
+  "expected_start_state": "seated_cream",
+  "expected_end_state": "standing_cream",
+  "expected_caption": "",
+  "gesture": "Starting from the exact seated first frame, she gently separates her hands, leans forward slightly for balance, shifts her weight onto her feet and stands up directly in front of her place on the right side of the sofa. Complete the rise during the first half of the clip, then settle fully upright in the exact final reference standing pose. Hold this standing pose throughout the entire second half, facing the viewer, arms resting by her sides. No steps, turning, walking, exit, lateral drift or sitting back down. ",
+  "style": "approved 2D anime illustration; no photorealistic conversion",
+  "first_image": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_stand_v1\\prior-last-frame.png",
+  "last_image": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_stand_v1\\normalized-tail.png",
+  "first_image_sha256": "20c3eb065e69b429bd26960d68c8eaaeb3aa2cc81e878e59bc8c12b1e9881f75",
+  "last_image_sha256": "930e52e224760580505f70fade1fb3f0a86b82482fd01a5eae0a35c9033e5830",
+  "normalization": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\standing-guide-v1.png",
+    "source_sha256": "ebb93cc13eaf7e07739100d6dfb020fc72a16f21cdc5894e7006790d2c3408be",
+    "normalized": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\h3-action-inputs\\cartoon_xiaomian_sofa_v1_stand_v1\\normalized-tail.png",
+    "normalized_sha256": "930e52e224760580505f70fade1fb3f0a86b82482fd01a5eae0a35c9033e5830",
+    "pillow_version": "12.3.0",
+    "source_size": [
+      1672,
+      941
+    ],
+    "output_size": [
+      1024,
+      576
+    ],
+    "crop_ltrb": [
+      0.0,
+      0.25,
+      1672.0,
+      940.75
+    ],
+    "uniform_scale_x": 0.6124401913875598,
+    "uniform_scale_y": 0.6124401913875598,
+    "maximum_cropped_fraction": 0.0005313496280552332,
+    "method": "One uniform Lanczos resize with a centered subpixel aspect crop; no stretching",
+    "scope": "Technical canvas normalization only; no character, face, clothing, background or style regeneration."
+  },
+  "frames": 73,
+  "fps": 24,
+  "duration_seconds": 3.0416666666666665,
+  "seed": 202609230101,
+  "audio_intent": "No fixed dialogue; near-silent room tone only. Preserve application TTS.",
+  "next_steps": "Review every output frame before preparing the successor from its actual decoded endpoint. This session covers only stand and sit; no exit or outfit work. User video acceptance remains separate.",
+  "source_video_endpoint": {
+    "source_video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_silent_v1\\sample.mp4",
+    "source_video_sha256": "329ec6fe4e81c754bc684dc5c19c2bacf25c32e83206cd72b5418140fdd5d24a",
+    "source_review_sha256": "82de74272f9302e2e6a3cab4425f4b2b154369ab130580bf095fa76a79e208c0",
+    "source_scene_id": "cartoon_xiaomian_sofa_v1",
+    "source_action": "greet",
+    "source_from": "seated_cream",
+    "source_to": "seated_cream",
+    "frame_index": 72,
+    "frame_pts": 36864,
+    "time_base": "1/12288",
+    "time_seconds": 3.0,
+    "width": 1024,
+    "height": 576,
+    "decoded_rgb_sha256": "14c581c45d51803b2ae98189e29c6abe3949951e7f409703ef0e1a0b99523fd6",
+    "extracted_png_sha256": "20c3eb065e69b429bd26960d68c8eaaeb3aa2cc81e878e59bc8c12b1e9881f75"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "skeptical",
+  "label": "怀疑",
+  "file": "sprites/skeptical.png",
+  "sha256": "3aecae5509c7ac36f7a518120fdd8eaf570884d0163d0c539491fc9e5eeb9f7f",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "e06652a9-3451-4e1d-9630-2c2fe991fe61",
+  "seed": 2026091812,
+  "workflow": "jobs/skeptical.api.json",
+  "workflow_sha256": "2ff725d228fc04cea525c7075ad273bbadab141be9a70fca45527a68d4e4e324",
+  "generated_face": "references/skeptical_generated.png",
+  "generated_face_sha256": "5e0c97318315633c53330fb51a6db6f104dd015492fd7a070d8f86a129b2bed8",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13864,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "09000cebb969c17f63e5b2e4c39f4b737e6684087bbe073064db627e3f78674f",
+  "visual_review_required": true
+}

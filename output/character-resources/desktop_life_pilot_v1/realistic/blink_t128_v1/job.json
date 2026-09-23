@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "style": "realistic",
+  "name": "blink_t128_v1",
+  "kind": "video",
+  "status": "prepared",
+  "prompt_id": "148cd385-ae6f-493c-839a-78b497671f8a",
+  "workflow_sha256": "b9ffaf9c5a9c36c44147e6b34083b3b7b70c1988a80542232ed5cdea0afb70e9",
+  "inputs": [
+    {
+      "path": "build/comfyui-validation/input/desktop_life_pilot_v1/realistic_poster_v1.png",
+      "sha256": "9425d28892f2d152ace44940c50e04669093d739db3f82a488fb7531835ec009"
+    }
+  ],
+  "output_subfolder": "desktop_life_pilot_v1/realistic/blink_t128_v1",
+  "output_node": "13",
+  "generator": "local ComfyUI",
+  "visual_review": "pending"
+}

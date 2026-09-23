@@ -1,0 +1,19 @@
+{
+  "use_case": "identity-preserve",
+  "candidate": "sofaclose_poster_v2",
+  "backend": "local ComfyUI Qwen Edit 2511",
+  "width": 1024,
+  "height": 576,
+  "steps": 4,
+  "seed": 202609181624,
+  "input_roles": [
+    {
+      "role": "only edit target and identity",
+      "path": "output/character-resources/desktop_life_pilot_v1/realistic/sofaclose_poster_v1/poster.png",
+      "sha256": "a7691df8f10e30e74545636d6535a963b149e1281b65725780d61ae59c2d19eb"
+    }
+  ],
+  "positive": "Refine this exact photograph by changing ONLY the woman's overall placement, overall scale and smile. Preserve the EXACT SAME adult woman's identity, face, facial proportions, nose, eyes, hairstyle, skin, striped black-and-white top, black trousers and seated body pose. Preserve the exact same fixed camera, black leather sofa, charcoal wall, lighting, textures and realistic photographic style. MOVE THE ENTIRE SEATED WOMAN 120 PIXELS TO THE RIGHT in this 1024 by 576 image. Her face and body center should now be near x=645 pixels, about 63 percent of image width, instead of centered in the image. Scale her WHOLE BODY uniformly to about 93 percent of its original size, including head, hair, torso, arms and hands together, keeping all body proportions identical. Lower the top of her hair to y=25 pixels so there is a small visible strip of dark wall above her head. Do not enlarge her face or head. Keep this a close seated half-body view; do not zoom out the camera or show her feet or the floor. Her relaxed hands stay together naturally on her lap near the bottom edge, within the image. Her expression is a soft friendly CLOSED-MOUTH smile, lips gently together, NO teeth visible, with the same warm direct eye contact. The expression should be a calm neutral starting pose for video. The LEFT 40 PERCENT, from x=0 to x=410, must contain ONLY uninterrupted dark wall and empty black leather sofa. No part of the woman, no hair, arm, hand or clothing extends into that area. Fill the space vacated by her original position with matching natural sofa and wall. Do not move or redesign the sofa or wall. The sofa still fills the whole lower image edge to edge. Keep one identical adult woman in one photograph. No duplicate, no ghost of the previous pose, no extra limbs, no text, subtitles, logos, icons, Windows taskbar, watermark, buttons or graphics. The result remains exactly 1024 by 576 with no borders.",
+  "scope": "one authorized framing refinement; no video or runtime installation",
+  "visual_review": "pending"
+}

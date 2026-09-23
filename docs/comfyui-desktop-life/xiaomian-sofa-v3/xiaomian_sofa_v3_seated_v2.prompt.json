@@ -1,0 +1,30 @@
+{
+  "use_case": "identity-preserve",
+  "backend": "local ComfyUI Qwen Image Edit 2511",
+  "candidate": "xiaomian_sofa_v3_seated_v2",
+  "input_roles": [
+    {
+      "role": "scene_target",
+      "source": "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_v1/poster.png",
+      "sha256": "5d7d537997cc60fb73e1893b422f87b61c897705b82712ad2981683845c073ba"
+    },
+    {
+      "role": "accepted_design",
+      "source": "build/comfyui-validation/input/desktop_life_pilot_v1/xiaomian_reference.png",
+      "sha256": "2634f0d346542bcfb369480d107f811774701acd01492e1f57218bf242597cc3"
+    }
+  ],
+  "positive": "Edit ONLY the hairstyle of the adult woman in image 1 to make it closer to Xiaomian in image 2. Keep the exact same adult woman's face, facial geometry, realistic brown eyes, smile, skin, body, seated pose, hands, cream cable-knit dress, camera, framing, light, black leather sofa and dark wall from image 1 unchanged. She remains a realistic adult woman about 27 years old. Replace her mostly exposed forehead hairstyle with a clearly visible light airy CURTAIN FRINGE: soft chestnut-brown bangs sweep down across the forehead to just above the eyebrows, with a small gentle gap near the center. Match the flowing curved fringe and long soft waves in the character reference, translated into realistic individual hair strands. The bangs must be clearly present across the forehead, not only two tiny wisps on an otherwise bare forehead. Lengthen the soft chestnut waves over both shoulders to her waist/lap, keeping the same hair color and realistic thickness. Keep her face and eyes unobscured and the entire hair inside the image. Maintain the exact subject position and image size. Image 2 is hairstyle reference only: do not import cartoon proportions, oversized eyes, outlines or childlike anatomy. No other changes, no new accessories, text, logos, watermark, graphic overlay or extra person.",
+  "invariants": [
+    "adult photorealism",
+    "black sofa and camera",
+    "right-side composition",
+    "accepted source sprites unchanged"
+  ],
+  "requested_changes": [
+    "Xiaomian chestnut waves and light bangs",
+    "gentle adult face",
+    "cream cable-knit dress"
+  ],
+  "scope": "New versioned mother image; do not replace accepted v2 or character sprites"
+}

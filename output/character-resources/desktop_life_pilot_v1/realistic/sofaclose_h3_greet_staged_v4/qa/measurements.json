@@ -1,0 +1,73 @@
+{
+  "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\realistic\\sofaclose_h3_greet_staged_v4\\sample.mp4",
+  "sha256": "d370ea5399d2cec596eef814c00b4ddb7cfb69e0f3e4f476aec07f315ae51ac3",
+  "width": 512,
+  "height": 288,
+  "fps": 24.0,
+  "codec": "h264",
+  "frame_count": 107,
+  "duration_seconds": 4.458333333333333,
+  "audio_streams": [
+    {
+      "codec": "aac",
+      "sample_rate": 32000,
+      "channels": 2
+    }
+  ],
+  "stable_wall_box": [
+    25,
+    23,
+    204,
+    129
+  ],
+  "max_adjacent_wall_rgb_step": 0.10213994979858398,
+  "wall_boundaries_every24": [
+    {
+      "frame": 24,
+      "delta_rgb": [
+        -0.025245189666748047,
+        -0.0032148361206054688,
+        -0.0251922607421875
+      ]
+    },
+    {
+      "frame": 48,
+      "delta_rgb": [
+        -0.006482601165771484,
+        -0.009328842163085938,
+        0.0024766921997070312
+      ]
+    },
+    {
+      "frame": 72,
+      "delta_rgb": [
+        -0.014809608459472656,
+        0.026825904846191406,
+        -0.012490272521972656
+      ]
+    },
+    {
+      "frame": 96,
+      "delta_rgb": [
+        -0.03478431701660156,
+        -0.006482124328613281,
+        -0.035470008850097656
+      ]
+    }
+  ],
+  "sampled_frames": [
+    0,
+    10,
+    19,
+    29,
+    39,
+    48,
+    58,
+    67,
+    77,
+    87,
+    96,
+    106
+  ],
+  "status": "measurements_only_visual_and_speech_review_required"
+}

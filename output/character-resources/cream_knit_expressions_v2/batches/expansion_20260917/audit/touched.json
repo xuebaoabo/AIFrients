@@ -1,0 +1,26 @@
+{
+  "name": "touched",
+  "label": "感动",
+  "file": "sprites/touched.png",
+  "sha256": "6b93612a0a0443e426bb52d997a2f1b59d12ee08b74c01ce7f0c547b440446ed",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "8ccaa493-dfca-474c-bbef-a6f62f7922b6",
+  "seed": 2026091705,
+  "workflow": "jobs/touched.api.json",
+  "workflow_sha256": "9968b391a5f7f1f48ae29babe9a8389c77dfc9295a3534695dd20dd5d51888eb",
+  "generated_face": "references/touched_generated.png",
+  "generated_face_sha256": "8e3da4ffc1be27ef8510ddcdb511fb674cd4fe069de826c50f046c08ad40d639",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 28665,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "d69ec03446215cc9d3565fa7dd29b20e55e9584b29e463970815cad7b7bf0795",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T15:50:15.477337+00:00"
+}

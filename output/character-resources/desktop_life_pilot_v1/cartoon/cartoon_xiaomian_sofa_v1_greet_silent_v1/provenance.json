@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "operation": "H264 packet copy into an MP4 containing video only; no re-encoding",
+  "reason": "This greeting is a quiet motion; ordinary speech continues through the existing application TTS.",
+  "source_video": "output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_v1\\sample.mp4",
+  "source_video_sha256": "a7c98f9bd24de9d3f95b158c27969368973d0c75f15e1e1fafa363c245a755c9",
+  "source_visual_review": "output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_v1\\qa\\visual-review.json",
+  "source_visual_review_sha256": "cc7b1a162f26d5e2c2179e094a0f225bf7f7846be24c02d8f9e7215c90810612",
+  "source_run": "output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_v1\\run.json",
+  "source_run_sha256": "2a84f2727d9adcf5c35cea5a8fed15c2f0a6a5bbe946c94e25e7556f6a13993c",
+  "video_sha256": "329ec6fe4e81c754bc684dc5c19c2bacf25c32e83206cd72b5418140fdd5d24a",
+  "decoded_frame_count": 73,
+  "decoded_rgb_and_pts_identical_for_every_frame": true,
+  "audio_streams": 0,
+  "source_av_retained": true,
+  "video_reencoded": false,
+  "user_video_acceptance": "pending"
+}

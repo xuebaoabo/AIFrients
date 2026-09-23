@@ -1,0 +1,26 @@
+{
+  "name": "crying",
+  "label": "泪眼",
+  "file": "sprites/crying.png",
+  "sha256": "228f6349a7edb68fc207dd2a008eb5111be29bb8a8f3a2fb0fab5a3e6c5069c2",
+  "source": "assets/characters/xiaomian/character_pack_v03/winter_v1/idle.png",
+  "source_sha256": "86e4a5bbd3fc2279f5c41c047728a091a4d753893dc5bd2d44c87757b809f13c",
+  "prompt_id": "929f6f43-89c9-46f6-b414-de19751e61d9",
+  "seed": 2026091815,
+  "workflow": "jobs/crying.api.json",
+  "workflow_sha256": "9b05beeb7eeaf0cf30375e30b5978cbe4ad6ce21ada22f2f0ec81810842d93c1",
+  "generated_face": "references/crying_generated.png",
+  "generated_face_sha256": "4714ae0cc290282b72c478ef0060c6b27b106dd0d2be520e16f01b44fa582db9",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26267,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "0c1ffb26ac22e2830422b8a9e02a9e014a78ed9c85fa3c4ad9c4eeaa56e6e3b3",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:12.886311+00:00"
+}

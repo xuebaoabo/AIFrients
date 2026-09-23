@@ -1,0 +1,24 @@
+{
+  "name": "speechless",
+  "label": "无语",
+  "file": "sprites/speechless.png",
+  "sha256": "7d0960c9e72de1e99c4b7a9f5179b910847ba820cb8a403f61ae164df30d81c2",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "2843216a-885c-4ffc-8bbe-a3f0e463d4b8",
+  "seed": 2026091717,
+  "workflow": "jobs/speechless.api.json",
+  "workflow_sha256": "ca91633adbe3a5a4f835e1c7c5a48f8808f3fdf26579a6c2fe94e2c838864fcc",
+  "generated_face": "references/speechless_generated.png",
+  "generated_face_sha256": "e81ff452406a5ce87aec7f1bfd95faa591a53d9b22bcbb2d16d697519af0377e",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13631,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "b4eef2c8dc265fc7860077f292afd491a726b3350f2f9f23fca85d6264d39638",
+  "visual_review_required": true
+}

@@ -1,0 +1,292 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference_v2/sofaclose_poster_v3_source.png"
+    }
+  },
+  "2": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "width": 928,
+      "height": 522,
+      "upscale_method": "lanczos",
+      "crop": "disabled"
+    }
+  },
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "4": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "5": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "shift": 3.1
+    }
+  },
+  "7": {
+    "class_type": "CFGNorm",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "strength": 1.0,
+      "pre_cfg": false
+    }
+  },
+  "8": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "7",
+        0
+      ],
+      "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "9": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "18",
+        0
+      ],
+      "prompt": "Outpaint ONLY the empty gray border areas in this photograph. The central existing photograph has already been positioned correctly. Keep its position, size, camera and content EXACTLY unchanged. Fill the empty LEFT border with a natural seamless continuation of the same plain matte charcoal wall in the upper half and the same broad black leather sofa in the lower half. Match the dark colors, subtle wall texture, lighting, leather gloss and existing sofa folds precisely at the border. The empty TOP strip becomes the same uninterrupted dark wall, leaving a little dark wall above her head. The empty BOTTOM strip continues the existing black sofa and black trousers naturally. Do not add another armrest, another sofa, cushion, object or person. There is only ONE continuous black leather sofa across the whole lower photograph and one plain dark wall behind it. The left side remains empty wall and sofa, with no person, hair, arms or hands in that area. Never move, resize, redraw or change the adult woman. Keep the exact same face, smile, hairstyle, striped top, hands, black trousers and body proportions from the existing photograph. Only extend the photographic scene into the missing border areas so all gray padding disappears. No visible rectangular patch, hard seam, halo, blur stripe or mismatched brightness at the boundary. No duplicate limbs, no extra fingers, no new furniture, no text, icons, graphics, captions, logo, watermark, taskbar or interface. One clean photorealistic desktop background photograph."
+    }
+  },
+  "10": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "image1": [
+        "18",
+        0
+      ],
+      "prompt": ""
+    }
+  },
+  "11": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "9",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "12": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "10",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    }
+  },
+  "13": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "18",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "14": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "8",
+        0
+      ],
+      "seed": 202609181625,
+      "steps": 4,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "11",
+        0
+      ],
+      "negative": [
+        "12",
+        0
+      ],
+      "latent_image": [
+        "19",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "15": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "20",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/realistic/sofaclose_poster_v3/result"
+    }
+  },
+  "17": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "width": 824,
+      "height": 522,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "18": {
+    "class_type": "ImagePadForOutpaint",
+    "inputs": {
+      "image": [
+        "17",
+        0
+      ],
+      "left": 200,
+      "top": 24,
+      "right": 0,
+      "bottom": 30,
+      "feathering": 0
+    }
+  },
+  "19": {
+    "class_type": "SetLatentNoiseMask",
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "mask": [
+        "18",
+        1
+      ]
+    }
+  },
+  "20": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "18",
+        0
+      ],
+      "source": [
+        "15",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "18",
+        1
+      ]
+    }
+  },
+  "21": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/realistic/sofaclose_poster_v3/result"
+    }
+  },
+  "22": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "18",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/realistic/sofaclose_poster_v3/result"
+    }
+  },
+  "23": {
+    "class_type": "MaskToImage",
+    "inputs": {
+      "mask": [
+        "18",
+        1
+      ]
+    }
+  },
+  "24": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "23",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/realistic/sofaclose_poster_v3/result"
+    }
+  }
+}

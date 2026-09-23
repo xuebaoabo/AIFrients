@@ -1,0 +1,40 @@
+[
+  {
+    "pose": "seated",
+    "input": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\xiaomian_blue_references_v1\\seated-blue-original.png",
+    "output": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\xiaomian_blue_references_v1\\seated-blue-1024x576.png",
+    "input_width": 1672,
+    "input_height": 941,
+    "crop_xywh": [
+      0.0,
+      0.25,
+      1672.0,
+      940.5
+    ],
+    "output_width": 1024,
+    "output_height": 576,
+    "uniform_scale": 0.6124401913875598,
+    "method": "Centered minimal floating-point crop to exact 16:9, followed by uniform bicubic downscale; no anisotropic stretch.",
+    "original_sha256": "e4dfebe361be1ade3279831cb7f32ff30f993c9fd47725430d9bb2e1e91c8f3e",
+    "normalized_sha256": "9bfed2a50e77415275f3987e0bb24f9cfd8bac80da312a098222047dedc564c6"
+  },
+  {
+    "pose": "standing",
+    "input": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\xiaomian_blue_references_v1\\standing-blue-original.png",
+    "output": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\xiaomian_blue_references_v1\\standing-blue-1024x576.png",
+    "input_width": 1672,
+    "input_height": 941,
+    "crop_xywh": [
+      0.0,
+      0.25,
+      1672.0,
+      940.5
+    ],
+    "output_width": 1024,
+    "output_height": 576,
+    "uniform_scale": 0.6124401913875598,
+    "method": "Centered minimal floating-point crop to exact 16:9, followed by uniform bicubic downscale; no anisotropic stretch.",
+    "original_sha256": "4d71bcc98b3ae79f8e77aa597e385de14bb06a91bb8e7ebf868db73bb37c6d5f",
+    "normalized_sha256": "2361e8e5113765aa4ff953ae0fcdcdaa79fa9bad01785869b88fbfdda83c12d2"
+  }
+]

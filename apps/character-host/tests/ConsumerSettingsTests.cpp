@@ -254,6 +254,119 @@ void VerifyCharacterAppearancePersistence(int& failures)
         "legacy placement-only file imports with the classic appearance", failures);
 }
 
+void VerifyDesktopLifePersistence(int& failures)
+{
+    TemporaryDirectory directory;
+    const auto configPath = directory.GetPath() / L"desktop_life_runtime.json";
+    const auto legacyPath = directory.GetPath() / L"missing_character_tuning.json";
+    const auto fallback = AIFriendsRuntimeConfig::BuiltInDefaults();
+    WriteTextFile(configPath,
+        R"({"schemaVersion":2,"desktop":{"targetMonitorDevice":"existing-monitor"},"character":{"appearanceId":"winter_v1"},"voice":{"enabled":false,"volume":0.65}})");
+    auto loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::StaticSceneId
+        && !loaded.config.desktop.IsCloseSofaScene()
+        && loaded.config.desktop.videoAutoplay
+        && loaded.config.desktop.targetMonitorDevice == L"existing-monitor"
+        && loaded.config.character.appearanceId == L"winter_v1",
+        "an existing installation receives static desktop defaults without changing its appearance or monitor", failures);
+
+    auto config = loaded.config;
+    config.desktop.sceneId = DesktopRuntimeConfig::RealisticReadingSceneId;
+    config.desktop.videoAutoplay = false;
+    config.display.mode = DisplayMode::Desktop;
+    Expect(RuntimeTuningStore::Save(configPath, config), "desktop life preferences save", failures);
+    loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::RealisticReadingSceneId
+        && !loaded.config.desktop.IsCloseSofaScene()
+        && !loaded.config.desktop.videoAutoplay && loaded.config.display.mode == DisplayMode::Desktop,
+        "the selected realistic scene and paused-on-entry preference survive a restart", failures);
+    Expect(loaded.config.desktop.targetMonitorDevice == L"existing-monitor"
+        && loaded.config.character.appearanceId == L"winter_v1"
+        && !loaded.config.voice.enabled && loaded.config.voice.volume == 0.65f,
+        "desktop life changes preserve the existing monitor, character and voice preferences", failures);
+
+    config = loaded.config;
+    config.desktop.sceneId = DesktopRuntimeConfig::RealisticSofaSceneId;
+    Expect(config.desktop.IsRealisticScene()
+        && RuntimeTuningStore::Save(configPath, config), "the sofa scene is a supported realistic preference", failures);
+    loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::RealisticSofaSceneId
+        && !loaded.config.desktop.IsCloseSofaScene()
+        && loaded.config.desktop.IsRealisticScene() && !loaded.config.desktop.videoAutoplay
+        && loaded.config.desktop.targetMonitorDevice == L"existing-monitor"
+        && loaded.config.character.appearanceId == L"winter_v1"
+        && !loaded.config.voice.enabled && loaded.config.voice.volume == 0.65f,
+        "the sofa scene survives restart and preserves playback, monitor, character and voice preferences", failures);
+
+    config = loaded.config;
+    config.desktop.sceneId = DesktopRuntimeConfig::RealisticSofaCloseSceneId;
+    Expect(config.desktop.IsRealisticScene()
+        && RuntimeTuningStore::Save(configPath, config), "the close sofa scene is a supported realistic preference", failures);
+    loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::RealisticSofaCloseSceneId
+        && loaded.config.desktop.IsCloseSofaScene()
+        && loaded.config.desktop.IsRealisticScene() && !loaded.config.desktop.videoAutoplay
+        && loaded.config.desktop.targetMonitorDevice == L"existing-monitor"
+        && loaded.config.character.appearanceId == L"winter_v1"
+        && !loaded.config.voice.enabled && loaded.config.voice.volume == 0.65f,
+        "the close sofa scene survives restart and preserves playback, monitor, character and voice preferences", failures);
+
+    config = loaded.config;
+    config.desktop.sceneId = DesktopRuntimeConfig::RealisticXiaomianSofaSceneId;
+    Expect(config.desktop.IsRealisticScene()
+        && RuntimeTuningStore::Save(configPath, config), "the Xiaomian sofa scene is a supported realistic preference", failures);
+    loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::RealisticXiaomianSofaSceneId
+        && loaded.config.desktop.IsCloseSofaScene()
+        && loaded.config.desktop.IsRealisticScene() && !loaded.config.desktop.videoAutoplay
+        && loaded.config.desktop.targetMonitorDevice == L"existing-monitor"
+        && loaded.config.character.appearanceId == L"winter_v1"
+        && !loaded.config.voice.enabled && loaded.config.voice.volume == 0.65f,
+        "the Xiaomian sofa scene survives restart and preserves playback, monitor, character and voice preferences", failures);
+
+    config = loaded.config;
+    config.desktop.sceneId = DesktopRuntimeConfig::CartoonXiaomianSofaSceneId;
+    Expect(config.desktop.IsVideoScene() && !config.desktop.IsRealisticScene()
+        && config.desktop.IsCloseSofaScene() && RuntimeTuningStore::Save(configPath, config),
+        "cartoon sofa is a supported video scene without being classified as realistic", failures);
+    loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::CartoonXiaomianSofaSceneId
+        && loaded.config.desktop.IsVideoScene() && loaded.config.desktop.IsCloseSofaScene()
+        && !loaded.config.desktop.IsRealisticScene() && !loaded.config.desktop.videoAutoplay
+        && loaded.config.desktop.targetMonitorDevice == L"existing-monitor"
+        && loaded.config.character.appearanceId == L"winter_v1"
+        && !loaded.config.voice.enabled && loaded.config.voice.volume == 0.65f,
+        "cartoon sofa selection survives restart without changing unrelated preferences", failures);
+
+    config = loaded.config;
+    config.desktop.sceneId = DesktopRuntimeConfig::StaticSceneId;
+    config.desktop.videoAutoplay = true;
+    Expect(RuntimeTuningStore::Save(configPath, config), "returning to the static desktop saves", failures);
+    loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::StaticSceneId
+        && !loaded.config.desktop.IsRealisticScene() && !loaded.config.desktop.IsVideoScene()
+        && loaded.config.desktop.videoAutoplay,
+        "returning to static accompaniment also survives a restart", failures);
+
+    WriteTextFile(configPath,
+        R"({"schemaVersion":2,"desktop":{"sceneId":"unknown-scene","videoAutoplay":false,"targetMonitorDevice":"existing-monitor"},"character":{"appearanceId":"winter_v1"},"voice":{"enabled":false,"volume":0.65}})");
+    loaded = RuntimeTuningStore::LoadWithStatus(configPath, legacyPath, fallback);
+    Expect(loaded.status == RuntimeTuningLoadStatus::Loaded
+        && loaded.config.desktop.sceneId == DesktopRuntimeConfig::StaticSceneId
+        && !loaded.config.desktop.videoAutoplay
+        && loaded.config.desktop.targetMonitorDevice == L"existing-monitor"
+        && loaded.config.character.appearanceId == L"winter_v1"
+        && !loaded.config.voice.enabled && loaded.config.voice.volume == 0.65f,
+        "an unknown scene falls back to static without discarding unrelated saved preferences", failures);
+}
+
 void VerifyDisplayPersistence(int& failures)
 {
     TemporaryDirectory directory;
@@ -635,6 +748,7 @@ int main()
     VerifyDisplayPersistence(failures);
     VerifyDeepSeekModelDiscovery(failures);
     VerifyCharacterAppearancePersistence(failures);
+    VerifyDesktopLifePersistence(failures);
     VerifyAutoStartup(failures);
 
     if (failures == 0)

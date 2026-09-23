@@ -1,0 +1,194 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "aifriends_sofa_close_v2/confirmed_first_frame.png"
+    }
+  },
+  "2": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "prompt": "A single continuous photorealistic close-up of the SAME fictional adult woman, age 27, seated on the black leather sofa from the first frame. Preserve her recognizable face, long brown hair, black-and-white striped everyday top, dark trousers, the dark wall, sofa, lighting and exact composition. She remains on the right half of the image and looks directly toward the viewer. With a warm, natural smile she gently speaks one short line in clear Mandarin Chinese: “你回来啦，今天想一起做什么？” Her lips and small facial movements naturally match her own spoken words. She finishes the greeting and relaxes into a calm attentive listening expression, still looking at the viewer. Both hands remain comfortably on her lap. Gentle human breathing, one natural blink, subtle facial expression only. The left third stays empty dark wall and sofa. Camera completely locked, no pan, zoom, cuts, reframing or transitions. No standing up, no outfit change, no second person, no identity change. Audio: one natural adult female Mandarin voice with soft friendly conversational delivery, synchronized with the visible speaker; faint quiet indoor room tone. No music, no other voices, no sound effects. No text, subtitles, captions, UI or watermark.",
+      "width": 1024,
+      "height": 576,
+      "length": 107,
+      "first_frame": [
+        "1",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "16",
+        0
+      ],
+      "conditioning": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "res_multistep"
+    }
+  },
+  "9": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "16",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1.0
+    }
+  },
+  "10": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 202609180911
+    }
+  },
+  "11": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "10",
+        0
+      ],
+      "guider": [
+        "7",
+        0
+      ],
+      "sampler": [
+        "8",
+        0
+      ],
+      "sigmas": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "6",
+        1
+      ]
+    }
+  },
+  "12": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "11",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "13": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "11",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    }
+  },
+  "14": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "12",
+        0
+      ],
+      "audio": [
+        "13",
+        0
+      ],
+      "fps": 24.0,
+      "bit_depth": 8
+    }
+  },
+  "15": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "14",
+        0
+      ],
+      "filename_prefix": "desktop_life_pilot_v1/realistic/sofaclose_h3_greet_1024_turbo8_v1/result",
+      "format": "mp4",
+      "codec": "h264",
+      "codec.encoding": "re-encode",
+      "codec.encoding.crf": 18.0
+    }
+  },
+  "16": {
+    "class_type": "ModelAttentionBackend",
+    "inputs": {
+      "model": [
+        "17",
+        0
+      ],
+      "attention": "pytorch attention"
+    }
+  },
+  "17": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "strength_model": 1.0
+    }
+  }
+}

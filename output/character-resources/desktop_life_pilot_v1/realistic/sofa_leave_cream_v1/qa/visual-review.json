@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "action": "leave_cream",
+  "candidate": "sofa_leave_cream_v1",
+  "status": "assistant_reviewed_candidate",
+  "user_acceptance": "User superseded wide shot with a close sofa reference",
+  "video_sha256": "01a55b332d946d14e5743201073d79eb270682df754337b20edb524407e981cc",
+  "decision": "retained_candidate_direction_superseded",
+  "observed_motion": "人物由站姿转向画面右侧，正常向右前方迈步，约3.3秒后完全离场，结尾为空沙发。房间和镜头保持稳定。",
+  "review_method": "Inspected 12 actual decoded full-scene frames, checked fixed-wall temporal decode boundaries.",
+  "limits": [
+    "动作本身清楚，但远景构图已被用户新近景参考替代，因此不安装。",
+    "走近镜头时头部自然超出上沿；没有通过缩小人物始终保留全身。"
+  ],
+  "temporal_decode_boundaries": [
+    {
+      "from": 23,
+      "to": 24,
+      "whole_rgb_delta": [
+        0.1650543212890625,
+        0.28765869140625,
+        0.21160888671875
+      ],
+      "wall_rgb_delta": [
+        0.1513519287109375,
+        0.3768463134765625,
+        0.361083984375
+      ]
+    },
+    {
+      "from": 47,
+      "to": 48,
+      "whole_rgb_delta": [
+        0.542755126953125,
+        0.5503692626953125,
+        0.4188079833984375
+      ],
+      "wall_rgb_delta": [
+        0.0535430908203125,
+        0.066680908203125,
+        0.0916900634765625
+      ]
+    },
+    {
+      "from": 71,
+      "to": 72,
+      "whole_rgb_delta": [
+        0.10638427734375,
+        0.0535736083984375,
+        0.0738067626953125
+      ],
+      "wall_rgb_delta": [
+        0.1222686767578125,
+        0.0872955322265625,
+        0.1338043212890625
+      ]
+    },
+    {
+      "from": 95,
+      "to": 96,
+      "whole_rgb_delta": [
+        -0.06500244140625,
+        -0.074951171875,
+        -0.1002655029296875
+      ],
+      "wall_rgb_delta": [
+        -0.0614776611328125,
+        -0.07403564453125,
+        -0.1419219970703125
+      ]
+    }
+  ]
+}

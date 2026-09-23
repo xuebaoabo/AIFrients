@@ -1,0 +1,10 @@
+{
+  "candidate": "xiaomian_sofa_v3_standing_v1",
+  "role": "standing",
+  "source": "output/character-resources/desktop_life_pilot_v1/realistic/xiaomian_sofa_v3_seated_ready/poster.png",
+  "source_sha256": "a2fe9e963f542603cc5e791c1fb0fa1672c6c75fb38f43d246de676270c2a2be",
+  "positive": "Edit this exact photograph. Keep the exact same fixed near camera, lens, crop, perspective, dark wall and black leather sofa, lighting and color. Do not zoom out or recenter. The left 42 percent remains empty wall and sofa. Exactly one clean 1024 by 576 photograph, no text, watermark, icons, subtitles, UI, new furniture or duplicated limbs. The SAME adult woman, about 27, has stood up directly in front of her previous seat on the RIGHT side of this sofa. This is the standing END POSE of the same shot. Her feet are on the floor outside the bottom of the close camera frame. She has a naturally upright adult body, same cream cable-knit round-neck long-sleeve knee-length dress, chestnut long waves and light fringe. Because the camera stays fixed at seated conversational height, her head and shoulders are naturally OUTSIDE ABOVE the top of the image. Do NOT shrink her whole body or zoom out to fit her face in. The upper edge crops through her upper torso; waist and skirt occupy the right half, her arms hang relaxed at her sides, and only the upper portions of her legs may be visible near the lower edge. Her width stays approximately the same as the seated adult's torso in the input. Keep the sofa backrest at exactly the same height and scale. There is no person remaining seated behind her. A natural physically plausible standing pose, not a giant body, tiny head, hovering person or full-body distant portrait.",
+  "backend": "local ComfyUI Qwen Image Edit",
+  "scope": "Anchor candidate for generated motion; not a generated video or installed runtime asset",
+  "headroom_geometry": null
+}

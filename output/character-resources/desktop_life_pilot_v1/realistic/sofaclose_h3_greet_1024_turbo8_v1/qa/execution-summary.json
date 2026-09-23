@@ -1,0 +1,55 @@
+{
+  "run_id": "6b631b51-02a5-49fa-b6bb-fde84b84ca3f",
+  "video_sha256": "0729b786d3e14870f5cca87ed49761bb4730f118c5d30d5d0fbc515c15ff35d1",
+  "stages": {
+    "keyframe": {
+      "attempt": 1,
+      "status": "complete",
+      "controller_wall_seconds": 15.731,
+      "worker_seconds_after_bootstrap": 6.15,
+      "minimum_ram_free_gib": 8.0684814453125,
+      "device_used_bytes_gib": 10.11655044555664,
+      "torch_peak_allocated_bytes_gib": 9.709284782409668,
+      "torch_peak_reserved_bytes_gib": 9.87890625
+    },
+    "conditioning": {
+      "attempt": 1,
+      "status": "complete",
+      "controller_wall_seconds": 68.398,
+      "worker_seconds_after_bootstrap": 56.97,
+      "minimum_ram_free_gib": 4.822822570800781,
+      "device_used_bytes_gib": 18.722591400146484,
+      "torch_peak_allocated_bytes_gib": 16.172866821289062,
+      "torch_peak_reserved_bytes_gib": 18.32421875
+    },
+    "sampling": {
+      "attempt": 2,
+      "status": "complete",
+      "controller_wall_seconds": 1472.508,
+      "worker_seconds_after_bootstrap": 1365.589,
+      "minimum_ram_free_gib": 4.8260955810546875,
+      "device_used_bytes_gib": 22.420032501220703,
+      "torch_peak_allocated_bytes_gib": 20.357910633087158,
+      "torch_peak_reserved_bytes_gib": 21.939453125
+    },
+    "decoding": {
+      "attempt": 1,
+      "status": "complete",
+      "controller_wall_seconds": 103.993,
+      "worker_seconds_after_bootstrap": 79.539,
+      "minimum_ram_free_gib": 10.200920104980469,
+      "device_used_bytes_gib": 10.474014282226562,
+      "torch_peak_allocated_bytes_gib": 9.709284782409668,
+      "torch_peak_reserved_bytes_gib": 10.162109375
+    }
+  },
+  "sampling_attention": {
+    "reference_graph": "pytorch attention",
+    "actual_native_function": "comfy.ldm.modules.attention.attention_sub_quad",
+    "query_chunk_tokens": 256,
+    "keys_and_values": "complete sequence for every query chunk",
+    "custom_cuda_or_ck_attention": false
+  },
+  "resume": "2026-09-20 reused completed keyframe/conditioning and restarted sampling from step zero; no intermediate denoising checkpoint existed.",
+  "limits": "Controller wall time includes worker bootstrap/exit; worker time starts after bootstrap. Device-used telemetry is the unified-memory pool estimate, not a measured physical dedicated allocation."
+}

@@ -1,0 +1,34 @@
+{
+  "status": "complete",
+  "stage": "decoding",
+  "attempt": 1,
+  "pid": 20476,
+  "run_id": "a9ac9f41-9837-455d-9e19-65bc2d341269",
+  "recipe_sha256": "644edcf463a714a7775d4568cdce6be0634f065541d541c0b6edc12607989438",
+  "runner_sha256": "aa06f65f66f9b54d6e76d92ea04786124f6f925ca4994db1bd978cbb2a2690f7",
+  "actual_process_flags": [
+    "--cache-none",
+    "--reserve-vram",
+    "16",
+    "--disable-pinned-memory",
+    "--disable-async-offload",
+    "--preview-method",
+    "none"
+  ],
+  "tensor_base": null,
+  "attention_execution": null,
+  "lora_execution": null,
+  "weight_storage_before_lora": null,
+  "weight_storage_after_sampling": null,
+  "media_structurally_validated": true,
+  "visual_review": "pending",
+  "speech_review": "pending",
+  "elapsed_seconds": 62.72,
+  "artifacts": [
+    {
+      "path": "sample.mp4",
+      "sha256": "96c24c44e8e5555c6257fd0118d821492af0f3d899f371c0a9b9c58a4b2e255e",
+      "size_bytes": 789441
+    }
+  ]
+}

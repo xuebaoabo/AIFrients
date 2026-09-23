@@ -118,45 +118,12 @@ CharacterRuntime::Clock::duration CharacterRuntime::GetActivityElapsed(
 
 bool CharacterRuntime::IsKnownExpression(CharacterExpression expression) noexcept
 {
-    switch (expression)
-    {
-    case CharacterExpression::Idle:
-    case CharacterExpression::Smile:
-    case CharacterExpression::Happy:
-    case CharacterExpression::Shy:
-    case CharacterExpression::Thinking:
-    case CharacterExpression::Surprised:
-    case CharacterExpression::Sad:
-    case CharacterExpression::Sleepy:
-    case CharacterExpression::Wink:
-    case CharacterExpression::Starry:
-    case CharacterExpression::Curious:
-        return true;
-    }
-
-    return false;
+    return FindCharacterExpression(expression) != nullptr;
 }
 
 bool CharacterRuntime::IsAssistantReactionExpression(CharacterExpression expression) noexcept
 {
-    switch (expression)
-    {
-    case CharacterExpression::Idle:
-    case CharacterExpression::Smile:
-    case CharacterExpression::Happy:
-    case CharacterExpression::Shy:
-    case CharacterExpression::Surprised:
-    case CharacterExpression::Sad:
-    case CharacterExpression::Sleepy:
-    case CharacterExpression::Wink:
-    case CharacterExpression::Starry:
-    case CharacterExpression::Curious:
-        return true;
-    case CharacterExpression::Thinking:
-        return false;
-    }
-
-    return false;
+    return IsKnownExpression(expression) && expression != CharacterExpression::Thinking;
 }
 
 void CharacterRuntime::EnsureRunning() const

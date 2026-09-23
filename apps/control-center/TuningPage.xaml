@@ -112,6 +112,16 @@
                         <ListBox Style="{StaticResource ChoiceListStyle}" DataContext="{Binding DataContext.Settings.General, RelativeSource={RelativeSource AncestorType=UserControl}}" ItemsSource="{Binding ProactiveLevels}" SelectedValue="{Binding ProactiveLevel, Mode=TwoWay}" DisplayMemberPath="Label" SelectedValuePath="Value" AutomationProperties.Name="陪伴频率" />
                     </local:SettingRow>
                     <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource FieldRowTemplate}" />
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding HasDesktopLifeActions, Converter={StaticResource BooleanVisibilityConverter}}">
+                        <TextBlock Text="一起做点什么" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding DataContext.DesktopLifeActions, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate><DataTemplate>
+                                <Button Content="{Binding Label}" IsEnabled="{Binding IsEnabled}" Click="OnActionClick"
+                                        Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
+                            </DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <StackPanel Margin="0,14,0,0" Visibility="{Binding HasCharacterWalkActions, Converter={StaticResource BooleanVisibilityConverter}}">
                         <TextBlock Text="原地预览方向" Margin="0,0,0,8" />
                         <ItemsControl ItemsSource="{Binding DataContext.CharacterWalkActions, RelativeSource={RelativeSource AncestorType=UserControl}}">
@@ -136,7 +146,7 @@
                     </WrapPanel>
                     <StackPanel Margin="0,16,0,0" Visibility="{Binding HasCharacterActions, Converter={StaticResource BooleanVisibilityConverter}}">
                         <local:SettingRow>
-                            <StackPanel VerticalAlignment="Center"><TextBlock Text="预览表情" /><TextBlock Text="在桌面查看静态表情；恢复后随聊天和互动变化。" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="预览表情" /><TextBlock Text="用于悬浮角色和静态桌面；真人场景请使用桌面生活互动。" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
                             <ListBox Style="{StaticResource ChoiceListStyle}" ItemsSource="{Binding DataContext.CharacterExpressionActions, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Id"
                                       SelectedValue="{Binding DataContext.SelectedExpression, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}" AutomationProperties.Name="预览表情" />
                         </local:SettingRow>

@@ -595,6 +595,8 @@ bool ValidationLeftParsedValuesUnchanged(
             && left.scaleAmplitude == right.scaleAmplitude
             && left.periodSeconds == right.periodSeconds;
     };
+    // Unknown desktop scene ids intentionally fall back to the static scene;
+    // they must not invalidate otherwise usable saved settings.
     return before.display.mode == after.display.mode
         && before.character.appearanceId == after.character.appearanceId
         && before.character.placement.x == after.character.placement.x
@@ -742,6 +744,8 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
         AssignString(
             Find(*desktop, "targetMonitorDevice"),
             config.desktop.targetMonitorDevice);
+        AssignString(Find(*desktop, "sceneId"), config.desktop.sceneId);
+        AssignBool(Find(*desktop, "videoAutoplay"), config.desktop.videoAutoplay);
     }
     if (const JsonValue* motion = RequireObject(
             Find(root, "motion"), "motion"))
@@ -1601,7 +1605,10 @@ bool RuntimeTuningStore::Save(
                << "      \"scale\": " << config.character.placement.scale << "\n"
                << "    }\n  },\n  \"desktop\": {\n    \"targetMonitorDevice\": ";
         WriteJsonString(output, config.desktop.targetMonitorDevice);
-        output << "\n  },\n  \"motion\": {\n"
+        output << ",\n    \"sceneId\": ";
+        WriteJsonString(output, config.desktop.sceneId);
+        output << ",\n    \"videoAutoplay\": " << (config.desktop.videoAutoplay ? "true" : "false")
+               << "\n  },\n  \"motion\": {\n"
                << std::setprecision(4)
                << "    \"idle\": {\n"
                << "      \"horizontalAmplitudeRatio\": "

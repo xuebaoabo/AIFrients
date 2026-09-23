@@ -1,0 +1,120 @@
+{
+  "path": "C:\\AI\\ComfyUI-Shared\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+  "file_bytes": 15687142551,
+  "header_bytes": 231400,
+  "tensor_count": 2054,
+  "quantized_layer_formats": {
+    "int8_tensorwise": 1,
+    "nvfp4": 350
+  },
+  "largest_nvfp4_current_layer_bf16_weights": [
+    {
+      "layer": "model.layers.0.mlp.down_proj",
+      "stored_shape": [
+        5120,
+        12800
+      ],
+      "logical_shape_inferred_from_nvfp4_layout": [
+        5120,
+        25600
+      ],
+      "bf16_current_layer_weight_bytes": 262144000
+    },
+    {
+      "layer": "model.layers.0.mlp.gate_proj",
+      "stored_shape": [
+        25600,
+        2560
+      ],
+      "logical_shape_inferred_from_nvfp4_layout": [
+        25600,
+        5120
+      ],
+      "bf16_current_layer_weight_bytes": 262144000
+    },
+    {
+      "layer": "model.layers.0.mlp.up_proj",
+      "stored_shape": [
+        25600,
+        2560
+      ],
+      "logical_shape_inferred_from_nvfp4_layout": [
+        25600,
+        5120
+      ],
+      "bf16_current_layer_weight_bytes": 262144000
+    },
+    {
+      "layer": "model.layers.1.mlp.down_proj",
+      "stored_shape": [
+        5120,
+        12800
+      ],
+      "logical_shape_inferred_from_nvfp4_layout": [
+        5120,
+        25600
+      ],
+      "bf16_current_layer_weight_bytes": 262144000
+    },
+    {
+      "layer": "model.layers.1.mlp.gate_proj",
+      "stored_shape": [
+        25600,
+        2560
+      ],
+      "logical_shape_inferred_from_nvfp4_layout": [
+        25600,
+        5120
+      ],
+      "bf16_current_layer_weight_bytes": 262144000
+    }
+  ],
+  "largest_unquantized_weight_tensors": [
+    {
+      "tensor": "visual.deepstack_merger_list.0.linear_fc2.weight",
+      "dtype": "BF16",
+      "shape": [
+        5120,
+        4608
+      ],
+      "stored_bytes": 47185920
+    },
+    {
+      "tensor": "visual.deepstack_merger_list.1.linear_fc2.weight",
+      "dtype": "BF16",
+      "shape": [
+        5120,
+        4608
+      ],
+      "stored_bytes": 47185920
+    },
+    {
+      "tensor": "visual.deepstack_merger_list.2.linear_fc2.weight",
+      "dtype": "BF16",
+      "shape": [
+        5120,
+        4608
+      ],
+      "stored_bytes": 47185920
+    },
+    {
+      "tensor": "visual.merger.linear_fc2.weight",
+      "dtype": "BF16",
+      "shape": [
+        5120,
+        4608
+      ],
+      "stored_bytes": 47185920
+    },
+    {
+      "tensor": "visual.deepstack_merger_list.0.linear_fc1.weight",
+      "dtype": "BF16",
+      "shape": [
+        4608,
+        4608
+      ],
+      "stored_bytes": 42467328
+    }
+  ],
+  "limits": "Header-based layer-weight accounting only, not a total VRAM bound. Intermediate activations, attention, model offload and allocator workspaces are excluded."
+}

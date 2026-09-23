@@ -1,0 +1,24 @@
+{
+  "name": "tired",
+  "label": "疲惫",
+  "file": "sprites/tired.png",
+  "sha256": "d166c566724e93b1a8d686862cd2d1e2187ad7f5c946fc854cdb5cac9467d4e0",
+  "source": "assets/characters/xiaomian/character_pack_v03/cream_knit_v1/idle.png",
+  "source_sha256": "854cd53e1e2d9980bf445ad8a409853b8df2ee6d3c177d8bd2406bf473d8667e",
+  "prompt_id": "aea44dc4-cb8d-4ce0-ab04-93d78dca9c55",
+  "seed": 2026091714,
+  "workflow": "jobs/tired.api.json",
+  "workflow_sha256": "b9e648cdc2795e22f8d0a85050059e34ba17e391340fb3c139c9ff5ff4a8b3c4",
+  "generated_face": "references/tired_generated.png",
+  "generated_face_sha256": "c926ab7cec2cba9c3c4f04dc645f75431a8686ea9a1c9034ca13a9123449e5e2",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13209,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "b4eef2c8dc265fc7860077f292afd491a726b3350f2f9f23fca85d6264d39638",
+  "visual_review_required": true
+}

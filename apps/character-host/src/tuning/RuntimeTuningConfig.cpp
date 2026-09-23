@@ -1,4 +1,5 @@
 #include "tuning/RuntimeTuningConfig.h"
+#include "character/DesktopLifeCatalog.h"
 
 #include <Windows.h>
 
@@ -227,6 +228,28 @@ AIFriendsRuntimeConfig AIFriendsRuntimeConfig::BuiltInDefaults() noexcept
     return {};
 }
 
+bool DesktopRuntimeConfig::IsRealisticScene() const noexcept
+{
+    return sceneId == RealisticReadingSceneId || sceneId == RealisticSofaSceneId
+        || sceneId == RealisticSofaCloseSceneId || sceneId == RealisticXiaomianSofaSceneId;
+}
+
+bool DesktopRuntimeConfig::IsVideoScene() const noexcept
+{
+    return IsDesktopVideoScene(sceneId);
+}
+
+bool DesktopRuntimeConfig::IsCloseSofaScene() const noexcept
+{
+    return sceneId == RealisticSofaCloseSceneId || UsesSeatedSofaGreeting(sceneId);
+}
+
+void DesktopRuntimeConfig::Validate() noexcept
+{
+    if (sceneId != StaticSceneId && !IsVideoScene())
+        sceneId = StaticSceneId;
+}
+
 void AIFriendsRuntimeConfig::Validate() noexcept
 {
     switch (display.mode)
@@ -239,6 +262,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
         break;
     }
     character.Validate();
+    desktop.Validate();
     motion.Validate();
     life.Validate();
     roam.Validate();

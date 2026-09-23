@@ -1,0 +1,26 @@
+{
+  "name": "skeptical",
+  "label": "怀疑",
+  "file": "sprites/skeptical.png",
+  "sha256": "9277898048ffc7e05ee33fe04dd058cd94135a20a1b4d17466469015f21765aa",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "dfd65300-050c-4c1c-840e-cba0b573aa41",
+  "seed": 2026091912,
+  "workflow": "jobs/skeptical.api.json",
+  "workflow_sha256": "0729567fc2789259060bc335b702fff43a5092a2d1d2ee866ed84cecb8369e88",
+  "generated_face": "references/skeptical_generated.png",
+  "generated_face_sha256": "64d9160f4ee6b03de0c7829c9c2b604ebc3200470f6efc9d10eeb5dab79a66b8",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 26749,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "10808243d1aaa973d822112e4f09c69c1714d92b3ac61b95d99d27c0a8e5019b",
+  "visual_review_required": true,
+  "compositing_revision": "brows-mouth-v2",
+  "recomposed_at": "2026-09-17T16:01:18.790566+00:00"
+}

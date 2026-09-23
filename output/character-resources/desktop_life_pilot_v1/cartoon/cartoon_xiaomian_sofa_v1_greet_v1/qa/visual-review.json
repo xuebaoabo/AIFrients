@@ -1,0 +1,625 @@
+{
+  "schema_version": 1,
+  "reviewed_utc": "2026-09-22T10:46:21.097103+00:00",
+  "scene_id": "cartoon_xiaomian_sofa_v1",
+  "action": "greet",
+  "from": "seated_cream",
+  "to": "seated_cream",
+  "decision": "usable_native_av_preview",
+  "decision_scope": "Visual motion accepted as the first cartoon preview; original generated audio is archived only, not approved for delivery playback. Root will derive a silent copy by remuxing the unchanged H264 stream.",
+  "caption": "",
+  "video": "output/character-resources/desktop_life_pilot_v1/cartoon/cartoon_xiaomian_sofa_v1_greet_v1/sample.mp4",
+  "video_sha256": "a7c98f9bd24de9d3f95b158c27969368973d0c75f15e1e1fafa363c245a755c9",
+  "frames": 73,
+  "duration_seconds": 3.0416666666666665,
+  "manually_viewed_complete_sequence": true,
+  "user_acceptance": "pending_video_acceptance; source cartoon mother image was explicitly accepted",
+  "observations": [
+    "Viewed every one of the 73 actual decoded frames in full-scene, face and hand/lower-body chronological sheets, plus the larger overview and all input/output and first/last boundary comparisons.",
+    "The character retains the approved 2D anime face, brown eyes, drawn outlines, brown wavy hair/bangs, cream knit dress and stylized body proportions throughout. No conversion into a realistic human or 3D face, double face, duplicate limb or conspicuous hand deformation was observed.",
+    "A gentle blink develops around frames 8..15, followed by a small friendly head tilt/nod and natural hair settling. She returns near the opening pose by the end; both hands stay together on her lap and she remains seated. No fixed speaking mouth movement was introduced.",
+    "The warm room composition, gray sofa, pillows, plant positions, wall pictures and lamp stay fixed. No camera zoom, scene cut, crossfade or relocation was observed. Small generated texture/color differences remain.",
+    "All frame timestamps increase at 24 fps. Actual final-to-first whole-frame RGB MAE is 2.5587/255; final eight adjacent steps average 0.4308/255. These are consistency measurements, not a pixel-identical or seamless loop claim.",
+    "The original H3 stereo AAC decodes to finite samples with channel peaks 0.59114/0.59224 and zero full-scale exceedances. It contains measurable nonzero signal, especially near 0.91..1.19 seconds; it is not a digital-silence track.",
+    "One independent CPU ASR pass returned \"Mm.\"; Silero VAD has 0/96 windows above 0.5 and maximum probability 0.13557. This does not verify an utterance or rule out incidental sound/music. No subtitle or dialogue is fabricated."
+  ],
+  "limits": [
+    "Original generated audio was not subjectively auditioned because this agent has no supported audio-input listening tool. No claim of no human sound, no music or flawless audio is made.",
+    "Formal delivery should use only the unchanged H264 video stream in a separate silent container, preserving the original AV here for provenance. Root owns that derivation, exact frame/PTS validation and installation; this review does not pretend it has already occurred.",
+    "The generated frames are not pixel identical to the approved source image: first/reference MAE 5.5797 and last/reference 5.5045/255 include VAE, texture, color and compression differences. The reviewed 2D identity and composition remain recognizable.",
+    "Only this first greeting is reviewed. No standing, sitting, leaving, returning or outfit cartoon clip has been generated. User explicitly requested pausing after this step."
+  ],
+  "input_image": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\seated-ready-v1.png",
+    "sha256": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b"
+  },
+  "last_input_image": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\seated-ready-v1.png",
+    "sha256": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b"
+  },
+  "original_approved_reference": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\seated-draft-v1.png",
+    "sha256": "27dd8a96c7ac1ff3d4cc72167cf0a971f8eeddf8018acd0b028cc4102c74069f"
+  },
+  "normalization": {
+    "source": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\seated-draft-v1.png",
+    "source_sha256": "27dd8a96c7ac1ff3d4cc72167cf0a971f8eeddf8018acd0b028cc4102c74069f",
+    "normalized": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\cartoon_xiaomian_sofa_v1\\seated-ready-v1.png",
+    "normalized_sha256": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b",
+    "pillow_version": "12.3.0",
+    "source_size": [
+      1672,
+      941
+    ],
+    "output_size": [
+      1024,
+      576
+    ],
+    "crop_ltrb": [
+      0.0,
+      0.25,
+      1672.0,
+      940.75
+    ],
+    "uniform_scale_x": 0.6124401913875598,
+    "uniform_scale_y": 0.6124401913875598,
+    "maximum_cropped_fraction": 0.0005313496280552332,
+    "method": "One uniform Lanczos resize with a centered subpixel aspect crop; no stretching",
+    "scope": "Technical canvas normalization only; no character, face, clothing, background or style regeneration."
+  },
+  "measurements": {
+    "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_v1\\sample.mp4",
+    "sha256": "a7c98f9bd24de9d3f95b158c27969368973d0c75f15e1e1fafa363c245a755c9",
+    "width": 1024,
+    "height": 576,
+    "fps": 24.0,
+    "codec": "h264",
+    "frame_count": 73,
+    "duration_seconds": 3.0416666666666665,
+    "audio_streams": [
+      {
+        "codec": "aac",
+        "sample_rate": 32000,
+        "channels": 2
+      }
+    ],
+    "audio_measurements": {
+      "decoded_seconds": 3.072,
+      "av_duration_difference_seconds": 0.030333333333333545,
+      "all_samples_finite": true,
+      "source_channel_peak_abs": [
+        0.5911366939544678,
+        0.5922356843948364
+      ],
+      "source_channel_samples_at_or_above_full_scale": [
+        0,
+        0
+      ],
+      "mono_analysis_peak_abs": 0.8367706537246704,
+      "mono_analysis_samples_at_or_above_full_scale": 0,
+      "activity_threshold_rms": 0.05730147957801819,
+      "activity_window_seconds": 0.01,
+      "first_active_window_seconds": 0.91,
+      "last_active_window_end_seconds": 1.19,
+      "limits": "Mono analysis uses FFmpeg equal-power downmix and may exceed individual channel amplitude. Only source_channel_* describes original per-channel full-scale headroom. Signal activity is not speech segmentation, voice quality or lip-sync validation."
+    },
+    "strictly_increasing_frame_timestamps": true,
+    "max_adjacent_frame_rgb_mean_step": 4.239410400390625,
+    "median_adjacent_frame_rgb_mean_step": 1.6884372852466725,
+    "identical_adjacent_frame_pairs": 0,
+    "stable_wall_box": [
+      51,
+      46,
+      409,
+      259
+    ],
+    "max_adjacent_wall_rgb_step": 0.417633056640625,
+    "wall_boundaries_every24": [
+      {
+        "frame": 24,
+        "delta_rgb": [
+          -0.0407562255859375,
+          -0.0168609619140625,
+          -0.0340728759765625
+        ]
+      },
+      {
+        "frame": 48,
+        "delta_rgb": [
+          -0.0317840576171875,
+          -0.0079498291015625,
+          -0.0364837646484375
+        ]
+      },
+      {
+        "frame": 72,
+        "delta_rgb": [
+          -0.172576904296875,
+          -0.1647796630859375,
+          -0.1891326904296875
+        ]
+      }
+    ],
+    "sampled_frames": [
+      0,
+      7,
+      13,
+      20,
+      26,
+      33,
+      39,
+      46,
+      52,
+      59,
+      65,
+      72
+    ],
+    "all_face_sheets": [
+      "all-face-000-023.png",
+      "all-face-024-047.png",
+      "all-face-048-071.png",
+      "all-face-072-072.png"
+    ],
+    "all_scene_sheets": [
+      "all-scene-000-023.png",
+      "all-scene-024-047.png",
+      "all-scene-048-071.png",
+      "all-scene-072-072.png"
+    ],
+    "status": "measurements_only_visual_and_speech_review_required",
+    "all_hand_sheets": [
+      "all-hands-000-023.png",
+      "all-hands-024-047.png",
+      "all-hands-048-071.png",
+      "all-hands-072-072.png"
+    ],
+    "adjacent_frame_rgb_mean_steps": [
+      1.2825842963324652,
+      0.5269091570818866,
+      0.7880876329210069,
+      1.3697554976851851,
+      2.0839996337890625,
+      1.5988922119140625,
+      1.6905596697771992,
+      2.2424791124131946,
+      1.8860428421585649,
+      1.27839434588397,
+      1.5613601119429976,
+      2.7008260091145835,
+      2.7026084617332176,
+      2.41046142578125,
+      2.8353282787181713,
+      4.054842348451968,
+      3.631478203667535,
+      3.582618995949074,
+      3.145658704969618,
+      4.239410400390625,
+      2.5324588351779513,
+      2.8838602701822915,
+      2.013497246636285,
+      2.59074627911603,
+      1.4492046214916088,
+      1.6715862132884838,
+      1.1815145987051505,
+      2.2332000732421875,
+      1.740436695240162,
+      2.3853929307725696,
+      2.0059057165075234,
+      3.5491050437644676,
+      2.495151095920139,
+      2.88388909233941,
+      2.954620926468461,
+      3.6493688512731484,
+      2.7908862078631365,
+      2.1841165048104747,
+      2.827236599392361,
+      3.1261607982494213,
+      2.038827966760706,
+      1.536466810438368,
+      1.9050665961371527,
+      2.14759600604022,
+      1.459557992440683,
+      1.3727886058666088,
+      1.7862746627242476,
+      2.2424898500795716,
+      1.6863149007161458,
+      1.1848602294921875,
+      1.6217888726128473,
+      2.101650661892361,
+      1.410833853262442,
+      1.0875289351851851,
+      0.8874070909288194,
+      1.5644746003327545,
+      0.6234594274450231,
+      0.4352100513599537,
+      0.2409187599464699,
+      0.6975572374131944,
+      0.32332808883101855,
+      0.34302549008969907,
+      0.34383759675202547,
+      0.7347965946903935,
+      0.3590732150607639,
+      0.3242204454210069,
+      0.33218666359230326,
+      0.9738113968460648,
+      0.7846250180844907,
+      0.09403143988715278,
+      0.10251306604456019,
+      0.47576282642505785
+    ],
+    "final_eight_frame_steps": {
+      "mean_rgb_255": 0.43077800892017504,
+      "max_rgb_255": 0.9738113968460648,
+      "limits": "Whole-frame RGB differences include texture and compression. Inspect actual end poses; low values alone do not establish a completed physical action."
+    }
+  },
+  "boundary_measurements": {
+    "video": "C:\\Projects\\Personal\\AIFriendsNext\\output\\character-resources\\desktop_life_pilot_v1\\cartoon\\cartoon_xiaomian_sofa_v1_greet_v1\\sample.mp4",
+    "video_sha256": "a7c98f9bd24de9d3f95b158c27969368973d0c75f15e1e1fafa363c245a755c9",
+    "frames": 73,
+    "reference_image_sha256": {
+      "first-frame.png": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b",
+      "last-frame.png": "51ba2a20add72d3563d4d6bbee54c2e7ebd458fdfe935a0bca586880dcafae5b"
+    },
+    "previous_clip": null,
+    "comparisons": {
+      "first-frame-reference_vs_decoded-first": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 5.579654693603516,
+          "p95_abs_rgb_255": 16.0,
+          "max_abs_rgb_255": 212.0,
+          "mean_signed_rgb_255": [
+            -2.60316801071167,
+            -3.102325439453125,
+            -3.42910099029541
+          ],
+          "max_row_mean_abs_rgb_255": 7.809895992279053,
+          "max_column_mean_abs_rgb_255": 10.019676208496094
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 4.570868015289307,
+          "p95_abs_rgb_255": 12.0,
+          "max_abs_rgb_255": 116.0,
+          "mean_signed_rgb_255": [
+            -2.9168684482574463,
+            -3.4791207313537598,
+            -3.492947816848755
+          ],
+          "max_row_mean_abs_rgb_255": 8.045166969299316,
+          "max_column_mean_abs_rgb_255": 12.561481475830078
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 5.786789894104004,
+          "p95_abs_rgb_255": 17.0,
+          "max_abs_rgb_255": 130.0,
+          "mean_signed_rgb_255": [
+            -2.506054162979126,
+            -2.627063035964966,
+            -3.348918914794922
+          ],
+          "max_row_mean_abs_rgb_255": 7.964867115020752,
+          "max_column_mean_abs_rgb_255": 13.545893669128418
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 6.164978504180908,
+          "p95_abs_rgb_255": 20.0,
+          "max_abs_rgb_255": 212.0,
+          "mean_signed_rgb_255": [
+            -2.3962326049804688,
+            -3.0420615673065186,
+            -3.3729774951934814
+          ],
+          "max_row_mean_abs_rgb_255": 13.16333293914795,
+          "max_column_mean_abs_rgb_255": 9.594907760620117
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 6.450592994689941,
+          "p95_abs_rgb_255": 22.0,
+          "max_abs_rgb_255": 212.0,
+          "mean_signed_rgb_255": [
+            -2.296414852142334,
+            -3.050434112548828,
+            -3.428072929382324
+          ],
+          "max_row_mean_abs_rgb_255": 13.16333293914795,
+          "max_column_mean_abs_rgb_255": 13.723380088806152
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 5.517884254455566,
+          "p95_abs_rgb_255": 17.0,
+          "max_abs_rgb_255": 140.0,
+          "mean_signed_rgb_255": [
+            -2.6544151306152344,
+            -2.945892095565796,
+            -3.420232057571411
+          ],
+          "max_row_mean_abs_rgb_255": 9.28994083404541,
+          "max_column_mean_abs_rgb_255": 13.279914855957031
+        }
+      },
+      "last-frame-reference_vs_decoded-last": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 5.504467010498047,
+          "p95_abs_rgb_255": 16.0,
+          "max_abs_rgb_255": 208.0,
+          "mean_signed_rgb_255": [
+            -2.7285494804382324,
+            -3.096094846725464,
+            -3.4306046962738037
+          ],
+          "max_row_mean_abs_rgb_255": 7.74609375,
+          "max_column_mean_abs_rgb_255": 9.90625
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 4.486391544342041,
+          "p95_abs_rgb_255": 12.0,
+          "max_abs_rgb_255": 115.0,
+          "mean_signed_rgb_255": [
+            -2.936007261276245,
+            -3.358518600463867,
+            -3.3369345664978027
+          ],
+          "max_row_mean_abs_rgb_255": 8.127370834350586,
+          "max_column_mean_abs_rgb_255": 12.55555534362793
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 5.821645259857178,
+          "p95_abs_rgb_255": 17.0,
+          "max_abs_rgb_255": 141.0,
+          "mean_signed_rgb_255": [
+            -2.7374041080474854,
+            -2.6582343578338623,
+            -3.4076225757598877
+          ],
+          "max_row_mean_abs_rgb_255": 8.103684425354004,
+          "max_column_mean_abs_rgb_255": 13.25120735168457
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 6.0324625968933105,
+          "p95_abs_rgb_255": 19.0,
+          "max_abs_rgb_255": 208.0,
+          "mean_signed_rgb_255": [
+            -2.5712499618530273,
+            -3.068073034286499,
+            -3.441605806350708
+          ],
+          "max_row_mean_abs_rgb_255": 11.725000381469727,
+          "max_column_mean_abs_rgb_255": 8.502893447875977
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 6.306345462799072,
+          "p95_abs_rgb_255": 21.0,
+          "max_abs_rgb_255": 208.0,
+          "mean_signed_rgb_255": [
+            -2.498906135559082,
+            -3.062378406524658,
+            -3.4206857681274414
+          ],
+          "max_row_mean_abs_rgb_255": 11.725000381469727,
+          "max_column_mean_abs_rgb_255": 11.6875
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 5.465539932250977,
+          "p95_abs_rgb_255": 16.0,
+          "max_abs_rgb_255": 130.0,
+          "mean_signed_rgb_255": [
+            -2.8576087951660156,
+            -3.159858226776123,
+            -3.6756560802459717
+          ],
+          "max_row_mean_abs_rgb_255": 8.925049781799316,
+          "max_column_mean_abs_rgb_255": 11.284188270568848
+        }
+      },
+      "decoded-last_vs_decoded-first": {
+        "whole_frame": {
+          "box": [
+            0,
+            0,
+            1024,
+            576
+          ],
+          "mean_abs_rgb_255": 2.5587265491485596,
+          "p95_abs_rgb_255": 9.0,
+          "max_abs_rgb_255": 124.0,
+          "mean_signed_rgb_255": [
+            0.1253814697265625,
+            -0.0062306723557412624,
+            0.0015038384590297937
+          ],
+          "max_row_mean_abs_rgb_255": 3.974609375,
+          "max_column_mean_abs_rgb_255": 5.851273059844971
+        },
+        "static_left_wall": {
+          "box": [
+            41,
+            40,
+            410,
+            265
+          ],
+          "mean_abs_rgb_255": 1.5378460884094238,
+          "p95_abs_rgb_255": 5.0,
+          "max_abs_rgb_255": 41.0,
+          "mean_signed_rgb_255": [
+            0.019138813018798828,
+            -0.12060222774744034,
+            -0.15601325035095215
+          ],
+          "max_row_mean_abs_rgb_255": 4.676603317260742,
+          "max_column_mean_abs_rgb_255": 4.4503703117370605
+        },
+        "static_left_sofa": {
+          "box": [
+            82,
+            340,
+            471,
+            547
+          ],
+          "mean_abs_rgb_255": 2.4776275157928467,
+          "p95_abs_rgb_255": 7.0,
+          "max_abs_rgb_255": 56.0,
+          "mean_signed_rgb_255": [
+            0.23135004937648773,
+            0.031171217560768127,
+            0.058703724294900894
+          ],
+          "max_row_mean_abs_rgb_255": 3.6109683513641357,
+          "max_column_mean_abs_rgb_255": 5.127213954925537
+        },
+        "right_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            576
+          ],
+          "mean_abs_rgb_255": 3.44622540473938,
+          "p95_abs_rgb_255": 12.0,
+          "max_abs_rgb_255": 124.0,
+          "mean_signed_rgb_255": [
+            0.1750173568725586,
+            0.026011284440755844,
+            0.0686284750699997
+          ],
+          "max_row_mean_abs_rgb_255": 7.4716668128967285,
+          "max_column_mean_abs_rgb_255": 5.851273059844971
+        },
+        "upper_person_region": {
+          "box": [
+            522,
+            0,
+            922,
+            288
+          ],
+          "mean_abs_rgb_255": 3.577476739883423,
+          "p95_abs_rgb_255": 14.0,
+          "max_abs_rgb_255": 124.0,
+          "mean_signed_rgb_255": [
+            0.20249131321907043,
+            0.011944444850087166,
+            -0.007387152872979641
+          ],
+          "max_row_mean_abs_rgb_255": 7.4716668128967285,
+          "max_column_mean_abs_rgb_255": 7.969907283782959
+        },
+        "lower_person_region": {
+          "box": [
+            553,
+            420,
+            891,
+            576
+          ],
+          "mean_abs_rgb_255": 2.903580665588379,
+          "p95_abs_rgb_255": 10.0,
+          "max_abs_rgb_255": 121.0,
+          "mean_signed_rgb_255": [
+            0.2031937539577484,
+            0.2139660120010376,
+            0.25542405247688293
+          ],
+          "max_row_mean_abs_rgb_255": 5.61439847946167,
+          "max_column_mean_abs_rgb_255": 7.700854778289795
+        }
+      }
+    },
+    "contact_sheets": [
+      "first-frame-reference_vs_decoded-first.png",
+      "last-frame-reference_vs_decoded-last.png",
+      "decoded-last_vs_decoded-first.png"
+    ],
+    "status": "measurements_only_visual_review_required",
+    "limits": "RGB difference measures texture/pose mismatch and compression changes together. It does not prove perceptual continuity or seamlessness; every boundary still needs visual review. Region names are fixed canvas regions, not detected anatomy."
+  },
+  "audio_content_check": {
+    "status": "original_audio_archive_only_not_subjectively_approved",
+    "source": "qa/local-transcription.json",
+    "sha256": "bb5057aa7fc057e48919574f1eace4062d834a0d5a7fb8810f904050d80d6ec7",
+    "transcription": " Mm.",
+    "speech_likelihood": {
+      "method": "Installed Silero v6.2.0; rolling 1.024-second context, newest 32 ms probability only",
+      "window_seconds": 0.032,
+      "threshold": 0.5,
+      "window_count": 96,
+      "maximum_probability": 0.1355731040239334,
+      "active_window_count": 0,
+      "active_window_fraction": 0.0,
+      "first_active_seconds": null,
+      "last_active_end_seconds": null,
+      "limits": "Speech likelihood is a separate signal check, not proof of words, absence of music or subjective sound quality."
+    },
+    "limitations": "ASR is an independent content check; it does not establish voice quality, exact phonemes or lip-sync quality by itself. Quiet/background audio can produce ASR hallucinations; recognized text alone cannot prove speech is present."
+  },
+  "review_method": "Every actual frame inspected chronologically in full-scene, face and hands/lower-body sheets; actual first/last comparisons and decoded AV measurements checked. One CPU VAD/ASR pass; no unsupported subjective listening claim."
+}

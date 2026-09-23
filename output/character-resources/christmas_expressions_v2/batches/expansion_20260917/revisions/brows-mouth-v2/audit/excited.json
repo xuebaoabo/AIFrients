@@ -1,0 +1,24 @@
+{
+  "name": "excited",
+  "label": "兴奋",
+  "file": "sprites/excited.png",
+  "sha256": "aa6a319a39021b54e9b21b17b2feaf83382b5bef08bb7b3677536e71e756bc89",
+  "source": "assets/characters/xiaomian/character_pack_v03/christmas_v1/idle.png",
+  "source_sha256": "6b567a59a930788bc6a566878ad28ec38a823a962f03ac27502a266486d14a42",
+  "prompt_id": "045400a6-a1a2-4be3-9fe2-ccab09c95023",
+  "seed": 2026091902,
+  "workflow": "jobs/excited.api.json",
+  "workflow_sha256": "7c9a440dd838a4c45b9348dbba7567138b554868d48dc68039e6f07b112792f6",
+  "generated_face": "references/excited_generated.png",
+  "generated_face_sha256": "dd2916aa0abd8468110de2991feb59a90780e8e0b8110b6be6be8fe79ee7ff17",
+  "size": [
+    1024,
+    1536
+  ],
+  "alpha_exact": true,
+  "outside_feature_mask_exact": true,
+  "changed_pixels": 13582,
+  "mask": "references/feature-mask.png",
+  "mask_sha256": "e6c3100032ba672bb84a292cb5294e59e93215acdf1fac4339effa24ad6183c8",
+  "visual_review_required": true
+}
