@@ -27,7 +27,9 @@ internal sealed partial class TuningViewModel
         new("gentle", "温柔陪伴", "柔和、放松，像在身边聊天", "Serena",
             "用自然的普通话轻松聊天，语气温柔、亲切、放松，像在身边耐心陪伴，保持自然的气息与停顿。"),
         new("lively", "元气活泼", "明亮、轻快，多一点活力", "Vivian",
-            "用自然的普通话轻松聊天，声音明亮可爱，语气轻快活泼，像开心地分享日常，保持自然的气息与停顿。")
+            "用自然的普通话轻松聊天，声音明亮可爱，语气轻快活泼，像开心地分享日常，保持自然的气息与停顿。"),
+        new("thoughtful", "知性温和", "从容、柔和，适合安静交谈", "Ono_Anna",
+            "用自然的普通话轻松聊天，声音成熟柔和，语气从容、温暖，像在安静地分享日常，保持自然的气息与停顿。")
     ];
 
     public string VoicePresetId => VoiceStyleSupported
@@ -35,7 +37,7 @@ internal sealed partial class TuningViewModel
             && preset.Instruction == VoiceStyleField?.TextValue
             && VoiceRateField?.NumberValue == 1 && VoicePitchField?.NumberValue == 0)?.Id ?? string.Empty
         : string.Empty;
-    public string VoicePresetStatus { get; private set; } = "先选一种风格，再点击「加载并试听」。";
+    public string VoicePresetStatus { get; private set; } = "先选一种风格，再点击「试听当前声音」。";
     public bool VoiceStyleSupported => VoiceStyleField?.IsEnabled == true;
     public string VoiceStyleHint => VoiceStyleSupported
         ? "直接描述希望听到的语气，试听后可继续修改。"
@@ -89,7 +91,7 @@ internal sealed partial class TuningViewModel
         await RunOperationAsync("tuning.action", "selectModelFolder");
         VoicePresetStatus = HasFailure
             ? "预设更改已保留，请处理连接或参数问题后重试。"
-            : $"已选择「{preset.Name}」，点击「加载并试听」听听效果；满意后保存。";
+            : $"已选择「{preset.Name}」，点击「试听当前声音」；满意后保存。";
         NotifyPageChanged();
     }
 
@@ -221,7 +223,7 @@ internal sealed partial class TuningViewModel
             || field.Key == "voice.enabled" && !field.BooleanValue))
         {
             CancelQueuedVoicePreview();
-            VoicePresetStatus = "设置已更改，请重新点击「加载并试听」。";
+            VoicePresetStatus = "设置已更改，请重新点击「试听当前声音」。";
         }
     }
 

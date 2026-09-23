@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Reflection;
 using System.ComponentModel;
 using System.Windows;
 using Wpf.Ui.Controls;
@@ -15,9 +14,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private readonly SettingsSession _settings;
     private bool _dialogOpen;
     private bool _closeConfirmed;
-    private WindowState _lastWindowState = WindowState.Maximized;
-    public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(nameof(IsCompact), typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
-    public bool IsCompact { get => (bool)GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
+    private WindowState _lastWindowState = WindowState.Normal;
+    private string _currentPage = "general";
 
     internal MainWindow(ControlCenterClient client, string initialPage)
     {
@@ -26,19 +24,11 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         InitializeComponent();
         DataContext = _settings;
         _client.ConnectionChanged += OnConnectionChanged;
-        string? productVersion = Assembly.GetExecutingAssembly()
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        VersionLabel.Text = string.IsNullOrWhiteSpace(productVersion) ? "AI Friends Next" : $"版本 {productVersion}";
+        _settings.PropertyChanged += OnSessionChanged;
         Loaded += async (_, _) => { ActivatePage(initialPage); await _settings.InitializeAsync(); };
         StateChanged += (_, _) =>
         {
             if (WindowState != WindowState.Minimized) _lastWindowState = WindowState;
-        };
-        SizeChanged += (_, _) =>
-        {
-            IsCompact = ActualWidth < 1000;
-            SidebarColumn.Width = new GridLength(IsCompact ? 76 : 232);
-            BrandLabel.Visibility = PreferenceLabel.Visibility = ConnectionDetails.Visibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
         };
     }
 
@@ -66,6 +56,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         Show();
         Activate();
         string targetPage = ControlCenterActivation.NormalizePage(page);
+        _currentPage = targetPage;
         Type pageType = targetPage switch
         {
             "ai" => typeof(AiPage), "voice" => typeof(VoicePage), "character" => typeof(CharacterPage),
@@ -74,8 +65,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             _ => typeof(GeneralPage)
         };
         PageHost.Content = GetService(pageType);
-        SaveBar.Visibility = targetPage is "data" or "privacy" or "usage" or "diagnostics" ? Visibility.Collapsed : Visibility.Visible;
-        foreach (System.Windows.Controls.RadioButton button in MenuPanel.Children.OfType<System.Windows.Controls.RadioButton>().Append(DiagnosticsNavigation))
+        UpdateSaveBar();
+        foreach (System.Windows.Controls.RadioButton button in MenuPanel.Children.OfType<System.Windows.Controls.RadioButton>())
             button.IsChecked = (string)button.Tag == targetPage;
     }
 
@@ -126,8 +117,22 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         {
             if (_windowCancellation.IsCancellationRequested) return;
             ConnectionBanner.Visibility = connected ? Visibility.Collapsed : Visibility.Visible;
-            ConnectionLabel.Text = connected ? "已连接小棉" : "等待小棉重新连接";
         });
+    }
+
+    private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_windowCancellation.IsCancellationRequested || Dispatcher.HasShutdownStarted) return;
+        Dispatcher.InvokeAsync(UpdateSaveBar);
+    }
+
+    private void UpdateSaveBar()
+    {
+        bool settingsPage = _currentPage is "general" or "ai" or "voice" or "character";
+        bool visible = settingsPage && (_settings.HasChanges || _settings.HasFailure);
+        SaveBar.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        SnackbarHost.Margin = new Thickness(24, 0, 24, visible ? 64 : 24);
+        ConnectionBanner.Margin = new Thickness(20, 0, 24, visible ? 68 : 16);
     }
 
     private void OnNavigate(object sender, RoutedEventArgs e)
@@ -160,6 +165,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     protected override void OnClosed(EventArgs e)
     {
         _client.ConnectionChanged -= OnConnectionChanged;
+        _settings.PropertyChanged -= OnSessionChanged;
         _settings.Close();
         _windowCancellation.Cancel();
         _windowCancellation.Dispose();

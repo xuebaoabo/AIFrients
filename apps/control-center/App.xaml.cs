@@ -126,8 +126,8 @@ public partial class App : Application
     {
         ApplicationThemeManager.Apply(dark ? ApplicationTheme.Dark : ApplicationTheme.Light, Wpf.Ui.Controls.WindowBackdropType.None, false);
         string[] brushNames = ["Canvas", "Surface", "Sidebar", "Accent", "AccentHover", "AccentSoft", "TextPrimary", "TextSecondary", "Border", "Warning", "WarningSoft", "WarningBorder", "Error", "ErrorSoft", "NeutralSoft"];
-        string[] lightColors = ["#F4F5F0", "#FFFFFF", "#E9EDE5", "#376653", "#294F40", "#E5EDDF", "#263C31", "#69776B", "#DFE5DA", "#86601D", "#FFF5E0", "#EBD8A9", "#AD4E4B", "#FCEDEA", "#EDF0E9"];
-        string[] darkColors = ["#171E1A", "#232E27", "#1D2721", "#A3CEAD", "#C1DEC4", "#304735", "#EBF1E7", "#AEBFAC", "#3D4D40", "#F0C879", "#3D331B", "#675632", "#F0AAA3", "#492D2C", "#2B382D"];
+        string[] lightColors = ["#EFF8F8", "#FFFFFF", "#E9F4F4", "#267F8C", "#1F6D78", "#DDF1F2", "#20353B", "#617A80", "#D5E5E7", "#86601D", "#FFF5E0", "#EBD8A9", "#AD4E4B", "#FCEDEA", "#E8F2F3"];
+        string[] darkColors = ["#1B3034", "#263E43", "#22383C", "#8ECFD4", "#A7DEE0", "#305358", "#ECF5F4", "#A8C1C3", "#416168", "#F0C879", "#3D331B", "#675632", "#F0AAA3", "#492D2C", "#2B464B"];
         for (int index = 0; index < brushNames.Length; index++)
             Current.Resources[brushNames[index] + "Brush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? darkColors[index] : lightColors[index]));
         string[] accentBrushes = ["SystemAccentColorPrimaryBrush", "SystemAccentColorSecondaryBrush", "TextControlFocusedBorderBrush", "SystemFillColorSuccessBrush"];
@@ -138,6 +138,12 @@ public partial class App : Application
         Current.Resources["NavigationViewItemBackgroundSelected"] = Current.Resources["AccentSoftBrush"];
         Current.Resources["NavigationViewItemBackgroundPointerOver"] = Current.Resources["NeutralSoftBrush"];
         Current.Resources["SystemFillColorSuccessBackgroundBrush"] = Current.Resources["AccentSoftBrush"];
-        Current.Resources["AccentTextBrush"] = new SolidColorBrush(dark ? Color.FromRgb(21, 30, 27) : Colors.White);
+        Current.Resources["AccentTextBrush"] = new SolidColorBrush(dark ? Color.FromRgb(22, 37, 28) : Colors.White);
+        Current.Resources["WorkbenchBackgroundBrush"] = dark
+            ? new LinearGradientBrush(Color.FromRgb(23, 45, 50), Color.FromRgb(35, 64, 69), 35)
+            : new LinearGradientBrush(Color.FromRgb(231, 246, 245), Color.FromRgb(205, 230, 232), 35);
+        Current.Resources["WorkbenchPanelBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? "#D9263E43" : "#DEFFFFFF"));
+        Current.Resources["WorkbenchOutlineBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? "#52747A" : "#CBE5E7"));
+        Current.Resources["WorkbenchDotBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? "#3F719096" : "#88FFFFFF"));
     }
 }

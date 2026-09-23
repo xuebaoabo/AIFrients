@@ -8,7 +8,7 @@
             <DockPanel Margin="0,0,0,24">
                 <Image DockPanel.Dock="Right" Width="60" Height="72" Margin="20,0,0,0" Stretch="Uniform"
                        RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="小棉隐私说明插画">
-                    <Image.Source><BitmapImage UriSource="pack://application:,,,/Resources/CharacterPack/privacy.png" DecodePixelWidth="180" /></Image.Source>
+                    <Image.Source><BitmapImage UriSource="pack://application:,,,/AIFriendsControlCenter;component/Resources/CharacterPack/privacy.png" DecodePixelWidth="180" /></Image.Source>
                 </Image>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="隐私与边界" Style="{StaticResource PageTitleTextStyle}" />

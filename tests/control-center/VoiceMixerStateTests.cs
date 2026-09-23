@@ -17,6 +17,10 @@ static class Program
         Check(vm.VoiceModelField!.TextValue == FakeHost.StyleModel, "Capability-provided renamed model selected");
         Check(vm.VoiceVolumeField.NumberValue == 117, "Volume preserved");
         Check(vm["voice.temperature"]!.NumberValue == 0.9, "Sampling preserved");
+        await vm.ApplyVoicePresetAsync("thoughtful");
+        Check(vm.VoicePresetId == "thoughtful" && vm.VoiceSpeakerField!.TextValue == "Ono_Anna",
+            "Thoughtful preset selects the supported Ono_Anna voice");
+        await vm.ApplyVoicePresetAsync("cute");
         Check(vm.HasUnsavedChanges && host.PreviewCount == 0 && !host.Methods.Contains("tuning.save"), "Preset stages without playback or save");
 
         await vm.PreviewVoiceAsync();
@@ -694,7 +698,7 @@ sealed class FakeHost
             min = 0, max = 150, liveApply = true,
             enabled = pair.Key != "voice.customVoiceInstruct" || (string)values["voice.modelDir"] == StyleModel,
             options = pair.Key == "voice.modelDir" ? new[] { new { value = StyleModel, label = "Renamed style model" } }
-                : pair.Key == "voice.customVoiceSpeaker" ? new[] { new { value = "Serena", label = "Serena" }, new { value = "Vivian", label = "Vivian" } } : []
+                : pair.Key == "voice.customVoiceSpeaker" ? new[] { new { value = "Serena", label = "Serena" }, new { value = "Vivian", label = "Vivian" }, new { value = "Ono_Anna", label = "Ono_Anna" } } : []
         }).ToArray() } },
         actions = new[]
         {

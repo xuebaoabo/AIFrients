@@ -31,10 +31,6 @@ public partial class TuningPage : UserControl
         if (sender is ScrollViewer scrollViewer) scrollViewer.ScrollToTop();
     }
 
-    private async void OnReconnectClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.Settings is SettingsSession settings) await settings.RefreshAsync();
-    }
     private async void OnDefaultsClick(object sender, RoutedEventArgs e)
     {
         if (Window.GetWindow(this) is MainWindow shell && _viewModel.Settings is SettingsSession settings

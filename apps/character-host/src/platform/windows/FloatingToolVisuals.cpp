@@ -23,8 +23,8 @@ namespace V = FloatingToolVisuals;
 
 namespace
 {
-constexpr auto Ink = 0x263C31;
-constexpr auto Outline = 0xDFE5DA;
+constexpr auto Ink = 0x20353B;
+constexpr auto Outline = 0xD5E5E7;
 constexpr UINT ShadowPadding = 18;
 
 void Check(HRESULT hr)
@@ -258,9 +258,9 @@ template<class Fn> void Render(HDC dc, const RECT& r, UINT dpi, Fn draw) noexcep
 
 void Paper(Canvas& c, const V::MemoLayout& layout, D2D1_POINT_2F origin = {})
 {
-    c.g.target->Clear(Color(0xF4F5F0));
+    c.g.target->Clear(Color(0xEFF8F8));
     c.g.target->SetTransform(D2D1::Matrix3x2F::Translation(-origin.x, -origin.y));
-    c.Round({.5f, .5f, layout.width - .5f, layout.height - .5f}, 16, 0xF4F5F0, Outline);
+    c.Round({.5f, .5f, layout.width - .5f, layout.height - .5f}, 16, 0xEFF8F8, Outline);
     c.g.target->SetTransform(D2D1::Matrix3x2F::Identity());
 }
 
@@ -268,8 +268,8 @@ void FocusSurface(Canvas& c, const V::FocusLayout& l, D2D1_POINT_2F origin = {})
 {
     c.g.target->SetTransform(D2D1::Matrix3x2F::Translation(-origin.x, -origin.y));
     const auto r = D2D1::RectF(.5f, .5f, l.width - .5f, l.height - .5f);
-    c.GradientRound(r, l.radius, 0xFFFFFC, 0xFAFCF4, 0xF5F7ED);
-    c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(r, l.radius, l.radius), c.Brush(0xE0E6D9), .8f);
+    c.GradientRound(r, l.radius, 0xFFFFFC, 0xFBFCF8, 0xF4F7EF);
+    c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(r, l.radius, l.radius), c.Brush(0xD5E5E7), .8f);
     c.g.target->SetTransform(D2D1::Matrix3x2F::Identity());
 }
 
@@ -378,7 +378,7 @@ void Icon(Canvas& c, int index, float x, float y, UINT ink, float scale = 1)
             p.AddBezier(D2D1::BezierSegment({22, 12}, {16, 4}, {12, 0}));
             p.EndFigure(D2D1_FIGURE_END_CLOSED);
         });
-        c.g.target->FillGeometry(drop.Get(), c.Brush(0xD6EEF8));
+        c.g.target->FillGeometry(drop.Get(), c.Brush(0xDDF1F2));
         c.g.target->DrawGeometry(drop.Get(), c.Brush(ink), 1.7f, c.g.roundedStroke.Get());
         c.Line({7, 15}, {7, 19}, 0xFFFFFF, 2.3f);
     }
@@ -415,6 +415,53 @@ void Icon(Canvas& c, int index, float x, float y, UINT ink, float scale = 1)
             const float angle = tooth * 3.14159265f / 4;
             c.Line({12 + 7 * std::cos(angle), 12 + 7 * std::sin(angle)},
                 {12 + 10 * std::cos(angle), 12 + 10 * std::sin(angle)}, ink, 1.8f);
+        }
+    }
+    else if (index == 15) // home
+    {
+        c.Line({2, 11}, {12, 3}, ink, 1.8f); c.Line({12, 3}, {22, 11}, ink, 1.8f);
+        c.Line({5, 10}, {5, 22}, ink, 1.8f); c.Line({5, 22}, {19, 22}, ink, 1.8f);
+        c.Line({19, 22}, {19, 10}, ink, 1.8f); c.Line({10, 22}, {10, 15}, ink, 1.8f);
+        c.Line({10, 15}, {14, 15}, ink, 1.8f); c.Line({14, 15}, {14, 22}, ink, 1.8f);
+    }
+    else if (index == 16) // person
+    {
+        c.g.target->DrawEllipse(D2D1::Ellipse({12, 7}, 5, 5), c.Brush(ink), 1.7f);
+        const auto shoulders = c.Path([](ID2D1GeometrySink& p)
+        {
+            p.BeginFigure({3, 23}, D2D1_FIGURE_BEGIN_HOLLOW);
+            p.AddBezier(D2D1::BezierSegment({4, 15}, {20, 15}, {21, 23}));
+            p.EndFigure(D2D1_FIGURE_END_OPEN);
+        });
+        c.g.target->DrawGeometry(shoulders.Get(), c.Brush(ink), 1.7f, c.g.roundedStroke.Get());
+    }
+    else if (index == 17) // data
+    {
+        c.g.target->DrawEllipse(D2D1::Ellipse({12, 5}, 9, 3), c.Brush(ink), 1.6f);
+        c.Line({3, 5}, {3, 20}, ink, 1.6f); c.Line({21, 5}, {21, 20}, ink, 1.6f);
+        c.g.target->DrawEllipse(D2D1::Ellipse({12, 12}, 9, 3), c.Brush(ink), 1.3f);
+        c.g.target->DrawEllipse(D2D1::Ellipse({12, 20}, 9, 3), c.Brush(ink), 1.6f);
+    }
+    else if (index == 18) // privacy
+    {
+        const auto shield = c.Path([](ID2D1GeometrySink& p)
+        {
+            p.BeginFigure({12, 2}, D2D1_FIGURE_BEGIN_HOLLOW);
+            p.AddLine({21, 5}); p.AddLine({20, 14});
+            p.AddBezier(D2D1::BezierSegment({19, 18}, {16, 21}, {12, 23}));
+            p.AddBezier(D2D1::BezierSegment({8, 21}, {5, 18}, {4, 14}));
+            p.AddLine({3, 5}); p.EndFigure(D2D1_FIGURE_END_CLOSED);
+        });
+        c.g.target->DrawGeometry(shield.Get(), c.Brush(ink), 1.7f, c.g.roundedStroke.Get());
+        c.Line({9, 12}, {11, 15}, ink, 1.7f); c.Line({11, 15}, {16, 9}, ink, 1.7f);
+    }
+    else if (index == 19) // voice
+    {
+        constexpr float heights[]{8, 17, 23, 13, 20, 10};
+        for (int bar = 0; bar < 6; ++bar)
+        {
+            const float barX = 2.0f + bar * 4.0f;
+            c.Line({barX, 12.0f - heights[bar] / 2}, {barX, 12.0f + heights[bar] / 2}, ink, 2.1f);
         }
     }
     c.g.target->SetTransform(old);
@@ -540,7 +587,7 @@ void V::PaintMemo(HDC dc, const RECT& bounds, UINT dpi, const MemoLayout& l, boo
     {
         Paper(c, l);
         NotebookHeading(c, l.title, l.subtitle, l.todoPage ? L"待办" : L"备忘录", {});
-        c.Round(l.inputFrame, 10, 0xFFFFFF, inputFocused ? 0x376653 : 0xDFE5DA);
+        c.Round(l.inputFrame, 10, 0xFFFFFF, inputFocused ? 0x267F8C : 0xD5E5E7);
     });
 }
 
@@ -560,28 +607,28 @@ void V::PaintMemoButton(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& 
         const bool hover = GetPropW(item.hwndItem, L"AIFriends.F1.Hover") != nullptr;
         if (button == Button::Close)
         {
-            if (down || hover) c.Round(r, 8, 0xE5ECE2);
-            c.Line({9, 9}, {21, 21}, 0x69776B, 1.6f); c.Line({21, 9}, {9, 21}, 0x69776B, 1.6f);
+            if (down || hover) c.Round(r, 8, 0xDDF1F2);
+            c.Line({9, 9}, {21, 21}, 0x617A80, 1.6f); c.Line({21, 9}, {9, 21}, 0x617A80, 1.6f);
         }
         else if (button == Button::New || button == Button::Delete)
         {
-            if (!disabled && (down || hover)) c.Round(r, 7, button == Button::Delete ? 0xF5E8E5 : 0xE5ECE2);
+            if (!disabled && (down || hover)) c.Round(r, 7, button == Button::Delete ? 0xF5E8E5 : 0xDDF1F2);
             c.Text(button == Button::New ? L"新建" : L"删除", r, 13,
-                disabled ? 0x9AA69C : button == Button::Delete ? 0xA2554A : 0x376653, false, true);
+                disabled ? 0x9AA69C : button == Button::Delete ? 0xA2554A : 0x267F8C, false, true);
         }
         else if (button == Button::Save)
         {
-            c.Round(r, 9, disabled ? 0xA9BAAF : down ? 0x294E3F : hover ? 0x457860 : 0x376653);
+            c.Round(r, 9, disabled ? 0xA9BAAF : down ? 0x1F6D78 : hover ? 0x3599A6 : 0x267F8C);
             c.Text(l.hasSelection ? L"保存修改" : L"保存", r, ButtonFontSize, 0xFFFFFF, true, true);
         }
         else
         {
-            c.Round(r, 9, !disabled && (down || hover) ? 0xE5ECE2 : 0xFFFFFF, 0xDFE5DA);
+            c.Round(r, 9, !disabled && (down || hover) ? 0xDDF1F2 : 0xFFFFFF, 0xD5E5E7);
             const wchar_t* label = l.todoPage ? l.selectedCompleted ? L"恢复待办" : L"标记完成" : L"添加到待办";
-            c.Text(label, r, ButtonFontSize, disabled ? 0x9AA69C : 0x376653, false, true);
+            c.Text(label, r, ButtonFontSize, disabled ? 0x9AA69C : 0x267F8C, false, true);
         }
         if (item.itemState & ODS_FOCUS)
-            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 8, 8), c.Brush(button == Button::Save ? 0xFFFFFF : 0x376653), 1);
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 8, 8), c.Brush(button == Button::Save ? 0xFFFFFF : 0x267F8C), 1);
     });
 }
 
@@ -595,10 +642,10 @@ void V::PaintLabel(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& l,
         {
             const float top = std::max(0.0f, (c.height - 48) / 2);
             c.Text(text, {16, top, c.width - 16, std::min(c.height, top + 48)},
-                14, 0x69776B, false, true, true);
+                14, 0x617A80, false, true, true);
         }
         else c.Text(text, {0, 0, c.width, c.height}, label == Label::Mode ? AuxiliaryFontSize : StatusFontSize,
-            error ? 0xA2554A : 0x69776B, false, false, label == Label::Status);
+            error ? 0xA2554A : 0x617A80, false, false, label == Label::Status);
     });
 }
 
@@ -611,56 +658,99 @@ void V::PaintMemoRow(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& l,
         const auto r = D2D1::RectF(1, 3, c.width - 1, c.height - 3);
         const bool selected = (item.itemState & ODS_SELECTED) != 0;
         const bool done = l.todoPage && completed;
-        c.Round(r, 9, selected ? 0xEAF0E7 : 0xFFFFFF, selected ? 0x8DA68F : 0xDFE5DA);
+        c.Round(r, 9, selected ? 0xDDF1F2 : 0xFFFFFF, selected ? 0x9BCCD2 : 0xD5E5E7);
         const auto marker = D2D1::Ellipse(RowMarkerCenter, RowMarkerRadius, RowMarkerRadius);
         if (l.todoPage && done)
         {
-            c.g.target->FillEllipse(marker, c.Brush(0x376653));
+            c.g.target->FillEllipse(marker, c.Brush(0x267F8C));
             c.Line({18, 35}, {22, 39}, 0xFFFFFF, 1.7f);
             c.Line({22, 39}, {29, 30}, 0xFFFFFF, 1.7f);
         }
-        if (l.todoPage) c.g.target->DrawEllipse(marker, c.Brush(done ? 0x376653 : 0x97A696), 1.5f);
+        if (l.todoPage) c.g.target->DrawEllipse(marker, c.Brush(done ? 0x267F8C : 0x97A696), 1.5f);
         const float textLeft = l.todoPage ? 45.0f : 14.0f;
         const float titleTop = summary.empty() ? 21.0f : 10.0f;
-        c.Text(title, {textLeft, titleTop, c.width - 65, titleTop + 25}, RowTitleFontSize, done ? 0x879587 : 0x263C31,
+        c.Text(title, {textLeft, titleTop, c.width - 65, titleTop + 25}, RowTitleFontSize, done ? 0x879587 : 0x20353B,
             true, false, false, false, done);
-        c.Text(time, {c.width - 61, titleTop, c.width - 12, titleTop + 25}, RowTimeFontSize, 0x69776B, false, true);
-        c.Text(summary, {textLeft, 36, c.width - 14, 59}, RowSummaryFontSize, 0x69776B);
+        c.Text(time, {c.width - 61, titleTop, c.width - 12, titleTop + 25}, RowTimeFontSize, 0x617A80, false, true);
+        c.Text(summary, {textLeft, 36, c.width - 14, 59}, RowSummaryFontSize, 0x617A80);
         if (item.itemState & ODS_FOCUS)
-            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 8, 8), c.Brush(0x376653), 1);
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 8, 8), c.Brush(0x267F8C), 1);
     });
 }
 
-void V::PaintMenu(HDC dc, const RECT& bounds, UINT dpi) noexcept
+void V::PaintMenu(HDC dc, const RECT& bounds, UINT dpi, bool arc) noexcept
 {
-    Render(dc, bounds, dpi, [](Canvas& c)
+    Render(dc, bounds, dpi, [arc](Canvas& c)
     {
-        c.Round({.5f, .5f, c.width - .5f, c.height - .5f}, 12, 0xFFFFFF, Outline);
-        const float step = (c.height - 32) / 7;
-        c.Line({16, 12 + 4 * step}, {c.width - 16, 12 + 4 * step}, Outline, 1);
-        c.Line({16, 20 + 6 * step}, {c.width - 16, 20 + 6 * step}, Outline, 1);
+        if (arc)
+        {
+            c.g.target->Clear(Color(0xEFF8F8));
+            const float unit = std::min(c.width / V::ArcMenuWidth, c.height / V::ArcMenuHeight);
+            const auto left = (c.width - V::ArcMenuWidth * unit) / 2;
+            const auto top = (c.height - V::ArcMenuHeight * unit) / 2;
+            constexpr D2D1_POINT_2F centers[]{{48, 42}, {120, 98}, {182, 176},
+                {183, 276}, {124, 364}, {48, 440}};
+            for (int index = 0; index < 6; ++index)
+            {
+                const float radius = (index == 1 ? 41.0f : 35.0f) * unit;
+                c.g.target->FillEllipse(D2D1::Ellipse({left + centers[index].x * unit,
+                    top + centers[index].y * unit + 2 * unit}, radius + 4 * unit, radius + 4 * unit),
+                    c.Brush(0xA9D6DD, .22f));
+            }
+            return;
+        }
+        c.Round({.5f, .5f, c.width - .5f, c.height - .5f}, 18, 0xFFFFFF, Outline);
+        c.Text(L"快速入口", {18, 10, c.width - 18, 40}, 17, 0x20353B, true);
+        c.Line({16, 44}, {c.width - 16, 44}, 0xEEF0EA, 1);
     });
 }
 
-void V::PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool) noexcept
+void V::PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool arc) noexcept
 {
     if (index < 0 || index >= 7) return;
-    Render(item.hDC, item.rcItem, dpi, [index, &item](Canvas& c)
+    Render(item.hDC, item.rcItem, dpi, [index, &item, arc](Canvas& c)
     {
+        if (arc)
+        {
+            const bool disabled = (item.itemState & ODS_DISABLED) != 0;
+            const bool down = (item.itemState & ODS_SELECTED) != 0;
+            const bool hover = GetPropW(item.hwndItem, L"AIFriends.F1.Hover") != nullptr;
+            const bool featured = index == 1;
+            c.g.target->Clear(Color(0xEFF8F8));
+            const auto circle = D2D1::Ellipse({c.width / 2, c.height / 2}, c.width / 2 - 1, c.height / 2 - 1);
+            const UINT fill = featured ? down ? 0xC7E9ED : hover ? 0xD6F0F2 : 0xE4F5F6
+                : down ? 0xE4F5F6 : hover ? 0xF0FAFA : 0xFFFFFF;
+            c.g.target->FillEllipse(circle, c.Brush(fill));
+            c.g.target->DrawEllipse(circle, c.Brush(featured ? 0x91CBD1 : 0xD0E9EB), 1);
+            const UINT ink = disabled ? 0x96ACAE : 0x267F8C;
+            constexpr int icons[]{4, 15, 19, 16, 18, 5};
+            wchar_t label[32]{};
+            GetWindowTextW(item.hwndItem, label, static_cast<int>(std::size(label)));
+            const float scale = featured ? 1.0f : .9f;
+            Icon(c, icons[index], (c.width - 24 * scale) / 2, featured ? 13.0f : 10.0f, ink, scale);
+            c.Text(label, {0, featured ? 50.0f : 42.0f, c.width, c.height - 6}, featured ? 14.0f : 12.0f, ink, featured, true);
+            if (item.itemState & ODS_FOCUS)
+                c.g.target->DrawEllipse(D2D1::Ellipse({c.width / 2, c.height / 2}, c.width / 2 - 3, c.height / 2 - 3), c.Brush(ink), 1);
+            return;
+        }
         c.g.target->Clear(Color(0xFFFFFF));
         const bool disabled = (item.itemState & ODS_DISABLED) != 0;
         const bool down = (item.itemState & ODS_SELECTED) != 0;
         const bool hover = GetPropW(item.hwndItem, L"AIFriends.F1.Hover") != nullptr;
-        const auto r = D2D1::RectF(0, 1, c.width, c.height - 2);
+        const auto r = D2D1::RectF(0, 1, c.width, c.height - 1);
         const bool focused = (item.itemState & ODS_FOCUS) != 0;
-        if (!disabled && (down || hover || focused))
-            c.Round(r, 8, down ? 0xD5E2CE : 0xE5EDDF);
-        const UINT ink = disabled ? 0x9CA69B : Ink;
-        Icon(c, index == 5 ? 13 : index == 6 ? 14 : index, 12, (c.height - 20) / 2, ink, .8f);
-        constexpr const wchar_t* labels[]{L"备忘录", L"待办", L"专注", L"提醒", L"聊天", L"外语练习", L"设置"};
-        c.Text(labels[index], {44, 0, c.width - 12, c.height}, 15, ink);
+        const UINT background = index == 6 ? 0xE8F5F6 : 0xFFFFFF;
+        c.Round(r, 10, !disabled && down ? 0xD1EAED : !disabled && (hover || focused) ? 0xE8F5F6 : background);
+        constexpr UINT iconColors[]{0xDEAD5A, 0x9299D0, 0xE4A966, 0xE6A475,
+            0x81B6AA, 0x81ADD2, 0x74A68A};
+        c.Round({7, 5, 39, 37}, 9, disabled ? 0xC7CFC6 : iconColors[index]);
+        Icon(c, index == 5 ? 13 : index == 6 ? 14 : index, 12, 11, 0xFFFFFF, .75f);
+        const UINT ink = disabled ? 0x9CAEB0 : index == 6 ? 0x267F8C : Ink;
+        wchar_t label[32]{};
+        GetWindowTextW(item.hwndItem, label, static_cast<int>(std::size(label)));
+        c.Text(label, {51, 0, c.width - 14, c.height}, 14, ink, index == 6);
         if (item.itemState & ODS_FOCUS)
-            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 1, 1), 7, 7), c.Brush(0x376653), 1);
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 1, 1), 7, 7), c.Brush(0x267F8C), 1);
     });
 }
 
@@ -670,39 +760,39 @@ void V::PaintPractice(HDC dc, const RECT& bounds, UINT dpi, PracticeView view,
     Render(dc, bounds, dpi, [&](Canvas& c)
     {
         const auto frame = D2D1::RectF(.5f, .5f, c.width - .5f, c.height - .5f);
-        c.Round(frame, 20, 0xF4F5F0, 0xDFE5DA);
+        c.Round(frame, 20, 0xEFF8F8, 0xD5E5E7);
         if (view == PracticeView::Compact)
         {
-            c.Text(title, {20, 12, c.width - 138, 36}, 16, 0x263C31, true);
+            c.Text(title, {20, 12, c.width - 138, 36}, 16, 0x20353B, true);
             // Only actual input/output PCM telemetry moves this meter. No simulated listening.
             for (int i = 0; i < 5; ++i)
             {
                 const float height = 3 + std::clamp(speechLevel, 0.0f, 1.0f) * (i % 2 ? 17 : 11);
                 const float x = 22.0f + static_cast<float>(i) * 4.0f;
                 c.Line({x, 53 - height / 2}, {x, 53 + height / 2},
-                    speechLevel > 0 ? 0x376653 : 0xC1CBBD, 2);
+                    speechLevel > 0 ? 0x267F8C : 0xC1CBBD, 2);
             }
-            c.Text(status, {48, 40, c.width - 138, 70}, 12, 0x69776B, false, false, true);
+            c.Text(status, {48, 40, c.width - 138, 70}, 12, 0x617A80, false, false, true);
         }
         else if (view == PracticeView::Setup)
         {
             const float gap = std::clamp((c.height - 406.0f) / 92.0f, 0.0f, 1.0f);
             const float levelLabel = 148 + 22 * gap;
             const float modeLabel = 199 + 47 * gap;
-            c.Text(L"外语练习", {24, 17, c.width - 72, 51}, 22, 0x263C31, true);
-            c.Line({24, 64}, {c.width - 24, 64}, 0xDFE5DA, 1);
-            c.Text(L"语言", {24, 80, c.width - 24, 101}, 14, 0x263C31, true);
-            c.Text(L"难度", {24, levelLabel, c.width / 2 - 6, levelLabel + 21}, 14, 0x263C31, true);
-            c.Text(L"话题", {c.width / 2 + 6, levelLabel, c.width - 24, levelLabel + 21}, 14, 0x263C31, true);
-            c.Text(L"练习方式", {24, modeLabel, c.width - 24, modeLabel + 21}, 14, 0x263C31, true);
+            c.Text(L"外语练习", {24, 17, c.width - 72, 51}, 22, 0x20353B, true);
+            c.Line({24, 64}, {c.width - 24, 64}, 0xD5E5E7, 1);
+            c.Text(L"语言", {24, 80, c.width - 24, 101}, 14, 0x20353B, true);
+            c.Text(L"难度", {24, levelLabel, c.width / 2 - 6, levelLabel + 21}, 14, 0x20353B, true);
+            c.Text(L"话题", {c.width / 2 + 6, levelLabel, c.width - 24, levelLabel + 21}, 14, 0x20353B, true);
+            c.Text(L"练习方式", {24, modeLabel, c.width - 24, modeLabel + 21}, 14, 0x20353B, true);
         }
         else
         {
-            c.Text(title, {20, 10, c.width - 132, 42}, 16, 0x263C31, true);
-            c.Text(status, {20, 48, c.width - 20, 87}, 12, 0x69776B, false, false, true);
-            if (captions) c.Round({16, 96, c.width - 16, c.height - 248}, 12, 0xFFFFFF, 0xDFE5DA);
-            c.Round({16, c.height - 196, c.width - 92, c.height - 122}, 12, 0xFFFFFF, 0xDFE5DA);
-            c.Line({20, c.height - 75}, {c.width - 20, c.height - 75}, 0xDFE5DA, 1);
+            c.Text(title, {20, 10, c.width - 132, 42}, 16, 0x20353B, true);
+            c.Text(status, {20, 48, c.width - 20, 87}, 12, 0x617A80, false, false, true);
+            if (captions) c.Round({16, 96, c.width - 16, c.height - 248}, 12, 0xFFFFFF, 0xD5E5E7);
+            c.Round({16, c.height - 196, c.width - 92, c.height - 122}, 12, 0xFFFFFF, 0xD5E5E7);
+            c.Line({20, c.height - 75}, {c.width - 20, c.height - 75}, 0xD5E5E7, 1);
         }
     });
 }
@@ -712,21 +802,21 @@ void V::PaintPracticeButton(const DRAWITEMSTRUCT& item, UINT dpi,
 {
     Render(item.hDC, item.rcItem, dpi, [&](Canvas& c)
     {
-        c.g.target->Clear(Color(0xF4F5F0));
+        c.g.target->Clear(Color(0xEFF8F8));
         const bool disabled = (item.itemState & ODS_DISABLED) != 0;
         const bool down = (item.itemState & ODS_SELECTED) != 0;
         const bool hover = GetPropW(item.hwndItem, L"AIFriends.F1.Hover") != nullptr;
         const auto r = D2D1::RectF(1, 1, c.width - 1, c.height - 1);
-        const UINT fill = disabled ? (primary ? 0xE1EADD : 0xEBEEE6)
-            : primary ? (down ? 0x294D3E : hover ? 0x2D5544 : 0x376653)
-            : danger && hover ? 0xF9EDE9 : down ? 0xE4EADD : hover ? 0xEDF0E8 : 0xFFFFFF;
-        c.Round(r, 9, fill, !disabled && primary ? 0x376653 : 0xDFE5DA);
+        const UINT fill = disabled ? (primary ? 0xD1EAED : 0xE8F2F3)
+            : primary ? (down ? 0x1F6D78 : hover ? 0x3599A6 : 0x267F8C)
+            : danger && hover ? 0xF9EDE9 : down ? 0xD1EAED : hover ? 0xE8F2F3 : 0xFFFFFF;
+        c.Round(r, 9, fill, !disabled && primary ? 0x267F8C : 0xD5E5E7);
         c.Text(text, r, c.height >= 38 ? 15.0f : 13.0f,
-            disabled ? (primary ? 0x69776B : 0x929D8E) : primary ? 0xFFFFFF : danger ? 0xA14E46 : 0x263C31,
+            disabled ? (primary ? 0x617A80 : 0x929D8E) : primary ? 0xFFFFFF : danger ? 0xA14E46 : 0x20353B,
             primary, true);
         if (item.itemState & ODS_FOCUS)
             c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 3, 3), 6, 6),
-                c.Brush(primary ? 0xFFFFFF : 0x376653), 1);
+                c.Brush(primary ? 0xFFFFFF : 0x267F8C), 1);
     });
 }
 
@@ -743,7 +833,7 @@ void V::PaintInputPlaceholder(HWND input, HDC dc, UINT, bool todoPage) noexcept
     if (font) SelectObject(dc, font);
     SendMessageW(input, EM_GETRECT, 0, reinterpret_cast<LPARAM>(&r));
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, RGB(105, 119, 107));
+    SetTextColor(dc, RGB(109, 121, 111));
     DrawTextW(dc, todoPage ? L"待办内容" : L"备忘录内容", -1, &r,
         DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
     RestoreDC(dc, saved);
@@ -799,10 +889,10 @@ void V::PaintReminder(HDC dc, const RECT& bounds, UINT dpi, const ReminderLayout
     {
         Paper(c, ReminderPaper(l));
         NotebookHeading(c, l.title, l.subtitle, L"提醒", {});
-        c.Round(l.inputFrame, 10, 0xFFFFFF, inputFocused ? 0x376653 : 0xDFE5DA);
-        c.Round(l.timeFrame, 9, 0xFFFFFF, timeFocused ? 0x376653 : 0xDFE5DA);
+        c.Round(l.inputFrame, 10, 0xFFFFFF, inputFocused ? 0x267F8C : 0xD5E5E7);
+        c.Round(l.timeFrame, 9, 0xFFFFFF, timeFocused ? 0x267F8C : 0xD5E5E7);
         if (!status.empty()) c.Text(status, l.footer, StatusFontSize,
-            error ? 0xA2554A : 0x69776B, false, false, true);
+            error ? 0xA2554A : 0x617A80, false, false, true);
     });
 }
 
@@ -831,26 +921,26 @@ void V::PaintReminderButton(const DRAWITEMSTRUCT& item, UINT dpi, const Reminder
         const bool preset = button >= ReminderButton::TenMinutes && button <= ReminderButton::Tomorrow;
         const auto r = D2D1::RectF(1, 1, c.width - 1, c.height - 1);
         const UINT ink = disabled ? 0x9AA69C : primary ? 0xFFFFFF
-            : button == ReminderButton::Cancel ? 0xA2554A : active ? 0x376653 : 0x263C31;
+            : button == ReminderButton::Cancel ? 0xA2554A : active ? 0x267F8C : 0x20353B;
         if (dropdown)
         {
-            if (hover || down) c.Round(r, 7, 0xE5ECE2);
+            if (hover || down) c.Round(r, 7, 0xDDF1F2);
             const float x = c.width / 2, y = c.height / 2;
-            c.Line({x - 5, y - 2}, {x, y + 3}, 0x69776B);
-            c.Line({x, y + 3}, {x + 5, y - 2}, 0x69776B);
+            c.Line({x - 5, y - 2}, {x, y + 3}, 0x617A80);
+            c.Line({x, y + 3}, {x + 5, y - 2}, 0x617A80);
         }
         else
         {
-            if (primary) c.Round(r, 9, disabled ? 0xA9BAAF : down ? 0x294E3F : hover ? 0x457860 : 0x376653);
-            else c.Round(r, 8, active || (!disabled && (hover || down)) ? 0xE5ECE2 : 0xFFFFFF,
-                active ? 0x8DA68F : 0xDFE5DA);
+            if (primary) c.Round(r, 9, disabled ? 0xA9BAAF : down ? 0x1F6D78 : hover ? 0x3599A6 : 0x267F8C);
+            else c.Round(r, 8, active || (!disabled && (hover || down)) ? 0xDDF1F2 : 0xFFFFFF,
+                active ? 0x9BCCD2 : 0xD5E5E7);
             constexpr const wchar_t* labels[]{L"", L"创建提醒", L"改期", L"取消提醒",
                 L"10分钟后", L"30分钟后", L"1小时后", L"今天", L"明天"};
             const int index = static_cast<int>(button);
             c.Text(labels[index], r, preset ? 13.0f : 14.0f, ink, primary, true);
         }
         if (item.itemState & ODS_FOCUS)
-            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 7, 7), c.Brush(primary ? 0xFFFFFF : 0x376653), 1);
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 7, 7), c.Brush(primary ? 0xFFFFFF : 0x267F8C), 1);
     });
 }
 
@@ -862,11 +952,11 @@ void V::PaintReminderRow(const DRAWITEMSTRUCT& item, UINT dpi, const ReminderLay
         Paper(c, ReminderPaper(l), ControlOrigin(item.hwndItem, dpi, item.rcItem));
         const auto r = D2D1::RectF(1, 3, c.width - 1, c.height - 3);
         const bool selected = (item.itemState & ODS_SELECTED) != 0;
-        c.Round(r, 9, selected ? 0xEAF0E7 : 0xFFFFFF, selected ? 0x8DA68F : 0xDFE5DA);
-        c.Text(text, {14, 8, c.width - 14, 32}, 15, 0x263C31, true);
-        c.Text(due, {14, 32, c.width - 14, 52}, 12, 0x69776B);
+        c.Round(r, 9, selected ? 0xDDF1F2 : 0xFFFFFF, selected ? 0x9BCCD2 : 0xD5E5E7);
+        c.Text(text, {14, 8, c.width - 14, 32}, 15, 0x20353B, true);
+        c.Text(due, {14, 32, c.width - 14, 52}, 12, 0x617A80);
         if (item.itemState & ODS_FOCUS)
-            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 8, 8), c.Brush(0x376653), 1);
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 8, 8), c.Brush(0x267F8C), 1);
     });
 }
 
@@ -874,13 +964,13 @@ void V::PaintReminderTimePicker(HDC dc, const RECT& bounds, UINT dpi) noexcept
 {
     Render(dc, bounds, dpi, [](Canvas& c)
     {
-        c.g.target->Clear(Color(0xF4F5F0));
-        c.Round({.5f, .5f, c.width - .5f, c.height - .5f}, 14, 0xF4F5F0, Outline);
-        c.Text(L"时", {16, 8, 88, 29}, 12, 0x69776B, false, true);
-        c.Text(L"分", {108, 8, 180, 29}, 12, 0x69776B, false, true);
+        c.g.target->Clear(Color(0xEFF8F8));
+        c.Round({.5f, .5f, c.width - .5f, c.height - .5f}, 14, 0xEFF8F8, Outline);
+        c.Text(L"时", {16, 8, 88, 29}, 12, 0x617A80, false, true);
+        c.Text(L"分", {108, 8, 180, 29}, 12, 0x617A80, false, true);
         c.Round({13, 30, 91, 175}, 9, 0xFFFFFF, Outline);
         c.Round({105, 30, 183, 175}, 9, 0xFFFFFF, Outline);
-        c.Text(L":", {91, 87, 105, 115}, 17, 0x8B9A91, false, true);
+        c.Text(L":", {91, 87, 105, 115}, 17, 0x617A80, false, true);
     });
 }
 
@@ -891,11 +981,11 @@ void V::PaintReminderTimePickerItem(const DRAWITEMSTRUCT& item, UINT dpi, int va
         c.g.target->Clear(Color(0xFFFFFF));
         const bool selected = (item.itemState & ODS_SELECTED) != 0;
         const auto r = D2D1::RectF(1, 1, c.width - 1, c.height - 1);
-        if (selected) c.Round(r, 7, 0xE5EDDF);
+        if (selected) c.Round(r, 7, 0xDDF1F2);
         if (item.itemState & ODS_FOCUS)
-            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(r, 7, 7), c.Brush(0xA4C5AD), .8f);
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(r, 7, 7), c.Brush(0x9BCCD2), .8f);
         wchar_t text[4]{}; swprintf_s(text, L"%02d", value);
-        c.Text(text, r, 15, selected ? 0x376653 : 0x69776B, selected, true);
+        c.Text(text, r, 15, selected ? 0x267F8C : 0x617A80, selected, true);
     });
 }
 
@@ -903,14 +993,14 @@ void V::PaintReminderTimePickerConfirm(const DRAWITEMSTRUCT& item, UINT dpi) noe
 {
     Render(item.hDC, item.rcItem, dpi, [&](Canvas& c)
     {
-        c.g.target->Clear(Color(0xF4F5F0));
+        c.g.target->Clear(Color(0xEFF8F8));
         const auto r = D2D1::RectF(1, 1, c.width - 1, c.height - 1);
         const bool down = (item.itemState & ODS_SELECTED) != 0;
         const bool hover = GetPropW(item.hwndItem, L"AIFriends.F1.Hover") != nullptr;
-        c.Round(r, 9, down ? 0x294F40 : hover ? 0x457860 : 0x376653);
+        c.Round(r, 9, down ? 0x1F6D78 : hover ? 0x3599A6 : 0x267F8C);
         c.Text(L"确定", r, 13, 0xFFFFFF, true, true);
         if (item.itemState & ODS_FOCUS)
-            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 7, 7), c.Brush(0x7AA987), .8f);
+            c.g.target->DrawRoundedRectangle(D2D1::RoundedRect(Inset(r, 2, 2), 7, 7), c.Brush(0x267F8C), .8f);
     });
 }
 
@@ -921,12 +1011,12 @@ void V::PaintReminderToast(HDC dc, const RECT& bounds, UINT dpi, std::wstring_vi
     {
         c.g.target->Clear(Color(0xFFFFFF));
         c.Round({.5f, .5f, c.width - .5f, c.height - .5f}, 16, 0xFFFFFF, Outline);
-        Icon(c, 3, 18, 17, 0x376653, .7f);
-        c.Text(due, {44, 14, c.width - 48, 36}, 12, 0x69776B);
+        Icon(c, 3, 18, 17, 0x267F8C, .7f);
+        c.Text(due, {44, 14, c.width - 48, 36}, 12, 0x617A80);
         c.Text(text, {20, 46, c.width - 20, c.height - 14}, 16, Ink, true, false, true);
         const float x = c.width - 26, y = 24;
-        c.Line({x - 4, y - 4}, {x + 4, y + 4}, 0x69776B);
-        c.Line({x + 4, y - 4}, {x - 4, y + 4}, 0x69776B);
+        c.Line({x - 4, y - 4}, {x + 4, y + 4}, 0x617A80);
+        c.Line({x + 4, y - 4}, {x - 4, y + 4}, 0x617A80);
     });
 }
 
@@ -972,8 +1062,8 @@ void V::PaintFocus(HDC dc, const RECT& bounds, UINT dpi, const FocusLayout& l,
             : state == FocusSessionState::Completed ? L"已完成" : L"准备好";
         wchar_t time[16]{};
         swprintf_s(time, L"%02d:%02d", remainingSeconds / 60, remainingSeconds % 60);
-        c.Text(title, l.title, 20.0f, 0x263F46, true);
-        c.Text(time, l.time, 24.0f, state == FocusSessionState::Completed ? 0x629D7F : 0x263F46, true);
+        c.Text(title, l.title, 20.0f, 0x20353B, true);
+        c.Text(time, l.time, 24.0f, state == FocusSessionState::Completed ? 0x629D7F : 0x20353B, true);
         c.Text(state == FocusSessionState::Paused ? L"慢慢来，我在这里 ♡"
             : state == FocusSessionState::Completed ? L"辛苦啦，休息一下 ♡" : L"和更好的自己相遇 ♡",
             l.subtitle, 15.0f, 0x84938D);
@@ -989,7 +1079,7 @@ void V::PaintFocusButton(const DRAWITEMSTRUCT& item, UINT dpi, const FocusLayout
         const bool disabled = (item.itemState & ODS_DISABLED) != 0;
         const bool down = (item.itemState & ODS_SELECTED) != 0;
         const bool hover = GetPropW(item.hwndItem, L"AIFriends.F1.Hover") != nullptr;
-        const UINT ink = disabled ? 0xAAB4AC : 0x2F4C55;
+        const UINT ink = disabled ? 0xAAB4AC : 0x267F8C;
         const auto r = D2D1::RectF(1, 1, c.width - 1, c.height - 2);
         if (button == FocusButton::Close || button == FocusButton::Compact)
         {
@@ -1075,7 +1165,7 @@ void V::PaintFocusOrb(HDC dc, const RECT& bounds, UINT dpi, FocusSessionState st
         }
         wchar_t time[16]{};
         swprintf_s(time, L"%02d:%02d", remainingSeconds / 60, remainingSeconds % 60);
-        c.Text(time, {6, center.y - 18, c.width - 6, center.y + 5}, 16.0f, 0x31574C, true, true);
+        c.Text(time, {6, center.y - 18, c.width - 6, center.y + 5}, 16.0f, 0x267F8C, true, true);
         c.Text(state == FocusSessionState::Running ? L"专注" : state == FocusSessionState::Paused ? L"暂停"
             : state == FocusSessionState::Completed ? L"完成" : L"待开始",
             {8, center.y + 5, c.width - 8, center.y + 21}, 10.5f, 0x7B9380, false, true);
@@ -1220,6 +1310,101 @@ void V::Shadow::Update(HWND tool, UINT dpi, bool, float radiusDip) noexcept
         {
             width_ = width; height_ = height; dpi_ = dpi; clientWidth_ = client.right;
             radius_ = radiusDip;
+        }
+        SelectObject(dc, previous);
+        DeleteObject(bitmap);
+        DeleteDC(dc);
+        if (!published) { ShowWindow(window_, SW_HIDE); return; }
+    }
+    const bool topmost = (GetWindowLongPtrW(tool, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+    SetWindowPos(window_, topmost ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
+        SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+    SetWindowPos(window_, tool, position.x, position.y, width, height,
+        SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+void V::Shadow::UpdateArc(HWND tool, UINT dpi) noexcept
+{
+    if (!tool || !IsWindowVisible(tool))
+    {
+        if (window_) ShowWindow(window_, SW_HIDE);
+        return;
+    }
+    if (!window_)
+    {
+        WNDCLASSW type{};
+        type.hInstance = GetModuleHandleW(nullptr);
+        type.lpszClassName = L"AIFriends.F1.SoftShadow";
+        type.lpfnWndProc = [](HWND w, UINT msg, WPARAM wp, LPARAM lp) -> LRESULT
+        {
+            if (msg == WM_NCHITTEST) return HTTRANSPARENT;
+            if (msg == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
+            return DefWindowProcW(w, msg, wp, lp);
+        };
+        if (!RegisterClassW(&type) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return;
+        window_ = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+            type.lpszClassName, L"", WS_POPUP, 0, 0, 1, 1, GetWindow(tool, GW_OWNER),
+            nullptr, type.hInstance, nullptr);
+        if (!window_) return;
+    }
+    RECT rectangle{};
+    GetWindowRect(tool, &rectangle);
+    const int width = rectangle.right - rectangle.left;
+    const int height = rectangle.bottom - rectangle.top;
+    if (width <= 0 || height <= 0) return;
+    POINT position{rectangle.left, rectangle.top};
+    if (width_ != width || height_ != height || dpi_ != dpi || radius_ != -1.0f)
+    {
+        HDC dc = CreateCompatibleDC(nullptr);
+        BITMAPINFO info{};
+        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth = width;
+        info.bmiHeader.biHeight = -height;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biCompression = BI_RGB;
+        void* bits = nullptr;
+        HBITMAP bitmap = dc ? CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, nullptr, 0) : nullptr;
+        if (!dc || !bitmap || !bits)
+        {
+            if (bitmap) DeleteObject(bitmap);
+            if (dc) DeleteDC(dc);
+            return;
+        }
+        const HGDIOBJ previous = SelectObject(dc, bitmap);
+        auto* pixels = static_cast<std::uint32_t*>(bits);
+        std::fill_n(pixels, static_cast<std::size_t>(width) * height, 0);
+        const float unit = std::min(width / static_cast<float>(V::ArcMenuWidth),
+            height / static_cast<float>(V::ArcMenuHeight));
+        const float radius = 25.0f * unit;
+        for (int sample = 0; sample <= 180; ++sample)
+        {
+            const float t = sample / 180.0f;
+            const float x = (48.0f + 140.0f * std::sin(3.14159265f * t)) * unit;
+            const float y = (42.0f + 398.0f * t) * unit;
+            for (int py = std::max(0, static_cast<int>(y - radius)); py < std::min(height, static_cast<int>(y + radius + 1)); ++py)
+                for (int px = std::max(0, static_cast<int>(x - radius)); px < std::min(width, static_cast<int>(x + radius + 1)); ++px)
+                {
+                    const float distance = std::hypot(px + .5f - x, py + .5f - y);
+                    if (distance >= radius) continue;
+                    const int alpha = static_cast<int>(std::lround(50.0f * (1.0f - distance / radius)));
+                    auto& pixel = pixels[static_cast<std::size_t>(py) * width + px];
+                    if (alpha <= static_cast<int>(pixel >> 24)) continue;
+                    pixel = (static_cast<std::uint32_t>(alpha) << 24)
+                        | (static_cast<std::uint32_t>(236 * alpha / 255) << 16)
+                        | (static_cast<std::uint32_t>(250 * alpha / 255) << 8)
+                        | static_cast<std::uint32_t>(251 * alpha / 255);
+                }
+        }
+        SIZE size{width, height};
+        POINT source{};
+        BLENDFUNCTION blend{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+        const bool published = UpdateLayeredWindow(window_, nullptr, &position, &size,
+            dc, &source, 0, &blend, ULW_ALPHA) != FALSE;
+        if (published)
+        {
+            width_ = width; height_ = height; clientWidth_ = width;
+            dpi_ = dpi; radius_ = -1.0f;
         }
         SelectObject(dc, previous);
         DeleteObject(bitmap);

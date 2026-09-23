@@ -12,8 +12,10 @@ namespace FloatingToolVisuals
 {
 inline constexpr int MemoWidth = 432;
 inline constexpr int MemoHeight = 504;
-inline constexpr int MenuWidth = 204;
-inline constexpr int MenuHeight = 340;
+inline constexpr int MenuWidth = 236;
+inline constexpr int MenuHeight = 390;
+inline constexpr int ArcMenuWidth = 232;
+inline constexpr int ArcMenuHeight = 478;
 inline constexpr int ReminderWidth = MemoWidth;
 inline constexpr int ReminderHeight = MemoHeight;
 inline constexpr float ReminderRowHeight = 60.0f;
@@ -43,9 +45,9 @@ inline constexpr float StatusFontSize = 12.0f;
 inline constexpr D2D1_POINT_2F RowMarkerCenter{23.0f, 35.0f};
 inline constexpr float RowMarkerRadius = 8.5f;
 inline constexpr D2D1_RECT_F RowMarkerHitArea{8.0f, 18.0f, 42.0f, 54.0f};
-inline constexpr COLORREF PaperColor = RGB(244, 245, 240);
+inline constexpr COLORREF PaperColor = RGB(250, 249, 246);
 inline constexpr COLORREF InputColor = RGB(255, 255, 255);
-inline constexpr COLORREF InkColor = RGB(38, 60, 49);
+inline constexpr COLORREF InkColor = RGB(38, 53, 45);
 
 enum class Button { Close, New, Delete, Save, Todo };
 enum class Label { Mode, Status, Empty };
@@ -76,8 +78,8 @@ void PaintLabel(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& layout,
     Label label, std::wstring_view text, bool error) noexcept;
 void PaintMemoRow(const DRAWITEMSTRUCT& item, UINT dpi, const MemoLayout& layout,
     std::wstring_view title, std::wstring_view summary, std::wstring_view time, bool completed = false) noexcept;
-void PaintMenu(HDC dc, const RECT& bounds, UINT dpi) noexcept;
-void PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool active = false) noexcept;
+void PaintMenu(HDC dc, const RECT& bounds, UINT dpi, bool arc = false) noexcept;
+void PaintMenuButton(const DRAWITEMSTRUCT& item, UINT dpi, int index, bool arc = false) noexcept;
 // Separate practice states, never a composite of the eight reference panels.
 enum class PracticeView { Setup, Compact, Expanded };
 void PaintPractice(HDC dc, const RECT& bounds, UINT dpi, PracticeView view,
@@ -133,6 +135,7 @@ public:
     Shadow(const Shadow&) = delete;
     Shadow& operator=(const Shadow&) = delete;
     void Update(HWND tool, UINT dpi, bool notebook, float radiusDip = 16.0f) noexcept;
+    void UpdateArc(HWND tool, UINT dpi) noexcept;
     void Destroy() noexcept;
 private:
     HWND window_ = nullptr;

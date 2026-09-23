@@ -13,23 +13,23 @@ inline constexpr wchar_t LayoutDpiProperty[]{
     L'R', L'u', L'n', L't', L'i', L'm', L'e', L'U', L'i', L'.',
     L'L', L'a', L'y', L'o', L'u', L't', L'D', L'p', L'i', L'\0'};
 
-constexpr COLORREF Background = RGB(249, 251, 252);
-constexpr COLORREF NavigationBackground = RGB(252, 253, 254);
+constexpr COLORREF Background = RGB(239, 248, 248);
+constexpr COLORREF NavigationBackground = RGB(233, 244, 244);
 constexpr COLORREF Surface = RGB(255, 255, 255);
-constexpr COLORREF SurfaceDisabled = RGB(247, 249, 250);
-constexpr COLORREF Border = RGB(222, 229, 233);
-constexpr COLORREF BorderFocused = RGB(0, 148, 166);
-constexpr COLORREF Shadow = RGB(242, 246, 248);
-constexpr COLORREF Text = RGB(31, 42, 48);
-constexpr COLORREF MutedText = RGB(119, 131, 139);
-constexpr COLORREF Accent = RGB(0, 148, 166);
-constexpr COLORREF AccentHover = RGB(0, 132, 149);
-constexpr COLORREF AccentPressed = RGB(0, 117, 133);
-constexpr COLORREF AccentTint = RGB(232, 247, 249);
-constexpr COLORREF Success = RGB(24, 166, 103);
-constexpr COLORREF Danger = RGB(210, 69, 69);
-constexpr COLORREF DisabledText = RGB(163, 172, 178);
-constexpr COLORREF SliderTrack = RGB(207, 218, 223);
+constexpr COLORREF SurfaceDisabled = RGB(246, 250, 250);
+constexpr COLORREF Border = RGB(213, 229, 231);
+constexpr COLORREF BorderFocused = RGB(38, 127, 140);
+constexpr COLORREF Shadow = RGB(225, 239, 240);
+constexpr COLORREF Text = RGB(32, 53, 59);
+constexpr COLORREF MutedText = RGB(97, 122, 128);
+constexpr COLORREF Accent = RGB(38, 127, 140);
+constexpr COLORREF AccentHover = RGB(31, 109, 120);
+constexpr COLORREF AccentPressed = RGB(24, 84, 95);
+constexpr COLORREF AccentTint = RGB(221, 241, 242);
+constexpr COLORREF Success = RGB(38, 127, 140);
+constexpr COLORREF Danger = RGB(162, 79, 74);
+constexpr COLORREF DisabledText = RGB(157, 177, 180);
+constexpr COLORREF SliderTrack = RGB(205, 228, 231);
 
 inline void SetLayoutDpi(HWND windowHandle, unsigned int dpi) noexcept
 {

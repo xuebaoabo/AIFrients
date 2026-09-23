@@ -2433,8 +2433,30 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
     if (memoService_.IsStopped() || todoService_.IsStopped() || memoWindow_.IsBusy()
         || todoWindow_.IsBusy() || presentationTransitionInProgress_
         || presentationController_.IsDesktopActive()) return;
+    if (action == FloatingMenuAction::Tools)
+    {
+        floatingMenuWindow_.ShowTools();
+        return;
+    }
     floatingMenuWindow_.Hide();
     if (action != FloatingMenuAction::Practice) practiceWindow_.Hide();
+    if (action == FloatingMenuAction::GeneralSettings
+        || action == FloatingMenuAction::CharacterSettings
+        || action == FloatingMenuAction::ChatSettings
+        || action == FloatingMenuAction::DataSettings
+        || action == FloatingMenuAction::PrivacySettings
+        || action == FloatingMenuAction::VoiceSettings)
+    {
+        HideFloatingTools();
+        chatWindow_.Hide();
+        const std::wstring_view page = action == FloatingMenuAction::CharacterSettings ? L"character"
+            : action == FloatingMenuAction::ChatSettings ? L"ai"
+            : action == FloatingMenuAction::DataSettings ? L"data"
+            : action == FloatingMenuAction::PrivacySettings ? L"privacy"
+            : action == FloatingMenuAction::VoiceSettings ? L"voice" : L"general";
+        OpenControlCenter(page);
+        return;
+    }
     if (action == FloatingMenuAction::Chat) { ShowChatComposerForInteraction(); return; }
     if (action == FloatingMenuAction::More)
     {

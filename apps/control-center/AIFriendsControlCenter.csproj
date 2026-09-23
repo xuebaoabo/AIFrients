@@ -34,6 +34,9 @@
     <Resource Include="..\..\assets\ui\character_pack_v03\*.png">
       <Link>Resources\CharacterPack\%(Filename)%(Extension)</Link>
     </Resource>
+    <Resource Include="..\..\assets\ui\voice-presets\*.png">
+      <Link>Resources\VoicePresets\%(Filename)%(Extension)</Link>
+    </Resource>
   </ItemGroup>
 
   <!-- CMake's PROJECT_VERSION is the only product version source. -->

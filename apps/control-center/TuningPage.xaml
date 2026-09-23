@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:AIFriendsControlCenter"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             Background="{DynamicResource CanvasBrush}" Focusable="True">
+             Background="Transparent" Focusable="True">
     <UserControl.Resources>
         <DataTemplate x:Key="NumberEditorTemplate">
             <StackPanel>
@@ -81,7 +81,7 @@
             </Style.Triggers>
         </Style>
         <DataTemplate x:Key="FieldRowTemplate">
-            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,16">
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,11">
                 <local:SettingRow IsEnabled="{Binding IsEnabled}">
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding DisplayLabel}" TextWrapping="Wrap" />
@@ -94,15 +94,14 @@
             </Border>
         </DataTemplate>
         <DataTemplate x:Key="SectionTemplate">
-            <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+            <Border Background="Transparent" Margin="0,9,0,20" VerticalAlignment="Top">
                 <StackPanel>
                     <DockPanel>
                         <ContentControl DockPanel.Dock="Right" Visibility="{Binding HasHeaderToggle, Converter={StaticResource BooleanVisibilityConverter}}">
                             <ContentControl DataContext="{Binding HeaderToggle}" Content="{Binding}" Style="{StaticResource FieldEditorStyle}" />
                         </ContentControl>
-                        <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock Text="{Binding Title}" ToolTip="{Binding Description}" Style="{StaticResource SectionTitleTextStyle}" />
                     </DockPanel>
-                    <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,6" Visibility="{Binding HasDescription, Converter={StaticResource BooleanVisibilityConverter}}" />
                     <local:SettingRow Margin="0,12,0,0" Visibility="{Binding HasVoiceActions, Converter={StaticResource BooleanVisibilityConverter}}">
                         <StackPanel VerticalAlignment="Center"><TextBlock Text="声音预设" /><TextBlock Text="保存后应用；同时编辑的详细参数优先。" Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0" /></StackPanel>
                         <ListBox Style="{StaticResource ChoiceListStyle}" DataContext="{Binding DataContext.Settings.General, RelativeSource={RelativeSource AncestorType=UserControl}}" ItemsSource="{Binding VoiceModes}" SelectedValue="{Binding VoiceMode, Mode=TwoWay}" DisplayMemberPath="Label" SelectedValuePath="Value" AutomationProperties.Name="声音预设" />
@@ -169,28 +168,26 @@
             </Border>
         </DataTemplate>
     </UserControl.Resources>
-    <Grid Margin="{StaticResource PagePadding}" MaxWidth="1440">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <StackPanel Margin="0,0,0,20">
-            <TextBlock Text="偏好设置" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,6" />
-            <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitleTextStyle}" />
-            <TextBlock Text="{Binding Description}" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,0" />
-            <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="10" Padding="14,10" Margin="0,12,0,0"
-                    Visibility="{Binding Settings.HasFailure, Converter={StaticResource BooleanVisibilityConverter}}">
-                <DockPanel>
-                    <Button Content="重新连接" DockPanel.Dock="Right" Click="OnReconnectClick" Style="{StaticResource SecondaryButtonStyle}" Margin="16,0,0,0" />
-                    <TextBlock Text="{Binding Settings.StatusMessage}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
-                </DockPanel>
-            </Border>
-            <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="10" Padding="14,10" Margin="0,12,0,0"
-                    Visibility="{Binding NeedsAttention, Converter={StaticResource BooleanVisibilityConverter}}">
-                <DockPanel>
-                    <Button Content="查看诊断" DockPanel.Dock="Right" Click="OnDiagnosticsClick" Style="{StaticResource SecondaryButtonStyle}" Margin="16,0,0,0" />
-                    <TextBlock Text="{Binding NativeStatus}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </DockPanel>
-            </Border>
-            <TextBlock Text="正在刷新模型…" Style="{StaticResource CaptionTextStyle}" Margin="0,10,0,0" Visibility="{Binding IsLoadingModels, Converter={StaticResource BooleanVisibilityConverter}}" />
-        </StackPanel>
+    <Grid Margin="{StaticResource PagePadding}" MaxWidth="760">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Title}" ToolTip="{Binding Description}" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" MaxWidth="520">
+                <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="10,6" HorizontalAlignment="Right"
+                        Margin="0,0,8,0" Visibility="{Binding IsLoadingModels, Converter={StaticResource BooleanVisibilityConverter}}">
+                    <TextBlock Text="正在更新模型" Style="{StaticResource CaptionTextStyle}" Foreground="{DynamicResource AccentBrush}" />
+                </Border>
+                <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="8" Padding="10,4" HorizontalAlignment="Right"
+                        Visibility="{Binding NeedsAttention, Converter={StaticResource BooleanVisibilityConverter}}">
+                    <DockPanel>
+                        <Button Content="诊断" DockPanel.Dock="Right" Click="OnDiagnosticsClick" Style="{StaticResource LinkButtonStyle}" Margin="9,0,0,0" />
+                        <TextBlock Text="{Binding NativeStatus}" ToolTip="{Binding NativeStatus}" Foreground="{DynamicResource WarningBrush}"
+                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="220" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
         <Border Grid.Row="1" Style="{StaticResource CardStyle}" VerticalAlignment="Top" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibilityConverter}}">
             <TextBlock Text="等待小棉返回设置，连接后即可调整参数。" Style="{StaticResource SubtitleTextStyle}" />
         </Border>
@@ -199,24 +196,29 @@
                     AutomationProperties.Name="设置分区">
             <TabControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}" /></DataTemplate></TabControl.ItemTemplate>
             <TabControl.ContentTemplate><DataTemplate>
-                <ScrollViewer Style="{StaticResource PageScrollViewerStyle}" Padding="0,0,16,0" DataContextChanged="OnCategoryChanged">
-                    <ItemsControl ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource SectionTemplate}"
-                                  IsEnabled="{Binding DataContext.Settings.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:AdaptiveColumns MinimumColumnWidth="510" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </ScrollViewer>
+                <Border Style="{StaticResource CardStyle}" Padding="18" Margin="0,0,4,0">
+                    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}" Padding="0,0,12,0" DataContextChanged="OnCategoryChanged">
+                        <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource SectionTemplate}"
+                                      IsEnabled="{Binding DataContext.Settings.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,14,0,0" IsEnabled="{Binding Settings.CanEdit}"
+                                   DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <Button Content="刷新模型列表" Click="OnRefreshModelsClick" IsEnabled="{Binding CanRefreshModels}" Style="{StaticResource LinkButtonStyle}" Margin="0,0,14,0"
+                                    Visibility="{Binding IsAi, Converter={StaticResource BooleanVisibilityConverter}}" />
+                            <ItemsControl ItemsSource="{Binding MoreActions}" IsEnabled="{Binding CanEdit}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate><DataTemplate>
+                                    <Button Content="{Binding Label}" ToolTip="{Binding Description}" IsEnabled="{Binding IsEnabled}" Style="{StaticResource LinkButtonStyle}" Click="OnActionClick" Margin="0,0,14,0" />
+                                </DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="恢复默认参数…" ToolTip="恢复对话、声音与角色的默认参数" Click="OnDefaultsClick" Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </WrapPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
             </DataTemplate></TabControl.ContentTemplate>
         </TabControl>
-        <WrapPanel Grid.Row="2" Margin="0,14,0,0" IsEnabled="{Binding Settings.CanEdit}">
-            <Button Content="刷新模型列表" Click="OnRefreshModelsClick" IsEnabled="{Binding CanRefreshModels}" Style="{StaticResource LinkButtonStyle}" Margin="0,0,20,0"
-                    Visibility="{Binding IsAi, Converter={StaticResource BooleanVisibilityConverter}}" />
-            <ItemsControl ItemsSource="{Binding MoreActions}" IsEnabled="{Binding CanEdit}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate><DataTemplate>
-                    <Button Content="{Binding Label}" ToolTip="{Binding Description}" IsEnabled="{Binding IsEnabled}" Style="{StaticResource LinkButtonStyle}" Click="OnActionClick" Margin="0,0,20,0" />
-                </DataTemplate></ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Button Content="恢复默认参数…" ToolTip="恢复对话、声音与角色的默认参数" Click="OnDefaultsClick" Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource TextSecondaryBrush}" />
-        </WrapPanel>
     </Grid>
 </UserControl>

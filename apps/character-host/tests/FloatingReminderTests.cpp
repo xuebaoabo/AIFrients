@@ -321,25 +321,75 @@ void WindowTests(const std::filesystem::path& root)
     Expect(!toast.IsVisible(), "Toast hides after timeout");
     FloatingMenuWindow menu;
     bool opened = false;
-    menu.onAction = [&](FloatingMenuAction action) { opened = action == FloatingMenuAction::Reminder; };
+    menu.onAction = [&](FloatingMenuAction action) { opened = action == FloatingMenuAction::CharacterSettings; };
     menu.Show(nullptr, anchor, work, 96, false);
     const HWND menuWindow = Window(L"AIFriends.FloatingMenu.F1");
-    Expect(IsWindowEnabled(GetDlgItem(menuWindow, 103)), "Reminder menu entry enabled");
+    RECT arcPosition{}; GetWindowRect(menuWindow, &arcPosition);
+    Expect(arcPosition.top == anchor.top - 24,
+        "Arc follows the character's upper body instead of floating far above it");
+    const HWND arcBackdrop = Window(L"AIFriends.F1.SoftShadow");
+    Expect(IsWindowVisible(arcBackdrop),
+        "Arc keeps a translucent visual rail behind its separate hit targets");
+    Expect((GetWindowLongPtrW(arcBackdrop, GWL_EXSTYLE) & WS_EX_TRANSPARENT) != 0
+        && SendMessageW(arcBackdrop, WM_NCHITTEST, 0, 0) == HTTRANSPARENT,
+        "Arc backdrop remains transparent to desktop input");
+    Expect(IsWindowEnabled(GetDlgItem(menuWindow, 103)), "Appearance arc entry enabled");
+    HRGN arcRegion = CreateRectRgn(0, 0, 0, 0);
+    Expect(GetWindowRgn(menuWindow, arcRegion) != ERROR
+        && !PtInRegion(arcRegion, 0, 0)
+        && !PtInRegion(arcRegion, 116, 239)
+        && PtInRegion(arcRegion, 48, 42), "Arc menu only intercepts its floating buttons");
+    DeleteObject(arcRegion);
     Click(menuWindow, 103);
-    Expect(opened, "Menu dispatches reminder page");
+    Expect(opened, "Arc menu dispatches appearance settings");
     menu.Show(nullptr, anchor, work, 96, false);
-    SaveWindow(menuWindow, root / "reminder-menu.png");
-    Expect(Value(GetDlgItem(menuWindow, 106)) == L"设置", "Settings entry names its destination");
-    MSG menuKey{}; menuKey.hwnd = GetDlgItem(menuWindow, 100); menuKey.message = WM_KEYDOWN; menuKey.wParam = VK_UP;
-    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 106), "Up wraps to the last menu action");
+    SaveWindow(menuWindow, root / "settings-arc-menu.png");
+    Expect(Value(GetDlgItem(menuWindow, 102)) == L"声音" && !IsWindowVisible(GetDlgItem(menuWindow, 106)),
+        "Arc shows voice but keeps the seventh tool control hidden");
+    MSG menuKey{}; menuKey.hwnd = GetDlgItem(menuWindow, 101); menuKey.message = WM_KEYDOWN; menuKey.wParam = VK_UP;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 100), "Up moves from daily to chat");
+    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_UP;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 105), "Up wraps around arc actions");
     menuKey.hwnd = GetFocus(); menuKey.wParam = VK_DOWN;
-    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 100), "Down wraps to the first menu action");
-    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_END;
-    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 106), "End reaches settings directly");
-    bool settingsOpened = false;
-    menu.onAction = [&](FloatingMenuAction action) { settingsOpened = action == FloatingMenuAction::More; };
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 100), "Down wraps to the first arc action");
+    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_HOME;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 101), "Home reaches daily action");
+    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_DOWN;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 102), "Down reaches voice action");
+    bool voiceOpened = false;
+    menu.onAction = [&](FloatingMenuAction action) { voiceOpened = action == FloatingMenuAction::VoiceSettings; };
     menuKey.hwnd = GetFocus(); menuKey.wParam = VK_RETURN;
-    Expect(menu.PreTranslateMessage(menuKey) && settingsOpened && !menu.IsVisible(), "Enter dispatches settings and dismisses the menu");
+    Expect(menu.PreTranslateMessage(menuKey) && voiceOpened && !menu.IsVisible(), "Enter dispatches voice settings and dismisses arc menu");
+    menu.Show(nullptr, anchor, work, 96, false);
+    bool settingsOpened = false;
+    menu.onAction = [&](FloatingMenuAction action)
+    {
+        if (action == FloatingMenuAction::Tools) menu.ShowTools();
+        else settingsOpened = action == FloatingMenuAction::More;
+    };
+    Click(menuWindow, 105);
+    Expect(menu.IsVisible() && Value(GetDlgItem(menuWindow, 106)) == L"打开设置中心",
+        "More opens the vertical quick-entry menu");
+    RECT toolsBounds{}; GetClientRect(menuWindow, &toolsBounds);
+    Expect(toolsBounds.right == FloatingToolVisuals::MenuWidth
+        && toolsBounds.bottom == FloatingToolVisuals::MenuHeight,
+        "Quick-entry menu uses its compact vertical size");
+    menuKey.hwnd = GetDlgItem(menuWindow, 100); menuKey.wParam = VK_UP;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 106),
+        "Up wraps to the last quick entry");
+    menuKey.hwnd = GetFocus(); menuKey.wParam = VK_DOWN;
+    Expect(menu.PreTranslateMessage(menuKey) && GetFocus() == GetDlgItem(menuWindow, 100),
+        "Down wraps to the first quick entry");
+    SaveWindow(menuWindow, root / "floating-tools-menu.png");
+    Click(menuWindow, 106);
+    Expect(settingsOpened && !menu.IsVisible(), "Tool menu keeps its settings entry");
+    menu.Show(nullptr, anchor, work, 144, false);
+    RECT arcBounds{}; GetClientRect(menuWindow, &arcBounds);
+    Expect(arcBounds.right == MulDiv(FloatingToolVisuals::ArcMenuWidth, 144, 96)
+        && arcBounds.bottom == MulDiv(FloatingToolVisuals::ArcMenuHeight, 144, 96),
+        "Arc menu scales evenly at 150 percent DPI");
+    SaveWindow(menuWindow, root / "settings-arc-menu-144.png");
+    menu.Hide();
     menu.Destroy();
     Expect(!IsWindow(menuWindow), "Menu window is released after use");
     toast.Destroy();

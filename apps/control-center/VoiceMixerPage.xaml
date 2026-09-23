@@ -3,54 +3,58 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:AIFriendsControlCenter"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             Background="{DynamicResource CanvasBrush}">
+             Background="Transparent">
     <UserControl.Resources>
         <Style x:Key="PresetStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-            <Setter Property="Padding" Value="8,10" />
-            <Setter Property="Margin" Value="0,0,6,0" />
-            <Setter Property="ToolTip" Value="选择预设后，点击底部加载并试听；保存所有更改后保留。" />
+            <Setter Property="Padding" Value="8,8" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Width" Value="140" />
+            <Setter Property="MinHeight" Value="62" />
+            <Setter Property="ToolTip" Value="选择风格后试听；保存更改后保留。" />
             <Style.Triggers>
                 <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="cute" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="cute" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
                 <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="gentle" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="gentle" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
                 <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="lively" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="lively" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
+                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="thoughtful" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="thoughtful" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="FaderRailButtonStyle" TargetType="RepeatButton">
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Width="5" Background="{TemplateBinding Background}" CornerRadius="2" /></ControlTemplate></Setter.Value></Setter>
-        </Style>
-        <Style x:Key="MixerFaderStyle" TargetType="Slider">
-            <Setter Property="Orientation" Value="Vertical" />
-            <Setter Property="IsSnapToTickEnabled" Value="True" />
-            <Setter Property="Width" Value="56" />
-            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
-                <Grid Background="Transparent">
-                    <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
-                        <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Background="{DynamicResource AccentBrush}" Style="{StaticResource FaderRailButtonStyle}" /></Track.DecreaseRepeatButton>
-                        <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Background="{DynamicResource BorderBrush}" Style="{StaticResource FaderRailButtonStyle}" /></Track.IncreaseRepeatButton>
-                        <Track.Thumb><Thumb Width="40" Height="24" Cursor="SizeNS"><Thumb.Template><ControlTemplate TargetType="Thumb">
-                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="5"><StackPanel VerticalAlignment="Center"><Rectangle Fill="{DynamicResource AccentBrush}" Height="1" Width="16" Margin="0,0,0,3" /><Rectangle Fill="{DynamicResource AccentBrush}" Height="1" Width="16" /></StackPanel></Border>
-                        </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
-                    </Track>
-                    <Border x:Name="FocusRing" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" IsHitTestVisible="False" />
-                </Grid>
-                <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger></ControlTemplate.Triggers>
-            </ControlTemplate></Setter.Value></Setter>
+        <Style x:Key="VoiceSpeakerItemStyle" TargetType="ListBoxItem" BasedOn="{StaticResource ChoiceItemStyle}">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+            <Setter Property="MinHeight" Value="32" />
         </Style>
         <DataTemplate x:Key="FaderTemplate">
-            <Border Background="{DynamicResource CanvasBrush}" CornerRadius="12" Padding="8,16" Margin="3,0" IsEnabled="{Binding IsEnabled}">
+            <StackPanel Margin="0,0,0,5" IsEnabled="{Binding IsEnabled}">
                 <Grid>
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" />
-                    <TextBox Grid.Row="1" Text="{Binding TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="21" FontWeight="SemiBold" HorizontalContentAlignment="Center" MinHeight="36" Padding="0,3" Margin="0,8,0,4" AutomationProperties.Name="{Binding Label}" />
-                    <Slider Grid.Row="2" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}" LargeChange="{Binding Step}" TickFrequency="{Binding Step}"
-                            Value="{Binding SliderValue, Mode=OneWay}" ValueChanged="OnSliderValueChanged" Style="{StaticResource MixerFaderStyle}" MinHeight="170" Margin="0,12" AutomationProperties.Name="{Binding Label}" />
-                    <StackPanel Grid.Row="3">
-                        <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
-                        <Button Content="复位" Click="OnResetFaderClick" Style="{StaticResource LinkButtonStyle}" Padding="4,3" MinHeight="26" ToolTip="音量 100%、语速 1.0、音高 0" />
-                    </StackPanel>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="84" /><ColumnDefinition Width="*" /><ColumnDefinition Width="70" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                    <Slider Grid.Column="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}" LargeChange="{Binding Step}" TickFrequency="{Binding Step}"
+                            Value="{Binding SliderValue, Mode=OneWay}" ValueChanged="OnSliderValueChanged" Style="{StaticResource AccentSliderStyle}"
+                            IsSnapToTickEnabled="True" Margin="10,0,12,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
+                    <TextBox Grid.Column="2" Text="{Binding TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalContentAlignment="Right"
+                             MinHeight="34" Padding="7,5" AutomationProperties.Name="{Binding Label}" />
+                    <Button Grid.Column="3" Content="复位" Click="OnResetFaderClick" Style="{StaticResource LinkButtonStyle}" Padding="5,3" MinHeight="26" Margin="9,0,0,0" />
                 </Grid>
-            </Border>
+                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap"
+                           Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="InspectorFaderTemplate">
+            <StackPanel Margin="0,0,0,15" IsEnabled="{Binding IsEnabled}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="54" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             MinHeight="30" Padding="5,3" HorizontalContentAlignment="Right" AutomationProperties.Name="{Binding Label}" />
+                </Grid>
+                <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}" LargeChange="{Binding Step}" TickFrequency="{Binding Step}"
+                        Value="{Binding SliderValue, Mode=OneWay}" ValueChanged="OnSliderValueChanged" Style="{StaticResource AccentSliderStyle}"
+                        IsSnapToTickEnabled="True" Margin="0,8,0,0" AutomationProperties.Name="{Binding Label}" />
+                <Button Content="复位" Click="OnResetFaderClick" Style="{StaticResource LinkButtonStyle}" Padding="0,2" MinHeight="24"
+                        HorizontalAlignment="Right" Margin="0,1,0,0" />
+                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap"
+                           Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
+            </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="TechnicalFieldTemplate">
             <Grid Margin="0,12" IsEnabled="{Binding IsEnabled}">
@@ -70,89 +74,130 @@
         </DataTemplate>
     </UserControl.Resources>
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
         <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
             <StackPanel Style="{StaticResource PageContentStyle}">
-                <DockPanel Margin="0,0,0,10">
-                    <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" CornerRadius="20" Padding="14,10" VerticalAlignment="Center" IsEnabled="{Binding CanEdit}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="语音陪伴" VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <ui:ToggleSwitch IsChecked="{Binding VoiceEnabledField.BooleanValue, Mode=TwoWay}" AutomationProperties.Name="启用语音陪伴" />
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="声音调音台" Style="{StaticResource PageTitleTextStyle}" VerticalAlignment="Center" />
-                </DockPanel>
-                <TextBlock Text="找到喜欢的声线，让每一次陪伴都有熟悉的声音。" Style="{StaticResource SubtitleTextStyle}" Margin="0,0,0,18" />
-                <Border Background="{DynamicResource NeutralSoftBrush}" CornerRadius="10" Padding="14,10" Margin="0,0,0,20">
-                    <StackPanel>
-                        <TextBlock Text="{Binding NativeStatus}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                        <TextBlock Text="{Binding FailureMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" Visibility="{Binding HasFailure, Converter={StaticResource BooleanVisibilityConverter}}" AutomationProperties.LiveSetting="Assertive" />
+                <DockPanel Margin="0,0,0,9">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="停止试听" Click="OnStopClick" Style="{StaticResource LinkButtonStyle}" Margin="0,0,12,0"
+                                Visibility="{Binding CanStopVoicePreview, Converter={StaticResource BooleanVisibilityConverter}}" />
+                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="13" Padding="12,8" IsEnabled="{Binding CanEdit}" ToolTip="{Binding NativeStatus}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="启用语音陪伴" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <ui:ToggleSwitch IsChecked="{Binding VoiceEnabledField.BooleanValue, Mode=TwoWay}" AutomationProperties.Name="启用语音陪伴" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="声音调音台" Style="{StaticResource PageTitleTextStyle}" />
+                            <TextBlock Text="找到喜欢的声线，让每一次陪伴都有熟悉的声音。" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+                <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="9" Padding="12,8" Margin="0,0,0,12"
+                        Visibility="{Binding HasFailure, Converter={StaticResource BooleanVisibilityConverter}}">
+                    <TextBlock Text="{Binding FailureMessage}" Foreground="{DynamicResource WarningBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
                 </Border>
                 <TabControl x:Name="MixerTabs" Style="{StaticResource SectionTabsStyle}" ItemContainerStyle="{StaticResource SectionTabItemStyle}">
                     <TabItem Header="调音台">
-                        <local:AdaptiveColumns MinimumColumnWidth="450">
-                            <Border Style="{StaticResource CardStyle}" Padding="20">
-                                <StackPanel>
-                                    <TextBlock Text="选择你的声音" Style="{StaticResource SectionTitleTextStyle}" />
-                                    <TextBlock Text="从一个预设开始，再按喜好微调。" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,16" />
-                                    <UniformGrid Columns="3" IsEnabled="{Binding CanApplyVoicePreset}" Margin="0,0,-6,20">
-                                        <Button Tag="cute" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择可爱自然预设">
-                                            <StackPanel>
-                                                <TextBlock Text="可爱自然" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
-                                                <TextBlock Text="甜一点 · 推荐" TextWrapping="Wrap" TextAlignment="Center" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0" HorizontalAlignment="Center" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button Tag="gentle" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择温柔陪伴预设">
-                                            <StackPanel>
-                                                <TextBlock Text="温柔陪伴" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
-                                                <TextBlock Text="轻柔 · 放松" TextWrapping="Wrap" TextAlignment="Center" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0" HorizontalAlignment="Center" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button Tag="lively" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择元气活泼预设">
-                                            <StackPanel>
-                                                <TextBlock Text="元气活泼" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
-                                                <TextBlock Text="明亮 · 俏皮" TextWrapping="Wrap" TextAlignment="Center" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0" HorizontalAlignment="Center" />
-                                            </StackPanel>
-                                        </Button>
-                                    </UniformGrid>
-                                    <StackPanel IsEnabled="{Binding CanEdit}">
-                                        <TextBlock Text="声线" FontWeight="SemiBold" Margin="0,0,0,9" />
-                                        <ListBox DataContext="{Binding VoiceSpeakerField}" ItemsSource="{Binding Options}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding TextValue, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}" Style="{StaticResource ChoiceListStyle}" AutomationProperties.Name="预置声线" Margin="0,0,0,18" />
-                                        <TextBlock Text="说话风格" FontWeight="SemiBold" Margin="0,0,0,9" />
-                                        <TextBox Text="{Binding VoiceStyleField.TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding VoiceStyleSupported}" MaxLength="4096" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" MinHeight="108" MaxHeight="180" AutomationProperties.Name="说话风格" Padding="12,9" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="232" /></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <TextBlock Text="选择你的声音" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,7" />
+                            <WrapPanel IsEnabled="{Binding CanApplyVoicePreset}" Margin="0,0,-8,2">
+                                <Button Tag="cute" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择可爱自然预设">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/CharacterPack/avatar.png" Stretch="Uniform" /></Border>
+                                        <StackPanel Margin="7,0,0,0" VerticalAlignment="Center"><TextBlock Text="可爱自然" /><TextBlock Text="甜一点 · 推荐" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding VoiceStyleHelp}" Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardStyle}" Padding="16,20">
+                                </Button>
+                                <Button Tag="gentle" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择温柔陪伴预设">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/gentle-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
+                                        <StackPanel Margin="7,0,0,0" VerticalAlignment="Center"><TextBlock Text="温柔陪伴" /><TextBlock Text="轻柔 · 放松" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
+                                    </StackPanel>
+                                </Button>
+                                <Button Tag="lively" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择元气活泼预设">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/lively-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
+                                        <StackPanel Margin="7,0,0,0" VerticalAlignment="Center"><TextBlock Text="元气活泼" /><TextBlock Text="明亮 · 俏皮" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                            <TextBlock Text="声线" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <ListBox DataContext="{Binding VoiceSpeakerField}" ItemsSource="{Binding Options}" SelectedValuePath="Value" SelectedValue="{Binding TextValue, Mode=TwoWay}"
+                                     IsEnabled="{Binding IsEnabled}" Style="{StaticResource ChoiceListStyle}" ItemContainerStyle="{StaticResource VoiceSpeakerItemStyle}" AutomationProperties.Name="预置声线" Margin="0,0,0,9">
+                                <ListBox.ItemTemplate><DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentSoftBrush}">
+                                            <Grid>
+                                                <Image x:Name="SpeakerPortrait" Visibility="Collapsed" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <ui:SymbolIcon x:Name="SpeakerGlyph" Symbol="Person24" FontSize="17" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock Text="{Binding Label}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Value}" Value="Serena"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/CharacterPack/avatar.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Vivian"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/lively-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Uncle_Fu"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/uncle-fu-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Dylan"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/dylan-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Eric"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/eric-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Ryan"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/ryan-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Aiden"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/aiden-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Ono_Anna"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/thoughtful-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate></ListBox.ItemTemplate>
+                            </ListBox>
+                            <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource WorkbenchOutlineBrush}"
+                                    BorderThickness="1" CornerRadius="16" ClipToBounds="True" Height="190" Margin="0,13,0,0">
                                 <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Text="播放微调" Style="{StaticResource SectionTitleTextStyle}" Margin="4,0" />
-                                    <TextBlock Grid.Row="1" Text="拖动推子，或直接输入数值。" Style="{StaticResource CaptionTextStyle}" Margin="4,6,4,16" />
-                                    <UniformGrid Grid.Row="2" Columns="3" IsEnabled="{Binding CanEdit}">
-                                        <ContentControl Content="{Binding VoiceVolumeField}" ContentTemplate="{StaticResource FaderTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                                        <ContentControl Content="{Binding VoiceRateField}" ContentTemplate="{StaticResource FaderTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                                        <ContentControl Content="{Binding VoicePitchField}" ContentTemplate="{StaticResource FaderTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                                    </UniformGrid>
-                                    <TextBlock Grid.Row="3" Text="可爱感先选预设，音高从 0 开始微调。" Style="{StaticResource CaptionTextStyle}" Margin="4,14,4,0" />
+                                    <Rectangle Fill="{DynamicResource WorkbenchDotsBrush}" Opacity="0.55" IsHitTestVisible="False" />
+                                    <Image Width="150" Height="150" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"
+                                           AutomationProperties.Name="当前声线插画">
+                                        <Image.Style><Style TargetType="Image">
+                                            <Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/CharacterPack/avatar.png" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Vivian"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/lively-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Uncle_Fu"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/uncle-fu-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Dylan"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/dylan-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Eric"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/eric-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Ryan"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/ryan-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Aiden"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/aiden-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Ono_Anna"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/thoughtful-v1.png" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style></Image.Style>
+                                    </Image>
+                                    <StackPanel Margin="19,18,0,0" VerticalAlignment="Top" MaxWidth="240" HorizontalAlignment="Left">
+                                        <TextBlock Text="当前声线" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                        <TextBlock Text="{Binding VoiceSpeakerField.TextValue}" FontSize="23" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                    </StackPanel>
                                 </Grid>
                             </Border>
-                        </local:AdaptiveColumns>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16" IsEnabled="{Binding CanEdit}">
+                                <StackPanel>
+                                    <TextBlock Text="试听与微调" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,17" />
+                                    <ContentControl Content="{Binding VoiceVolumeField}" ContentTemplate="{StaticResource InspectorFaderTemplate}" />
+                                    <ContentControl Content="{Binding VoiceRateField}" ContentTemplate="{StaticResource InspectorFaderTemplate}" />
+                                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,2,0,13" />
+                                    <Button Click="OnPreviewClick" IsEnabled="{Binding CanPreviewVoice}" Style="{StaticResource PrimaryButtonStyle}"
+                                            AutomationProperties.Name="加载并试听当前声音" HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Play24" FontSize="18" /><TextBlock Text="试听当前声音" Margin="6,0,0,0" /></StackPanel>
+                                    </Button>
+                                    <Button Content="停止试听" Click="OnStopClick" IsEnabled="{Binding CanStopVoicePreview}" Style="{StaticResource LinkButtonStyle}"
+                                            HorizontalAlignment="Center" Margin="0,5,0,0" />
+                                    <TextBlock Text="{Binding VoicePresetStatus}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap"
+                                               Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </TabItem>
-                    <TabItem Header="模型">
+                    <TabItem x:Name="ModelTab" Header="模型选择">
                         <Border Style="{StaticResource CardStyle}" IsEnabled="{Binding CanEdit}">
                             <StackPanel>
                                 <TextBlock Text="声音来源" Style="{StaticResource SectionTitleTextStyle}" />
-                                <TextBlock Text="三个声音预设使用本机的 1.7B CustomVoice。首次切换需要加载；每次试听会先准备整条语音，再连贯播放。" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,20" />
+                                <TextBlock Text="四种声音风格使用本机支持的 CustomVoice 模型。切换后先加载，再试听。" Style="{StaticResource SubtitleTextStyle}" Margin="0,8,0,16" />
+                                <TextBlock Text="{Binding NativeStatus}" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,16" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                                 <TextBlock Text="语音模型" FontWeight="SemiBold" Margin="0,0,0,8" />
                                 <ComboBox DataContext="{Binding VoiceModelField}" ItemsSource="{Binding Options}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding TextValue, Mode=TwoWay}" ToolTip="{Binding TextValue}" AutomationProperties.Name="语音模型" />
                                 <WrapPanel Margin="0,14,0,20">
@@ -160,6 +205,19 @@
                                     <Button Content="选择文件夹" Click="OnSelectModelFolderClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
                                     <Button Content="刷新列表" Click="OnRefreshModelsClick" Style="{StaticResource LinkButtonStyle}" Margin="0,0,0,8" />
                                 </WrapPanel>
+                                <Separator Style="{StaticResource DividerStyle}" Margin="0,0,0,18" />
+                                <TextBlock Text="更多声音风格" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Button Tag="thoughtful" Click="OnPresetClick" Style="{StaticResource PresetStyle}" HorizontalAlignment="Left" Width="220" AutomationProperties.Name="选择知性温和预设" Margin="0,0,0,18">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/thoughtful-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
+                                        <StackPanel Margin="9,0,0,0" VerticalAlignment="Center"><TextBlock Text="知性温和" /><TextBlock Text="从容 · 柔和" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Text="说话风格" FontWeight="SemiBold" Margin="0,0,0,9" />
+                                <TextBox Text="{Binding VoiceStyleField.TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding VoiceStyleSupported}"
+                                         MaxLength="4096" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                         MinHeight="90" MaxHeight="150" AutomationProperties.Name="说话风格" Padding="12,9" />
+                                <TextBlock Text="{Binding VoiceStyleHelp}" Style="{StaticResource CaptionTextStyle}" Margin="0,7,0,18" />
                                 <Border Background="{DynamicResource CanvasBrush}" CornerRadius="12" Padding="18">
                                     <StackPanel>
                                         <TextBlock Text="当前运行" FontWeight="SemiBold" />
@@ -176,6 +234,12 @@
                     </TabItem>
                     <TabItem Header="高级参数">
                         <StackPanel IsEnabled="{Binding CanEdit}">
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="音高微调" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,14" />
+                                    <ContentControl Content="{Binding VoicePitchField}" ContentTemplate="{StaticResource FaderTemplate}" />
+                                </StackPanel>
+                            </Border>
                             <TextBlock Text="日常选音色，使用调音台即可。当前先准备完整语音；旧流式预缓冲不控制开口时间。" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,16" />
                             <ItemsControl ItemsSource="{Binding AdvancedSections}">
                                 <ItemsControl.ItemTemplate>
@@ -195,21 +259,5 @@
                 </TabControl>
             </StackPanel>
         </ScrollViewer>
-        <Border Grid.Row="1" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="32,0,32,16" MaxWidth="1400">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="{Binding VoicePresetStatus}" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock Text="试听满意后，保存所有更改即可保留。" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0" />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="停止" Click="OnStopClick" IsEnabled="{Binding CanStopVoicePreview}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
-                    <Button Content="加载并试听" Click="OnPreviewClick" IsEnabled="{Binding CanPreviewVoice}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.Name="加载并试听当前声音" />
-                </StackPanel>
-            </Grid>
-        </Border>
     </Grid>
 </UserControl>

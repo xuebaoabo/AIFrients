@@ -389,7 +389,11 @@ public partial class MainWindow : Window
                 StageTitle.Text = title;
                 StageDescription.Text = description;
             }
-            if (buildEvent.IsError) StageDescription.Text = "构建工具报告了错误，详细信息请查看日志。";
+            if (buildEvent.IsError)
+            {
+                StageDescription.Text = "构建工具报告了错误，详细信息请查看日志。";
+                LogExpander.IsExpanded = true;
+            }
             if (buildEvent.Progress is double progress)
             {
                 TaskProgress.IsIndeterminate = false;
@@ -419,6 +423,7 @@ public partial class MainWindow : Window
         int errors = report.Checks.Count(check => check.Severity == CheckSeverity.Error);
         int warnings = report.Checks.Count(check => check.Severity == CheckSeverity.Warning);
         CheckSummary.Text = errors > 0 ? $"{errors} 项需要处理" : warnings > 0 ? $"已通过 · {warnings} 项提示" : "全部通过";
+        ChecksExpander.IsExpanded = errors > 0;
         foreach (PreflightCheck check in report.Checks)
             AppendLog($"[{(check.Severity == CheckSeverity.Success ? "通过" : check.Severity == CheckSeverity.Warning ? "提示" : "缺失")}] {check.Name}：{check.Message}");
     }
@@ -442,6 +447,7 @@ public partial class MainWindow : Window
         TaskProgress.IsIndeterminate = false;
         TaskProgress.Value = success ? 100 : 0;
         ProgressLabel.Text = success ? "已完成" : "已停止";
+        if (badge == "需要处理") LogExpander.IsExpanded = true;
     }
 
     private static (string Title, string Description) DescribeStage(string stage) => stage.ToLowerInvariant() switch
@@ -646,11 +652,13 @@ public partial class MainWindow : Window
     internal bool ValidateLayout()
     {
         // This mode only checks WPF layout; it never invokes preparation or packaging.
-        bool valid = CheckLayoutAt(1340, 960);
         UpdateOption.IsChecked = true;
         PayloadExpander.IsExpanded = true;
+        ChecksExpander.IsExpanded = true;
+        LogExpander.IsExpanded = true;
         CancelButton.Visibility = Visibility.Visible;
-        return CheckLayoutAt(1100, 760) && valid;
+        bool valid = CheckLayoutAt(1200, 850);
+        return CheckLayoutAt(960, 680) && valid;
     }
 
     private bool CheckLayoutAt(double width, double height)

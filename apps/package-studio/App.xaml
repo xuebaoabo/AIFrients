@@ -2,13 +2,13 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="CanvasBrush" Color="#F5F4EE" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFEFA" />
-        <SolidColorBrush x:Key="InkBrush" Color="#283D35" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#738077" />
-        <SolidColorBrush x:Key="LineBrush" Color="#E0E5DC" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#547E68" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#EAF0E7" />
+        <SolidColorBrush x:Key="CanvasBrush" Color="#EFF8F8" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="InkBrush" Color="#20353B" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#617A80" />
+        <SolidColorBrush x:Key="LineBrush" Color="#D5E5E7" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#267F8C" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#DDF1F2" />
         <Style TargetType="TextBlock">
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
@@ -26,9 +26,9 @@
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="18" />
-            <Setter Property="Padding" Value="24" />
+            <Setter Property="Padding" Value="26" />
         </Style>
         <Style TargetType="Button">
             <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
@@ -50,7 +50,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.8" /></Trigger>
                             <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.65" /></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#294F3A" /><Setter TargetName="ButtonBorder" Property="BorderThickness" Value="2" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#1F6D78" /><Setter TargetName="ButtonBorder" Property="BorderThickness" Value="2" /></Trigger>
                             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.42" /><Setter Property="Cursor" Value="Arrow" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -71,14 +71,14 @@
             <Setter Property="FontSize" Value="12" />
         </Style>
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#FBFCF8" />
+            <Setter Property="Background" Value="#FBFCF9" />
             <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="12,10" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="SelectionBrush" Value="#CBDDCE" />
+            <Setter Property="SelectionBrush" Value="#CDE3D0" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
@@ -100,10 +100,10 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="OptionBorder" Background="#FBFCF8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="OptionBorder" Background="#FBFCF9" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <Border x:Name="OptionDot" Width="14" Height="14" BorderBrush="#B8C4B8" BorderThickness="1" CornerRadius="7" VerticalAlignment="Top" Margin="0,3,0,0"><Ellipse x:Name="CheckedDot" Fill="{StaticResource AccentBrush}" Margin="3" Visibility="Collapsed" /></Border>
+                                <Border x:Name="OptionDot" Width="14" Height="14" BorderBrush="#B6CBB9" BorderThickness="1" CornerRadius="7" VerticalAlignment="Top" Margin="0,3,0,0"><Ellipse x:Name="CheckedDot" Fill="{StaticResource AccentBrush}" Margin="3" Visibility="Collapsed" /></Border>
                                 <ContentPresenter Grid.Column="1" Margin="7,0,0,0" />
                             </Grid>
                         </Border>
