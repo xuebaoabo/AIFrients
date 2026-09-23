@@ -1,5 +1,8 @@
 using System.Reflection;
+using System.Buffers.Binary;
+using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using AIFriendsControlCenter;
 
 static class Program
@@ -100,6 +103,9 @@ static class Program
         await CheckDeferredCancellationAsync(timedOut: false);
         await CheckDeferredCancellationAsync(timedOut: true);
         await CheckSettingsCategoriesAsync();
+        CheckPixelWardrobeCatalog();
+        await CheckPixelWardrobeSelectionAsync();
+        await CheckPixelWardrobeSessionAsync();
         await CheckCharacterExpressionActionsAsync();
         await CheckDesktopLifeActionsAsync();
         await CheckDesktopSofaActionsAsync();
@@ -165,6 +171,233 @@ static class Program
             }
             vm.Deactivate();
         }
+    }
+
+    static async Task CheckPixelWardrobeSelectionAsync()
+    {
+        var host = new FakeWardrobeHost();
+        var vm = new TuningViewModel(new ControlCenterClient(host.RequestAsync), "character");
+        Check(!vm.CanSelectCharacterAppearance && !vm.TrySelectCharacterAppearance(FakeWardrobeHost.DetailedId),
+            "Wardrobe: an inactive page cannot stage an appearance");
+        await vm.ActivateAsync(CancellationToken.None);
+        Check(vm.EditorCategories.First().IsPixelWardrobe && vm.SelectedCategory!.IsPixelWardrobe
+            && vm.CharacterAppearanceOptions.Select(option => option.Value).SequenceEqual(
+                new[] { FakeWardrobeHost.OriginalId, FakeWardrobeHost.DetailedId, FakeWardrobeHost.SimpleId }),
+            "Wardrobe: native pixel choices expose the first wardrobe category and retain other appearances");
+        CheckAllFieldsPresented(vm, "Wardrobe: adding the gallery keeps every native field accessible exactly once");
+        int requestCount = host.RequestList.Count;
+        vm.SelectedCategory = vm.EditorCategories.First(category => !category.IsPixelWardrobe);
+        vm.SelectedCategory = vm.EditorCategories.First();
+        await ApplyTuningPreview(vm);
+        Check(host.RequestList.Count == requestCount && !vm.HasUnsavedChanges
+            && vm.SelectedCharacterAppearanceId == FakeWardrobeHost.OriginalId,
+            "Wardrobe: browsing categories does not preview, save or change the current appearance");
+
+        Check(vm.TrySelectCharacterAppearance(FakeWardrobeHost.DetailedId)
+            && vm.SelectedCharacterAppearanceId == FakeWardrobeHost.DetailedId
+            && vm["character.appearanceId"]!.IsDirty && vm.HasUnsavedChanges
+            && host.RequestList.Count == requestCount,
+            "Wardrobe: trying a native appearance stages the existing field without saving");
+        await ApplyTuningPreview(vm);
+        JsonElement preview = host.RequestList.Last().Parameters;
+        Check(host.RequestList.Last().Method == "tuning.preview"
+            && preview.GetProperty("page").GetString() == "character"
+            && preview.GetProperty("values").EnumerateObject().Count() == 1
+            && preview.GetProperty("values").GetProperty("character.appearanceId").GetString() == FakeWardrobeHost.DetailedId
+            && vm.HasUnsavedChanges,
+            "Wardrobe: the normal debounced preview sends the exact chosen appearance id and remains unsaved");
+        requestCount = host.RequestList.Count;
+        long revision = vm["character.appearanceId"]!.Revision;
+        Check(!vm.TrySelectCharacterAppearance("future_pixel_simple_v1")
+            && !vm.TrySelectCharacterAppearance("../cafe_pixel_simple_v1")
+            && !vm.TrySelectCharacterAppearance(string.Empty)
+            && vm["character.appearanceId"]!.Revision == revision
+            && vm.SelectedCharacterAppearanceId == FakeWardrobeHost.DetailedId,
+            "Wardrobe: unknown and malformed ids cannot pollute the appearance draft");
+        await ApplyTuningPreview(vm);
+        Check(host.RequestList.Count == requestCount,
+            "Wardrobe: rejected ids do not schedule a native request");
+
+        vm["character.placement.x"]!.NumberValue = 37;
+        await vm.RefreshAsync();
+        Check(vm.SelectedCategory!.IsPixelWardrobe
+            && vm.SelectedCharacterAppearanceId == FakeWardrobeHost.DetailedId
+            && vm["character.placement.x"]!.NumberValue == 37 && vm["character.placement.x"]!.IsDirty,
+            "Wardrobe: a metadata refresh preserves wardrobe selection and unrelated position drafts");
+        host.HoldNextPreview = true;
+        vm.TrySelectCharacterAppearance(FakeWardrobeHost.SimpleId);
+        Task olderPreview = ApplyTuningPreview(vm);
+        Check(!olderPreview.IsCompleted && vm.TrySelectCharacterAppearance(FakeWardrobeHost.DetailedId),
+            "Wardrobe: a newer selection can be staged while an older preview awaits acknowledgement");
+        host.ReleaseHeldRequest();
+        await olderPreview;
+        Check(vm.SelectedCharacterAppearanceId == FakeWardrobeHost.DetailedId
+            && vm["character.appearanceId"]!.IsDirty && vm["character.placement.x"]!.NumberValue == 37,
+            "Wardrobe: a late preview acknowledgement cannot overwrite the newer choice or other draft");
+        await ApplyTuningPreview(vm);
+
+        host.IsAppearanceEnabled = false;
+        await vm.RefreshAsync();
+        Check(!vm.CanSelectCharacterAppearance && !vm.TrySelectCharacterAppearance(FakeWardrobeHost.SimpleId)
+            && vm.SelectedCharacterAppearanceId == FakeWardrobeHost.DetailedId,
+            "Wardrobe: native-disabled appearance editing rejects try-on without changing the draft");
+        host.IncludePixelOptions = false;
+        await vm.RefreshAsync();
+        Check(vm.EditorCategories.All(category => !category.IsPixelWardrobe)
+            && vm.EditorCategories.Contains(vm.SelectedCategory!),
+            "Wardrobe: hosts without pixel choices remove the gallery and select a valid category");
+        vm.Deactivate();
+
+        var voiceVm = new TuningViewModel(new ControlCenterClient(host.RequestAsync), "voice");
+        await voiceVm.ActivateAsync(CancellationToken.None);
+        Check(!voiceVm.CanSelectCharacterAppearance
+            && !voiceVm.TrySelectCharacterAppearance(FakeWardrobeHost.DetailedId)
+            && voiceVm.EditorCategories.All(category => !category.IsPixelWardrobe),
+            "Wardrobe: non-character pages cannot stage appearance changes");
+        voiceVm.Deactivate();
+    }
+
+    static async Task CheckPixelWardrobeSessionAsync()
+    {
+        var host = new FakeWardrobeHost();
+        var session = new SettingsSession(new ControlCenterClient(host.RequestAsync), CancellationToken.None);
+        await session.Character.ActivateAsync(CancellationToken.None);
+        Check(session.Character.CanEdit && !session.CanEdit
+            && !session.Character.CanSelectCharacterAppearance
+            && !session.Character.TrySelectCharacterAppearance(FakeWardrobeHost.DetailedId),
+            "Wardrobe: a character page cannot bypass an unready settings session");
+        await session.InitializeAsync();
+        session.Voice["voice.volume"]!.NumberValue = 127;
+        Check(session.Character.TrySelectCharacterAppearance(FakeWardrobeHost.SimpleId)
+            && session.CanSave && session.Voice["voice.volume"]!.IsDirty,
+            "Wardrobe: try-on enables the real Save gate and keeps an unrelated voice draft");
+        host.HoldNextSave = true;
+        Task saving = session.SaveAsync();
+        Check(!saving.IsCompleted && session.IsBusy && !session.Character.CanSelectCharacterAppearance
+            && !session.Character.TrySelectCharacterAppearance(FakeWardrobeHost.DetailedId),
+            "Wardrobe: try-on respects the global settings transaction while saving");
+        host.ReleaseHeldRequest();
+        await saving;
+        Check(!session.HasFailure && !session.HasChanges
+            && host.SavedAppearanceId == FakeWardrobeHost.SimpleId && host.SavedVoiceVolume == 127
+            && session.Character.SelectedCharacterAppearanceId == FakeWardrobeHost.SimpleId,
+            "Wardrobe: the existing unified Save persists the chosen appearance and other page drafts");
+        session.Character.TrySelectCharacterAppearance(FakeWardrobeHost.DetailedId);
+        session.Voice["voice.volume"]!.NumberValue = 111;
+        await ApplyTuningPreview(session.Character);
+        Check(session.HasChanges && session.Character.SelectedCharacterAppearanceId == FakeWardrobeHost.DetailedId,
+            "Wardrobe: a second try-on remains an unsaved preview after the first outfit was saved");
+        await session.UndoAsync();
+        Check(!session.HasFailure && !session.HasChanges
+            && session.Character.SelectedCharacterAppearanceId == FakeWardrobeHost.SimpleId
+            && session.Voice["voice.volume"]!.NumberValue == 127
+            && host.RequestList.Any(request => request.Method == "tuning.reload"),
+            "Wardrobe: unified Undo restores the saved outfit and unrelated settings drafts");
+        session.Close();
+    }
+
+    static void CheckPixelWardrobeCatalog()
+    {
+        DirectoryInfo? repository = new(AppContext.BaseDirectory);
+        while (repository is not null && !File.Exists(Path.Combine(repository.FullName, "scripts", "pixel-theme-packs.json")))
+            repository = repository.Parent;
+        if (repository is null) throw new InvalidOperationException("The pixel wardrobe asset repository was not found.");
+        string characterRoot = Path.Combine(repository.FullName, "assets", "characters", "xiaomian");
+        using JsonDocument catalogue = JsonDocument.Parse(File.ReadAllText(Path.Combine(repository.FullName, "scripts", "pixel-theme-packs.json")));
+        TuningOptionMetadata[] optionArray = catalogue.RootElement.EnumerateArray()
+            .Select(pack => new TuningOptionMetadata(pack.GetProperty("id").GetString()!, pack.GetProperty("label").GetString()!))
+            .ToArray();
+        IReadOnlyList<PixelWardrobePack> packs = PixelWardrobeCatalog.LoadPacks(characterRoot, optionArray);
+        Check(packs.Count == 16 && packs.All(pack => pack.IsAvailable)
+            && packs.Sum(pack => pack.Expressions.Count) == 176
+            && packs.Sum(pack => pack.Walks.Values.Sum(walk => walk.Frames.Count)) == 1024,
+            "Wardrobe catalog: all sixteen installed packs expose 176 expressions and 1024 measured animation frames");
+        Check(packs.SelectMany(pack => pack.Walks.Values).All(walk => walk.Frames.Sum(frame => frame.DurationMilliseconds) == 1420)
+            && packs.SelectMany(pack => pack.Walks.Values).Any(walk => walk.Size[0] % 4 != 0 || walk.Size[1] % 2 != 0),
+            "Wardrobe catalog: authored timing and irregular atlas dimensions survive loading without uniform-grid assumptions");
+        Check(PixelWardrobeCatalog.LoadPacks(characterRoot,
+                [optionArray[0], optionArray[0], new("cream_knit_v1", "Original"), new("../cafe_pixel_simple_v1", "Escape")]).Count == 1,
+            "Wardrobe catalog: only valid, unique native pixel appearance options become packs");
+
+        string temporaryRoot = Path.Combine(Path.GetTempPath(), "AIFriendsPixelWardrobeTests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temporaryRoot);
+        try
+        {
+            TuningOptionMetadata goodOption = optionArray.First(option => option.Value == FakeWardrobeHost.DetailedId);
+            TuningOptionMetadata changedOption = optionArray.First(option => option.Value == FakeWardrobeHost.SimpleId);
+            CreateWardrobeHeaderFixture(characterRoot, temporaryRoot, goodOption.Value);
+            JsonNode originalManifest = CreateWardrobeHeaderFixture(characterRoot, temporaryRoot, changedOption.Value);
+            string changedManifestPath = Path.Combine(temporaryRoot, changedOption.Value, "manifest.json");
+            TuningOptionMetadata[] fixtureOptions = [goodOption, changedOption];
+            Check(PixelWardrobeCatalog.LoadPacks(temporaryRoot, fixtureOptions).All(pack => pack.IsAvailable),
+                "Wardrobe catalog: isolated header fixtures satisfy the manifest contract before corruption");
+
+            void CheckRejectedManifest(Action<JsonNode> corrupt, string message)
+            {
+                JsonNode changed = originalManifest.DeepClone();
+                corrupt(changed);
+                File.WriteAllText(changedManifestPath, changed.ToJsonString());
+                IReadOnlyList<PixelWardrobePack> loaded = PixelWardrobeCatalog.LoadPacks(temporaryRoot, fixtureOptions);
+                Check(loaded[0].IsAvailable && !loaded[1].IsAvailable && loaded[1].ErrorMessage.Length != 0
+                    && loaded[1].Expressions.Count == 0 && loaded[1].Walks.Count == 0, message);
+            }
+
+            CheckRejectedManifest(manifest => manifest["schema_version"] = 99,
+                "Wardrobe catalog: an incompatible manifest is isolated from other available outfits");
+            CheckRejectedManifest(manifest => manifest["appearance_id"] = goodOption.Value,
+                "Wardrobe catalog: a manifest cannot impersonate another native appearance");
+            CheckRejectedManifest(manifest => manifest["assets"]![0]!["file"] = "../" + goodOption.Value + "/idle.png",
+                "Wardrobe catalog: a relative asset path cannot escape into another pack");
+            CheckRejectedManifest(manifest => manifest["assets"]![0]!["file"] = Path.Combine(temporaryRoot, goodOption.Value, "idle.png"),
+                "Wardrobe catalog: an absolute asset path is rejected even when its target exists");
+            CheckRejectedManifest(manifest => manifest["assets"]![11]!["frames"]![0]!["source_rect"]![2] = int.MaxValue,
+                "Wardrobe catalog: a source crop outside the atlas cannot reach rendering");
+            CheckRejectedManifest(manifest => manifest["assets"]![11]!["frames"]![0]!["duration_ms"] = 0,
+                "Wardrobe catalog: invalid frame timing marks only that outfit unavailable");
+            CheckRejectedManifest(manifest => manifest["assets"]![0]!["size"]![0] = 1025,
+                "Wardrobe catalog: image dimensions must agree with the logical canvas and PNG header");
+
+            JsonNode negativeDestination = originalManifest.DeepClone();
+            negativeDestination["assets"]![11]!["frames"]![0]!["destination_rect"]![0] = -12.5;
+            File.WriteAllText(changedManifestPath, negativeDestination.ToJsonString());
+            PixelWardrobePack clippedPack = PixelWardrobeCatalog.LoadPacks(temporaryRoot, [changedOption]).Single();
+            Check(clippedPack.IsAvailable && clippedPack.Walks["front"].Frames[0].DestinationRect[0] == -12.5,
+                "Wardrobe catalog: valid negative destination origins preserve native foot alignment");
+            File.WriteAllText(changedManifestPath, "{");
+            Check(!PixelWardrobeCatalog.LoadPacks(temporaryRoot, [changedOption]).Single().IsAvailable,
+                "Wardrobe catalog: malformed JSON becomes a local availability error");
+            Check(!PixelWardrobeCatalog.LoadPacks(temporaryRoot, [optionArray[0]]).Single().IsAvailable,
+                "Wardrobe catalog: a missing installed pack leaves settings usable");
+        }
+        finally
+        {
+            string actualParent = Directory.GetParent(Path.GetFullPath(temporaryRoot))!.FullName;
+            if (!string.Equals(actualParent, Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The fixture cleanup path escaped the temporary directory.");
+            Directory.Delete(temporaryRoot, recursive: true);
+        }
+    }
+
+    static JsonNode CreateWardrobeHeaderFixture(string characterRoot, string fixtureRoot, string appearanceId)
+    {
+        JsonNode manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(characterRoot, appearanceId, "manifest.json")))!;
+        string packDirectory = Path.Combine(fixtureRoot, appearanceId);
+        Directory.CreateDirectory(packDirectory);
+        foreach (JsonNode? asset in manifest["assets"]!.AsArray())
+        {
+            string imagePath = Path.Combine(packDirectory, asset!["file"]!.GetValue<string>());
+            Directory.CreateDirectory(Path.GetDirectoryName(imagePath)!);
+            // The catalog checks headers only. Full PNG decoding belongs to WPF/native rendering checks.
+            byte[] header = new byte[24];
+            new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }.CopyTo(header, 0);
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(8, 4), 13);
+            "IHDR"u8.CopyTo(header.AsSpan(12, 4));
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(16, 4), asset["size"]![0]!.GetValue<int>());
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(20, 4), asset["size"]![1]!.GetValue<int>());
+            File.WriteAllBytes(imagePath, header);
+        }
+        File.WriteAllText(Path.Combine(packDirectory, "manifest.json"), manifest.ToJsonString());
+        return manifest;
     }
 
     static async Task CheckCharacterExpressionActionsAsync()
@@ -757,6 +990,110 @@ sealed class FakeSettingsHost(string page)
         Value = JsonSerializer.SerializeToElement(value), Minimum = 0, Maximum = 1000,
         Options = kind == "choice" ? [new TuningOptionMetadata((string)value, (string)value)] : []
     };
+}
+
+sealed class FakeWardrobeHost
+{
+    public const string OriginalId = "cream_knit_v1";
+    public const string DetailedId = "cafe_pixel_detailed_v1";
+    public const string SimpleId = "cafe_pixel_simple_v1";
+    private Dictionary<string, object> _valueDictionary = new(StringComparer.Ordinal)
+    {
+        ["character.appearanceId"] = OriginalId,
+        ["character.placement.x"] = 0d,
+        ["voice.volume"] = 100d,
+        ["dialogue.provider"] = "ollama"
+    };
+    private Dictionary<string, object> _savedValueDictionary;
+    private TaskCompletionSource<JsonElement>? _heldRequest;
+    private JsonElement _heldSnapshot;
+
+    public FakeWardrobeHost() => _savedValueDictionary = new(_valueDictionary, StringComparer.Ordinal);
+    public bool IncludePixelOptions { get; set; } = true;
+    public bool IsAppearanceEnabled { get; set; } = true;
+    public bool HoldNextPreview { get; set; }
+    public bool HoldNextSave { get; set; }
+    public List<(string Method, JsonElement Parameters)> RequestList { get; } = [];
+    public string SavedAppearanceId => (string)_savedValueDictionary["character.appearanceId"];
+    public double SavedVoiceVolume => (double)_savedValueDictionary["voice.volume"];
+
+    public void ReleaseHeldRequest() => _heldRequest!.SetResult(_heldSnapshot);
+
+    public Task<JsonElement> RequestAsync(string method, object? parameters, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        JsonElement request = JsonSerializer.SerializeToElement(parameters);
+        RequestList.Add((method, request));
+        if (method == "settings.get")
+            return Task.FromResult(JsonSerializer.SerializeToElement(
+                new GeneralSnapshot("local", "off", "normal", "floating", false, false, false, true)));
+        if (method is not ("tuning.get" or "tuning.preview" or "tuning.save" or "tuning.reload"))
+            throw new InvalidOperationException($"Unexpected wardrobe request: {method}");
+        if (request.TryGetProperty("values", out JsonElement values))
+        {
+            foreach (JsonProperty field in values.EnumerateObject())
+            {
+                if (field.Name is "character.appearanceId" or "dialogue.provider")
+                    _valueDictionary[field.Name] = field.Value.GetString()!;
+                else
+                    _valueDictionary[field.Name] = field.Value.ValueKind == JsonValueKind.String
+                        ? double.Parse(field.Value.GetString()!, CultureInfo.InvariantCulture) : field.Value.GetDouble();
+            }
+        }
+        if (method == "tuning.save")
+            _savedValueDictionary = new(_valueDictionary, StringComparer.Ordinal);
+        if (method == "tuning.reload")
+            _valueDictionary = new(_savedValueDictionary, StringComparer.Ordinal);
+        string page = request.GetProperty("page").GetString()!;
+        JsonElement snapshot = Snapshot(page, method == "tuning.reload");
+        if (method == "tuning.preview" && HoldNextPreview || method == "tuning.save" && HoldNextSave)
+        {
+            HoldNextPreview = false;
+            HoldNextSave = false;
+            _heldSnapshot = snapshot;
+            _heldRequest = new();
+            return _heldRequest.Task;
+        }
+        return Task.FromResult(snapshot);
+    }
+
+    private JsonElement Snapshot(string page, bool shouldReset) => JsonSerializer.SerializeToElement(new TuningSnapshot
+    {
+        Page = page, ShouldResetDrafts = shouldReset, ResetScope = shouldReset ? "all" : "",
+        Groups = page switch
+        {
+            "character" =>
+            [
+                new() { Id = "appearance", Title = "外观与表情", Fields = [CreateField("character.appearanceId")] },
+                new() { Id = "placement", Title = "桌面位置", Fields = [CreateField("character.placement.x")] }
+            ],
+            "voice" => [new() { Id = "voice", Title = "声音", Fields = [CreateField("voice.volume")] }],
+            _ => [new() { Id = "provider", Title = "对话服务", Fields = [CreateField("dialogue.provider")] }]
+        }
+    });
+
+    private TuningFieldMetadata CreateField(string key)
+    {
+        object value = _valueDictionary[key];
+        List<TuningOptionMetadata> optionList = [];
+        if (key == "character.appearanceId")
+        {
+            optionList.Add(new(OriginalId, "奶油针织"));
+            if (IncludePixelOptions)
+            {
+                optionList.Add(new(DetailedId, "咖啡店员 · 细腻像素"));
+                optionList.Add(new(SimpleId, "咖啡店员 · 简约像素"));
+            }
+        }
+        else if (key == "dialogue.provider") optionList.Add(new("ollama", "本地对话"));
+        return new TuningFieldMetadata
+        {
+            Key = key, Label = key, Kind = value is string ? "choice" : "number",
+            Value = JsonSerializer.SerializeToElement(value), Minimum = 0, Maximum = 150,
+            CanLiveApply = true, IsEnabled = key != "character.appearanceId" || IsAppearanceEnabled,
+            Options = optionList
+        };
+    }
 }
 
 sealed class FakeCharacterActionsHost

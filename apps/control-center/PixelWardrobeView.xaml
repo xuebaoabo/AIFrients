@@ -1,0 +1,98 @@
+<UserControl x:Class="AIFriendsControlCenter.PixelWardrobeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AIFriendsControlCenter"
+             Loaded="OnLoaded" Unloaded="OnUnloaded">
+    <UserControl.Resources>
+        <DrawingBrush x:Key="CheckerBrush" TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing><DrawingGroup>
+                <GeometryDrawing Brush="#EEE8DF" Geometry="M0,0 H20 V20 H0 Z" />
+                <GeometryDrawing Brush="#E4DCD1" Geometry="M0,0 H10 V10 H0 Z M10,10 H20 V20 H10 Z" />
+            </DrawingGroup></DrawingBrush.Drawing>
+        </DrawingBrush>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}" Padding="0,0,8,0">
+        <StackPanel>
+            <Border Style="{StaticResource CardStyle}" Padding="20,18" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="小棉的像素衣橱" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="两种画风，慢慢挑选。找到喜欢的一套，再让小棉穿上。"
+                               Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" />
+                    <WrapPanel Margin="0,16,0,0">
+                        <StackPanel Margin="0,0,12,10">
+                            <TextBlock Text="主题" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,5" />
+                            <ComboBox x:Name="ThemePicker" Width="145" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectionChanged="OnThemeChanged" AutomationProperties.Name="衣橱主题" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,10">
+                            <TextBlock Text="表情" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,5" />
+                            <ComboBox x:Name="ExpressionPicker" Width="136" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectionChanged="OnExpressionChanged" AutomationProperties.Name="衣橱表情" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,10">
+                            <TextBlock Text="行走方向" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,5" />
+                            <ComboBox x:Name="DirectionPicker" Width="136" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectionChanged="OnDirectionChanged" AutomationProperties.Name="衣橱行走方向" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="背景" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,5" />
+                            <ComboBox x:Name="BackgroundPicker" Width="116" SelectionChanged="OnBackgroundChanged"
+                                      AutomationProperties.Name="衣橱预览背景">
+                                <ComboBoxItem Content="棋盘格" /><ComboBoxItem Content="白色" /><ComboBoxItem Content="深色" />
+                            </ComboBox>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Grid Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Button x:Name="PlayButton" Content="播放" Click="OnPlayClick" IsEnabled="False"
+                                Style="{StaticResource SecondaryButtonStyle}" MinWidth="70" />
+                        <TextBlock x:Name="FrameLabel" Grid.Column="1" Text="静止" VerticalAlignment="Center" Margin="12,0" />
+                        <Slider x:Name="FrameSlider" Grid.Column="2" Minimum="0" Maximum="7" TickFrequency="1"
+                                IsSnapToTickEnabled="True" ValueChanged="OnFrameChanged" IsEnabled="False"
+                                Style="{StaticResource AccentSliderStyle}" VerticalAlignment="Center" AutomationProperties.Name="衣橱动画帧" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <local:AdaptiveColumns Columns="2" MinimumColumnWidth="235">
+                <Border x:Name="DetailedCard" Style="{StaticResource CardStyle}" Padding="0" ClipToBounds="True">
+                    <StackPanel>
+                        <StackPanel Margin="18,16,18,12">
+                            <TextBlock Text="细腻像素" FontSize="17" FontWeight="SemiBold" />
+                            <TextBlock Text="保留服装与发丝细节" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Grid x:Name="DetailedStage" Background="{StaticResource CheckerBrush}">
+                            <local:PixelWardrobeSprite x:Name="DetailedPreview" Height="320" AutomationProperties.Name="细腻像素预览" />
+                            <TextBlock x:Name="DetailedError" TextWrapping="Wrap" Foreground="#49392F" Background="#F6F0E8"
+                                       Padding="12" Margin="18" VerticalAlignment="Center" Visibility="Collapsed" />
+                        </Grid>
+                        <StackPanel Margin="18,12,18,16">
+                            <TextBlock x:Name="DetailedStatus" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,10" />
+                            <Button x:Name="ApplyDetailedButton" Content="穿上这套" Tag="detailed" Click="OnApplyClick"
+                                    IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.Name="穿上细腻像素版" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="SimpleCard" Style="{StaticResource CardStyle}" Padding="0" ClipToBounds="True">
+                    <StackPanel>
+                        <StackPanel Margin="18,16,18,12">
+                            <TextBlock Text="简约像素" FontSize="17" FontWeight="SemiBold" />
+                            <TextBlock Text="大色块与可爱的简洁表情" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Grid x:Name="SimpleStage" Background="{StaticResource CheckerBrush}">
+                            <local:PixelWardrobeSprite x:Name="SimplePreview" Height="320" AutomationProperties.Name="简约像素预览" />
+                            <TextBlock x:Name="SimpleError" TextWrapping="Wrap" Foreground="#49392F" Background="#F6F0E8"
+                                       Padding="12" Margin="18" VerticalAlignment="Center" Visibility="Collapsed" />
+                        </Grid>
+                        <StackPanel Margin="18,12,18,16">
+                            <TextBlock x:Name="SimpleStatus" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,10" />
+                            <Button x:Name="ApplySimpleButton" Content="穿上这套" Tag="simple" Click="OnApplyClick"
+                                    IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.Name="穿上简约像素版" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </local:AdaptiveColumns>
+            <TextBlock x:Name="WardrobeStatus" Style="{StaticResource CaptionTextStyle}" Margin="4,14,4,6"
+                       Text="浏览只改变这里的预览。穿上后可在底部保存或撤销更改。" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

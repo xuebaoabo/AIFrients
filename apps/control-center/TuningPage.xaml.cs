@@ -14,6 +14,7 @@ public partial class TuningPage : UserControl
     private readonly TuningViewModel _viewModel;
     private readonly Dictionary<PasswordBox, EventHandler> _secretHandlerDictionary = [];
     private bool _isClearingEditor;
+    private PixelWardrobeView? _wardrobeView;
 
     internal TuningPage(TuningViewModel viewModel)
     {
@@ -21,6 +22,9 @@ public partial class TuningPage : UserControl
         _viewModel = viewModel;
         DataContext = _viewModel;
     }
+
+    /// <summary>Keeps the local wardrobe selection when switching settings categories.</summary>
+    public PixelWardrobeView Wardrobe => _wardrobeView ??= new PixelWardrobeView { DataContext = _viewModel };
 
     #endregion
 

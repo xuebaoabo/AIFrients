@@ -30,6 +30,16 @@
 
 总计 16 套（14 套新增＋2 套更新），共含 176 张表情、128 张方向图集、1024 个行走帧。完整目录映射在 `scripts/pixel-theme-packs.json`。
 
+## 设置内的像素衣橱
+
+在 **设置 → 角色与外观 → 像素衣橱** 可以并排比较细腻、简约两版，选择主题、11 种表情和八个行走方向，播放或逐帧查看，并切换棋盘格、白色、深色背景。衣橱直接读取安装目录的 PNG 和 `manifest.json`，无需启动浏览器或本地预览服务。
+
+浏览只改变衣橱预览。点击某张卡片的 **穿上这套** 后，沿现有 `character.appearanceId` 草稿实时试穿；底部 **保存** / **撤销** 继续负责保存和回退。已有外观下拉及其他主题入口保留。离开分区、隐藏或最小化窗口会暂停衣橱动画；素材缺失或损坏只影响对应卡片。
+
+实现位于 `apps/control-center/PixelWardrobeView.xaml`、`PixelWardrobeSprite.cs` 和 `PixelWardrobeCatalog.cs`。不新增 IPC 或浏览器依赖；按安装清单中的独立 source/destination 矩形和每帧时长显示素材。控制中心 Release 已编译发布；状态及清单回归共 156 项通过，覆盖真实 16 套素材、精确试穿 ID、旧响应保护新草稿、保存/撤销和坏清单隔离。测试入口为 `dotnet run --no-restore --project tests/control-center/VoiceMixerStateTests.csproj`。
+
+真实 Release WPF 组件另通过 10 项隔离离屏检查：设置页模板挂接、760px 双列/460px 单列、深色模式、表情及图集解码、坏 PNG 卡片隔离；绑定错误日志为空。界面预览及日志保存在 `build/pixel-wardrobe-ui-check/`。此检查不创建桌面窗口、不连接真实 IPC，也不修改用户设置。
+
 ## 当前交付状态
 
 全部 16 个 `selection.json` 均已完成审核并设置 `ready_for_packaging: true`。严格 prepare 校验结果为 16 套、176 表情、128 方向、0 错误。未通过的候选保留但未选入；程序已增加 14 个独立外观 ID，像素外观统一使用最近邻缩放、11 项真实表情和八方向入口。

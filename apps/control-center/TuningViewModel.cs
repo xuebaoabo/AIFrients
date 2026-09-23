@@ -84,6 +84,13 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
     public bool IsAi => _page == "ai";
     public bool IsVoice => _page == "voice";
     public bool IsCharacter => _page == "character";
+    /// <summary>Appearance choices remain owned by the native host, including availability.</summary>
+    public IReadOnlyList<TuningOptionMetadata> CharacterAppearanceOptions =>
+        _fieldDictionary.TryGetValue("character.appearanceId", out TuningFieldViewModel? appearanceField)
+            ? appearanceField.Options : [];
+    public string SelectedCharacterAppearanceId => GetFieldText("character.appearanceId");
+    public bool CanSelectCharacterAppearance => IsCharacter && CanEdit && Settings?.CanEdit != false
+        && _fieldDictionary.TryGetValue("character.appearanceId", out TuningFieldViewModel? appearanceField) && appearanceField.IsEnabled;
     public bool IsVoiceEnabled => _fieldDictionary.TryGetValue("voice.enabled", out TuningFieldViewModel? editor) && editor.BooleanValue;
     public bool HasCredential => _fieldDictionary.TryGetValue("dialogue.deepSeek.apiKey", out TuningFieldViewModel? editor) && editor.HasStoredValue;
     public bool HasAdvancedSections => AdvancedSections.Count != 0;
@@ -591,6 +598,15 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
     internal string GetFieldText(string key) => _fieldDictionary.TryGetValue(key, out TuningFieldViewModel? field)
         ? field.TextValue : string.Empty;
 
+    /// <summary>Stages a known appearance through the existing live preview and global save pipeline.</summary>
+    internal bool TrySelectCharacterAppearance(string appearanceId)
+    {
+        if (!CanSelectCharacterAppearance || !CharacterAppearanceOptions.Any(option => option.Value == appearanceId))
+            return false;
+        _fieldDictionary["character.appearanceId"].TextValue = appearanceId;
+        return true;
+    }
+
     internal void ClearSecrets()
     {
         foreach (TuningFieldViewModel field in _fieldDictionary.Values) field.ClearSecret();
@@ -683,6 +699,8 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
 
         // Tabs expose every section directly; reuse the existing editors so drafts and previews survive navigation.
         EditorCategories.Clear();
+        if (IsCharacter && CharacterAppearanceOptions.Any(option => option.Value.Contains("_pixel_", StringComparison.Ordinal)))
+            EditorCategories.Add(new TuningCategoryViewModel("像素衣橱", [], IsPixelWardrobe: true));
         foreach (TuningSectionViewModel section in PrimarySections)
             EditorCategories.Add(new TuningCategoryViewModel(section.Title, [section, .. section.Details]));
         if (AdvancedSections.Count != 0)
@@ -776,6 +794,10 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
             }
             BuildPresentationSections();
         }
+
+        if (IsCharacter && EditorCategories.Any(category => category.IsPixelWardrobe)
+            != CharacterAppearanceOptions.Any(option => option.Value.Contains("_pixel_", StringComparison.Ordinal)))
+            BuildPresentationSections();
 
         // Option availability and action enabled state may depend on the acknowledged values.
         // Their collections already suppress unchanged entries; keep those dependencies current.
@@ -875,6 +897,10 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
         NotifyStateValue(SelectedCharacterExtra, nameof(SelectedCharacterExtra));
         NotifyStateValue(IsVoiceEnabled, nameof(IsVoiceEnabled));
         NotifyStateValue(HasCredential, nameof(HasCredential));
+        NotifyStateValue(SelectedCharacterAppearanceId, nameof(SelectedCharacterAppearanceId));
+        NotifyStateValue(CanSelectCharacterAppearance, nameof(CanSelectCharacterAppearance));
+        NotifyStateValue(string.Join('\n', CharacterAppearanceOptions.Select(option => option.Value + "|" + option.Label)),
+            nameof(CharacterAppearanceOptions));
         NotifyVoiceMixerChanged();
     }
 
@@ -924,7 +950,7 @@ internal sealed class TuningSectionViewModel(string title, string description, I
     public bool HasHeaderToggle => HeaderToggle is not null;
 }
 
-internal sealed record TuningCategoryViewModel(string Title, TuningSectionViewModel[] Sections);
+internal sealed record TuningCategoryViewModel(string Title, TuningSectionViewModel[] Sections, bool IsPixelWardrobe = false);
 
 /// <summary>Adapts one metadata value to WPF editors without knowing any runtime configuration keys.</summary>
 internal sealed class TuningFieldViewModel : INotifyPropertyChanged
