@@ -99,11 +99,18 @@ public:
 private:
     using DrawContentCallback = std::function<void(ID2D1DeviceContext& deviceContext)>;
 
+    struct LoadedAnimationFrame final
+    {
+        Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
+        std::optional<D2D1_RECT_F> sourceRectangle;
+        std::optional<CharacterFrameDestination> destinationRegion;
+    };
+
     struct LoadedAnimationClip final
     {
         CharacterAnimationKind kind = CharacterAnimationKind::Blink;
         CharacterExpression baseExpression = CharacterExpression::Idle;
-        std::vector<Microsoft::WRL::ComPtr<ID2D1Bitmap1>> frames;
+        std::vector<LoadedAnimationFrame> frames;
     };
 
     struct RegisteredPose final
@@ -126,6 +133,7 @@ private:
     };
 
     friend class SceneRenderer;
+    friend struct CharacterRendererTestAccess;
 
     void CreateGraphicsDevices();
     void CreateCompositionObjects();
@@ -161,12 +169,15 @@ private:
     std::vector<LoadedEffect> effectAssets_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentCharacterBitmap_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentAnimationBitmap_;
+    std::optional<D2D1_RECT_F> currentAnimationSourceRectangle_;
+    std::optional<CharacterFrameDestination> currentAnimationDestinationRegion_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentPoseBitmap_;
     std::optional<CharacterExpression> currentExpression_;
     CharacterVisualState visualState_;
     std::uint64_t poseUseSequence_ = 0;
     std::optional<HRESULT> deferredGraphicsFailure_;
     CharacterImageGeometry characterImageGeometry_;
+    CharacterImageInterpolation imageInterpolation_ = CharacterImageInterpolation::Linear;
     D2D1_RECT_F lastCharacterBounds_{};
     bool compositionRootAttached_ = false;
 };

@@ -1,0 +1,6 @@
+Use case: background-extraction
+Edit target: image1. Fix ONLY its alpha background.
+Keep the entire character EXACTLY unchanged: thinking expression, face, hair, purple hat/cape/dress/boots, pixel texture, colors, body proportions, hands, approved leg outline and standing pose. Do not redraw, resize or shift the character.
+Remove the faint full-canvas background haze and make EVERY background pixel outside the character fully transparent with alpha exactly ZERO (0), including all four corners and canvas edges. No residual nonzero alpha veil, no glow, no shadow, no opaque black or checkerboard. The character itself remains opaque, with intact pixel edges.
+Same 1024×1536 PNG RGBA canvas and same full-body placement. This is solely an alpha/background correction, no other changes.
+Transparency requirement: outside the character, every background pixel and all canvas corners must have alpha exactly 0; no low-opacity full-canvas haze.

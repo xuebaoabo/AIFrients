@@ -1,0 +1,7 @@
+Use case: identity-preserve
+Image1 is the exact USER-APPROVED pixel-art master and the EDIT TARGET. Image2 is ONLY a clothing reference, NOT a face/style/leg reference.
+Make a very strict clothes-only edit to image1: change the white blouse/apron/plaid skirt/shoes into a plain deep-purple dress, short violet cape with one gold star clasp, tiny pointed purple hat and plain dark-purple ankle boots.
+Preserve the PIXEL-ART in image1 exactly: its visible tiny square pixels, stepped contour edges, limited pixel shading, exact brown-eyed face, brown wavy hair, and same natural approved leg silhouette. DO NOT use the smooth vector/anime rendering of image2. Image2 only shows garment type, not rendering style.
+Do not repaint or restyle the face or hair. Keep all head/body/leg proportions, knee and ankle positions, hand pose and figure location of image1 fixed. Keep legs exactly as in image1, no change of gap or stance, no bowing or crossing.
+Clothes are simple solid purple, NO extra gold trim, NO star patterns, NO lace/frills, NO big ribbons, NO decorative buttons. Only ONE small gold star brooch. Tiny hat fits into top transparent margin and does not change head/body scale.
+Same 1024×1536 canvas, same foot positions, full figure visible. Genuine RGBA transparency outside figure, no glow/shadow/background, no text/props. This should look like image1 was carefully edited at the original pixel level, not re-illustrated.

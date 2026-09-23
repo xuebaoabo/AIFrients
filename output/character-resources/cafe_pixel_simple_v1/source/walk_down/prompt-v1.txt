@@ -1,0 +1,20 @@
+Use case: stylized-concept
+Asset type: production desktop-pet 8-frame walking animation atlas, direction down.
+Input image 1 is the exact SIMPLE COARSE PIXEL character identity/outfit/palette reference.
+Preserve her simple chunky pixel blocks, cute roughly three-head-high proportions, large simple brown eyes when visible, long brown wavy curls, white blouse, caramel apron, large-block brown plaid skirt, cream socks and dark-brown Mary Jane shoes.
+CAMERA AND DIRECTION: EXACT FRONT VIEW: face and chest directly toward viewer, both eyes visible symmetrically. Walking toward the viewer, screen-down direction. Both shoes remain visible, alternating near/far foot depth. Every frame must keep this precise viewing angle and travel direction. Do not rotate between frames. Walk IN PLACE, toward the viewer; the sprite centers do not move across their cells.
+Canvas exactly 2048 pixels wide × 1536 pixels high, containing an invisible strict equal 4-column × 2-row grid. Each cell is 512×768. One full-body character per cell; all 8 characters identical scale, centered at local x256, head top near y60, sole baseline near y730. Each whole character contained in its own cell with safe transparent margin. No overlapping cell boundaries, no cropping, no text, no grid drawn.
+Read frames left-to-right across top row, then left-to-right bottom row.
+Natural QUIET WALK with small comfortable steps and low knee lift, not running, marching, kicking or dancing. Arms loose and gently swinging opposite the legs.
+8 distinct consecutive phases of a COMPLETE LEFT-AND-RIGHT walking cycle:
+Frame 1: first foot modestly forward contacting ground, other foot slightly back, opposite arm forward.
+Frame 2: first foot planted taking weight; back heel lifts, knees only slightly bend.
+Frame 3: second foot passes close to supporting ankle, narrow stance; torso stable.
+Frame 4: second foot swings slightly forward, toe just above ground, low knee, first foot supports.
+Frame 5: SECOND foot now contacts forward while FIRST foot is back; swap the near/far leg relationship and REVERSE arm swing from frame1. This must be the opposite step, not a copy of frame1.
+Frame 6: second foot planted taking weight; first heel lifts behind.
+Frame 7: first foot passes second supporting ankle; narrow stance with opposite legs to frame3.
+Frame 8: first foot swings slightly forward just above ground, low knee, completing smooth return to frame1.
+Make every leg silhouette readable, both feet alternating clearly. No repeated identical poses; no static planted body with only head changes. Keep skirt length and hair length stable; very subtle hair swing only.
+STYLE: deliberately simple, big coarse square pixel clusters, flat limited palette, maximum 2-3 shades per material, crisp square stair-step outlines. The target is the same low-detail simplicity as the input. No more polished or refined rendering, tiny pixel details, smooth gradients, painterly blending, antialiased linework or fine cloth texture.
+BACKGROUND: actual transparent RGBA alpha, all non-character pixels transparent. No floor, shadows, glow, checkerboard painted into image, scenery, cup, tray, hats, accessories, props, logo, captions or borders.

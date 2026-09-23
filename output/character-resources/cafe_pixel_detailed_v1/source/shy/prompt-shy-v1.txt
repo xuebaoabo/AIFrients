@@ -1,0 +1,8 @@
+Use case: identity-preserve
+Asset type: transparent PNG facial expression sprite for Xiaomian desktop companion, detailed pixel coffee-shop uniform.
+Input image 1 is the exact edit target. Edit ONLY facial expression as requested below. Keep every other feature visually identical: canvas size, full-body front facing pose, head position and head angle, brown long wavy hair, face identity and skin, body proportions, white long-sleeve blouse, caramel bib apron, brown plaid skirt, cream socks, brown Mary Jane shoes, both arms and hands lightly joined in front of waist, position and size of character, hair outline, clothes and shoes.
+Expression: Shy bashful expression: eyes looking slightly downward, soft lowered eyebrows, noticeably warm pink blush across both cheeks, tiny shy closed-mouth smile. Do not tilt the head.
+Canvas and composition: exact 1024 x 1536 portrait image, one complete full-body character centered, preserve reference framing with top of head near y105 and shoe soles near y1478. No cropping. No layout change.
+Style: preserve exact fine pixel-art detail level, square pixel clusters and crisp stepped contour of reference. No smooth anime repaint.
+Background: genuine RGBA transparency outside the character. No opaque background, no drawn checkerboard, no ground shadow, no halo, no glow.
+Constraints: change ONLY eyes, eyelids, eyebrows, mouth and cheek blush needed for expression. No change to body or hands, no added props, no text, no border, no symbols outside character.

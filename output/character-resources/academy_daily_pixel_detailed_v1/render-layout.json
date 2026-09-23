@@ -1,0 +1,3450 @@
+{
+  "theme": "academy_daily",
+  "style": "detailed",
+  "id": "academy_daily_pixel_detailed_v1",
+  "label": "学院日常 · 细腻像素",
+  "source_dir": "academy_daily_pixel_detailed_v1",
+  "canvas": [
+    1024,
+    1536
+  ],
+  "anchor": [
+    512,
+    1480
+  ],
+  "head_region": [
+    340,
+    160,
+    680,
+    455
+  ],
+  "approved_master": {
+    "source": "output/character-resources/pixel_user_approved_20260923/detailed.png",
+    "sha256": "0e22ee9589b49e26629a806d614e899dbb411a0a48ddde29871c3bf419a11b2f"
+  },
+  "ready": true,
+  "expressions": {
+    "idle": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/idle/idle-v2.png",
+      "sha256": "97374928118e2b2ae6aedd48e3cf8ebedc4ee6a57a29ac837a81cb2710ab4f7d"
+    },
+    "smile": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/smile/smile-v2.png",
+      "sha256": "790c52bdaa1d5cd99bef61a90a4f010b8f236902b3bebf8a00b7f3f9e3953e81"
+    },
+    "happy": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/happy/happy-v2.png",
+      "sha256": "ba3bc761bed3913f3a63177569029e79b99712a9c806636dcc7f52f605b51a1b"
+    },
+    "shy": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/shy/shy-v2.png",
+      "sha256": "eb7aea5b9f5783ebc6218473f8f9cdfff519a5bb910c90d24724587cc93c5109"
+    },
+    "thinking": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/thinking/thinking-v2.png",
+      "sha256": "fed10cd9ef389d9c1e4e99cac2e82918ad22457a5513d2218f31ddd26f6307ac"
+    },
+    "surprised": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/surprised/surprised-v2.png",
+      "sha256": "0ebc11d8af93bb4255b0ef4b68dbb10a695f0e930f36bd3fd600cf75d5399e2e"
+    },
+    "sad": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/sad/sad-v2.png",
+      "sha256": "1ef299f9647528db98531d18f5e028ae5d273220db6debdcbe17b4e13b638795"
+    },
+    "sleepy": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/sleepy/sleepy-v2.png",
+      "sha256": "18e42f49d2af9fe653f9199244ebe4b80f0610a666a3bb35341cb7ba3ce0f9d5"
+    },
+    "wink": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/wink/wink-v2.png",
+      "sha256": "306616418315380b58d63f47943a25e603b4e458f4e83c56b7646da614116da3"
+    },
+    "starry": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/starry/starry-v2.png",
+      "sha256": "51849c63a45fd9075d96f576ed6ee6350fdba5d4bd88ed0952b0d0875871e1b3"
+    },
+    "curious": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/curious/curious-v2.png",
+      "sha256": "b61e4c9f8fde3bd331e4d109a856de2af7b64fb230595343a7b04f3cd1ae91b8"
+    }
+  },
+  "walks": {
+    "front": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front/walk_front-v2.png",
+      "sha256": "4c5345e2de4bb44aac62edd056a72bd83d01a2830e0ace4d72f12639d9861b55",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            366,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            14,
+            313,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            21.5029239766082,
+            62.11500974658884,
+            980.9941520467836,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            366,
+            0,
+            363,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            14,
+            309,
+            529
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            25.523391812865555,
+            62.11500974658884,
+            972.9532163742689,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            729,
+            0,
+            361,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            14,
+            312,
+            529
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            28.203703703703752,
+            62.11500974658884,
+            967.5925925925925,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1090,
+            0,
+            358,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            14,
+            314,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            32.22417153996105,
+            62.11500974658884,
+            959.5516569200779,
+            1447.3684210526314
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            539,
+            366,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            11,
+            319,
+            519
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            21.5029239766082,
+            88.91812865497081,
+            980.9941520467836,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            366,
+            539,
+            363,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            11,
+            314,
+            519
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            25.523391812865555,
+            88.91812865497081,
+            972.9532163742689,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            729,
+            539,
+            361,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            49,
+            11,
+            313,
+            519
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            28.203703703703752,
+            88.91812865497081,
+            967.5925925925925,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1090,
+            540,
+            358,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            11,
+            315,
+            522
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            32.22417153996105,
+            80.87719298245634,
+            959.5516569200779,
+            1463.4502923976606
+          ]
+        }
+      ]
+    },
+    "front_right": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front_right/walk_front_right-v2.png",
+      "sha256": "f537f91e17a2c37402c4ea7a89d775a9982be41a94ba724923683b9b7d804924",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            369,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            43,
+            13,
+            331,
+            540
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            26.937858508604165,
+            60.305927342256155,
+            970.1242829827917,
+            1435.46845124283
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            369,
+            0,
+            360,
+            548
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            13,
+            321,
+            542
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.7686424474187,
+            55.04780114722735,
+            946.4627151051626,
+            1440.7265774378586
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            729,
+            0,
+            363,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            13,
+            326,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            34.82504780114721,
+            70.82217973231354,
+            954.3499043977056,
+            1430.2103250478012
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1092,
+            0,
+            355,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            13,
+            324,
+            539
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.34130019120454,
+            62.934990439770445,
+            933.3173996175909,
+            1435.46845124283
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            546,
+            369,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            40,
+            7,
+            335,
+            530
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            26.937858508604165,
+            86.59655831739951,
+            970.1242829827917,
+            1422.3231357552581
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            369,
+            548,
+            360,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            6,
+            328,
+            528
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.7686424474187,
+            91.8546845124281,
+            946.4627151051626,
+            1417.0650095602296
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            729,
+            544,
+            363,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            8,
+            329,
+            531
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            34.82504780114721,
+            83.96749521988522,
+            954.3499043977056,
+            1427.581261950287
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1092,
+            546,
+            355,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            36,
+            7,
+            329,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.34130019120454,
+            89.2256214149138,
+            933.3173996175909,
+            1422.3231357552581
+          ]
+        }
+      ]
+    },
+    "right": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_right/walk_right-v2.png",
+      "sha256": "ca82226fb9276c67d6212381d89c71576cdf173807b66783c985034b08064a24",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            383,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            53,
+            22,
+            355,
+            546
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.704457364341124,
+            25.05813953488382,
+            1020.5910852713178,
+            1473.5949612403099
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            383,
+            0,
+            326,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            29,
+            21,
+            274,
+            546
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            77.64922480620157,
+            25.05813953488382,
+            868.7015503875969,
+            1473.5949612403099
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            709,
+            0,
+            346,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            21,
+            275,
+            546
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            51.001937984496124,
+            25.05813953488382,
+            921.9961240310078,
+            1473.5949612403099
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1055,
+            0,
+            393,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            61,
+            22,
+            370,
+            545
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -11.619186046511572,
+            27.722868217054383,
+            1047.2383720930231,
+            1470.9302325581396
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            553,
+            383,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            54,
+            7,
+            359,
+            514
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.704457364341124,
+            110.32945736434112,
+            1020.5910852713178,
+            1420.300387596899
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            383,
+            553,
+            326,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            25,
+            7,
+            268,
+            513
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            77.64922480620157,
+            112.99418604651169,
+            868.7015503875969,
+            1420.300387596899
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            709,
+            553,
+            346,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            7,
+            285,
+            516
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            51.001937984496124,
+            105.0,
+            921.9961240310078,
+            1420.300387596899
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1055,
+            552,
+            393,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            8,
+            373,
+            516
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -11.619186046511572,
+            105.0,
+            1047.2383720930231,
+            1422.9651162790697
+          ]
+        }
+      ]
+    },
+    "back_right": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back_right/walk_back_right-v2.png",
+      "sha256": "a6473999f04564f386b1c39f782f2339736a43782c8f0c5460bad94a69eeedc2",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            380,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            29,
+            317,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -7.900497512437823,
+            13.333333333333258,
+            1039.8009950248756,
+            1507.7114427860697
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            380,
+            0,
+            364,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            29,
+            307,
+            533
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            13.99004975124376,
+            21.54228855721385,
+            996.0199004975125,
+            1504.9751243781095
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            744,
+            0,
+            361,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            29,
+            302,
+            532
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.094527363184056,
+            24.27860696517405,
+            987.8109452736319,
+            1502.2388059701493
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1105,
+            0,
+            342,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            64,
+            29,
+            305,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            44.089552238805936,
+            13.333333333333258,
+            935.8208955223881,
+            1507.7114427860697
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            551,
+            380,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            16,
+            321,
+            515
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -7.900497512437823,
+            70.79601990049741,
+            1039.8009950248756,
+            1466.6666666666667
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            380,
+            550,
+            364,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            17,
+            300,
+            519
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            13.99004975124376,
+            59.85074626865662,
+            996.0199004975125,
+            1469.402985074627
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            744,
+            549,
+            361,
+            538
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            18,
+            293,
+            520
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.094527363184056,
+            57.11442786069642,
+            987.8109452736319,
+            1472.1393034825871
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1105,
+            551,
+            342,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            15,
+            304,
+            516
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            44.089552238805936,
+            68.05970149253722,
+            935.8208955223881,
+            1466.6666666666667
+          ]
+        }
+      ]
+    },
+    "back": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back/walk_back-v2.png",
+      "sha256": "818fc837ad9b5a3330e489bf068b1d7d5df9bf921434af9bd9aaf5b6784d0859",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            365,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            81,
+            14,
+            285,
+            526
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            22.8430799220273,
+            70.15594541910332,
+            978.3138401559454,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            365,
+            0,
+            362,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            14,
+            282,
+            527
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            26.863547758284653,
+            67.47563352826523,
+            970.2729044834307,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            727,
+            0,
+            362,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            14,
+            282,
+            527
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            26.863547758284653,
+            67.47563352826523,
+            970.2729044834307,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1089,
+            0,
+            359,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            14,
+            284,
+            527
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            30.88401559454195,
+            67.47563352826523,
+            962.2319688109161,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            539,
+            365,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            81,
+            13,
+            287,
+            526
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            22.8430799220273,
+            70.15594541910332,
+            978.3138401559454,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            365,
+            539,
+            362,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            78,
+            13,
+            284,
+            527
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            26.863547758284653,
+            67.47563352826523,
+            970.2729044834307,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            727,
+            539,
+            362,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            78,
+            13,
+            285,
+            526
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            26.863547758284653,
+            70.15594541910332,
+            970.2729044834307,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1089,
+            539,
+            359,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            77,
+            13,
+            285,
+            526
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            30.88401559454195,
+            70.15594541910332,
+            962.2319688109161,
+            1466.130604288499
+          ]
+        }
+      ]
+    },
+    "back_left": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back_left/walk_back_left-v2.png",
+      "sha256": "261342ff13aed5de801dfcb91c2d5f073fc3ab2014e5a2193903884742d8ac06",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            386,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            18,
+            328,
+            545
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.18707810993248586,
+            34.72516875602696,
+            1023.625843780135,
+            1466.4898746383801
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            386,
+            0,
+            360,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            18,
+            303,
+            543
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            34.661523625843756,
+            40.02892960462873,
+            954.6769527483125,
+            1463.8379942140791
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            746,
+            0,
+            363,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            59,
+            18,
+            306,
+            545
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.68370298939243,
+            34.72516875602696,
+            962.6325940212151,
+            1466.4898746383801
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1109,
+            0,
+            339,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            61,
+            18,
+            304,
+            540
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            62.50626808100287,
+            47.98457087753127,
+            898.9874638379943,
+            1458.5342333654773
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            553,
+            386,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            8,
+            329,
+            523
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.18707810993248586,
+            93.06653809064596,
+            1023.625843780135,
+            1413.4522661523627
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            386,
+            552,
+            360,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            9,
+            303,
+            520
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            34.661523625843756,
+            101.02217936354873,
+            954.6769527483125,
+            1416.1041465766634
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            746,
+            553,
+            363,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            8,
+            306,
+            522
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.68370298939243,
+            95.71841851494696,
+            962.6325940212151,
+            1413.4522661523627
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1109,
+            550,
+            339,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            11,
+            305,
+            525
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            62.50626808100287,
+            87.7627772420442,
+            898.9874638379943,
+            1421.4079074252652
+          ]
+        }
+      ]
+    },
+    "left": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_left/walk_left-v2.png",
+      "sha256": "3db82394456f64cf1abd6a525a418842683ecf124a581f142c6282c1f6d15f9b",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            397,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            26,
+            345,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -27.935707220573704,
+            22.037586547972296,
+            1079.8714144411474,
+            1493.3234421364987
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            397,
+            0,
+            350,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            59,
+            26,
+            293,
+            536
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            35.98615232443126,
+            22.037586547972296,
+            952.0276953511375,
+            1493.3234421364987
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            747,
+            0,
+            355,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            26,
+            297,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            29.185954500494518,
+            22.037586547972296,
+            965.628090999011,
+            1496.0435212660732
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1102,
+            0,
+            346,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            56,
+            26,
+            313,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            41.42631058358057,
+            22.037586547972296,
+            941.1473788328389,
+            1496.0435212660732
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            549,
+            397,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            13,
+            343,
+            514
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -27.935707220573704,
+            81.87932739861526,
+            1079.8714144411474,
+            1460.6824925816024
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            397,
+            549,
+            350,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            53,
+            14,
+            293,
+            514
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            35.98615232443126,
+            81.87932739861526,
+            952.0276953511375,
+            1460.6824925816024
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            747,
+            550,
+            355,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            14,
+            299,
+            513
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            29.185954500494518,
+            84.59940652818977,
+            965.628090999011,
+            1457.9624134520277
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1102,
+            550,
+            346,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            56,
+            14,
+            313,
+            515
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            41.42631058358057,
+            79.15924826904052,
+            941.1473788328389,
+            1457.9624134520277
+          ]
+        }
+      ]
+    },
+    "front_left": {
+      "path": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front_left/walk_front_left-v2.png",
+      "sha256": "dff89d9ff7178483ab434d2ddb781dc2c570c46dadbd750cce31db9b5739be13",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            393,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            77,
+            32,
+            363,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -26.22211155378477,
+            14.61155378486069,
+            1076.4442231075695,
+            1490.0398406374502
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            393,
+            0,
+            347,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            31,
+            313,
+            536
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            36.77589641434264,
+            11.872509960159505,
+            950.4482071713147,
+            1490.0398406374502
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            740,
+            0,
+            360,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            32,
+            318,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.972111553784885,
+            11.872509960159505,
+            986.0557768924302,
+            1490.0398406374502
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1100,
+            0,
+            347,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            40,
+            31,
+            323,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            36.77589641434264,
+            14.61155378486069,
+            950.4482071713147,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            544,
+            393,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            10,
+            361,
+            507
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -26.22211155378477,
+            91.30478087649408,
+            1076.4442231075695,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            393,
+            544,
+            347,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            9,
+            314,
+            507
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            36.77589641434264,
+            91.30478087649408,
+            950.4482071713147,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            740,
+            544,
+            360,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            36,
+            9,
+            321,
+            509
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.972111553784885,
+            85.82669322709171,
+            986.0557768924302,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1100,
+            543,
+            347,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            41,
+            9,
+            327,
+            510
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            36.77589641434264,
+            83.08764940239053,
+            950.4482071713147,
+            1490.0398406374502
+          ]
+        }
+      ]
+    }
+  },
+  "assets": [
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        92,
+        808,
+        1467
+      ],
+      "sha256": "97374928118e2b2ae6aedd48e3cf8ebedc4ee6a57a29ac837a81cb2710ab4f7d",
+      "id": "idle",
+      "kind": "expressions",
+      "file": "idle.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/idle/idle-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/idle/prompt-v2.txt",
+      "prompt_sha256": "1d36b613a8c5427e54f23d47ab734e636eba1c9efdc9ce571a583d6e801d453a"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        92,
+        809,
+        1468
+      ],
+      "sha256": "790c52bdaa1d5cd99bef61a90a4f010b8f236902b3bebf8a00b7f3f9e3953e81",
+      "id": "smile",
+      "kind": "expressions",
+      "file": "smile.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/smile/smile-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/smile/prompt-v2.txt",
+      "prompt_sha256": "9a608ea679dce9b0113595e86fee5f2a6b5f4c3131273404aee3c70c62c3924a"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        809,
+        1468
+      ],
+      "sha256": "ba3bc761bed3913f3a63177569029e79b99712a9c806636dcc7f52f605b51a1b",
+      "id": "happy",
+      "kind": "expressions",
+      "file": "happy.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/happy/happy-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/happy/prompt-v2.txt",
+      "prompt_sha256": "76b94f775e7fe2cf9fadfd49c06791d9121fdf9bb574041b2c4d4c35b4036dc4"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        91,
+        809,
+        1468
+      ],
+      "sha256": "eb7aea5b9f5783ebc6218473f8f9cdfff519a5bb910c90d24724587cc93c5109",
+      "id": "shy",
+      "kind": "expressions",
+      "file": "shy.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/shy/shy-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/shy/prompt-v2.txt",
+      "prompt_sha256": "ea18747a5ec54c420a4952f9813f5bdec39a3fb798b850eafb09b70dd3c82581"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        92,
+        809,
+        1468
+      ],
+      "sha256": "fed10cd9ef389d9c1e4e99cac2e82918ad22457a5513d2218f31ddd26f6307ac",
+      "id": "thinking",
+      "kind": "expressions",
+      "file": "thinking.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/thinking/thinking-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/thinking/prompt-v2.txt",
+      "prompt_sha256": "9dda3ad17bd85d295dfa4a596ef029ca273a794c4f7ee22ac90c2d53259cbc89"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        93,
+        809,
+        1468
+      ],
+      "sha256": "0ebc11d8af93bb4255b0ef4b68dbb10a695f0e930f36bd3fd600cf75d5399e2e",
+      "id": "surprised",
+      "kind": "expressions",
+      "file": "surprised.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/surprised/surprised-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/surprised/prompt-v2.txt",
+      "prompt_sha256": "0ff191e8ca62846842e0ee41f01a3aa1a73c08da6c4bfc3bd438ba08566a77d5"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        92,
+        809,
+        1469
+      ],
+      "sha256": "1ef299f9647528db98531d18f5e028ae5d273220db6debdcbe17b4e13b638795",
+      "id": "sad",
+      "kind": "expressions",
+      "file": "sad.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/sad/sad-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/sad/prompt-v2.txt",
+      "prompt_sha256": "e97d340f4aa412c3262fea880e75761dc6d0fb23ab6dea20389f823393ac9d9c"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        809,
+        1468
+      ],
+      "sha256": "18e42f49d2af9fe653f9199244ebe4b80f0610a666a3bb35341cb7ba3ce0f9d5",
+      "id": "sleepy",
+      "kind": "expressions",
+      "file": "sleepy.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/sleepy/sleepy-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/sleepy/prompt-v2.txt",
+      "prompt_sha256": "812b1f786ac8f44245abe735d3b6826f0ac5a5bea66bb77adae9b0e77cd88036"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        92,
+        810,
+        1468
+      ],
+      "sha256": "306616418315380b58d63f47943a25e603b4e458f4e83c56b7646da614116da3",
+      "id": "wink",
+      "kind": "expressions",
+      "file": "wink.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/wink/wink-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/wink/prompt-v2.txt",
+      "prompt_sha256": "599a8a10dbf8d19ee9731f870061c5e6e3e727e787ee041d816a987ffaca1c9a"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        92,
+        809,
+        1469
+      ],
+      "sha256": "51849c63a45fd9075d96f576ed6ee6350fdba5d4bd88ed0952b0d0875871e1b3",
+      "id": "starry",
+      "kind": "expressions",
+      "file": "starry.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/starry/starry-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/starry/prompt-v2.txt",
+      "prompt_sha256": "a56e6ede674711f072b23de1a6aaa314d91c48a92ccf18b2949f28957751561c"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        92,
+        808,
+        1468
+      ],
+      "sha256": "b61e4c9f8fde3bd331e4d109a856de2af7b64fb230595343a7b04f3cd1ae91b8",
+      "id": "curious",
+      "kind": "expressions",
+      "file": "curious.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/curious/curious-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/curious/prompt-v2.txt",
+      "prompt_sha256": "94c21bef5787c4116e938ae61aa7804b554b34a8af152129936c0d0996f63199"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        52,
+        14,
+        1405,
+        1062
+      ],
+      "sha256": "4c5345e2de4bb44aac62edd056a72bd83d01a2830e0ace4d72f12639d9861b55",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            366,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            14,
+            313,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            21.5029239766082,
+            62.11500974658884,
+            980.9941520467836,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            366,
+            0,
+            363,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            14,
+            309,
+            529
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            25.523391812865555,
+            62.11500974658884,
+            972.9532163742689,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            729,
+            0,
+            361,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            14,
+            312,
+            529
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            28.203703703703752,
+            62.11500974658884,
+            967.5925925925925,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1090,
+            0,
+            358,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            14,
+            314,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            32.22417153996105,
+            62.11500974658884,
+            959.5516569200779,
+            1447.3684210526314
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            539,
+            366,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            11,
+            319,
+            519
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            21.5029239766082,
+            88.91812865497081,
+            980.9941520467836,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            366,
+            539,
+            363,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            11,
+            314,
+            519
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            25.523391812865555,
+            88.91812865497081,
+            972.9532163742689,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            729,
+            539,
+            361,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            49,
+            11,
+            313,
+            519
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            28.203703703703752,
+            88.91812865497081,
+            967.5925925925925,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1090,
+            540,
+            358,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            11,
+            315,
+            522
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            32.22417153996105,
+            80.87719298245634,
+            959.5516569200779,
+            1463.4502923976606
+          ]
+        }
+      ],
+      "id": "front",
+      "kind": "walks",
+      "file": "walk/walk_front.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front/walk_front-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front/prompt-v2.txt",
+      "prompt_sha256": "f7f1e61d4c1b3412599bea80b13e114c02fe11c6c9f6582ec11dedeeaf2349f8"
+    },
+    {
+      "size": [
+        1447,
+        1087
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        40,
+        13,
+        1421,
+        1076
+      ],
+      "sha256": "f537f91e17a2c37402c4ea7a89d775a9982be41a94ba724923683b9b7d804924",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": null,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            369,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            43,
+            13,
+            331,
+            540
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            26.937858508604165,
+            60.305927342256155,
+            970.1242829827917,
+            1435.46845124283
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            369,
+            0,
+            360,
+            548
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            13,
+            321,
+            542
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.7686424474187,
+            55.04780114722735,
+            946.4627151051626,
+            1440.7265774378586
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            729,
+            0,
+            363,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            13,
+            326,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            34.82504780114721,
+            70.82217973231354,
+            954.3499043977056,
+            1430.2103250478012
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1092,
+            0,
+            355,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            13,
+            324,
+            539
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.34130019120454,
+            62.934990439770445,
+            933.3173996175909,
+            1435.46845124283
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            546,
+            369,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            40,
+            7,
+            335,
+            530
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            26.937858508604165,
+            86.59655831739951,
+            970.1242829827917,
+            1422.3231357552581
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            369,
+            548,
+            360,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            6,
+            328,
+            528
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.7686424474187,
+            91.8546845124281,
+            946.4627151051626,
+            1417.0650095602296
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            729,
+            544,
+            363,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            8,
+            329,
+            531
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            34.82504780114721,
+            83.96749521988522,
+            954.3499043977056,
+            1427.581261950287
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1092,
+            546,
+            355,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            36,
+            7,
+            329,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.34130019120454,
+            89.2256214149138,
+            933.3173996175909,
+            1422.3231357552581
+          ]
+        }
+      ],
+      "id": "front_right",
+      "kind": "walks",
+      "file": "walk/walk_front_right.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front_right/walk_front_right-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front_right/prompt-v2.txt",
+      "prompt_sha256": "07c7212f48bd0d3a033a436e00503ebbc11548796045a84a2ce08bf5d22cf14f"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        53,
+        21,
+        1428,
+        1069
+      ],
+      "sha256": "ca82226fb9276c67d6212381d89c71576cdf173807b66783c985034b08064a24",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            383,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            53,
+            22,
+            355,
+            546
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.704457364341124,
+            25.05813953488382,
+            1020.5910852713178,
+            1473.5949612403099
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            383,
+            0,
+            326,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            29,
+            21,
+            274,
+            546
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            77.64922480620157,
+            25.05813953488382,
+            868.7015503875969,
+            1473.5949612403099
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            709,
+            0,
+            346,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            21,
+            275,
+            546
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            51.001937984496124,
+            25.05813953488382,
+            921.9961240310078,
+            1473.5949612403099
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1055,
+            0,
+            393,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            61,
+            22,
+            370,
+            545
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -11.619186046511572,
+            27.722868217054383,
+            1047.2383720930231,
+            1470.9302325581396
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            553,
+            383,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            54,
+            7,
+            359,
+            514
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.704457364341124,
+            110.32945736434112,
+            1020.5910852713178,
+            1420.300387596899
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            383,
+            553,
+            326,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            25,
+            7,
+            268,
+            513
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            77.64922480620157,
+            112.99418604651169,
+            868.7015503875969,
+            1420.300387596899
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            709,
+            553,
+            346,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            7,
+            285,
+            516
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            51.001937984496124,
+            105.0,
+            921.9961240310078,
+            1420.300387596899
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1055,
+            552,
+            393,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            8,
+            373,
+            516
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -11.619186046511572,
+            105.0,
+            1047.2383720930231,
+            1422.9651162790697
+          ]
+        }
+      ],
+      "id": "right",
+      "kind": "walks",
+      "file": "walk/walk_right.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_right/walk_right-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_right/prompt-v2.txt",
+      "prompt_sha256": "13cb4e1bf3e9cb926fa344c0c1a97af3b3166d5e7acece158dd332581a61471e"
+    },
+    {
+      "size": [
+        1447,
+        1087
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        79,
+        29,
+        1410,
+        1069
+      ],
+      "sha256": "a6473999f04564f386b1c39f782f2339736a43782c8f0c5460bad94a69eeedc2",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": null,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            380,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            29,
+            317,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -7.900497512437823,
+            13.333333333333258,
+            1039.8009950248756,
+            1507.7114427860697
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            380,
+            0,
+            364,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            29,
+            307,
+            533
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            13.99004975124376,
+            21.54228855721385,
+            996.0199004975125,
+            1504.9751243781095
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            744,
+            0,
+            361,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            29,
+            302,
+            532
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.094527363184056,
+            24.27860696517405,
+            987.8109452736319,
+            1502.2388059701493
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1105,
+            0,
+            342,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            64,
+            29,
+            305,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            44.089552238805936,
+            13.333333333333258,
+            935.8208955223881,
+            1507.7114427860697
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            551,
+            380,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            16,
+            321,
+            515
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -7.900497512437823,
+            70.79601990049741,
+            1039.8009950248756,
+            1466.6666666666667
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            380,
+            550,
+            364,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            17,
+            300,
+            519
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            13.99004975124376,
+            59.85074626865662,
+            996.0199004975125,
+            1469.402985074627
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            744,
+            549,
+            361,
+            538
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            18,
+            293,
+            520
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.094527363184056,
+            57.11442786069642,
+            987.8109452736319,
+            1472.1393034825871
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1105,
+            551,
+            342,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            15,
+            304,
+            516
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            44.089552238805936,
+            68.05970149253722,
+            935.8208955223881,
+            1466.6666666666667
+          ]
+        }
+      ],
+      "id": "back_right",
+      "kind": "walks",
+      "file": "walk/walk_back_right.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back_right/walk_back_right-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back_right/prompt-v2.txt",
+      "prompt_sha256": "0c0fd3dbb2852c1b4e4bdba93ba1439c19e3ae9b2c3717dc82f88562583f2463"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        81,
+        14,
+        1374,
+        1066
+      ],
+      "sha256": "818fc837ad9b5a3330e489bf068b1d7d5df9bf921434af9bd9aaf5b6784d0859",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            365,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            81,
+            14,
+            285,
+            526
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            22.8430799220273,
+            70.15594541910332,
+            978.3138401559454,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            365,
+            0,
+            362,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            14,
+            282,
+            527
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            26.863547758284653,
+            67.47563352826523,
+            970.2729044834307,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            727,
+            0,
+            362,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            14,
+            282,
+            527
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            26.863547758284653,
+            67.47563352826523,
+            970.2729044834307,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1089,
+            0,
+            359,
+            539
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            14,
+            284,
+            527
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            30.88401559454195,
+            67.47563352826523,
+            962.2319688109161,
+            1444.6881091617934
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            539,
+            365,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            81,
+            13,
+            287,
+            526
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            22.8430799220273,
+            70.15594541910332,
+            978.3138401559454,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            365,
+            539,
+            362,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            78,
+            13,
+            284,
+            527
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            26.863547758284653,
+            67.47563352826523,
+            970.2729044834307,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            727,
+            539,
+            362,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            78,
+            13,
+            285,
+            526
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            26.863547758284653,
+            70.15594541910332,
+            970.2729044834307,
+            1466.130604288499
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1089,
+            539,
+            359,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            77,
+            13,
+            285,
+            526
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            30.88401559454195,
+            70.15594541910332,
+            962.2319688109161,
+            1466.130604288499
+          ]
+        }
+      ],
+      "id": "back",
+      "kind": "walks",
+      "file": "walk/walk_back.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back/walk_back-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back/prompt-v2.txt",
+      "prompt_sha256": "d9b2705ebd280de9c96ed7d458a0a7e16838e4c1cc673db194873a99030d7f46"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        67,
+        18,
+        1414,
+        1076
+      ],
+      "sha256": "261342ff13aed5de801dfcb91c2d5f073fc3ab2014e5a2193903884742d8ac06",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            386,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            18,
+            328,
+            545
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.18707810993248586,
+            34.72516875602696,
+            1023.625843780135,
+            1466.4898746383801
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            386,
+            0,
+            360,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            18,
+            303,
+            543
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            34.661523625843756,
+            40.02892960462873,
+            954.6769527483125,
+            1463.8379942140791
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            746,
+            0,
+            363,
+            553
+          ],
+          "visible_bounds_in_cell": [
+            59,
+            18,
+            306,
+            545
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.68370298939243,
+            34.72516875602696,
+            962.6325940212151,
+            1466.4898746383801
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1109,
+            0,
+            339,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            61,
+            18,
+            304,
+            540
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            62.50626808100287,
+            47.98457087753127,
+            898.9874638379943,
+            1458.5342333654773
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            553,
+            386,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            8,
+            329,
+            523
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.18707810993248586,
+            93.06653809064596,
+            1023.625843780135,
+            1413.4522661523627
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            386,
+            552,
+            360,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            9,
+            303,
+            520
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            34.661523625843756,
+            101.02217936354873,
+            954.6769527483125,
+            1416.1041465766634
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            746,
+            553,
+            363,
+            533
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            8,
+            306,
+            522
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.68370298939243,
+            95.71841851494696,
+            962.6325940212151,
+            1413.4522661523627
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1109,
+            550,
+            339,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            11,
+            305,
+            525
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            62.50626808100287,
+            87.7627772420442,
+            898.9874638379943,
+            1421.4079074252652
+          ]
+        }
+      ],
+      "id": "back_left",
+      "kind": "walks",
+      "file": "walk/walk_back_left.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back_left/walk_back_left-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_back_left/prompt-v2.txt",
+      "prompt_sha256": "ae1918f05c2756dad7f8959824b2f7ba3bcba80cba76ead71d76aa330b036a1d"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        66,
+        26,
+        1415,
+        1065
+      ],
+      "sha256": "3db82394456f64cf1abd6a525a418842683ecf124a581f142c6282c1f6d15f9b",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            397,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            26,
+            345,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -27.935707220573704,
+            22.037586547972296,
+            1079.8714144411474,
+            1493.3234421364987
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            397,
+            0,
+            350,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            59,
+            26,
+            293,
+            536
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            35.98615232443126,
+            22.037586547972296,
+            952.0276953511375,
+            1493.3234421364987
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            747,
+            0,
+            355,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            26,
+            297,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            29.185954500494518,
+            22.037586547972296,
+            965.628090999011,
+            1496.0435212660732
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1102,
+            0,
+            346,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            56,
+            26,
+            313,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            41.42631058358057,
+            22.037586547972296,
+            941.1473788328389,
+            1496.0435212660732
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            549,
+            397,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            13,
+            343,
+            514
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -27.935707220573704,
+            81.87932739861526,
+            1079.8714144411474,
+            1460.6824925816024
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            397,
+            549,
+            350,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            53,
+            14,
+            293,
+            514
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            35.98615232443126,
+            81.87932739861526,
+            952.0276953511375,
+            1460.6824925816024
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            747,
+            550,
+            355,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            14,
+            299,
+            513
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            29.185954500494518,
+            84.59940652818977,
+            965.628090999011,
+            1457.9624134520277
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1102,
+            550,
+            346,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            56,
+            14,
+            313,
+            515
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            41.42631058358057,
+            79.15924826904052,
+            941.1473788328389,
+            1457.9624134520277
+          ]
+        }
+      ],
+      "id": "left",
+      "kind": "walks",
+      "file": "walk/walk_left.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_left/walk_left-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_left/prompt-v2.txt",
+      "prompt_sha256": "2258905b7f36e0a9af5173870b9a5141426d513f7cbaa948c54b79521d387fa7"
+    },
+    {
+      "size": [
+        1447,
+        1087
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        76,
+        31,
+        1427,
+        1053
+      ],
+      "sha256": "dff89d9ff7178483ab434d2ddb781dc2c570c46dadbd750cce31db9b5739be13",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": null,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            393,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            77,
+            32,
+            363,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -26.22211155378477,
+            14.61155378486069,
+            1076.4442231075695,
+            1490.0398406374502
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            393,
+            0,
+            347,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            31,
+            313,
+            536
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            36.77589641434264,
+            11.872509960159505,
+            950.4482071713147,
+            1490.0398406374502
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            740,
+            0,
+            360,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            32,
+            318,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.972111553784885,
+            11.872509960159505,
+            986.0557768924302,
+            1490.0398406374502
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1100,
+            0,
+            347,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            40,
+            31,
+            323,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            36.77589641434264,
+            14.61155378486069,
+            950.4482071713147,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            544,
+            393,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            10,
+            361,
+            507
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -26.22211155378477,
+            91.30478087649408,
+            1076.4442231075695,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            393,
+            544,
+            347,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            9,
+            314,
+            507
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            36.77589641434264,
+            91.30478087649408,
+            950.4482071713147,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            740,
+            544,
+            360,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            36,
+            9,
+            321,
+            509
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            18.972111553784885,
+            85.82669322709171,
+            986.0557768924302,
+            1487.3007968127488
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1100,
+            543,
+            347,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            41,
+            9,
+            327,
+            510
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            36.77589641434264,
+            83.08764940239053,
+            950.4482071713147,
+            1490.0398406374502
+          ]
+        }
+      ],
+      "id": "front_left",
+      "kind": "walks",
+      "file": "walk/walk_front_left.png",
+      "source": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front_left/walk_front_left-v2.png",
+      "prompt": "output/character-resources/academy_daily_pixel_detailed_v1/source/walk_front_left/prompt-v2.txt",
+      "prompt_sha256": "340dd538d31445e629b8ece5dcc5b8bb72d0ca3aa08758301629b9a51189ca39"
+    }
+  ],
+  "selection_sha256": "bf03376fc2182c25213238d99c39fc27a08bd444909b7d6b425fe2cbd1e4489b",
+  "calibration_idle_sha256": "97374928118e2b2ae6aedd48e3cf8ebedc4ee6a57a29ac837a81cb2710ab4f7d"
+}

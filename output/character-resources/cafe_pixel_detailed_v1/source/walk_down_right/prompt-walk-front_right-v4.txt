@@ -1,0 +1,9 @@
+Use case: style-transfer
+Input image 1 is the single-character identity and outfit reference.
+Input image 2 is the exact eight-pose walk-cycle movement reference. Preserve its pose timing and which leg is forward in each numbered-by-position cell. Do NOT copy any earlier diagonal atlas.
+Create the SAME eight walking poses as image 2, but rotate the viewing direction into a FRONT THREE-QUARTER view facing diagonally TOWARD viewer and RIGHT, southeast. Both eyes and apron front remain visible at a three-quarter angle, nose and both toes point diagonally RIGHT, southeast. This orientation is fixed for every frame.
+The change is viewing angle. The walk poses remain image 2's walk: top row starts one foot forward, passes through knees/feet nearly together at third column; BOTTOM ROW starts the OPPOSITE foot forward and passes through feet nearly together at its third column. Clearly retain the opposite leg that is forward in top-left versus bottom-left. Do not redraw every cell into the same attractive walking stance.
+Keep gentle neutral closed-mouth smile. Match image1 identity and costume: fine pixel-art adult Xiaomian, long wavy brown hair, white blouse, caramel bib apron, brown plaid skirt, cream socks, brown Mary Jane shoes.
+Exactly 4 columns by 2 rows, equal cells, one complete full-body character centered per cell, portrait body proportions, same scale and planted foot baseline. 2048x1536 transparent RGBA canvas. Leave good transparency padding at head and shoes and cell edges.
+Crisp fine pixel art with square clusters, no smooth anime painting. No high steps, no crossed catwalk legs, no props, no text or grid. Real alpha transparency outside sprites, no shadow, no ground, no glow, no background.
+Most critical: this is image2's alternating walk viewed at a new diagonal angle, not a fresh generic repeated pose sheet.

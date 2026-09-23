@@ -1,0 +1,12 @@
+Use case: identity-preserve
+Asset: eight-frame little_witch detailed desktop-pet walk atlas, right.
+Image1 is the NEW THEME IDLE: exact identity, clothing, proportions and approved leg anatomy.
+Image2 is ONLY DIRECTION/ANIMATION REFERENCE: eight walking poses and 4×2 layout. Do not copy its old clothes, bent/outward bowed legs or crossed-leg stance.
+Image3 is the USER-APPROVED ANATOMY MASTER. Preserve its face, hair, proportions, leg shape and alignment when adapting to natural walking.
+Make 8 distinct ordered walking frames facing screen-right, strict RIGHT side profile; keep this exact orientation for ALL top and bottom row figures. Never reverse bottom-row facing.
+Dress each figure exactly as image1: a short violet-purple cape reaching upper waist, a deep-purple above-knee dress, a small gold star brooch at the cape clasp, a SMALL pointed purple witch hat perched on her hair, and dark-purple ankle boots. Tiny hat only, keep it within top margin without moving the head or compressing the body. No wand, broom, bag or props.
+Keep refined small pixel detail, delicate pixel facial features and crisp pixel contours at the SAME reference fidelity.
+Preserve image2's cell positions and modest step rhythm where compatible with approved anatomy. Legs move on TWO parallel tracks with knee and ankle aligned naturally, no bow legs, pinched knees, cross-step/catwalk, high-knee marching or inward ankle kinks. Clear small natural left-right alternation with gentle opposite arm swing. Frame1 first foot contacts forward;2 weight acceptance;3 other foot passing;4 low forward swing;5 OTHER foot contacts forward with reversed arms;6 weight acceptance;7 first foot passes;8 low swing back to frame1. Keep both feet visible.
+Exactly 4 columns ×2 rows, 8 full-body figures, row-major order. Target1448×1086, each equal cell362×543, feet near local y520, entire figure inside each cell with transparent margins. The hat must be compact and fully inside every cell; do not shrink bodies or let hat cross row boundaries.
+Genuine RGBA alpha transparency outside characters, no grid lines, numbers, labels, background, floor, shadows, glow, props or extra characters.
+Transparency requirement: outside the character, every background pixel and all canvas corners must have alpha exactly 0; no low-opacity full-canvas haze.

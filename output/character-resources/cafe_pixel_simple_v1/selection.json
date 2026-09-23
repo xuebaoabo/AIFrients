@@ -1,0 +1,94 @@
+{
+  "appearance_id": "cafe_pixel_simple_v1",
+  "anchor": [
+    512,
+    1480
+  ],
+  "head_region": [
+    295,
+    240,
+    735,
+    620
+  ],
+  "expressions": {
+    "idle": {
+      "source": "source/idle/idle-raw-v1.png",
+      "prompt": "source/idle/prompt-v1.txt"
+    },
+    "smile": {
+      "source": "source/smile/smile-raw-v1.png",
+      "prompt": "source/smile/prompt-v1.txt"
+    },
+    "happy": {
+      "source": "source/happy/happy-raw-v1.png",
+      "prompt": "source/happy/prompt-v1.txt"
+    },
+    "shy": {
+      "source": "source/shy/shy-raw-v1.png",
+      "prompt": "source/shy/prompt-v1.txt"
+    },
+    "thinking": {
+      "source": "source/thinking/thinking-raw-v1.png",
+      "prompt": "source/thinking/prompt-v1.txt"
+    },
+    "surprised": {
+      "source": "source/surprised/surprised-raw-v1.png",
+      "prompt": "source/surprised/prompt-v1.txt"
+    },
+    "sad": {
+      "source": "source/sad/sad-raw-v1.png",
+      "prompt": "source/sad/prompt-v1.txt"
+    },
+    "sleepy": {
+      "source": "source/sleepy/sleepy-raw-v1.png",
+      "prompt": "source/sleepy/prompt-v1.txt"
+    },
+    "wink": {
+      "source": "source/wink/wink-raw-v1.png",
+      "prompt": "source/wink/prompt-v1.txt"
+    },
+    "starry": {
+      "source": "source/starry/starry-raw-v1.png",
+      "prompt": "source/starry/prompt-v1.txt"
+    },
+    "curious": {
+      "source": "source/curious/curious-raw-v1.png",
+      "prompt": "source/curious/prompt-v1.txt"
+    }
+  },
+  "walks": {
+    "right": {
+      "source": "source/walk_right/walk-right-atlas-raw-v2.png",
+      "prompt": "source/walk_right/prompt-v2.txt"
+    },
+    "front": {
+      "source": "source/walk_down/walk-down-atlas-raw-v1.png",
+      "prompt": "source/walk_down/prompt-v1.txt"
+    },
+    "back": {
+      "source": "source/walk_up/walk-up-atlas-raw-v1.png",
+      "prompt": "source/walk_up/prompt-v1.txt"
+    },
+    "left": {
+      "source": "source/walk_left/walk-left-atlas-raw-v1.png",
+      "prompt": "source/walk_left/prompt-v1.txt"
+    },
+    "front_right": {
+      "source": "source/walk_down_right/walk-down_right-atlas-raw-v1.png",
+      "prompt": "source/walk_down_right/prompt-v1.txt"
+    },
+    "front_left": {
+      "source": "source/walk_down_left/walk-down_left-atlas-raw-v1.png",
+      "prompt": "source/walk_down_left/prompt-v1.txt"
+    },
+    "back_right": {
+      "source": "source/walk_up_right/walk-up_right-atlas-raw-v1.png",
+      "prompt": "source/walk_up_right/prompt-v1.txt"
+    },
+    "back_left": {
+      "source": "source/walk_up_left/walk-up_left-atlas-raw-v2.png",
+      "prompt": "source/walk_up_left/prompt-v2.txt"
+    }
+  },
+  "ready_for_packaging": true
+}

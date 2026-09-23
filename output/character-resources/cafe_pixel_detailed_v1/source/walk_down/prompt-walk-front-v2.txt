@@ -1,0 +1,14 @@
+Use case: stylized-concept
+Create an actual animation sprite sheet, NOT a collection of similar poses. Sole reference image is the identity and outfit reference. Same finely detailed pixel-art Xiaomian with long brown wavy hair, white blouse, caramel bib apron, brown plaid skirt, cream ankle socks and brown Mary Jane shoes.
+Exactly 8 frames, 4 columns x 2 rows, transparent RGBA PNG, 2048x1536. Equal 512x768 cells, character centered x256, head y50, feet y730, identical body scale. NO text, labels, grid, shadows, background or props.
+Direction in ALL frames: FRONT, walking directly TOWARD viewer. Head and torso stay straight, fixed, not turning. Natural low steps, NO cross-legged catwalk. Left and right feet remain in separate parallel lanes.
+The ANIMATION LEG POSES are the main priority, not minor facial changes. Both feet must take turns being the forward foot. Show these eight different leg silhouettes in order:
+TOP LEFT: her LEFT shoe is forward and visibly lower in image, sole contacting; her RIGHT shoe behind and visibly higher.
+TOP SECOND: LEFT foot planted bearing weight; RIGHT heel lifts behind.
+TOP THIRD: RIGHT leg passes next to LEFT support leg, knees nearly side by side, right shoe near left ankle; NO long split stride.
+TOP FOURTH: RIGHT foot swings forward, now lower in image than LEFT planted foot.
+BOTTOM LEFT: RIGHT shoe now forward and visibly lower; LEFT shoe behind and higher. This must be the clear LEFT-RIGHT OPPOSITE of TOP LEFT.
+BOTTOM SECOND: RIGHT foot planted bearing weight; LEFT heel lifts behind.
+BOTTOM THIRD: LEFT leg passes next to RIGHT support leg, knees nearly side by side, left shoe near right ankle; NO long split stride.
+BOTTOM FOURTH: LEFT foot swings forward, now lower in image than RIGHT planted foot, leading back to top left.
+Swing arms opposite the legs. The head and torso are held fixed. Use small subtle vertical bob. Preserve detailed pixel style and crisp stepped contours. Maintain true alpha transparency with no opaque background. Eight figures fully within eight cells, never cropped.

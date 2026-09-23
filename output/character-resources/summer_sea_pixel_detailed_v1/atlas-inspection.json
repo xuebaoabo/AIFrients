@@ -1,0 +1,1506 @@
+{
+  "back": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_back\\walk_back-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "0bd347f34a9aea34c0deb5e072b58bb9189afe0a10cf8dda1072cf69f11e9883",
+    "frame_regions": [
+      [
+        0,
+        0,
+        370,
+        543
+      ],
+      [
+        370,
+        0,
+        358,
+        544
+      ],
+      [
+        728,
+        0,
+        360,
+        544
+      ],
+      [
+        1088,
+        0,
+        360,
+        545
+      ],
+      [
+        0,
+        543,
+        370,
+        543
+      ],
+      [
+        370,
+        544,
+        358,
+        542
+      ],
+      [
+        728,
+        544,
+        360,
+        542
+      ],
+      [
+        1088,
+        545,
+        360,
+        541
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          370,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          82,
+          22,
+          295,
+          528
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          370,
+          0,
+          358,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          76,
+          22,
+          289,
+          529
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          728,
+          0,
+          360,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          70,
+          23,
+          285,
+          529
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1088,
+          0,
+          360,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          73,
+          24,
+          284,
+          530
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          543,
+          370,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          81,
+          15,
+          293,
+          518
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          370,
+          544,
+          358,
+          542
+        ],
+        "visible_bounds_in_cell": [
+          77,
+          15,
+          287,
+          515
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          728,
+          544,
+          360,
+          542
+        ],
+        "visible_bounds_in_cell": [
+          69,
+          16,
+          287,
+          515
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1088,
+          545,
+          360,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          79,
+          16,
+          289,
+          514
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "back_left": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_back_left\\walk_back_left-v2.png",
+    "size": [
+      1447,
+      1087
+    ],
+    "sha256": "f2a7bfe454ddddc237f6d36d36d4ed9cc108848e65a7abd36b6d9e15a1641ab6",
+    "frame_regions": [
+      [
+        0,
+        0,
+        384,
+        544
+      ],
+      [
+        384,
+        0,
+        357,
+        539
+      ],
+      [
+        741,
+        0,
+        365,
+        544
+      ],
+      [
+        1106,
+        0,
+        341,
+        540
+      ],
+      [
+        0,
+        544,
+        384,
+        543
+      ],
+      [
+        384,
+        539,
+        357,
+        548
+      ],
+      [
+        741,
+        544,
+        365,
+        543
+      ],
+      [
+        1106,
+        540,
+        341,
+        547
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          384,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          63,
+          17,
+          328,
+          529
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          384,
+          0,
+          357,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          53,
+          17,
+          304,
+          520
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          741,
+          0,
+          365,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          56,
+          17,
+          313,
+          530
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1106,
+          0,
+          341,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          54,
+          17,
+          307,
+          520
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          544,
+          384,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          62,
+          16,
+          333,
+          526
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          384,
+          539,
+          357,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          52,
+          20,
+          307,
+          527
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          741,
+          544,
+          365,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          51,
+          15,
+          312,
+          527
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1106,
+          540,
+          341,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          53,
+          20,
+          310,
+          531
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "back_right": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_back_right\\walk_back_right-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "f1959b94a21879cf2e431cb5828000e9a7cbd966a576387ffd401ef93e14b589",
+    "frame_regions": [
+      [
+        0,
+        0,
+        371,
+        551
+      ],
+      [
+        371,
+        0,
+        363,
+        548
+      ],
+      [
+        734,
+        0,
+        364,
+        547
+      ],
+      [
+        1098,
+        0,
+        350,
+        550
+      ],
+      [
+        0,
+        551,
+        371,
+        535
+      ],
+      [
+        371,
+        548,
+        363,
+        538
+      ],
+      [
+        734,
+        547,
+        364,
+        539
+      ],
+      [
+        1098,
+        550,
+        350,
+        536
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          371,
+          551
+        ],
+        "visible_bounds_in_cell": [
+          67,
+          26,
+          307,
+          533
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          371,
+          0,
+          363,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          56,
+          26,
+          299,
+          528
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          734,
+          0,
+          364,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          54,
+          27,
+          301,
+          526
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1098,
+          0,
+          350,
+          550
+        ],
+        "visible_bounds_in_cell": [
+          63,
+          26,
+          307,
+          531
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          551,
+          371,
+          535
+        ],
+        "visible_bounds_in_cell": [
+          67,
+          18,
+          315,
+          515
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          371,
+          548,
+          363,
+          538
+        ],
+        "visible_bounds_in_cell": [
+          60,
+          20,
+          309,
+          516
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          734,
+          547,
+          364,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          55,
+          22,
+          301,
+          519
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1098,
+          550,
+          350,
+          536
+        ],
+        "visible_bounds_in_cell": [
+          64,
+          20,
+          313,
+          517
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "front": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_front\\walk_front-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "28b2e26fc2a426996173a1d8b793d9862b46c34c774d4b37c16487b559eadad6",
+    "frame_regions": [
+      [
+        0,
+        0,
+        367,
+        546
+      ],
+      [
+        367,
+        0,
+        362,
+        546
+      ],
+      [
+        729,
+        0,
+        362,
+        546
+      ],
+      [
+        1091,
+        0,
+        357,
+        546
+      ],
+      [
+        0,
+        546,
+        367,
+        540
+      ],
+      [
+        367,
+        546,
+        362,
+        540
+      ],
+      [
+        729,
+        546,
+        362,
+        540
+      ],
+      [
+        1091,
+        546,
+        357,
+        540
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          367,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          51,
+          20,
+          319,
+          539
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          367,
+          0,
+          362,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          48,
+          20,
+          315,
+          539
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          729,
+          0,
+          362,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          47,
+          20,
+          314,
+          539
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1091,
+          0,
+          357,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          48,
+          20,
+          316,
+          539
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          546,
+          367,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          51,
+          8,
+          319,
+          521
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          367,
+          546,
+          362,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          48,
+          7,
+          315,
+          521
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          729,
+          546,
+          362,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          47,
+          7,
+          314,
+          521
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1091,
+          546,
+          357,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          48,
+          7,
+          316,
+          521
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "front_left": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_front_left\\walk_front_left-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "cbb6b59c852f63c0522930eba3edfebecce09eb23e9c7368de24ac8497446219",
+    "frame_regions": [
+      [
+        0,
+        0,
+        387,
+        545
+      ],
+      [
+        387,
+        0,
+        360,
+        546
+      ],
+      [
+        747,
+        0,
+        362,
+        549
+      ],
+      [
+        1109,
+        0,
+        339,
+        548
+      ],
+      [
+        0,
+        545,
+        387,
+        541
+      ],
+      [
+        387,
+        546,
+        360,
+        540
+      ],
+      [
+        747,
+        549,
+        362,
+        537
+      ],
+      [
+        1109,
+        548,
+        339,
+        538
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          387,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          62,
+          22,
+          358,
+          534
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          387,
+          0,
+          360,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          29,
+          22,
+          320,
+          538
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          747,
+          0,
+          362,
+          549
+        ],
+        "visible_bounds_in_cell": [
+          36,
+          21,
+          335,
+          543
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1109,
+          0,
+          339,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          30,
+          22,
+          324,
+          539
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          545,
+          387,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          64,
+          11,
+          357,
+          513
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          387,
+          546,
+          360,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          34,
+          9,
+          325,
+          511
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          747,
+          549,
+          362,
+          537
+        ],
+        "visible_bounds_in_cell": [
+          35,
+          7,
+          327,
+          517
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1109,
+          548,
+          339,
+          538
+        ],
+        "visible_bounds_in_cell": [
+          27,
+          9,
+          325,
+          515
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "front_right": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_front_right\\walk_front_right-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "d5e905f5e69cbb7428a4053c454865ea8d64e54ae546d8f726a8249717e2e086",
+    "frame_regions": [
+      [
+        0,
+        0,
+        363,
+        546
+      ],
+      [
+        363,
+        0,
+        359,
+        546
+      ],
+      [
+        722,
+        0,
+        364,
+        547
+      ],
+      [
+        1086,
+        0,
+        362,
+        547
+      ],
+      [
+        0,
+        546,
+        363,
+        540
+      ],
+      [
+        363,
+        546,
+        359,
+        540
+      ],
+      [
+        722,
+        547,
+        364,
+        539
+      ],
+      [
+        1086,
+        547,
+        362,
+        539
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          363,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          35,
+          10,
+          328,
+          540
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          363,
+          0,
+          359,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          30,
+          10,
+          325,
+          541
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          722,
+          0,
+          364,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          30,
+          11,
+          326,
+          541
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1086,
+          0,
+          362,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          36,
+          10,
+          331,
+          541
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          546,
+          363,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          42,
+          6,
+          333,
+          528
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          363,
+          546,
+          359,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          37,
+          6,
+          330,
+          528
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          722,
+          547,
+          364,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          37,
+          6,
+          329,
+          525
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1086,
+          547,
+          362,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          38,
+          6,
+          335,
+          526
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "left": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_left\\walk_left-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "7c7eae289d86944fc53895fa855ff4ac1e912ac8c882f0f41abde54a0f76ec4d",
+    "frame_regions": [
+      [
+        0,
+        0,
+        402,
+        547
+      ],
+      [
+        402,
+        0,
+        365,
+        548
+      ],
+      [
+        767,
+        0,
+        354,
+        548
+      ],
+      [
+        1121,
+        0,
+        327,
+        548
+      ],
+      [
+        0,
+        547,
+        402,
+        539
+      ],
+      [
+        402,
+        548,
+        365,
+        538
+      ],
+      [
+        767,
+        548,
+        354,
+        538
+      ],
+      [
+        1121,
+        548,
+        327,
+        538
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          402,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          69,
+          30,
+          340,
+          527
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          402,
+          0,
+          365,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          63,
+          30,
+          299,
+          529
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          767,
+          0,
+          354,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          70,
+          30,
+          303,
+          528
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1121,
+          0,
+          327,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          54,
+          30,
+          307,
+          528
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          547,
+          402,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          66,
+          21,
+          341,
+          505
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          402,
+          548,
+          365,
+          538
+        ],
+        "visible_bounds_in_cell": [
+          61,
+          20,
+          299,
+          507
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          767,
+          548,
+          354,
+          538
+        ],
+        "visible_bounds_in_cell": [
+          66,
+          20,
+          297,
+          508
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1121,
+          548,
+          327,
+          538
+        ],
+        "visible_bounds_in_cell": [
+          52,
+          20,
+          306,
+          506
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "right": {
+    "image": "output\\character-resources\\summer_sea_pixel_detailed_v1\\source\\walk_right\\walk_right-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "02acd664e9c9ff7e03a878a25287bbea903ec4f050aae3f368a2e7a267de54ff",
+    "frame_regions": [
+      [
+        0,
+        0,
+        376,
+        543
+      ],
+      [
+        376,
+        0,
+        329,
+        544
+      ],
+      [
+        705,
+        0,
+        356,
+        544
+      ],
+      [
+        1061,
+        0,
+        387,
+        543
+      ],
+      [
+        0,
+        543,
+        376,
+        543
+      ],
+      [
+        376,
+        544,
+        329,
+        542
+      ],
+      [
+        705,
+        544,
+        356,
+        542
+      ],
+      [
+        1061,
+        543,
+        387,
+        543
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          376,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          47,
+          23,
+          351,
+          529
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          376,
+          0,
+          329,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          25,
+          23,
+          270,
+          531
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          705,
+          0,
+          356,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          59,
+          23,
+          288,
+          531
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1061,
+          0,
+          387,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          69,
+          23,
+          363,
+          529
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          543,
+          376,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          47,
+          15,
+          351,
+          511
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          376,
+          544,
+          329,
+          542
+        ],
+        "visible_bounds_in_cell": [
+          34,
+          14,
+          272,
+          516
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          705,
+          544,
+          356,
+          542
+        ],
+        "visible_bounds_in_cell": [
+          57,
+          14,
+          290,
+          517
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1061,
+          543,
+          387,
+          543
+        ],
+        "visible_bounds_in_cell": [
+          67,
+          15,
+          366,
+          514
+        ],
+        "duration_ms": 185
+      }
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 #include "character/CharacterAnimationClip.h"
 
+#include <cmath>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -22,6 +24,28 @@ CharacterAnimationClip::CharacterAnimationClip(
         {
             throw std::invalid_argument(
                 "Character animation frame duration must be positive.");
+        }
+        if (frame.sourceRegion)
+        {
+            const auto& region = *frame.sourceRegion;
+            if (!frame.relativePath || region.width == 0 || region.height == 0
+                || region.x > std::numeric_limits<unsigned int>::max() - region.width
+                || region.y > std::numeric_limits<unsigned int>::max() - region.height)
+            {
+                throw std::invalid_argument("An atlas frame requires an image path and a nonempty source region.");
+            }
+        }
+        if (frame.destinationRegion)
+        {
+            const auto& region = *frame.destinationRegion;
+            if (!std::isfinite(region.left) || !std::isfinite(region.top)
+                || !std::isfinite(region.width) || !std::isfinite(region.height)
+                || !std::isfinite(region.left + region.width)
+                || !std::isfinite(region.top + region.height)
+                || region.width <= 0.0f || region.height <= 0.0f)
+            {
+                throw std::invalid_argument("An animation destination must be a finite nonempty rectangle.");
+            }
         }
         totalDuration_ += std::chrono::duration_cast<Duration>(frame.duration);
     }

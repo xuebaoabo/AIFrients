@@ -35,6 +35,82 @@ struct SceneRendererTestAccess final
     }
 };
 
+struct CharacterRendererTestAccess final
+{
+    static std::vector<BYTE> Capture(CharacterRenderer& renderer)
+    {
+        using Microsoft::WRL::ComPtr;
+        constexpr UINT width = 256, height = 384;
+        const auto check = [](HRESULT result)
+        {
+            if (FAILED(result)) throw std::runtime_error("Could not capture the isolated atlas render target.");
+        };
+        auto& context = *renderer.d2dDeviceContext_.Get();
+        ComPtr<ID2D1Image> previousTarget;
+        context.GetTarget(previousTarget.GetAddressOf());
+        D2D1_MATRIX_3X2_F previousTransform{};
+        context.GetTransform(&previousTransform);
+        float previousDpiX = 0.0f, previousDpiY = 0.0f;
+        context.GetDpi(&previousDpiX, &previousDpiY);
+        const auto pixelFormat = D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED);
+        ComPtr<ID2D1Bitmap1> target;
+        check(context.CreateBitmap(D2D1::SizeU(width, height), nullptr, 0,
+            D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET, pixelFormat, 96.0f, 96.0f), target.GetAddressOf()));
+        context.SetTarget(target.Get());
+        context.SetDpi(96.0f, 96.0f);
+        context.SetTransform(D2D1::Matrix3x2F::Identity());
+        context.BeginDraw();
+        context.Clear(D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.0f));
+        renderer.DrawCharacter(context, {128.0f, 370.0f, 0.25f}, {});
+        const auto drawResult = context.EndDraw();
+        context.SetTarget(previousTarget.Get());
+        context.SetTransform(previousTransform);
+        context.SetDpi(previousDpiX, previousDpiY);
+        check(drawResult);
+        ComPtr<ID2D1Bitmap1> readable;
+        check(context.CreateBitmap(D2D1::SizeU(width, height), nullptr, 0,
+            D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_CPU_READ | D2D1_BITMAP_OPTIONS_CANNOT_DRAW,
+                pixelFormat, 96.0f, 96.0f), readable.GetAddressOf()));
+        check(readable->CopyFromBitmap(nullptr, target.Get(), nullptr));
+        D2D1_MAPPED_RECT mapped{};
+        check(readable->Map(D2D1_MAP_OPTIONS_READ, &mapped));
+        std::vector<BYTE> result(static_cast<std::size_t>(width) * height * 4);
+        for (UINT row = 0; row < height; ++row)
+            std::copy_n(mapped.bits + row * mapped.pitch, width * 4, result.data() + row * width * 4);
+        check(readable->Unmap());
+        return result;
+    }
+
+    static bool SharesAtlasBitmap(const CharacterRenderer& renderer, CharacterAnimationKind kind)
+    {
+        for (const auto& clip : renderer.animationClips_)
+        {
+            if (clip.kind != kind || clip.frames.size() != 8) continue;
+            return std::all_of(clip.frames.begin(), clip.frames.end(), [&](const auto& frame)
+                { return frame.bitmap.Get() == clip.frames.front().bitmap.Get(); });
+        }
+        return false;
+    }
+
+    static bool HasAuthoredExpression(const CharacterRenderer& renderer, CharacterExpression expression)
+    {
+        const auto selected = renderer.characterBitmaps_.find(expression);
+        const auto idle = renderer.characterBitmaps_.find(CharacterExpression::Idle);
+        return selected != renderer.characterBitmaps_.end() && selected->second != nullptr
+            && idle != renderer.characterBitmaps_.end()
+            && (expression == CharacterExpression::Idle || selected->second.Get() != idle->second.Get());
+    }
+
+    static bool IsOwnIdleWithoutAnimation(const CharacterRenderer& renderer)
+    {
+        const auto idle = renderer.characterBitmaps_.find(CharacterExpression::Idle);
+        return idle != renderer.characterBitmaps_.end()
+            && renderer.currentCharacterBitmap_.Get() == idle->second.Get()
+            && renderer.currentAnimationBitmap_ == nullptr
+            && !renderer.currentAnimationSourceRectangle_ && !renderer.currentAnimationDestinationRegion_;
+    }
+};
+
 namespace
 {
 using Microsoft::WRL::ComPtr;
@@ -186,7 +262,8 @@ void WriteCorruptImage(const std::filesystem::path& destination)
     if (!output) throw std::runtime_error("Could not write the invalid image fixture.");
 }
 
-void WriteSolidPng(const std::filesystem::path& destination, UINT width, UINT height)
+void WriteSolidPng(const std::filesystem::path& destination, UINT width, UINT height,
+    std::vector<BYTE> pixels = {}, double dpi = 96.0)
 {
     ComPtr<IWICImagingFactory> factory;
     CheckResult(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
@@ -201,13 +278,16 @@ void WriteSolidPng(const std::filesystem::path& destination, UINT width, UINT he
     CheckResult(encoder->CreateNewFrame(frame.GetAddressOf(), nullptr), "Create fixture frame");
     CheckResult(frame->Initialize(nullptr), "Initialize fixture frame");
     CheckResult(frame->SetSize(width, height), "Set fixture dimensions");
+    CheckResult(frame->SetResolution(dpi, dpi), "Set fixture resolution");
     WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGRA;
     CheckResult(frame->SetPixelFormat(&format), "Set fixture pixel format");
     if (!IsEqualGUID(format, GUID_WICPixelFormat32bppBGRA))
     {
         throw std::runtime_error("Fixture encoder did not accept BGRA pixels.");
     }
-    std::vector<BYTE> pixels(static_cast<std::size_t>(width) * height * 4, 255);
+    if (pixels.empty()) pixels.assign(static_cast<std::size_t>(width) * height * 4, 255);
+    if (pixels.size() != static_cast<std::size_t>(width) * height * 4)
+        throw std::invalid_argument("Fixture pixels must match the PNG dimensions.");
     CheckResult(frame->WritePixels(height, width * 4, static_cast<UINT>(pixels.size()), pixels.data()), "Write fixture pixels");
     CheckResult(frame->Commit(), "Commit fixture frame");
     CheckResult(encoder->Commit(), "Commit fixture PNG");
@@ -810,6 +890,192 @@ void VerifyDesktopScene(CharacterRenderer& renderer, const std::filesystem::path
     }
 }
 
+void VerifyPixelAtlasRendering(CharacterRenderer& renderer, const std::filesystem::path& outputRoot, TestResults& results)
+{
+    using Kind = CharacterAnimationKind;
+    for (const auto id : {L"cafe_pixel_detailed_v1", L"cafe_pixel_simple_v1"})
+    {
+        const auto definition = CharacterDefinition::CreateXiaomian(id, false, true);
+        const auto fixtureRoot = outputRoot / id;
+        WriteSolidPng(FixturePath(fixtureRoot, definition.GetAssetRelativePath(CharacterExpression::Idle)), 1024, 1536);
+        const auto* clip = definition.FindAnimationClip(Kind::WalkRight, CharacterExpression::Idle);
+        if (!clip || clip->GetFrames().size() != 8)
+            throw std::runtime_error("The pixel rendering fixture requires the reviewed right atlas layout.");
+        UINT atlasWidth = 0, atlasHeight = 0;
+        for (const auto& frame : clip->GetFrames())
+        {
+            const auto& source = frame.sourceRegion.value();
+            atlasWidth = std::max(atlasWidth, source.x + source.width);
+            atlasHeight = std::max(atlasHeight, source.y + source.height);
+        }
+        std::vector<BYTE> pixels(static_cast<std::size_t>(atlasWidth) * atlasHeight * 4, 0);
+        for (std::size_t index = 0; index < clip->GetFrames().size(); ++index)
+        {
+            const auto& source = *clip->GetFrames()[index].sourceRegion;
+            for (UINT y = source.y; y < source.y + source.height; ++y)
+            {
+                for (UINT x = source.x; x < source.x + source.width; ++x)
+                {
+                    const auto offset = (static_cast<std::size_t>(y) * atlasWidth + x) * 4;
+                    pixels[offset] = static_cast<BYTE>(24 + index * 24);
+                    pixels[offset + 1] = x - source.x < source.width / 2 ? 20 : 230;
+                    pixels[offset + 2] = 80;
+                    pixels[offset + 3] = 255;
+                }
+            }
+        }
+        const auto atlasPath = FixturePath(fixtureRoot, *clip->GetFrames().front().relativePath);
+        // Nonstandard PNG DPI exercises pixel-to-DIP source rectangle conversion.
+        WriteSolidPng(atlasPath, atlasWidth, atlasHeight, std::move(pixels), 144.0);
+        renderer.LoadCharacterAssets(definition, fixtureRoot);
+        renderer.SetExpression(CharacterExpression::Idle);
+        results.Expect(CharacterRendererTestAccess::SharesAtlasBitmap(renderer, Kind::WalkRight),
+            "eight cropped frames share one decoded texture");
+        const auto pixelAt = [](const std::vector<BYTE>& image, UINT x, UINT y)
+        {
+            const auto offset = (static_cast<std::size_t>(y) * 256 + x) * 4;
+            return std::array<BYTE, 4>{image[offset], image[offset + 1], image[offset + 2], image[offset + 3]};
+        };
+        for (std::size_t index = 0; index < clip->GetFrames().size(); ++index)
+        {
+            results.Expect(renderer.SetAnimationFrame(Kind::WalkRight, CharacterExpression::Idle, index),
+                "an atlas frame is selectable despite differing source and logical dimensions");
+            const auto capture = CharacterRendererTestAccess::Capture(renderer);
+            const auto& destination = *clip->GetFrames()[index].destinationRegion;
+            for (const float fraction : {0.25f, 0.75f})
+            {
+                const UINT x = static_cast<UINT>((destination.left + destination.width * fraction) * 0.25f);
+                const UINT y = static_cast<UINT>((destination.top + destination.height * 0.5f) * 0.25f);
+                const std::array<BYTE, 4> expected{static_cast<BYTE>(24 + index * 24),
+                    static_cast<BYTE>(fraction < 0.5f ? 20 : 230), 80, 255};
+                results.Expect(pixelAt(capture, x, y) == expected,
+                    "rendered pixels come from the selected atlas cell and destination placement at nonstandard DPI");
+            }
+            const auto y = static_cast<UINT>((destination.top + destination.height * 0.5f) * 0.25f);
+            const auto left = static_cast<UINT>(std::ceil(destination.left * 0.25f)) + 2;
+            const auto right = static_cast<UINT>((destination.left + destination.width) * 0.25f) - 2;
+            bool crisp = true;
+            for (UINT x = left; x < right; ++x)
+            {
+                const auto pixel = pixelAt(capture, x, y);
+                crisp = crisp && pixel[0] == static_cast<BYTE>(24 + index * 24)
+                    && (pixel[1] == 20 || pixel[1] == 230) && pixel[2] == 80 && pixel[3] == 255;
+            }
+            results.Expect(crisp, "nearest-neighbor rendering creates no interpolated colors between atlas pixels");
+            if (destination.top > 8.0f)
+                results.Expect(pixelAt(capture, 128, 0)[3] == 0, "the destination inset preserves transparent logical-canvas margins");
+            ++results.animationFrames;
+        }
+        renderer.SetExpression(CharacterExpression::Happy);
+        results.Expect(pixelAt(CharacterRendererTestAccess::Capture(renderer), 128, 192)
+            == std::array<BYTE, 4>{255, 255, 255, 255}, "missing expressions fall back within the appearance and clear atlas cropping");
+        const auto invalidRoot = fixtureRoot / L"out-of-bounds";
+        WriteSolidPng(FixturePath(invalidRoot, definition.GetAssetRelativePath(CharacterExpression::Idle)), 1024, 1536);
+        WriteSolidPng(FixturePath(invalidRoot, *clip->GetFrames().front().relativePath), atlasWidth - 1, atlasHeight);
+        renderer.LoadCharacterAssets(definition, invalidRoot);
+        renderer.SetExpression(CharacterExpression::Idle);
+        results.Expect(!renderer.IsAnimationClipAvailable(Kind::WalkRight, CharacterExpression::Idle)
+            && !renderer.SetAnimationFrame(Kind::WalkRight, CharacterExpression::Idle, 0),
+            "an out-of-bounds later cell rejects the whole direction even when earlier cells cached the atlas");
+        Render(renderer, results);
+    }
+}
+
+void VerifyCafePixelAssets(CharacterRenderer& renderer, const std::filesystem::path& assetRoot, TestResults& results,
+    bool includeAllPixelThemes = false)
+{
+    std::optional<RECT> commonBounds;
+    std::vector<BYTE> firstIdle;
+    for (const auto& appearance : GetCharacterAppearances())
+    {
+        const auto id = appearance.id;
+        if (!(includeAllPixelThemes ? IsPixelAppearance(id) : IsCafePixelAppearance(id))) continue;
+        const auto definition = CharacterDefinition::CreateXiaomian(id, false, true);
+        const auto root = std::filesystem::path(L"assets/characters/xiaomian") / id;
+        results.Expect(definition.GetAnimationClips().size() == 8,
+            "the complete cafe pixel package registers all eight walking directions");
+        for (const auto& asset : definition.GetExpressionAssets())
+            results.Expect(asset.relativePath.parent_path() == root,
+                "all cafe expression paths and internal fallbacks belong to this appearance");
+        for (const auto& info : CharacterExpressions)
+        {
+            if (info.expression > CharacterExpression::Curious) break;
+            const auto expected = root / (std::string(info.id) + ".png");
+            results.Expect(definition.GetAssetRelativePath(info.expression) == expected
+                && std::filesystem::is_regular_file(assetRoot / expected),
+                "each of eleven cafe expressions has its own packaged PNG");
+        }
+        renderer.LoadCharacterAssets(definition, assetRoot);
+        renderer.SetVisualState({});
+        renderer.SetExpression(CharacterExpression::Idle);
+        Render(renderer, results);
+        if (!commonBounds) commonBounds = renderer.GetCharacterClientRectangle();
+        const auto idlePixels = CharacterRendererTestAccess::Capture(renderer);
+        if (firstIdle.empty()) firstIdle = idlePixels;
+        else results.Expect(firstIdle != idlePixels, "switching cafe styles loads distinct idle artwork");
+        results.Expect(definition.GetPoseAssets().empty() && definition.GetEffectAssets().empty()
+            && !renderer.IsPoseAvailable(CharacterPose::Welcome)
+            && !renderer.IsEffectAvailable(CharacterEffect::Hearts),
+            "switching cafe styles cannot retain legacy poses or overlays");
+        for (const auto& info : CharacterExpressions)
+        {
+            if (info.expression > CharacterExpression::Curious) break;
+            results.Expect(CharacterRendererTestAccess::HasAuthoredExpression(renderer, info.expression),
+                "a required cafe expression decoded successfully instead of silently falling back to idle");
+            renderer.SetExpression(info.expression);
+            Render(renderer, results);
+            results.Expect(SameRectangle(*commonBounds, renderer.GetCharacterClientRectangle()),
+                "cafe expressions preserve stable logical bounds across styles");
+            ++results.combinations;
+        }
+        renderer.SetExpression(CharacterExpression::Idle);
+        for (const auto direction : CharacterWalkDirections)
+        {
+            const auto kind = GetCharacterWalkAnimationKind(direction);
+            const auto* clip = definition.FindAnimationClip(kind, CharacterExpression::Idle);
+            if (!clip || clip->GetFrames().size() != 8)
+                throw std::runtime_error("The cafe pixel package is missing a required eight-frame direction.");
+            const auto expectedPath = root / L"walk"
+                / (L"walk_" + std::wstring(GetCharacterWalkFileToken(direction)) + L".png");
+            results.Expect(std::filesystem::is_regular_file(assetRoot / expectedPath),
+                "each required cafe walking atlas exists on disk");
+            if (!renderer.IsAnimationClipAvailable(kind, CharacterExpression::Idle))
+                throw std::runtime_error("A required cafe atlas failed decoding or source-region validation.");
+            results.Expect(CharacterRendererTestAccess::SharesAtlasBitmap(renderer, kind),
+                "each complete cafe direction uses its own shared atlas texture");
+            for (std::size_t index = 0; index < 8; ++index)
+            {
+                const auto& frame = clip->GetFrames()[index];
+                results.Expect(frame.relativePath == expectedPath && frame.sourceRegion && frame.destinationRegion,
+                    "the cafe walking frame uses only this appearance's atlas and authored placement");
+                results.Expect(renderer.SetAnimationFrame(kind, CharacterExpression::Idle, index),
+                    "every required cafe walking frame can be selected");
+                Render(renderer, results);
+                results.Expect(SameRectangle(*commonBounds, renderer.GetCharacterClientRectangle()),
+                    "walking frame changes preserve the cafe logical bounds");
+                ++results.animationFrames;
+            }
+            renderer.ClearAnimationFrame();
+            results.Expect(CharacterRendererTestAccess::IsOwnIdleWithoutAnimation(renderer)
+                && CharacterRendererTestAccess::Capture(renderer) == idlePixels,
+                "clearing a walking direction restores this cafe appearance's original idle pixels");
+            Render(renderer, results);
+        }
+        // Leave a frame selected: the next appearance load must clear this atlas.
+        results.Expect(renderer.SetAnimationFrame(CharacterAnimationKind::WalkRight, CharacterExpression::Idle, 7),
+            "a selected atlas frame participates in the appearance-switch regression");
+        ++results.appearances;
+    }
+    renderer.LoadCharacterAssets(CharacterDefinition::CreateXiaomian(L"cafe_pixel_detailed_v1", false, true), assetRoot);
+    renderer.SetExpression(CharacterExpression::Idle);
+    results.Expect(CharacterRendererTestAccess::IsOwnIdleWithoutAnimation(renderer)
+        && CharacterRendererTestAccess::Capture(renderer) == firstIdle,
+        "switching back from the other cafe atlas restores the first appearance without stale crop or texture");
+    Render(renderer, results);
+    results.Expect(SameRectangle(*commonBounds, renderer.GetCharacterClientRectangle()),
+        "switching back preserves the same logical bounds");
+}
+
 void VerifyDesktopDialogue(SceneRenderer& scene, const std::filesystem::path& assetRoot,
     const std::filesystem::path& outputRoot, TestResults& results,
     const std::filesystem::path& previewPoster, std::wstring_view previewCaption);
@@ -1222,6 +1488,10 @@ int wmain(int argc, wchar_t** argv)
         const bool walkOnly = argc > 2 && std::wstring_view(argv[2]) == L"--walk-only";
         const bool threeDimensionalWalkOnly = argc > 2 && std::wstring_view(argv[2]) == L"--3d-walk-only";
         const bool desktopVideoOnly = argc > 2 && std::wstring_view(argv[2]) == L"--desktop-video-only";
+        const bool pixelOnly = argc > 2 && std::wstring_view(argv[2]) == L"--pixel-only";
+        const bool allPixelThemes = argc > 2 && std::wstring_view(argv[2]) == L"--pixel-theme-assets";
+        const bool cafeAssetsOnly = allPixelThemes
+            || (argc > 2 && std::wstring_view(argv[2]) == L"--cafe-pixel-assets");
         // Optional test-only preview inputs; assets on disk are never replaced.
         const auto previewPoster = desktopVideoOnly && argc > 3
             ? std::filesystem::absolute(argv[3]) : std::filesystem::path{};
@@ -1229,20 +1499,20 @@ int wmain(int argc, wchar_t** argv)
             throw std::invalid_argument("The requested dialogue preview poster does not exist.");
         const std::wstring_view previewCaption = desktopVideoOnly && argc > 4
             ? std::wstring_view(argv[4]) : std::wstring_view{};
-        if (!sceneOnly && !walkOnly && !threeDimensionalWalkOnly && !desktopVideoOnly)
+        if (!sceneOnly && !walkOnly && !threeDimensionalWalkOnly && !desktopVideoOnly && !pixelOnly && !cafeAssetsOnly)
         {
             VerifyCatalogMatrix(renderer, assetRoot, results);
             VerifyBoundsAndFailedSwitch(renderer, assetRoot, outputRoot, results);
             VerifyOptionalFailuresAndCache(renderer, assetRoot, outputRoot, results);
         }
-        if (!sceneOnly && !threeDimensionalWalkOnly && !desktopVideoOnly)
+        if (!sceneOnly && !threeDimensionalWalkOnly && !desktopVideoOnly && !pixelOnly && !cafeAssetsOnly)
         {
             for (const auto appearanceId : {L"cream_knit_v1", L"winter_v1", L"christmas_v1"})
                 VerifyDirectionalWalkingAssets(renderer, assetRoot, outputRoot / appearanceId, results, appearanceId);
         }
-        if (!sceneOnly && !walkOnly && !desktopVideoOnly)
+        if (!sceneOnly && !walkOnly && !desktopVideoOnly && !pixelOnly && !cafeAssetsOnly)
             VerifyThreeDimensionalWalkingAssets(renderer, assetRoot, outputRoot, results);
-        if (!walkOnly && !threeDimensionalWalkOnly)
+        if (!walkOnly && !threeDimensionalWalkOnly && !pixelOnly && !cafeAssetsOnly)
         {
             if (!desktopVideoOnly)
             {
@@ -1251,6 +1521,9 @@ int wmain(int argc, wchar_t** argv)
             }
             VerifyDesktopVideo(renderer, window.Get(), assetRoot, outputRoot, results, previewPoster, previewCaption);
         }
+        if (pixelOnly || (!sceneOnly && !walkOnly && !threeDimensionalWalkOnly && !desktopVideoOnly && !cafeAssetsOnly))
+            VerifyPixelAtlasRendering(renderer, outputRoot, results);
+        if (cafeAssetsOnly) VerifyCafePixelAssets(renderer, assetRoot, results, allPixelThemes);
         results.Expect(!IsWindowVisible(window.Get()), "rendering never shows or activates a test window");
         renderer.Shutdown();
         results.Expect(!renderer.IsPoseAvailable(CharacterPose::Welcome)

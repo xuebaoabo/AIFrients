@@ -1,0 +1,7 @@
+Use case: identity-preserve
+Asset type: simplified chunky pixel-art desktop pet expression sprite, expression ID happy.
+Input image 1 is the EDIT TARGET and exact immutable identity/outfit/composition reference.
+Change ONLY the facial expression of the reference character to very happy delighted expression, both eyes closed as upward happy crescent arcs, a clear open joyful smiling mouth. Two small rosy cheek blocks. Do not move the head.
+Preserve literally everything else: same Xiaomian character; same brown long wavy hair, shape, placement and big pixel blocks; same face outline and brown-eye palette; same cute body proportions; same white blouse, caramel apron, large brown plaid skirt, cream socks, dark-brown Mary Jane shoes; same natural standing pose with hands lightly joined in front; same head position, full-body location, scale and foot baseline.
+Do not repaint, restyle, refine or beautify the character. Keep the low-detail coarse pixel-art style and limited flat color palette, crisp square stepped edges and simple face pixels. Expression must be legible at small desktop-pet size.
+Output one full-body character on exactly the same 1024×1536 portrait canvas and composition as the input. Keep all transparent margins and actual RGBA alpha transparency. No black or white background, no checkerboard painted into image, no scenery, ground, shadow, glow, text, labels, frames, props, cup, tray, hat, extra character, or decorative symbols. Change only pixels needed for the face expression.

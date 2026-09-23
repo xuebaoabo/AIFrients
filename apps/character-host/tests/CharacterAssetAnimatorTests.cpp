@@ -1,6 +1,7 @@
 #include "character/CharacterAssetAnimator.h"
 #include "character/CharacterRoamController.h"
 #include "character/CharacterWalkingProfile.h"
+#include "character/CharacterAppearanceCatalog.h"
 
 #include <array>
 #include <chrono>
@@ -771,6 +772,88 @@ void VerifyThreeDimensionalWalking(Results& results)
     results.Expect(!animator.SamplePreview(CharacterDefinition::CreateXiaomian(L"cream_knit_v1"), Start + 501ms),
         "switching back to ordinary cream cannot retain a 3D animation frame");
 }
+
+void VerifyPixelAtlasDefinition(Results& results)
+{
+    for (const auto id : {L"cafe_pixel_detailed_v1", L"cafe_pixel_simple_v1"})
+    {
+        const auto definition = CharacterDefinition::CreateXiaomian(id, false, true);
+        const auto root = std::filesystem::path(L"assets/characters/xiaomian") / id;
+        results.Expect(IsKnownCharacterAppearance(id) && HasDirectionalPngWalking(id)
+            && HasExpandedCharacterExpressions(id), "pixel appearances are independently selectable");
+        results.Expect(definition.GetImageInterpolation() == CharacterImageInterpolation::NearestNeighbor,
+            "pixel appearances retain crisp bitmap interpolation");
+        results.Expect(definition.GetImageGeometry().canvasWidthPx == 1024
+            && definition.GetImageGeometry().canvasHeightPx == 1536
+            && definition.GetImageGeometry().anchorX == 512.0f
+            && definition.GetImageGeometry().anchorY == 1480.0f, "pixel appearances use the authored logical canvas and feet anchor");
+        results.Expect(definition.GetPoseAssets().empty() && definition.GetEffectAssets().empty(),
+            "pixel appearances cannot show unrelated smooth artwork");
+        results.Expect(CharacterDefinition::CreateXiaomian(id).GetAnimationClips().empty(),
+            "pixel walking remains an explicit runtime capability");
+        std::set<std::filesystem::path> paths;
+        for (const auto& asset : definition.GetExpressionAssets())
+        {
+            paths.insert(asset.relativePath);
+            results.Expect(asset.relativePath.parent_path() == root, "all expression fallbacks stay inside the selected pixel appearance");
+        }
+        results.Expect(paths.size() == 11 && definition.GetAssetRelativePath(CharacterExpression::Curious) == root / L"curious.png",
+            "pixel appearances use eleven authored expression files including curious");
+        results.Expect(definition.GetAssetRelativePath(CharacterExpression::Worried) == root / L"sad.png"
+            && definition.GetAssetRelativePath(CharacterExpression::Mischievous) == root / L"wink.png",
+            "expanded internal emotions fall back to matching authored pixel expressions");
+        results.Expect(!definition.GetAnimationClips().empty(), "at least one reviewed atlas direction is registered");
+        for (const auto& clip : definition.GetAnimationClips())
+        {
+            results.Expect(clip.GetFrames().size() == 8 && clip.GetTotalDuration() == 1420ms,
+                "pixel walking uses an eight-phase authored cycle");
+            const auto playback = CreateCharacterRoamPlaybackClip(clip,
+                definition.GetWalkingProfile(), 1ms, definition.GetWalkTimingPolicy());
+            const auto path = clip.GetFrames().front().relativePath;
+            std::set<std::pair<unsigned int, unsigned int>> regions;
+            for (std::size_t index = 0; index < clip.GetFrames().size(); ++index)
+            {
+                const auto& frame = clip.GetFrames()[index];
+                results.Expect(frame.relativePath == path && frame.relativePath->parent_path() == root / L"walk"
+                    && frame.sourceRegion && frame.destinationRegion, "a direction shares one atlas with per-frame crop and placement");
+                if (frame.sourceRegion) regions.emplace(frame.sourceRegion->x, frame.sourceRegion->y);
+                results.Expect(playback.GetFrames()[index].sourceRegion.has_value()
+                    && playback.GetFrames()[index].destinationRegion.has_value()
+                    && playback.GetFrames()[index].duration == frame.duration,
+                    "roaming preserves the atlas placement and authored timing");
+            }
+            results.Expect(regions.size() == 8, "the eight phases select distinct source regions");
+        }
+    }
+    const auto original = CharacterDefinition::CreateXiaomian(L"cream_knit_v1", true, true);
+    results.Expect(original.GetImageInterpolation() == CharacterImageInterpolation::Linear,
+        "existing artwork preserves linear interpolation");
+    for (const auto& clip : original.GetAnimationClips())
+        for (const auto& frame : clip.GetFrames())
+            results.Expect(!frame.sourceRegion && !frame.destinationRegion,
+                "existing animations retain full-canvas rendering");
+}
+
+void VerifyAtlasRegionValidation(Results& results)
+{
+    const auto rejects = [](const CharacterAnimationFrame& frame)
+    {
+        try { CharacterAnimationClip clip(Kind::WalkRight, CharacterExpression::Idle, {frame}); }
+        catch (const std::invalid_argument&) { return true; }
+        return false;
+    };
+    const auto path = std::filesystem::path(L"atlas.png");
+    results.Expect(rejects({path, 100ms, CharacterSpriteRegion{0, 0, 0, 543}}), "zero source width is rejected");
+    results.Expect(rejects({std::nullopt, 100ms, CharacterSpriteRegion{0, 0, 362, 543}}), "atlas crop requires its own image path");
+    results.Expect(rejects({path, 100ms, CharacterSpriteRegion{std::numeric_limits<unsigned int>::max(), 0, 1, 1}}),
+        "overflowing source coordinates are rejected");
+    results.Expect(rejects({path, 100ms, std::nullopt, CharacterFrameDestination{0, 0, -1, 10}}),
+        "negative destination width is rejected");
+    results.Expect(rejects({path, 100ms, std::nullopt,
+        CharacterFrameDestination{0, std::numeric_limits<float>::quiet_NaN(), 1, 10}}), "nonfinite destination position is rejected");
+    results.Expect(!rejects({path, 100ms, CharacterSpriteRegion{0, 0, 362, 543}, CharacterFrameDestination{30, 50, 964, 1446}}),
+        "atlas pixels can scale into a different logical destination size");
+}
 }
 
 int main()
@@ -790,6 +873,8 @@ int main()
         VerifySpeech(cream, results);
         VerifyDeferredMovement(cream, results);
         VerifyThreeDimensionalWalking(results);
+        VerifyPixelAtlasDefinition(results);
+        VerifyAtlasRegionValidation(results);
     }
     catch (const std::exception& error)
     {

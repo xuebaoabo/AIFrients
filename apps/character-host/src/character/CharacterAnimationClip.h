@@ -34,10 +34,30 @@ enum class CharacterAnimationPlayback
     Loop
 };
 
+struct CharacterSpriteRegion final
+{
+    unsigned int x = 0;
+    unsigned int y = 0;
+    unsigned int width = 0;
+    unsigned int height = 0;
+};
+
+struct CharacterFrameDestination final
+{
+    float left = 0.0f;
+    float top = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+};
+
 struct CharacterAnimationFrame final
 {
     std::optional<std::filesystem::path> relativePath;
     std::chrono::milliseconds duration{};
+    // Source coordinates are bitmap pixels; destination coordinates are in the
+    // character's logical canvas. Empty regions preserve full-frame playback.
+    std::optional<CharacterSpriteRegion> sourceRegion;
+    std::optional<CharacterFrameDestination> destinationRegion;
 };
 
 class CharacterAnimationClip final

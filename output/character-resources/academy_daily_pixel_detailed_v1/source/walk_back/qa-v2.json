@@ -1,0 +1,188 @@
+{
+  "image": "output\\character-resources\\academy_daily_pixel_detailed_v1\\source\\walk_back\\walk_back-v2.png",
+  "size": [
+    1448,
+    1086
+  ],
+  "sha256": "818fc837ad9b5a3330e489bf068b1d7d5df9bf921434af9bd9aaf5b6784d0859",
+  "frame_regions": [
+    [
+      0,
+      0,
+      365,
+      539
+    ],
+    [
+      365,
+      0,
+      362,
+      539
+    ],
+    [
+      727,
+      0,
+      362,
+      539
+    ],
+    [
+      1089,
+      0,
+      359,
+      539
+    ],
+    [
+      0,
+      539,
+      365,
+      547
+    ],
+    [
+      365,
+      539,
+      362,
+      547
+    ],
+    [
+      727,
+      539,
+      362,
+      547
+    ],
+    [
+      1089,
+      539,
+      359,
+      547
+    ]
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "source_rect": [
+        0,
+        0,
+        365,
+        539
+      ],
+      "visible_bounds_in_cell": [
+        81,
+        14,
+        285,
+        526
+      ],
+      "duration_ms": 185
+    },
+    {
+      "index": 1,
+      "source_rect": [
+        365,
+        0,
+        362,
+        539
+      ],
+      "visible_bounds_in_cell": [
+        79,
+        14,
+        282,
+        527
+      ],
+      "duration_ms": 175
+    },
+    {
+      "index": 2,
+      "source_rect": [
+        727,
+        0,
+        362,
+        539
+      ],
+      "visible_bounds_in_cell": [
+        79,
+        14,
+        282,
+        527
+      ],
+      "duration_ms": 165
+    },
+    {
+      "index": 3,
+      "source_rect": [
+        1089,
+        0,
+        359,
+        539
+      ],
+      "visible_bounds_in_cell": [
+        79,
+        14,
+        284,
+        527
+      ],
+      "duration_ms": 185
+    },
+    {
+      "index": 4,
+      "source_rect": [
+        0,
+        539,
+        365,
+        547
+      ],
+      "visible_bounds_in_cell": [
+        81,
+        13,
+        287,
+        526
+      ],
+      "duration_ms": 185
+    },
+    {
+      "index": 5,
+      "source_rect": [
+        365,
+        539,
+        362,
+        547
+      ],
+      "visible_bounds_in_cell": [
+        78,
+        13,
+        284,
+        527
+      ],
+      "duration_ms": 175
+    },
+    {
+      "index": 6,
+      "source_rect": [
+        727,
+        539,
+        362,
+        547
+      ],
+      "visible_bounds_in_cell": [
+        78,
+        13,
+        285,
+        526
+      ],
+      "duration_ms": 165
+    },
+    {
+      "index": 7,
+      "source_rect": [
+        1089,
+        539,
+        359,
+        547
+      ],
+      "visible_bounds_in_cell": [
+        77,
+        13,
+        285,
+        526
+      ],
+      "duration_ms": 185
+    }
+  ]
+}

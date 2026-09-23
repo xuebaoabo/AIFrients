@@ -1,0 +1,4 @@
+Use case: precise-object-edit
+Edit image1, the 8-frame purple witch sprite atlas. Preserve ALL eight existing figures, poses, exact face, pixel style, dress/cape, legs and feet positions. Fix ONLY the small hats which are too near top cell edges.
+Make each pointed hat slightly shorter and lower on its existing hair so that its highest opaque pixel is at least 12 pixels below the top of its own cell. Do not resize bodies or move feet; just compact hats. Keep every entire figure inside its own 4-column x2-row cell, at least 10 transparent pixels between hats and cell edges.
+Same atlas canvas and 8-frame layout, every character faces front-right. Actual RGBA alpha ZERO outside figures including all canvas borders. No glow, shadows, extra details, labels or grids. Do not change leg shape or expression.

@@ -1,0 +1,498 @@
+{
+  "appearance_id": "forest_garden_pixel_simple_v1",
+  "anchor": [
+    512,
+    1480
+  ],
+  "head_region": [
+    295,
+    240,
+    735,
+    620
+  ],
+  "approved_master": {
+    "source": "output/character-resources/pixel_user_approved_20260923/simple.png",
+    "sha256": "f6588b127f5ab4023f4dcaac48a776f51314a5b659c9351b177e4b47f3e46bc0"
+  },
+  "expressions": {
+    "idle": {
+      "source": "source/idle/idle-v2.png",
+      "prompt": "source/idle/prompt-v2.txt"
+    },
+    "smile": {
+      "source": "source/smile/smile-v3.png",
+      "prompt": "source/smile/prompt-v3.txt"
+    },
+    "happy": {
+      "source": "source/happy/happy-v2.png",
+      "prompt": "source/happy/prompt-v2.txt"
+    },
+    "shy": {
+      "source": "source/shy/shy-v2.png",
+      "prompt": "source/shy/prompt-v2.txt"
+    },
+    "thinking": {
+      "source": "source/thinking/thinking-v2.png",
+      "prompt": "source/thinking/prompt-v2.txt"
+    },
+    "surprised": {
+      "source": "source/surprised/surprised-v2.png",
+      "prompt": "source/surprised/prompt-v2.txt"
+    },
+    "sad": {
+      "source": "source/sad/sad-v2.png",
+      "prompt": "source/sad/prompt-v2.txt"
+    },
+    "sleepy": {
+      "source": "source/sleepy/sleepy-v2.png",
+      "prompt": "source/sleepy/prompt-v2.txt"
+    },
+    "wink": {
+      "source": "source/wink/wink-v2.png",
+      "prompt": "source/wink/prompt-v2.txt"
+    },
+    "starry": {
+      "source": "source/starry/starry-v2.png",
+      "prompt": "source/starry/prompt-v2.txt"
+    },
+    "curious": {
+      "source": "source/curious/curious-v2.png",
+      "prompt": "source/curious/prompt-v2.txt"
+    }
+  },
+  "walks": {
+    "front": {
+      "source": "source/walk_front/walk-front-v2.png",
+      "prompt": "source/walk_front/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          380,
+          543
+        ],
+        [
+          380,
+          0,
+          344,
+          544
+        ],
+        [
+          724,
+          0,
+          349,
+          543
+        ],
+        [
+          1073,
+          0,
+          374,
+          543
+        ],
+        [
+          0,
+          543,
+          380,
+          544
+        ],
+        [
+          380,
+          544,
+          344,
+          543
+        ],
+        [
+          724,
+          543,
+          349,
+          544
+        ],
+        [
+          1073,
+          543,
+          374,
+          544
+        ]
+      ]
+    },
+    "front_right": {
+      "source": "source/walk_front_right/walk-front_right-v2.png",
+      "prompt": "source/walk_front_right/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          370,
+          540
+        ],
+        [
+          370,
+          0,
+          341,
+          540
+        ],
+        [
+          711,
+          0,
+          341,
+          539
+        ],
+        [
+          1052,
+          0,
+          395,
+          538
+        ],
+        [
+          0,
+          540,
+          370,
+          547
+        ],
+        [
+          370,
+          540,
+          341,
+          547
+        ],
+        [
+          711,
+          539,
+          341,
+          548
+        ],
+        [
+          1052,
+          538,
+          395,
+          549
+        ]
+      ]
+    },
+    "right": {
+      "source": "source/walk_right/walk-right-v2.png",
+      "prompt": "source/walk_right/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          365,
+          547
+        ],
+        [
+          365,
+          0,
+          353,
+          546
+        ],
+        [
+          718,
+          0,
+          364,
+          546
+        ],
+        [
+          1082,
+          0,
+          365,
+          547
+        ],
+        [
+          0,
+          547,
+          365,
+          540
+        ],
+        [
+          365,
+          546,
+          353,
+          541
+        ],
+        [
+          718,
+          546,
+          364,
+          541
+        ],
+        [
+          1082,
+          547,
+          365,
+          540
+        ]
+      ]
+    },
+    "back_right": {
+      "source": "source/walk_back_right/walk-back_right-v2.png",
+      "prompt": "source/walk_back_right/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          387,
+          544
+        ],
+        [
+          387,
+          0,
+          345,
+          544
+        ],
+        [
+          732,
+          0,
+          340,
+          547
+        ],
+        [
+          1072,
+          0,
+          375,
+          537
+        ],
+        [
+          0,
+          544,
+          387,
+          543
+        ],
+        [
+          387,
+          544,
+          345,
+          543
+        ],
+        [
+          732,
+          547,
+          340,
+          540
+        ],
+        [
+          1072,
+          537,
+          375,
+          550
+        ]
+      ]
+    },
+    "back": {
+      "source": "source/walk_back/walk-back-v2.png",
+      "prompt": "source/walk_back/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          407,
+          551
+        ],
+        [
+          407,
+          0,
+          321,
+          553
+        ],
+        [
+          728,
+          0,
+          331,
+          555
+        ],
+        [
+          1059,
+          0,
+          388,
+          548
+        ],
+        [
+          0,
+          551,
+          407,
+          536
+        ],
+        [
+          407,
+          553,
+          321,
+          534
+        ],
+        [
+          728,
+          555,
+          331,
+          532
+        ],
+        [
+          1059,
+          548,
+          388,
+          539
+        ]
+      ]
+    },
+    "back_left": {
+      "source": "source/walk_back_left/walk-back_left-v2.png",
+      "prompt": "source/walk_back_left/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          378,
+          543
+        ],
+        [
+          378,
+          0,
+          361,
+          543
+        ],
+        [
+          739,
+          0,
+          362,
+          543
+        ],
+        [
+          1101,
+          0,
+          346,
+          546
+        ],
+        [
+          0,
+          543,
+          378,
+          544
+        ],
+        [
+          378,
+          543,
+          361,
+          544
+        ],
+        [
+          739,
+          543,
+          362,
+          544
+        ],
+        [
+          1101,
+          546,
+          346,
+          541
+        ]
+      ]
+    },
+    "left": {
+      "source": "source/walk_left/walk-left-v2.png",
+      "prompt": "source/walk_left/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          388,
+          544
+        ],
+        [
+          388,
+          0,
+          356,
+          543
+        ],
+        [
+          744,
+          0,
+          358,
+          543
+        ],
+        [
+          1102,
+          0,
+          345,
+          543
+        ],
+        [
+          0,
+          544,
+          388,
+          543
+        ],
+        [
+          388,
+          543,
+          356,
+          544
+        ],
+        [
+          744,
+          543,
+          358,
+          544
+        ],
+        [
+          1102,
+          543,
+          345,
+          544
+        ]
+      ]
+    },
+    "front_left": {
+      "source": "source/walk_front_left/walk-front_left-v2.png",
+      "prompt": "source/walk_front_left/prompt-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          379,
+          545
+        ],
+        [
+          379,
+          0,
+          359,
+          545
+        ],
+        [
+          738,
+          0,
+          365,
+          544
+        ],
+        [
+          1103,
+          0,
+          344,
+          544
+        ],
+        [
+          0,
+          545,
+          379,
+          542
+        ],
+        [
+          379,
+          545,
+          359,
+          542
+        ],
+        [
+          738,
+          544,
+          365,
+          543
+        ],
+        [
+          1103,
+          544,
+          344,
+          543
+        ]
+      ]
+    }
+  },
+  "ready_for_packaging": true
+}

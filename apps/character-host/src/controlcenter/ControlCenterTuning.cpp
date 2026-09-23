@@ -351,17 +351,18 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCe
     form.ReadOnly("desktop.lifeStatus", L"当前状态", context.desktopLifeStatus.empty()
         ? L"选择视频场景后，可打开桌面互动。" : context.desktopLifeStatus);
 
-    form.Group("appearance", L"外观与表情", L"用于悬浮角色和静态桌面；桌面生活视频使用独立素材。奶油针织、温暖冬装和圣诞心意提供完整表情，其它外观按已有素材显示。修改实时生效，保存后下次启动沿用。");
+    form.Group("appearance", L"外观与表情", L"用于悬浮角色和静态桌面；桌面生活视频使用独立素材。奶油针织、温暖冬装和圣诞心意提供完整表情，像素外观各提供 11 种表情和八方向行走。修改实时生效，保存后下次启动沿用。");
     Options appearances;
     for (const auto& appearance : GetCharacterAppearances())
         appearances.emplace_back(appearance.id, appearance.label);
     form.Choice("character.appearanceId", L"角色外观", config.character.appearanceId, std::move(appearances));
     const bool isWalkTrial = config.character.appearanceId == L"walk_3d_trial_v1";
     const bool isPngWalk = HasDirectionalPngWalking(config.character.appearanceId);
+    const bool isPixel = IsPixelAppearance(config.character.appearanceId);
     form.Boolean("character.posesEnabled", L"互动表情反馈", config.character.posesEnabled,
         HasExpandedCharacterExpressions(config.character.appearanceId), L"欢迎、休息和互动请求显示相应表情；聊天回复的表情不受此开关影响。");
     form.Boolean("character.effectsEnabled", L"启用情绪特效", config.character.effectsEnabled,
-        true, L"显示爱心、闪光等短暂的情绪点缀。");
+        !isPixel, isPixel ? L"当前像素外观通过角色表情传达情绪。" : L"显示爱心、闪光等短暂的情绪点缀。");
     form.Boolean("character.ambientMotionEnabled", L"启用轻量动态", config.character.ambientMotionEnabled,
         true, L"呼吸起伏和轻微摇摆，具体强度可在生命动画中调整。");
 
@@ -614,6 +615,8 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
         add("desktop.chat", L"聊聊天", desktopLifeEnabled, false, "desktopLife");
         for (const auto& expression : CharacterExpressions)
         {
+            if (IsPixelAppearance(config.character.appearanceId)
+                && expression.expression > CharacterExpression::Curious) continue;
             if (!HasExpandedCharacterExpressions(config.character.appearanceId)
                 && expression.expression > CharacterExpression::Surprised) continue;
             add(expression.id, expression.label, true, false, "expression");
@@ -665,14 +668,17 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
             add("animation:walk_front_left", L"↙ 左前方");
             add("animation:stop", L"停止步态预览");
         }
-        add("effect.blush", L"特效 · 脸红");
-        add("effect.sweat", L"特效 · 汗滴");
-        add("effect.hearts", L"特效 · 爱心");
-        add("effect.anger", L"特效 · 生气");
-        add("effect.sleep", L"特效 · 困意");
-        add("effect.sparkle", L"特效 · 闪光");
-        add("effect.thought", L"特效 · 思绪");
-        add("effect.tears", L"特效 · 泪花");
+        if (!IsPixelAppearance(config.character.appearanceId))
+        {
+            add("effect.blush", L"特效 · 脸红");
+            add("effect.sweat", L"特效 · 汗滴");
+            add("effect.hearts", L"特效 · 爱心");
+            add("effect.anger", L"特效 · 生气");
+            add("effect.sleep", L"特效 · 困意");
+            add("effect.sparkle", L"特效 · 闪光");
+            add("effect.thought", L"特效 · 思绪");
+            add("effect.tears", L"特效 · 泪花");
+        }
         add("resume", L"恢复自动状态");
     }
     return json + ']';

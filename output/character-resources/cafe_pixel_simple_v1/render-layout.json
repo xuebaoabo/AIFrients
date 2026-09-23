@@ -1,0 +1,1376 @@
+{
+  "expressions": {
+    "idle": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/idle/idle-raw-v1.png"
+    },
+    "smile": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/smile/smile-raw-v1.png"
+    },
+    "happy": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/happy/happy-raw-v1.png"
+    },
+    "shy": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/shy/shy-raw-v1.png"
+    },
+    "thinking": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/thinking/thinking-raw-v1.png"
+    },
+    "surprised": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/surprised/surprised-raw-v1.png"
+    },
+    "sad": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/sad/sad-raw-v1.png"
+    },
+    "sleepy": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/sleepy/sleepy-raw-v1.png"
+    },
+    "wink": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/wink/wink-raw-v1.png"
+    },
+    "starry": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/starry/starry-raw-v1.png"
+    },
+    "curious": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/curious/curious-raw-v1.png"
+    }
+  },
+  "walks": {
+    "right": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_right/walk-right-atlas-raw-v2.png",
+      "sha256": "3f26d514cbaac60b66143d3de92ebcec12e660ea03ed52bf2ad24996ac7a8cee",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            46.492581602374,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            27,
+            312,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            46.492581602374,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            27,
+            269,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            46.492581602374,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            27,
+            269,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            46.492581602374,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            27,
+            312,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            54.545994065282,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            27,
+            320,
+            531
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            54.545994065282,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            27,
+            269,
+            531
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            54.545994065282,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            27,
+            269,
+            531
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.110781404549982,
+            54.545994065282,
+            971.7784371909,
+            1457.66765578635
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            27,
+            312,
+            531
+          ]
+        }
+      ]
+    },
+    "front": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_down/walk-down-atlas-raw-v1.png",
+      "sha256": "f62a4c81d8c197c4ffd95408c8504d3cb2dd8661963cedb19713be15743f052d",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            60.65493646138816,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            22,
+            303,
+            535
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            60.65493646138816,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            22,
+            302,
+            535
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            60.65493646138816,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            22,
+            302,
+            535
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            63.307917888563225,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            61,
+            22,
+            303,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            68.61388074291312,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            22,
+            302,
+            532
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            68.61388074291312,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            21,
+            302,
+            532
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            68.61388074291312,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            21,
+            302,
+            532
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            31.810361681329425,
+            73.91984359726303,
+            960.3792766373411,
+            1440.5689149560117
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            21,
+            303,
+            530
+          ]
+        }
+      ]
+    },
+    "back": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_up/walk-up-atlas-raw-v1.png",
+      "sha256": "0a1cf7cbcb54d284daf573b1bd815d771a712e3523de33c26ef9a54402e71d95",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            12.224489795918316,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            40,
+            290,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            12.224489795918316,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            40,
+            290,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            12.224489795918316,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            40,
+            290,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            12.224489795918316,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            40,
+            290,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            34.37959183673456,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            74,
+            32,
+            290,
+            522
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            34.37959183673456,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            31,
+            290,
+            522
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            34.37959183673456,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            31,
+            290,
+            522
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            10.740816326530592,
+            34.37959183673456,
+            1002.5183673469388,
+            1503.7775510204083
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            31,
+            290,
+            522
+          ]
+        }
+      ]
+    },
+    "left": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_left/walk-left-atlas-raw-v1.png",
+      "sha256": "17aaecd084ae04cb89189aa40775a0e5bd3e4e0798a0b788bed42f7592e5d4dc",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            28.516649848637826,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            59,
+            33,
+            319,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            28.516649848637826,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            33,
+            315,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            28.516649848637826,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            74,
+            33,
+            319,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            28.516649848637826,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            49,
+            33,
+            319,
+            530
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            53.16448032290623,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            27,
+            328,
+            521
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            53.16448032290623,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            75,
+            27,
+            326,
+            521
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            53.16448032290623,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            75,
+            27,
+            323,
+            521
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            16.304742684157418,
+            61.380423814329106,
+            991.3905146316852,
+            1487.0857719475277
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            27,
+            326,
+            518
+          ]
+        }
+      ]
+    },
+    "front_right": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_down_right/walk-down_right-atlas-raw-v1.png",
+      "sha256": "3b393af54bd9b3a97afa54c9a5d2d624bdde84c9a74a99ef995cfee606fc64f2",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            86.39499036608868,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            14,
+            310,
+            533
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            78.55105973025047,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            49,
+            14,
+            310,
+            536
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            78.55105973025047,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            37,
+            14,
+            295,
+            536
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            107.31213872832359,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            14,
+            289,
+            525
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            109.92678227360307,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            10,
+            311,
+            524
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            96.85356454720613,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            49,
+            10,
+            310,
+            529
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            96.85356454720613,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            46,
+            10,
+            301,
+            529
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            38.749518304431604,
+            143.91714836223514,
+            946.5009633911368,
+            1419.7514450867052
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            10,
+            289,
+            511
+          ]
+        }
+      ]
+    },
+    "front_left": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_down_left/walk-down_left-atlas-raw-v1.png",
+      "sha256": "706894a8c67717ab8d4da6d1ab200ef92a049f5999b9481072d095da73274018",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            47.90909090909099,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            26,
+            326,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            47.90909090909099,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            26,
+            326,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            47.90909090909099,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            26,
+            328,
+            534
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            64.0,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            26,
+            328,
+            528
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            66.68181818181824,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            56,
+            26,
+            325,
+            527
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            53.27272727272725,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            26,
+            326,
+            532
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            53.27272727272725,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            26,
+            326,
+            532
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            26.590909090909122,
+            66.68181818181824,
+            970.8181818181818,
+            1456.2272727272727
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            26,
+            326,
+            527
+          ]
+        }
+      ]
+    },
+    "back_right": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_up_right/walk-up_right-atlas-raw-v1.png",
+      "sha256": "43822ba1a6ed7416316bf046dfd79c2055814c44389b61cb6e8cbf8fab8c2ebf",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            -7.863731656184655,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            42,
+            304,
+            523
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            9.205450733752514,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            64,
+            42,
+            298,
+            517
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            0.6708595387840433,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            64,
+            42,
+            288,
+            520
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            -7.863731656184655,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            59,
+            42,
+            299,
+            523
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            0.6708595387840433,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            43,
+            304,
+            520
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            0.6708595387840433,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            43,
+            304,
+            520
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            17.740041928720984,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            63,
+            43,
+            287,
+            514
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            0.6708595387840433,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            59,
+            43,
+            299,
+            520
+          ]
+        }
+      ]
+    },
+    "back_left": {
+      "path": "output/character-resources/cafe_pixel_simple_v1/source/walk_up_left/walk-up_left-atlas-raw-v2.png",
+      "sha256": "8a26333facdbe9c8a5b92f24b0e084331cd74cbec478b10a3460fb51a7cc5944",
+      "frames": [
+        {
+          "source_rect": [
+            0,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            -10.70859538784066,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            46,
+            335,
+            524
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            -10.70859538784066,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            46,
+            335,
+            524
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            -10.70859538784066,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            46,
+            336,
+            524
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            0,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            -10.70859538784066,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            46,
+            335,
+            524
+          ]
+        },
+        {
+          "source_rect": [
+            0,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            71.7924528301885,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            19,
+            335,
+            495
+          ]
+        },
+        {
+          "source_rect": [
+            362,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            71.7924528301885,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            72,
+            19,
+            335,
+            495
+          ]
+        },
+        {
+          "source_rect": [
+            724,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            71.7924528301885,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            75,
+            19,
+            335,
+            495
+          ]
+        },
+        {
+          "source_rect": [
+            1086,
+            543,
+            362,
+            543
+          ],
+          "destination_rect": [
+            -2.920335429769466,
+            71.7924528301885,
+            1029.840670859539,
+            1544.7610062893082
+          ],
+          "visible_bounds_in_cell": [
+            73,
+            19,
+            335,
+            495
+          ]
+        }
+      ]
+    }
+  },
+  "canvas": [
+    1024,
+    1536
+  ],
+  "anchor": [
+    512,
+    1480
+  ],
+  "calibration_idle_sha256": "7639c2ac99b14556eeff03844b73ffff82df7429a8fa63c2eb49b1aae1a85163"
+}

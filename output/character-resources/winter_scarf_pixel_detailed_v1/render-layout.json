@@ -1,0 +1,3450 @@
+{
+  "theme": "winter_scarf",
+  "style": "detailed",
+  "id": "winter_scarf_pixel_detailed_v1",
+  "label": "冬日围巾 · 细腻像素",
+  "source_dir": "winter_scarf_pixel_detailed_v1",
+  "canvas": [
+    1024,
+    1536
+  ],
+  "anchor": [
+    512,
+    1480
+  ],
+  "head_region": [
+    340,
+    160,
+    680,
+    455
+  ],
+  "approved_master": {
+    "source": "output/character-resources/pixel_user_approved_20260923/detailed.png",
+    "sha256": "0e22ee9589b49e26629a806d614e899dbb411a0a48ddde29871c3bf419a11b2f"
+  },
+  "ready": true,
+  "expressions": {
+    "idle": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/idle/idle-v2.png",
+      "sha256": "968dfb1e5341075c735e7a8087747eb3b6a7b194e56f83554b16ed6abcf61950"
+    },
+    "smile": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/smile/smile-v2.png",
+      "sha256": "7f1fc8d2fd201034b27ddf73134363934334af662110513b1270ff8c8db78810"
+    },
+    "happy": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/happy/happy-v2.png",
+      "sha256": "52375c8ac293411da4309583f8f08b84e218eef366e9e9b08b58776e873203a9"
+    },
+    "shy": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/shy/shy-v2.png",
+      "sha256": "2b71f673539ffef557011d3b8a5b09797308de12f56d3967f74aa5b5d14701b2"
+    },
+    "thinking": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/thinking/thinking-v2.png",
+      "sha256": "5087f28201fd62dccab5149df4fdc69ee57227012c742b010c30a543f4bd7d22"
+    },
+    "surprised": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/surprised/surprised-v2.png",
+      "sha256": "481f86ead37559daf981d4702775c6c3689efe6d0d6750a979b8cfac79bd6e24"
+    },
+    "sad": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/sad/sad-v2.png",
+      "sha256": "d64ed6f412912b861c8adccc6600cb40c31b3f59ac63d45f6c07e14b34292822"
+    },
+    "sleepy": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/sleepy/sleepy-v2.png",
+      "sha256": "1ea65fa35fca4e9282488520aa1993fbbfdb6fe648021b9dc98d6507cd5b34dd"
+    },
+    "wink": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/wink/wink-v2.png",
+      "sha256": "32345a1be1bb8ff7f2ebc06c7a4e9a8bf5e573c9c142879e1e39af59cad9f61d"
+    },
+    "starry": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/starry/starry-v2.png",
+      "sha256": "4e220c11e0316b926e7e39bf6257ff2cd52dd10584dcd5db1b9a86c82f7afaa6"
+    },
+    "curious": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/curious/curious-v2.png",
+      "sha256": "c53342c0af42026afd02e34496f77ec0dbac3fab4f64f01747ab595de07926ed"
+    }
+  },
+  "walks": {
+    "front": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front/walk_front-v2.png",
+      "sha256": "2e6e1ab64ef215cc9fbc0daf9d41042c12bb09023b2dadae2e5bd484b63e6793",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            370,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            20,
+            326,
+            542
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            18.427184466019412,
+            33.96504854368936,
+            987.1456310679612,
+            1464.7106796116504
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            370,
+            0,
+            362,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            44,
+            20,
+            317,
+            537
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            29.099029126213566,
+            47.304854368931956,
+            965.8019417475729,
+            1456.7067961165048
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            732,
+            0,
+            361,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            45,
+            20,
+            318,
+            542
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.43300970873787,
+            33.96504854368936,
+            963.1339805825243,
+            1464.7106796116504
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1093,
+            0,
+            355,
+            548
+          ],
+          "visible_bounds_in_cell": [
+            44,
+            20,
+            318,
+            541
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            38.43689320388347,
+            36.633009708737745,
+            947.1262135922331,
+            1462.042718446602
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            549,
+            370,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            7,
+            326,
+            519
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            18.427184466019412,
+            95.32815533980579,
+            987.1456310679612,
+            1432.695145631068
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            370,
+            546,
+            362,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            44,
+            10,
+            317,
+            523
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            29.099029126213566,
+            84.65631067961158,
+            965.8019417475729,
+            1440.6990291262136
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            732,
+            549,
+            361,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            45,
+            7,
+            318,
+            519
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.43300970873787,
+            95.32815533980579,
+            963.1339805825243,
+            1432.695145631068
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1093,
+            548,
+            355,
+            538
+          ],
+          "visible_bounds_in_cell": [
+            46,
+            8,
+            319,
+            521
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            38.43689320388347,
+            89.9922330097088,
+            947.1262135922331,
+            1435.3631067961164
+          ]
+        }
+      ]
+    },
+    "front_right": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front_right/walk_front_right-v2.png",
+      "sha256": "9623de8bba24aa2ea7fc4ec202a4c789254d342309b3233819ec92d541c59c40",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            366,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            9,
+            331,
+            540
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            33.97338403041823,
+            69.42965779467681,
+            956.0532319391635,
+            1423.6311787072243
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            366,
+            0,
+            361,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            9,
+            328,
+            540
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            40.50380228136879,
+            69.42965779467681,
+            942.9923954372624,
+            1423.6311787072243
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            727,
+            0,
+            364,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            9,
+            328,
+            541
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            36.58555133079847,
+            66.81749049429664,
+            950.8288973384031,
+            1423.6311787072243
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1091,
+            0,
+            357,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            9,
+            326,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.72813688212926,
+            79.87832699619776,
+            932.5437262357415,
+            1418.406844106464
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            545,
+            366,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            5,
+            334,
+            528
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            33.97338403041823,
+            100.77566539923964,
+            956.0532319391635,
+            1413.1825095057034
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            366,
+            545,
+            361,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            5,
+            329,
+            529
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            40.50380228136879,
+            98.16349809885924,
+            942.9923954372624,
+            1413.1825095057034
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            727,
+            545,
+            364,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            5,
+            333,
+            530
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            36.58555133079847,
+            95.55133079847906,
+            950.8288973384031,
+            1413.1825095057034
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1091,
+            543,
+            357,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            7,
+            328,
+            531
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.72813688212926,
+            92.93916349809888,
+            932.5437262357415,
+            1418.406844106464
+          ]
+        }
+      ]
+    },
+    "right": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_right/walk_right-v2.png",
+      "sha256": "fee600cbf190bfd28487f7862eda4f6eb406e2173a24e2c0cc2b951b4a6c438c",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            391,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            22,
+            362,
+            544
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -8.575581395348763,
+            31.441860465116406,
+            1041.1511627906975,
+            1469.8604651162789
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            391,
+            0,
+            330,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            25,
+            22,
+            276,
+            543
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            72.63953488372096,
+            34.10465116279079,
+            878.7209302325581,
+            1469.8604651162789
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            721,
+            0,
+            348,
+            555
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            22,
+            278,
+            550
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            48.67441860465118,
+            15.465116279069889,
+            926.6511627906976,
+            1477.8488372093022
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1069,
+            0,
+            379,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            22,
+            373,
+            544
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            7.401162790697697,
+            31.441860465116406,
+            1009.1976744186046,
+            1469.8604651162789
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            552,
+            391,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            8,
+            367,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -8.575581395348763,
+            103.33720930232562,
+            1041.1511627906975,
+            1421.9302325581396
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            391,
+            552,
+            330,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            25,
+            9,
+            272,
+            519
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            72.63953488372096,
+            98.01162790697686,
+            878.7209302325581,
+            1421.9302325581396
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            721,
+            555,
+            348,
+            531
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            6,
+            279,
+            517
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            48.67441860465118,
+            103.33720930232562,
+            926.6511627906976,
+            1413.9418604651162
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1069,
+            552,
+            379,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            71,
+            9,
+            373,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            7.401162790697697,
+            103.33720930232562,
+            1009.1976744186046,
+            1421.9302325581396
+          ]
+        }
+      ]
+    },
+    "back_right": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back_right/walk_back_right-v2.png",
+      "sha256": "ee63c43064d3948018bfebeccead377841ae1e922e0696d16a0a3a512dd35213",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            376,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            65,
+            28,
+            322,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.4910891089108418,
+            24.376237623762336,
+            1023.0178217821783,
+            1499.1564356435645
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            376,
+            0,
+            358,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            53,
+            28,
+            308,
+            533
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            24.978217821782152,
+            29.817821782178044,
+            974.0435643564357,
+            1496.4356435643565
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            734,
+            0,
+            361,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            49,
+            27,
+            304,
+            537
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            20.897029702970258,
+            18.9346534653464,
+            982.2059405940595,
+            1499.1564356435645
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1095,
+            0,
+            353,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            28,
+            317,
+            534
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            31.780198019801958,
+            27.097029702970303,
+            960.4396039603961,
+            1496.4356435643565
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            551,
+            376,
+            535
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            16,
+            325,
+            520
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.4910891089108418,
+            65.18811881188117,
+            1023.0178217821783,
+            1455.6237623762377
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            376,
+            550,
+            358,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            17,
+            310,
+            521
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            24.978217821782152,
+            62.4673267326732,
+            974.0435643564357,
+            1458.3445544554456
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            734,
+            551,
+            361,
+            535
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            15,
+            301,
+            520
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            20.897029702970258,
+            65.18811881188117,
+            982.2059405940595,
+            1455.6237623762377
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1095,
+            550,
+            353,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            17,
+            316,
+            521
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            31.780198019801958,
+            62.4673267326732,
+            960.4396039603961,
+            1458.3445544554456
+          ]
+        }
+      ]
+    },
+    "back": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back/walk_back-v2.png",
+      "sha256": "e7ff2e5597c9326bdaa82192acc629b58ad1118541e6c1a5fc25cbc93ccbf3ed",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            361,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            15,
+            288,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            35.063461538461524,
+            66.36538461538476,
+            953.873076923077,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            361,
+            0,
+            367,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            68,
+            15,
+            275,
+            535
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            27.136538461538464,
+            66.36538461538476,
+            969.7269230769231,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            728,
+            0,
+            367,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            89,
+            15,
+            299,
+            535
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.136538461538464,
+            66.36538461538476,
+            969.7269230769231,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1095,
+            0,
+            353,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            15,
+            279,
+            534
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.63269230769231,
+            69.00769230769242,
+            932.7346153846154,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            542,
+            361,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            80,
+            8,
+            294,
+            527
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            35.063461538461524,
+            87.5038461538461,
+            953.873076923077,
+            1437.4153846153845
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            361,
+            542,
+            367,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            73,
+            8,
+            283,
+            527
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            27.136538461538464,
+            87.5038461538461,
+            969.7269230769231,
+            1437.4153846153845
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            728,
+            542,
+            367,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            84,
+            8,
+            295,
+            529
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.136538461538464,
+            82.21923076923076,
+            969.7269230769231,
+            1437.4153846153845
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1095,
+            542,
+            353,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            8,
+            280,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.63269230769231,
+            82.21923076923076,
+            932.7346153846154,
+            1437.4153846153845
+          ]
+        }
+      ]
+    },
+    "back_left": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back_left/walk_back_left-v2.png",
+      "sha256": "85ea6df19694619f29d236cc3db97d86cd7e2d546116937b39eb9fd4c8d02331",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            393,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            73,
+            16,
+            334,
+            533
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -10.731848983543046,
+            62.10648596321403,
+            1045.463697967086,
+            1449.8160696999032
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            393,
+            0,
+            361,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            16,
+            308,
+            532
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.831558567279785,
+            64.76669893514031,
+            960.3368828654404,
+            1449.8160696999032
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            754,
+            0,
+            364,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            16,
+            316,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.84123910939013,
+            54.12584704743472,
+            968.3175217812197,
+            1455.136495643756
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1118,
+            0,
+            329,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            16,
+            309,
+            531
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            74.39496611810262,
+            67.42691190706682,
+            875.2100677637948,
+            1447.1558567279767
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            545,
+            393,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            68,
+            13,
+            341,
+            531
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -10.731848983543046,
+            67.42691190706682,
+            1045.463697967086,
+            1441.835430784124
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            393,
+            545,
+            361,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            13,
+            312,
+            528
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.831558567279785,
+            75.40755082284613,
+            960.3368828654404,
+            1441.835430784124
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            754,
+            547,
+            364,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            11,
+            313,
+            527
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.84123910939013,
+            78.06776379477265,
+            968.3175217812197,
+            1436.515004840271
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1118,
+            544,
+            329,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            14,
+            308,
+            532
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            74.39496611810262,
+            64.76669893514031,
+            875.2100677637948,
+            1444.4956437560502
+          ]
+        }
+      ]
+    },
+    "left": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_left/walk_left-v2.png",
+      "sha256": "38a7f22b3a32958c8350ba0745a54bfc0bb46b6feb5edc678a1afa726013539f",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            392,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            24,
+            340,
+            538
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -14.498533724340177,
+            34.81524926686234,
+            1052.9970674486804,
+            1466.674486803519
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            392,
+            0,
+            358,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            24,
+            294,
+            539
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.16715542521996,
+            32.129032258064626,
+            961.6656891495601,
+            1469.3607038123166
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            750,
+            0,
+            352,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            24,
+            301,
+            539
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            39.225806451612925,
+            32.129032258064626,
+            945.5483870967741,
+            1469.3607038123166
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1102,
+            0,
+            345,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            24,
+            317,
+            538
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            48.62756598240475,
+            34.81524926686234,
+            926.7448680351905,
+            1466.674486803519
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            546,
+            392,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            8,
+            342,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -14.498533724340177,
+            91.22580645161293,
+            1052.9970674486804,
+            1453.2434017595308
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            392,
+            547,
+            358,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            8,
+            302,
+            515
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.16715542521996,
+            96.59824046920835,
+            961.6656891495601,
+            1450.557184750733
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            750,
+            547,
+            352,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            56,
+            8,
+            304,
+            516
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            39.225806451612925,
+            93.91202346041064,
+            945.5483870967741,
+            1450.557184750733
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1102,
+            546,
+            345,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            8,
+            320,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            48.62756598240475,
+            91.22580645161293,
+            926.7448680351905,
+            1453.2434017595308
+          ]
+        }
+      ]
+    },
+    "front_left": {
+      "path": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front_left/walk_front_left-v2.png",
+      "sha256": "1669d5f1ad7c26ae8e96b878afa68d8ffb9c8999eb6ccb841fda2595beab11cd",
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            387,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            22,
+            365,
+            543
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.6948176583493364,
+            47.98080614203468,
+            1020.6103646833013,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            387,
+            0,
+            359,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            22,
+            325,
+            543
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.61612284069099,
+            47.98080614203468,
+            946.767754318618,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            746,
+            0,
+            363,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            22,
+            328,
+            543
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            33.34165067178503,
+            47.98080614203468,
+            957.3166986564299,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1109,
+            0,
+            338,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            22,
+            329,
+            543
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            66.30710172744722,
+            47.98080614203468,
+            891.3857965451056,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            547,
+            387,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            4,
+            365,
+            523
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.6948176583493364,
+            100.72552783109404,
+            1020.6103646833013,
+            1424.1074856046064
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            387,
+            547,
+            359,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            5,
+            332,
+            523
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.61612284069099,
+            100.72552783109404,
+            946.767754318618,
+            1424.1074856046064
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            746,
+            547,
+            363,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            5,
+            332,
+            527
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            33.34165067178503,
+            90.17658349328212,
+            957.3166986564299,
+            1424.1074856046064
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1109,
+            547,
+            338,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            5,
+            332,
+            523
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            66.30710172744722,
+            100.72552783109404,
+            891.3857965451056,
+            1424.1074856046064
+          ]
+        }
+      ]
+    }
+  },
+  "assets": [
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "968dfb1e5341075c735e7a8087747eb3b6a7b194e56f83554b16ed6abcf61950",
+      "id": "idle",
+      "kind": "expressions",
+      "file": "idle.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/idle/idle-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/idle/prompt-v2.txt",
+      "prompt_sha256": "2f92bfcf6b3db17127385b71ac9a66b296116b580ead2d4ab8f8d0171b83ba6b"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "7f1fc8d2fd201034b27ddf73134363934334af662110513b1270ff8c8db78810",
+      "id": "smile",
+      "kind": "expressions",
+      "file": "smile.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/smile/smile-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/smile/prompt-v2.txt",
+      "prompt_sha256": "203106dbbb8ae8d602dfc141e4c556ccdae434dc0925dabd2874db466a5cd952"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "52375c8ac293411da4309583f8f08b84e218eef366e9e9b08b58776e873203a9",
+      "id": "happy",
+      "kind": "expressions",
+      "file": "happy.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/happy/happy-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/happy/prompt-v2.txt",
+      "prompt_sha256": "c31e4805aa28c0d6a23102a3d8e0d30eb0cb37435abb9c1ab2acacd4e00cb48c"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "2b71f673539ffef557011d3b8a5b09797308de12f56d3967f74aa5b5d14701b2",
+      "id": "shy",
+      "kind": "expressions",
+      "file": "shy.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/shy/shy-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/shy/prompt-v2.txt",
+      "prompt_sha256": "bdb24689d16c73506afdf444cf95e526a7b91b4f9681178929038159adfacc65"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        92,
+        809,
+        1467
+      ],
+      "sha256": "5087f28201fd62dccab5149df4fdc69ee57227012c742b010c30a543f4bd7d22",
+      "id": "thinking",
+      "kind": "expressions",
+      "file": "thinking.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/thinking/thinking-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/thinking/prompt-v2.txt",
+      "prompt_sha256": "edb2747cab6bdba60747a131329d19d12ebb6ed8b300b154c8c227b837a20545"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "481f86ead37559daf981d4702775c6c3689efe6d0d6750a979b8cfac79bd6e24",
+      "id": "surprised",
+      "kind": "expressions",
+      "file": "surprised.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/surprised/surprised-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/surprised/prompt-v2.txt",
+      "prompt_sha256": "25ecd13c510936bac8172074701f31a0ef9179ca4728945e93e760be5094fbe8"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "d64ed6f412912b861c8adccc6600cb40c31b3f59ac63d45f6c07e14b34292822",
+      "id": "sad",
+      "kind": "expressions",
+      "file": "sad.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/sad/sad-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/sad/prompt-v2.txt",
+      "prompt_sha256": "a5e575229e70e009767ef3234f43c4a2c11080782813efbaa34c93ebe5d4fa6f"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "1ea65fa35fca4e9282488520aa1993fbbfdb6fe648021b9dc98d6507cd5b34dd",
+      "id": "sleepy",
+      "kind": "expressions",
+      "file": "sleepy.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/sleepy/sleepy-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/sleepy/prompt-v2.txt",
+      "prompt_sha256": "3a975171c2ec7dc02889ecbd0e1a05571f404969bc8e25a40a082585d5f101c7"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "32345a1be1bb8ff7f2ebc06c7a4e9a8bf5e573c9c142879e1e39af59cad9f61d",
+      "id": "wink",
+      "kind": "expressions",
+      "file": "wink.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/wink/wink-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/wink/prompt-v2.txt",
+      "prompt_sha256": "83b3b5b8a38154e7426ca7a70bd6d2f60a9c86efadf87aa3e061af097a025114"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        246,
+        92,
+        809,
+        1467
+      ],
+      "sha256": "4e220c11e0316b926e7e39bf6257ff2cd52dd10584dcd5db1b9a86c82f7afaa6",
+      "id": "starry",
+      "kind": "expressions",
+      "file": "starry.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/starry/starry-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/starry/prompt-v2.txt",
+      "prompt_sha256": "dab285a72d96686de89800c7444b70646fdd2e65b95531433950485c60147815"
+    },
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        247,
+        93,
+        808,
+        1467
+      ],
+      "sha256": "c53342c0af42026afd02e34496f77ec0dbac3fab4f64f01747ab595de07926ed",
+      "id": "curious",
+      "kind": "expressions",
+      "file": "curious.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/curious/curious-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/curious/prompt-v2.txt",
+      "prompt_sha256": "2dfd5dc308ef189faf791c97f8d485caa6b15eb76c801538c6ba70f5aca10a37"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        52,
+        20,
+        1412,
+        1069
+      ],
+      "sha256": "2e6e1ab64ef215cc9fbc0daf9d41042c12bb09023b2dadae2e5bd484b63e6793",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            370,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            20,
+            326,
+            542
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            18.427184466019412,
+            33.96504854368936,
+            987.1456310679612,
+            1464.7106796116504
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            370,
+            0,
+            362,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            44,
+            20,
+            317,
+            537
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            29.099029126213566,
+            47.304854368931956,
+            965.8019417475729,
+            1456.7067961165048
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            732,
+            0,
+            361,
+            549
+          ],
+          "visible_bounds_in_cell": [
+            45,
+            20,
+            318,
+            542
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.43300970873787,
+            33.96504854368936,
+            963.1339805825243,
+            1464.7106796116504
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1093,
+            0,
+            355,
+            548
+          ],
+          "visible_bounds_in_cell": [
+            44,
+            20,
+            318,
+            541
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            38.43689320388347,
+            36.633009708737745,
+            947.1262135922331,
+            1462.042718446602
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            549,
+            370,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            7,
+            326,
+            519
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            18.427184466019412,
+            95.32815533980579,
+            987.1456310679612,
+            1432.695145631068
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            370,
+            546,
+            362,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            44,
+            10,
+            317,
+            523
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            29.099029126213566,
+            84.65631067961158,
+            965.8019417475729,
+            1440.6990291262136
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            732,
+            549,
+            361,
+            537
+          ],
+          "visible_bounds_in_cell": [
+            45,
+            7,
+            318,
+            519
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            30.43300970873787,
+            95.32815533980579,
+            963.1339805825243,
+            1432.695145631068
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1093,
+            548,
+            355,
+            538
+          ],
+          "visible_bounds_in_cell": [
+            46,
+            8,
+            319,
+            521
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            38.43689320388347,
+            89.9922330097088,
+            947.1262135922331,
+            1435.3631067961164
+          ]
+        }
+      ],
+      "id": "front",
+      "kind": "walks",
+      "file": "walk/walk_front.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front/walk_front-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front/prompt-v2.txt",
+      "prompt_sha256": "a3035cf71ec87025991f4cabe32f5400ac1df6f03fecb2b14edc8455d485b105"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        33,
+        9,
+        1419,
+        1075
+      ],
+      "sha256": "9623de8bba24aa2ea7fc4ec202a4c789254d342309b3233819ec92d541c59c40",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            366,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            9,
+            331,
+            540
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            33.97338403041823,
+            69.42965779467681,
+            956.0532319391635,
+            1423.6311787072243
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            366,
+            0,
+            361,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            9,
+            328,
+            540
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            40.50380228136879,
+            69.42965779467681,
+            942.9923954372624,
+            1423.6311787072243
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            727,
+            0,
+            364,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            33,
+            9,
+            328,
+            541
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            36.58555133079847,
+            66.81749049429664,
+            950.8288973384031,
+            1423.6311787072243
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1091,
+            0,
+            357,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            9,
+            326,
+            536
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.72813688212926,
+            79.87832699619776,
+            932.5437262357415,
+            1418.406844106464
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            545,
+            366,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            5,
+            334,
+            528
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            33.97338403041823,
+            100.77566539923964,
+            956.0532319391635,
+            1413.1825095057034
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            366,
+            545,
+            361,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            5,
+            329,
+            529
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            40.50380228136879,
+            98.16349809885924,
+            942.9923954372624,
+            1413.1825095057034
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            727,
+            545,
+            364,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            32,
+            5,
+            333,
+            530
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            36.58555133079847,
+            95.55133079847906,
+            950.8288973384031,
+            1413.1825095057034
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1091,
+            543,
+            357,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            7,
+            328,
+            531
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.72813688212926,
+            92.93916349809888,
+            932.5437262357415,
+            1418.406844106464
+          ]
+        }
+      ],
+      "id": "front_right",
+      "kind": "walks",
+      "file": "walk/walk_front_right.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front_right/walk_front_right-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front_right/prompt-v2.txt",
+      "prompt_sha256": "b809cb7330f6eea0cb386bf075aa610e76602eac87085f9c7ca2f2926d236b90"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        51,
+        22,
+        1442,
+        1072
+      ],
+      "sha256": "fee600cbf190bfd28487f7862eda4f6eb406e2173a24e2c0cc2b951b4a6c438c",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            391,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            22,
+            362,
+            544
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -8.575581395348763,
+            31.441860465116406,
+            1041.1511627906975,
+            1469.8604651162789
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            391,
+            0,
+            330,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            25,
+            22,
+            276,
+            543
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            72.63953488372096,
+            34.10465116279079,
+            878.7209302325581,
+            1469.8604651162789
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            721,
+            0,
+            348,
+            555
+          ],
+          "visible_bounds_in_cell": [
+            57,
+            22,
+            278,
+            550
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            48.67441860465118,
+            15.465116279069889,
+            926.6511627906976,
+            1477.8488372093022
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1069,
+            0,
+            379,
+            552
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            22,
+            373,
+            544
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            7.401162790697697,
+            31.441860465116406,
+            1009.1976744186046,
+            1469.8604651162789
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            552,
+            391,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            8,
+            367,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -8.575581395348763,
+            103.33720930232562,
+            1041.1511627906975,
+            1421.9302325581396
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            391,
+            552,
+            330,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            25,
+            9,
+            272,
+            519
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            72.63953488372096,
+            98.01162790697686,
+            878.7209302325581,
+            1421.9302325581396
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            721,
+            555,
+            348,
+            531
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            6,
+            279,
+            517
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            48.67441860465118,
+            103.33720930232562,
+            926.6511627906976,
+            1413.9418604651162
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1069,
+            552,
+            379,
+            534
+          ],
+          "visible_bounds_in_cell": [
+            71,
+            9,
+            373,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            7.401162790697697,
+            103.33720930232562,
+            1009.1976744186046,
+            1421.9302325581396
+          ]
+        }
+      ],
+      "id": "right",
+      "kind": "walks",
+      "file": "walk/walk_right.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_right/walk_right-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_right/prompt-v2.txt",
+      "prompt_sha256": "94549f69cffdcd4f3f9fdca671ef0aec96c660970f2737044f37ac1aa166c236"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        65,
+        27,
+        1412,
+        1071
+      ],
+      "sha256": "ee63c43064d3948018bfebeccead377841ae1e922e0696d16a0a3a512dd35213",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            376,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            65,
+            28,
+            322,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.4910891089108418,
+            24.376237623762336,
+            1023.0178217821783,
+            1499.1564356435645
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            376,
+            0,
+            358,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            53,
+            28,
+            308,
+            533
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            24.978217821782152,
+            29.817821782178044,
+            974.0435643564357,
+            1496.4356435643565
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            734,
+            0,
+            361,
+            551
+          ],
+          "visible_bounds_in_cell": [
+            49,
+            27,
+            304,
+            537
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            20.897029702970258,
+            18.9346534653464,
+            982.2059405940595,
+            1499.1564356435645
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1095,
+            0,
+            353,
+            550
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            28,
+            317,
+            534
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            31.780198019801958,
+            27.097029702970303,
+            960.4396039603961,
+            1496.4356435643565
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            551,
+            376,
+            535
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            16,
+            325,
+            520
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            0.4910891089108418,
+            65.18811881188117,
+            1023.0178217821783,
+            1455.6237623762377
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            376,
+            550,
+            358,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            17,
+            310,
+            521
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            24.978217821782152,
+            62.4673267326732,
+            974.0435643564357,
+            1458.3445544554456
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            734,
+            551,
+            361,
+            535
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            15,
+            301,
+            520
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            20.897029702970258,
+            65.18811881188117,
+            982.2059405940595,
+            1455.6237623762377
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1095,
+            550,
+            353,
+            536
+          ],
+          "visible_bounds_in_cell": [
+            58,
+            17,
+            316,
+            521
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            31.780198019801958,
+            62.4673267326732,
+            960.4396039603961,
+            1458.3445544554456
+          ]
+        }
+      ],
+      "id": "back_right",
+      "kind": "walks",
+      "file": "walk/walk_back_right.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back_right/walk_back_right-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back_right/prompt-v2.txt",
+      "prompt_sha256": "0ef984dceaf3a122de2ca98f86181bac577422e9ba9ab010f6ffc5bdefc7da63"
+    },
+    {
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        79,
+        15,
+        1375,
+        1071
+      ],
+      "sha256": "e7ff2e5597c9326bdaa82192acc629b58ad1118541e6c1a5fc25cbc93ccbf3ed",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": [
+        362,
+        543
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            361,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            79,
+            15,
+            288,
+            535
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            35.063461538461524,
+            66.36538461538476,
+            953.873076923077,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            361,
+            0,
+            367,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            68,
+            15,
+            275,
+            535
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            27.136538461538464,
+            66.36538461538476,
+            969.7269230769231,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            728,
+            0,
+            367,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            89,
+            15,
+            299,
+            535
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.136538461538464,
+            66.36538461538476,
+            969.7269230769231,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1095,
+            0,
+            353,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            15,
+            279,
+            534
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.63269230769231,
+            69.00769230769242,
+            932.7346153846154,
+            1432.1307692307691
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            542,
+            361,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            80,
+            8,
+            294,
+            527
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            35.063461538461524,
+            87.5038461538461,
+            953.873076923077,
+            1437.4153846153845
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            361,
+            542,
+            367,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            73,
+            8,
+            283,
+            527
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            27.136538461538464,
+            87.5038461538461,
+            969.7269230769231,
+            1437.4153846153845
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            728,
+            542,
+            367,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            84,
+            8,
+            295,
+            529
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.136538461538464,
+            82.21923076923076,
+            969.7269230769231,
+            1437.4153846153845
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1095,
+            542,
+            353,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            69,
+            8,
+            280,
+            529
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            45.63269230769231,
+            82.21923076923076,
+            932.7346153846154,
+            1437.4153846153845
+          ]
+        }
+      ],
+      "id": "back",
+      "kind": "walks",
+      "file": "walk/walk_back.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back/walk_back-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back/prompt-v2.txt",
+      "prompt_sha256": "6fa8a265a4abdd9be61e75aee2645481c138e6e6d7a0da74f6012598eb57baac"
+    },
+    {
+      "size": [
+        1447,
+        1087
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        68,
+        16,
+        1427,
+        1076
+      ],
+      "sha256": "85ea6df19694619f29d236cc3db97d86cd7e2d546116937b39eb9fd4c8d02331",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": null,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            393,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            73,
+            16,
+            334,
+            533
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -10.731848983543046,
+            62.10648596321403,
+            1045.463697967086,
+            1449.8160696999032
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            393,
+            0,
+            361,
+            545
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            16,
+            308,
+            532
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.831558567279785,
+            64.76669893514031,
+            960.3368828654404,
+            1449.8160696999032
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            754,
+            0,
+            364,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            51,
+            16,
+            316,
+            536
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.84123910939013,
+            54.12584704743472,
+            968.3175217812197,
+            1455.136495643756
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1118,
+            0,
+            329,
+            544
+          ],
+          "visible_bounds_in_cell": [
+            52,
+            16,
+            309,
+            531
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            74.39496611810262,
+            67.42691190706682,
+            875.2100677637948,
+            1447.1558567279767
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            545,
+            393,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            68,
+            13,
+            341,
+            531
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -10.731848983543046,
+            67.42691190706682,
+            1045.463697967086,
+            1441.835430784124
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            393,
+            545,
+            361,
+            542
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            13,
+            312,
+            528
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.831558567279785,
+            75.40755082284613,
+            960.3368828654404,
+            1441.835430784124
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            754,
+            547,
+            364,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            11,
+            313,
+            527
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            27.84123910939013,
+            78.06776379477265,
+            968.3175217812197,
+            1436.515004840271
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1118,
+            544,
+            329,
+            543
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            14,
+            308,
+            532
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            74.39496611810262,
+            64.76669893514031,
+            875.2100677637948,
+            1444.4956437560502
+          ]
+        }
+      ],
+      "id": "back_left",
+      "kind": "walks",
+      "file": "walk/walk_back_left.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back_left/walk_back_left-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_back_left/prompt-v2.txt",
+      "prompt_sha256": "263f194035a55f41b95b3e765fa44630311b980d1e2cd0b1d4c2a6329f16c686"
+    },
+    {
+      "size": [
+        1447,
+        1087
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        62,
+        24,
+        1422,
+        1063
+      ],
+      "sha256": "38a7f22b3a32958c8350ba0745a54bfc0bb46b6feb5edc678a1afa726013539f",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": null,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            392,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            24,
+            340,
+            538
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -14.498533724340177,
+            34.81524926686234,
+            1052.9970674486804,
+            1466.674486803519
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            392,
+            0,
+            358,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            60,
+            24,
+            294,
+            539
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.16715542521996,
+            32.129032258064626,
+            961.6656891495601,
+            1469.3607038123166
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            750,
+            0,
+            352,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            24,
+            301,
+            539
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            39.225806451612925,
+            32.129032258064626,
+            945.5483870967741,
+            1469.3607038123166
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1102,
+            0,
+            345,
+            546
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            24,
+            317,
+            538
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            48.62756598240475,
+            34.81524926686234,
+            926.7448680351905,
+            1466.674486803519
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            546,
+            392,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            62,
+            8,
+            342,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            -14.498533724340177,
+            91.22580645161293,
+            1052.9970674486804,
+            1453.2434017595308
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            392,
+            547,
+            358,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            50,
+            8,
+            302,
+            515
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            31.16715542521996,
+            96.59824046920835,
+            961.6656891495601,
+            1450.557184750733
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            750,
+            547,
+            352,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            56,
+            8,
+            304,
+            516
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            39.225806451612925,
+            93.91202346041064,
+            945.5483870967741,
+            1450.557184750733
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1102,
+            546,
+            345,
+            541
+          ],
+          "visible_bounds_in_cell": [
+            48,
+            8,
+            320,
+            517
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            48.62756598240475,
+            91.22580645161293,
+            926.7448680351905,
+            1453.2434017595308
+          ]
+        }
+      ],
+      "id": "left",
+      "kind": "walks",
+      "file": "walk/walk_left.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_left/walk_left-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_left/prompt-v2.txt",
+      "prompt_sha256": "4a0cc2a23c69c115422fa4d7074cfae1b60dbcd9e96880d1143eb428da68aaff"
+    },
+    {
+      "size": [
+        1447,
+        1087
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        66,
+        22,
+        1441,
+        1074
+      ],
+      "sha256": "1669d5f1ad7c26ae8e96b878afa68d8ffb9c8999eb6ccb841fda2595beab11cd",
+      "grid": [
+        4,
+        2
+      ],
+      "nominal_cell_size": null,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            387,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            67,
+            22,
+            365,
+            543
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.6948176583493364,
+            47.98080614203468,
+            1020.6103646833013,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            387,
+            0,
+            359,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            22,
+            325,
+            543
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.61612284069099,
+            47.98080614203468,
+            946.767754318618,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            746,
+            0,
+            363,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            22,
+            328,
+            543
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            33.34165067178503,
+            47.98080614203468,
+            957.3166986564299,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1109,
+            0,
+            338,
+            547
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            22,
+            329,
+            543
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            66.30710172744722,
+            47.98080614203468,
+            891.3857965451056,
+            1442.5681381957772
+          ]
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            547,
+            387,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            66,
+            4,
+            365,
+            523
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            1.6948176583493364,
+            100.72552783109404,
+            1020.6103646833013,
+            1424.1074856046064
+          ]
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            387,
+            547,
+            359,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            5,
+            332,
+            523
+          ],
+          "duration_ms": 175,
+          "destination_rect": [
+            38.61612284069099,
+            100.72552783109404,
+            946.767754318618,
+            1424.1074856046064
+          ]
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            746,
+            547,
+            363,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            5,
+            332,
+            527
+          ],
+          "duration_ms": 165,
+          "destination_rect": [
+            33.34165067178503,
+            90.17658349328212,
+            957.3166986564299,
+            1424.1074856046064
+          ]
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1109,
+            547,
+            338,
+            540
+          ],
+          "visible_bounds_in_cell": [
+            31,
+            5,
+            332,
+            523
+          ],
+          "duration_ms": 185,
+          "destination_rect": [
+            66.30710172744722,
+            100.72552783109404,
+            891.3857965451056,
+            1424.1074856046064
+          ]
+        }
+      ],
+      "id": "front_left",
+      "kind": "walks",
+      "file": "walk/walk_front_left.png",
+      "source": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front_left/walk_front_left-v2.png",
+      "prompt": "output/character-resources/winter_scarf_pixel_detailed_v1/source/walk_front_left/prompt-v2.txt",
+      "prompt_sha256": "aa6c98108b6a14f37a35ed7bbc0120bcf92f81829ba73e4e868a98f32f9d168f"
+    }
+  ],
+  "selection_sha256": "c8c5f0545c8da9a343c23b995dc27b9124cc13e11a40bb2ddddf2da65a35f61f",
+  "calibration_idle_sha256": "968dfb1e5341075c735e7a8087747eb3b6a7b194e56f83554b16ed6abcf61950"
+}

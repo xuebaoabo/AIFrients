@@ -1,0 +1,1384 @@
+{
+  "pack": "winter_scarf_pixel_simple_v1",
+  "expressions": 11,
+  "directions": 8,
+  "original_image_bytes_modified": false,
+  "problems": [],
+  "assets": [
+    {
+      "kind": "expressions",
+      "id": "idle",
+      "source": "source/idle/idle-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "2160f25fefaa56dce5ec5a8972278ef51c1ba94a1e894226b61136aad6bcbd4a",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        227,
+        116,
+        797,
+        1470
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "smile",
+      "source": "source/smile/smile-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "8c4dc32fa88ecda340c472ebd66c0eb2e54024c1e9d0cdbe739d4499f0945104",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        230,
+        119,
+        795,
+        1469
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "happy",
+      "source": "source/happy/happy-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "31bffc03ed338ddcdd4c3b7f9c54d8b01d552779f1da1bbd2d10c21048153fcd",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        229,
+        120,
+        796,
+        1469
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "shy",
+      "source": "source/shy/shy-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "5239bddc4aef927b65f5c6d8ba134ee8de79e8ea799b85f4cdfb5fd9921c8c54",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        230,
+        119,
+        794,
+        1470
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "thinking",
+      "source": "source/thinking/thinking-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "50fa5c776987a4d1c09e0a97f4d061db254a611eb2f325033aa0ae6adff7535d",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        228,
+        118,
+        796,
+        1470
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "surprised",
+      "source": "source/surprised/surprised-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "571a6cc1b93c891b3c61634487b56dde41e588cf37b332ddda5866c8601e2f23",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        229,
+        118,
+        795,
+        1469
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "sad",
+      "source": "source/sad/sad-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "a0af8b9ca10600fcabee0a4b615aeeeac0005c1c1804fc229a7b63b535d68ee6",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        228,
+        118,
+        796,
+        1470
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "sleepy",
+      "source": "source/sleepy/sleepy-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "d0d13453dc3cc7ac370f02f00e5381699e7de891d5252036ca74bea6452138b4",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        229,
+        121,
+        795,
+        1469
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "wink",
+      "source": "source/wink/wink-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "d7a44cd1a8d66d0095b03c0d0cebca0d5b7c82920c9f04c4c8c03e83bd963efe",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        229,
+        117,
+        796,
+        1470
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "starry",
+      "source": "source/starry/starry-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "6759fe66dd302f4d1a174c0ea0c67859dcc74a15a196aec81301af8a160ee25d",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        228,
+        118,
+        796,
+        1471
+      ]
+    },
+    {
+      "kind": "expressions",
+      "id": "curious",
+      "source": "source/curious/curious-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "3170a9b7c9ef7e1e67a8ea6980eb347ee93f11d33f9aa94613f83b86ac646254",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "visible_bounds": [
+        229,
+        119,
+        795,
+        1469
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "front",
+      "source": "source/walk_front/walk_front-v2.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "b4938be407671d0e6ca1e5c737f3d86a491950e13fb09ea5326ba89729f05fb0",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        60,
+        19,
+        1391,
+        1073
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            363,
+            547
+          ],
+          "visible_bounds": [
+            60,
+            19,
+            305,
+            538
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            363,
+            0,
+            361,
+            547
+          ],
+          "visible_bounds": [
+            58,
+            19,
+            304,
+            538
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            724,
+            0,
+            362,
+            548
+          ],
+          "visible_bounds": [
+            58,
+            19,
+            304,
+            540
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1086,
+            0,
+            362,
+            548
+          ],
+          "visible_bounds": [
+            58,
+            19,
+            305,
+            540
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            547,
+            363,
+            539
+          ],
+          "visible_bounds": [
+            60,
+            10,
+            305,
+            526
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            363,
+            547,
+            361,
+            539
+          ],
+          "visible_bounds": [
+            59,
+            10,
+            304,
+            526
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            724,
+            548,
+            362,
+            538
+          ],
+          "visible_bounds": [
+            60,
+            9,
+            304,
+            525
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1086,
+            548,
+            362,
+            538
+          ],
+          "visible_bounds": [
+            58,
+            9,
+            305,
+            525
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "front_right",
+      "source": "source/walk_front_right/walk_front_right-v2.png",
+      "size": [
+        1447,
+        1087
+      ],
+      "mode": "RGBA",
+      "sha256": "eb946097d19960448b344f572dcd49f0f83bb6add3df0049b5551412161986ea",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        49,
+        13,
+        1384,
+        1068
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            360,
+            542
+          ],
+          "visible_bounds": [
+            50,
+            13,
+            314,
+            535
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            360,
+            0,
+            356,
+            543
+          ],
+          "visible_bounds": [
+            47,
+            13,
+            313,
+            535
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            716,
+            0,
+            353,
+            543
+          ],
+          "visible_bounds": [
+            43,
+            13,
+            303,
+            535
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1069,
+            0,
+            378,
+            541
+          ],
+          "visible_bounds": [
+            45,
+            13,
+            315,
+            533
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            542,
+            360,
+            545
+          ],
+          "visible_bounds": [
+            49,
+            8,
+            314,
+            524
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            360,
+            543,
+            356,
+            544
+          ],
+          "visible_bounds": [
+            50,
+            8,
+            314,
+            525
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            716,
+            543,
+            353,
+            544
+          ],
+          "visible_bounds": [
+            46,
+            8,
+            308,
+            525
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1069,
+            541,
+            378,
+            546
+          ],
+          "visible_bounds": [
+            45,
+            9,
+            313,
+            521
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "right",
+      "source": "source/walk_right/walk_right-v2.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "1ba0aed6ab17c1aa0790c78b1723f76b945939ea1546a1a6908bd93e42528dd6",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        47,
+        25,
+        1415,
+        1077
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            368,
+            552
+          ],
+          "visible_bounds": [
+            47,
+            25,
+            326,
+            535
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            368,
+            0,
+            339,
+            552
+          ],
+          "visible_bounds": [
+            43,
+            25,
+            274,
+            536
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            707,
+            0,
+            361,
+            552
+          ],
+          "visible_bounds": [
+            66,
+            25,
+            296,
+            536
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1068,
+            0,
+            380,
+            552
+          ],
+          "visible_bounds": [
+            67,
+            25,
+            337,
+            536
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            552,
+            368,
+            534
+          ],
+          "visible_bounds": [
+            47,
+            17,
+            328,
+            525
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            368,
+            552,
+            339,
+            534
+          ],
+          "visible_bounds": [
+            41,
+            17,
+            273,
+            525
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            707,
+            552,
+            361,
+            534
+          ],
+          "visible_bounds": [
+            65,
+            17,
+            296,
+            524
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1068,
+            552,
+            380,
+            534
+          ],
+          "visible_bounds": [
+            66,
+            17,
+            347,
+            525
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "back_right",
+      "source": "source/walk_back_right/walk_back_right-v2.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "5055b4c25678c5c66d5a91a039559d2aa152d9a6a20f2ddf99fd53654ef634ce",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        58,
+        38,
+        1394,
+        1059
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            364,
+            549
+          ],
+          "visible_bounds": [
+            58,
+            38,
+            306,
+            526
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            364,
+            0,
+            363,
+            546
+          ],
+          "visible_bounds": [
+            61,
+            38,
+            302,
+            520
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            727,
+            0,
+            361,
+            549
+          ],
+          "visible_bounds": [
+            58,
+            38,
+            298,
+            525
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1088,
+            0,
+            360,
+            549
+          ],
+          "visible_bounds": [
+            62,
+            38,
+            306,
+            526
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            549,
+            364,
+            537
+          ],
+          "visible_bounds": [
+            62,
+            24,
+            305,
+            508
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            364,
+            546,
+            363,
+            540
+          ],
+          "visible_bounds": [
+            59,
+            27,
+            305,
+            508
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            727,
+            549,
+            361,
+            537
+          ],
+          "visible_bounds": [
+            62,
+            24,
+            300,
+            501
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1088,
+            549,
+            360,
+            537
+          ],
+          "visible_bounds": [
+            61,
+            24,
+            305,
+            510
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "back",
+      "source": "source/walk_back/walk_back-v2.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "537675ab103bf5e999e47ea95942fedb2b4d6a84f8d6160d8d225a881acdafca",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        76,
+        39,
+        1374,
+        1065
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            363,
+            553
+          ],
+          "visible_bounds": [
+            76,
+            39,
+            287,
+            533
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            363,
+            0,
+            364,
+            553
+          ],
+          "visible_bounds": [
+            76,
+            39,
+            286,
+            533
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            727,
+            0,
+            360,
+            554
+          ],
+          "visible_bounds": [
+            76,
+            39,
+            284,
+            536
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1087,
+            0,
+            361,
+            553
+          ],
+          "visible_bounds": [
+            76,
+            39,
+            286,
+            533
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            553,
+            363,
+            533
+          ],
+          "visible_bounds": [
+            77,
+            20,
+            288,
+            512
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            363,
+            553,
+            364,
+            533
+          ],
+          "visible_bounds": [
+            78,
+            20,
+            288,
+            512
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            727,
+            554,
+            360,
+            532
+          ],
+          "visible_bounds": [
+            76,
+            19,
+            285,
+            510
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1087,
+            553,
+            361,
+            533
+          ],
+          "visible_bounds": [
+            78,
+            20,
+            287,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "back_left",
+      "source": "source/walk_back_left/walk_back_left-v2.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "9cbc33242ed54838d2e022179189d63c536b4d1aa32fc041a85623e308553ca9",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        73,
+        40,
+        1417,
+        1039
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            382,
+            538
+          ],
+          "visible_bounds": [
+            73,
+            40,
+            330,
+            523
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            382,
+            0,
+            364,
+            538
+          ],
+          "visible_bounds": [
+            53,
+            40,
+            313,
+            523
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            746,
+            0,
+            360,
+            540
+          ],
+          "visible_bounds": [
+            51,
+            40,
+            308,
+            527
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1106,
+            0,
+            342,
+            538
+          ],
+          "visible_bounds": [
+            53,
+            40,
+            311,
+            523
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            538,
+            382,
+            548
+          ],
+          "visible_bounds": [
+            73,
+            15,
+            330,
+            501
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            382,
+            538,
+            364,
+            548
+          ],
+          "visible_bounds": [
+            53,
+            15,
+            309,
+            501
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            746,
+            540,
+            360,
+            546
+          ],
+          "visible_bounds": [
+            51,
+            13,
+            308,
+            499
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1106,
+            538,
+            342,
+            548
+          ],
+          "visible_bounds": [
+            53,
+            15,
+            310,
+            501
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "left",
+      "source": "source/walk_left/walk_left-v2.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "d3f072b6ed4589316a0dd2d4c46d97848285f55bbf1933fbd9582ec669099537",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        61,
+        27,
+        1422,
+        1062
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            381,
+            547
+          ],
+          "visible_bounds": [
+            61,
+            27,
+            330,
+            531
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            381,
+            0,
+            366,
+            548
+          ],
+          "visible_bounds": [
+            52,
+            27,
+            312,
+            534
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            747,
+            0,
+            352,
+            547
+          ],
+          "visible_bounds": [
+            55,
+            27,
+            311,
+            532
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1099,
+            0,
+            349,
+            547
+          ],
+          "visible_bounds": [
+            42,
+            27,
+            323,
+            532
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            547,
+            381,
+            539
+          ],
+          "visible_bounds": [
+            63,
+            16,
+            330,
+            515
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            381,
+            548,
+            366,
+            538
+          ],
+          "visible_bounds": [
+            53,
+            15,
+            310,
+            514
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            747,
+            547,
+            352,
+            539
+          ],
+          "visible_bounds": [
+            55,
+            16,
+            311,
+            515
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1099,
+            547,
+            349,
+            539
+          ],
+          "visible_bounds": [
+            44,
+            16,
+            323,
+            515
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "walks",
+      "id": "front_left",
+      "source": "source/walk_front_left/walk_front_left-v2.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "8214122be08b81f5b52e9611a032a01eb8cd7572099cda20474f16506fdd3baf",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_bounds": [
+        54,
+        22,
+        1421,
+        1075
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "region": [
+            0,
+            0,
+            375,
+            550
+          ],
+          "visible_bounds": [
+            54,
+            23,
+            333,
+            538
+          ]
+        },
+        {
+          "index": 1,
+          "region": [
+            375,
+            0,
+            362,
+            550
+          ],
+          "visible_bounds": [
+            43,
+            23,
+            320,
+            538
+          ]
+        },
+        {
+          "index": 2,
+          "region": [
+            737,
+            0,
+            362,
+            551
+          ],
+          "visible_bounds": [
+            43,
+            22,
+            321,
+            539
+          ]
+        },
+        {
+          "index": 3,
+          "region": [
+            1099,
+            0,
+            349,
+            550
+          ],
+          "visible_bounds": [
+            43,
+            22,
+            322,
+            538
+          ]
+        },
+        {
+          "index": 4,
+          "region": [
+            0,
+            550,
+            375,
+            536
+          ],
+          "visible_bounds": [
+            54,
+            13,
+            333,
+            523
+          ]
+        },
+        {
+          "index": 5,
+          "region": [
+            375,
+            550,
+            362,
+            536
+          ],
+          "visible_bounds": [
+            42,
+            13,
+            319,
+            524
+          ]
+        },
+        {
+          "index": 6,
+          "region": [
+            737,
+            551,
+            362,
+            535
+          ],
+          "visible_bounds": [
+            42,
+            12,
+            320,
+            522
+          ]
+        },
+        {
+          "index": 7,
+          "region": [
+            1099,
+            550,
+            349,
+            536
+          ],
+          "visible_bounds": [
+            41,
+            13,
+            320,
+            525
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+Use case: stylized-concept
+Create an ACTUAL ANIMATION sprite sheet, not repeated portraits or similar poses. Sole input reference is identity, outfit and fine pixel style: Xiaomian with very long brown wavy hair, white long-sleeve blouse, caramel bib apron, brown plaid skirt, cream socks and dark brown Mary Jane shoes.
+Exactly EIGHT frames arranged FOUR columns by TWO rows, 2048x1536 transparent RGBA PNG. Equal 512x768 cells, center character x256, hair top y50, planted foot baseline y730. Each full-body figure entirely inside one cell at identical scale.
+DIRECTION: FRONT THREE-QUARTER facing diagonally TOWARD viewer and RIGHT (southeast). Face, torso, apron bib and both eyes visible in three-quarter view. Nose and both shoes point diagonally lower-right. This same orientation remains fixed in all eight frames.
+Main priority: BOTH LEGS MUST ALTERNATE which foot is IN FRONT. Do not keep the same leg forward across the sheet. Natural low knee small steps, never high-knee march and never crossed catwalk legs. Head and torso are held fixed. Arms swing opposite legs.
+TOP LEFT: her LEFT FOOT forward/closer to viewer, its shoe visibly LOWER in image; her RIGHT FOOT behind/farther, its shoe visibly HIGHER. Right arm forward.
+TOP SECOND: LEFT foot planted bears weight, RIGHT heel rises behind.
+TOP THIRD: RIGHT foot PASSES beside LEFT support ankle; both knees nearly side by side; feet near each other, no split-stride silhouette.
+TOP FOURTH: RIGHT foot starts moving forward and becomes lower in image, while LEFT leg supports.
+BOTTOM LEFT: her RIGHT FOOT forward/closer to viewer, its shoe visibly LOWER in image; her LEFT FOOT behind/farther, its shoe visibly HIGHER. Left arm forward. This must be the clear OPPOSITE LEG arrangement of TOP LEFT, not the same pose.
+BOTTOM SECOND: RIGHT foot planted bears weight, LEFT heel rises behind.
+BOTTOM THIRD: LEFT foot PASSES beside RIGHT support ankle, knees nearly side by side; feet near each other.
+BOTTOM FOURTH: LEFT foot starts moving forward and lower while RIGHT leg supports, returning to TOP LEFT.
+Preserve pixel-art character and clothing identity. Crisp step contours, visible pixel clusters. No smooth anime repaint.
+Real alpha transparency everywhere outside character: no opaque background, checkerboard, shadow, floor, glow, text, numbers, grid lines, labels, borders or props. Eight DIFFERENT leg poses, NOT eight duplicates.

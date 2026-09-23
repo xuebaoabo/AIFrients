@@ -4,6 +4,8 @@
 #include "presentation/FloatingZOrderPolicy.h"
 #include "tuning/RuntimeTuningStore.h"
 #include "character/CharacterAppearanceCatalog.h"
+#include "character/CharacterExpression.h"
+#include "controlcenter/ControlCenterTuning.h"
 
 #include <Windows.h>
 
@@ -11,6 +13,7 @@
 #include <fstream>
 #include <iostream>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -157,6 +160,9 @@ void VerifyCharacterAppearancePersistence(int& failures)
     const auto configPath = directory.GetPath() / L"appearance_runtime.json";
     const auto legacyPath = directory.GetPath() / L"character_tuning.json";
     AIFriendsRuntimeConfig fallback;
+    Expect(IsKnownCharacterAppearance(L"cafe_pixel_detailed_v1")
+        && IsKnownCharacterAppearance(L"cafe_pixel_simple_v1"),
+        "both cafe pixel IDs participate in the persisted appearance catalog", failures);
 
     // An existing schema-v2 file must gain the feature defaults while retaining placement.
     WriteTextFile(configPath,
@@ -490,6 +496,51 @@ void VerifyDisplayPersistence(int& failures)
         failures);
 }
 
+void VerifyCafePixelMetadata(int& failures)
+{
+    ControlCenterTuningContext context;
+    for (const auto& appearance : GetCharacterAppearances())
+    {
+        const auto id = appearance.id;
+        if (!IsPixelAppearance(id)) continue;
+        AIFriendsRuntimeConfig config;
+        config.character.effectsEnabled = true;
+        config.voice.volume = 0.65f;
+        const auto selection = MemoryJson::Parse("{\"character.appearanceId\":\""
+            + MemoryJson::WideToUtf8(id) + "\"}");
+        ControlCenterTuning::ApplyValues("character", selection, config, context);
+        Expect(config.character.appearanceId == id && config.character.effectsEnabled
+            && config.voice.volume == 0.65f, "UI accepts cafe IDs without resetting existing preferences", failures);
+        const auto metadata = ControlCenterTuning::Serialize("character", config, context);
+        const auto actionsStart = metadata.find("\"actions\":") + std::string_view("\"actions\":").size();
+        const auto actionsEnd = metadata.find(",\"modelsLoading\":", actionsStart);
+        const auto actions = MemoryJson::Parse(metadata.substr(actionsStart, actionsEnd - actionsStart));
+        std::set<std::string> expressionIds;
+        unsigned int walkingActions = 0;
+        for (const auto& action : actions.values)
+        {
+            const auto* actionId = action.FindMember("id");
+            const auto* category = action.FindMember("category");
+            if (!actionId || !category) throw std::runtime_error("Tuning action metadata is incomplete.");
+            if (category->stringValue == "expression") expressionIds.insert(actionId->stringValue);
+            if (actionId->stringValue.starts_with("animation:walk_")) ++walkingActions;
+            Expect(!actionId->stringValue.starts_with("effect.") && !actionId->stringValue.starts_with("pose."),
+                "cafe UI offers no unavailable smooth-art overlays or poses", failures);
+        }
+        Expect(expressionIds.size() == 11 && walkingActions == 8,
+            "cafe UI offers exactly eleven real expressions and eight walking directions", failures);
+        for (const auto& expression : CharacterExpressions)
+            Expect(expressionIds.contains(std::string(expression.id))
+                == (expression.expression <= CharacterExpression::Curious),
+                "internal expression fallbacks are not presented as additional cafe artwork", failures);
+        const auto effectStart = metadata.find("{\"key\":\"character.effectsEnabled\"");
+        const auto effectEnd = metadata.find('}', effectStart);
+        const auto effectField = MemoryJson::Parse(metadata.substr(effectStart, effectEnd - effectStart + 1));
+        Expect(!effectField.FindMember("enabled")->booleanValue && effectField.FindMember("value")->booleanValue
+            && config.character.effectsEnabled, "unavailable effects are disabled in UI without changing the saved preference", failures);
+    }
+}
+
 void VerifyAutoStartup(int& failures)
 {
     std::optional<std::wstring> currentCommand;
@@ -748,6 +799,7 @@ int main()
     VerifyDisplayPersistence(failures);
     VerifyDeepSeekModelDiscovery(failures);
     VerifyCharacterAppearancePersistence(failures);
+    VerifyCafePixelMetadata(failures);
     VerifyDesktopLifePersistence(failures);
     VerifyAutoStartup(failures);
 

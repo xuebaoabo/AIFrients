@@ -1,0 +1,194 @@
+{
+  "appearance_id": "cafe_pixel_detailed_v1",
+  "anchor": [
+    512,
+    1480
+  ],
+  "head_region": [
+    340,
+    160,
+    680,
+    455
+  ],
+  "expressions": {
+    "idle": {
+      "source": "source/idle/idle-v1.png",
+      "prompt": "source/idle/prompt-idle-v1.txt"
+    },
+    "smile": {
+      "source": "source/smile/smile-v1.png",
+      "prompt": "source/smile/prompt-smile-v1.txt"
+    },
+    "happy": {
+      "source": "source/happy/happy-v1.png",
+      "prompt": "source/happy/prompt-happy-v1.txt"
+    },
+    "shy": {
+      "source": "source/shy/shy-v1.png",
+      "prompt": "source/shy/prompt-shy-v1.txt"
+    },
+    "thinking": {
+      "source": "source/thinking/thinking-v1.png",
+      "prompt": "source/thinking/prompt-thinking-v1.txt"
+    },
+    "surprised": {
+      "source": "source/surprised/surprised-v1.png",
+      "prompt": "source/surprised/prompt-surprised-v1.txt"
+    },
+    "sad": {
+      "source": "source/sad/sad-v1.png",
+      "prompt": "source/sad/prompt-sad-v1.txt"
+    },
+    "sleepy": {
+      "source": "source/sleepy/sleepy-v1.png",
+      "prompt": "source/sleepy/prompt-sleepy-v1.txt"
+    },
+    "wink": {
+      "source": "source/wink/wink-v1.png",
+      "prompt": "source/wink/prompt-wink-v1.txt"
+    },
+    "starry": {
+      "source": "source/starry/starry-v1.png",
+      "prompt": "source/starry/prompt-starry-v1.txt"
+    },
+    "curious": {
+      "source": "source/curious/curious-v1.png",
+      "prompt": "source/curious/prompt-curious-v1.txt"
+    }
+  },
+  "walks": {
+    "right": {
+      "source": "source/walk_right/walk-right-atlas-v2.png",
+      "prompt": "source/walk_right/prompt-walk-right-v2.txt"
+    },
+    "left": {
+      "source": "source/walk_left/walk-left-atlas-v1.png",
+      "prompt": "source/walk_left/prompt-walk-left-v1.txt"
+    },
+    "back": {
+      "source": "source/walk_up/walk-back-atlas-v1.png",
+      "prompt": "source/walk_up/prompt-walk-up-v1.txt"
+    },
+    "front": {
+      "source": "source/walk_down/walk-front-atlas-v2.png",
+      "prompt": "source/walk_down/prompt-walk-front-v2.txt"
+    },
+    "back_left": {
+      "source": "source/walk_up_left/walk-back_left-atlas-v1.png",
+      "prompt": "source/walk_up_left/prompt-walk-up_left-v1.txt"
+    },
+    "back_right": {
+      "source": "source/walk_up_right/walk-back_right-atlas-v1.png",
+      "prompt": "source/walk_up_right/prompt-walk-up_right-v1.txt"
+    },
+    "front_left": {
+      "source": "source/walk_down_left/walk-front_left-atlas-v4.png",
+      "prompt": "source/walk_down_left/prompt-walk-front_left-v4.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          362,
+          550
+        ],
+        [
+          362,
+          0,
+          362,
+          550
+        ],
+        [
+          724,
+          0,
+          362,
+          550
+        ],
+        [
+          1086,
+          0,
+          362,
+          550
+        ],
+        [
+          0,
+          550,
+          362,
+          536
+        ],
+        [
+          362,
+          550,
+          362,
+          536
+        ],
+        [
+          724,
+          550,
+          362,
+          536
+        ],
+        [
+          1086,
+          550,
+          362,
+          536
+        ]
+      ]
+    },
+    "front_right": {
+      "source": "source/walk_down_right/walk-front_right-atlas-v2.png",
+      "prompt": "source/walk_down_right/prompt-walk-front_right-v2.txt",
+      "frame_regions": [
+        [
+          0,
+          0,
+          362,
+          548
+        ],
+        [
+          362,
+          0,
+          362,
+          548
+        ],
+        [
+          724,
+          0,
+          362,
+          548
+        ],
+        [
+          1086,
+          0,
+          362,
+          548
+        ],
+        [
+          0,
+          548,
+          362,
+          538
+        ],
+        [
+          362,
+          548,
+          362,
+          538
+        ],
+        [
+          724,
+          548,
+          362,
+          538
+        ],
+        [
+          1086,
+          548,
+          362,
+          538
+        ]
+      ]
+    }
+  },
+  "ready_for_packaging": true
+}

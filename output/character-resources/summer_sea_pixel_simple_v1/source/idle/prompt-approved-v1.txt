@@ -1,0 +1,8 @@
+Use case: identity-preserve
+Input image1 is the USER-APPROVED EXACT MASTER, the sole source for Xiaomian identity and anatomy. This is a CLOTHES-ONLY edit.
+Replace only the coffee uniform with a simple light sea-blue short-sleeved summer dress with a modest rounded neckline and skirt above the knees, white flat sandals, and a small cream shell hair clip. Bare calves; remove socks, old blouse, apron and plaid skirt. No bag, parasol, hat or props.
+LOCK ALL OTHER FEATURES: exact face, eyes, hair, head size, body proportions, standing pose, joined hands, leg silhouette, knee positions, ankle positions and spacing, feet positions, full-body size and canvas alignment. The user's chosen leg shape and stance MUST remain exactly as in input1. Do not redesign legs, spread legs, bow legs, pinch knees, cross legs, move feet, or change anatomy. Clothing/footwear may cover the same anatomy but must not alter it.
+Maintain COARSE large square pixel clusters, simple facial features and limited flat color palette. Never increase detail or smooth the pixel edges.
+One whole centered figure, output 1024×1536 matching input1. Soles remain around y1480. 
+Actual transparent RGBA background, no solid black background, no checkerboard painted in, scenery, floor, shadow, glow, text, labels or borders. Preserve the master stance; change clothing only.
+Transparency requirement: outside the character, every background pixel and all canvas corners must have alpha exactly 0; no low-opacity full-canvas haze.

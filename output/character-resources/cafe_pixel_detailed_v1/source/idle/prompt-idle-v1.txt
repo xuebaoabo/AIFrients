@@ -1,0 +1,9 @@
+Use case: stylized-concept
+Asset type: production transparent PNG idle sprite for the desktop companion Xiaomian, detailed pixel style version.
+Input image 1 is a character identity and pixel-art style reference. Match the FIRST standing character in that sheet: same brown eyes, same face, long thick chestnut brown wavy hair, same gentle youthful adult appearance, same body proportions and level of delicate pixel detail. Do not copy the sheet layout.
+Primary request: create exactly ONE full-body front-facing neutral standing character with a gentle small closed-mouth smile, both arms naturally slightly bent and hands lightly together in front of the waist.
+Change her outfit to a cozy coffee-shop staff uniform: white long-sleeve blouse, caramel brown bib apron, warm brown plaid skirt ending slightly above the knees, creamy white ankle socks, dark brown Mary Jane shoes. No hat, no headband, no cup, no tray, no props.
+Style/medium: true finely detailed raster pixel art with crisp stair-step contours, limited warm shades and visible square pixel clusters, matching reference detail level. No smooth anime rendering and no blur.
+Composition/framing: single character centered in a portrait 1024 x 1536 canvas. Entire body including hair tips, hands and both shoes visible; no cropping. Soles near y=1450 with transparent margin under the feet, hair top near y=95. Keep symmetry and comfortable transparent margins.
+Scene/backdrop: genuinely transparent background using alpha channel. All pixels outside the character must be fully transparent. No white or gray background, no checkerboard drawn into the image, no floor, no ground shadow, no halo, no stroke behind the silhouette.
+Constraints: exactly one character and one pose; no sheet, no panels, no text, no labels, no border, no watermark. Preserve reference identity, hair silhouette and body proportions. Outfit must remain easy to animate. Export real RGBA transparency.

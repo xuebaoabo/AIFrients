@@ -1,0 +1,17 @@
+Use case: style-transfer.
+Asset type: One landscape static pixel-character concept sheet, second visual prototype.
+Input image 1 is the previous Xiaomian concept sheet. Preserve the character identity, cream outfit and four-pose concept, but RADICALLY SIMPLIFY the artwork. The user specifically says the previous version is too refined and wants a much less detailed pixel version.
+Primary request: Redraw the same Xiaomian as simple, chunky, clearly low-resolution game sprites. Each character should look hand-drawn on approximately a 32x64 logical pixel grid, then enlarged 10 times using nearest-neighbor so every logical pixel is a big visible square. The coarse grid must be immediately obvious at normal viewing size. This should be a small game sprite enlarged for inspection, NOT a detailed anime illustration with jagged edges.
+Character invariants: chestnut brown long wavy hair with bangs; warm brown eyes; gentle kind personality; cream long-sleeve short dress; white ankle socks and cream shoes. Young-adult character stylized to about 3.5 to 4 heads tall. Keep a coherent recognizable silhouette across all four poses.
+SIMPLIFICATION IS THE PRIORITY:
+- Around 16 colors total for the character, only 2 or 3 flat shades per material.
+- Hair is 3 or 4 broad chunky locks, no individual strands, no fine curls, no small specular highlights.
+- Dress is a simple cream shape with a waist and flared hem, NO cable knit, NO embroidery, NO tiny folds, NO fabric texture.
+- Eyes are tiny dark pixel clusters with at most one highlight pixel; very simple pixel mouth; no detailed irises or eyelashes.
+- Hands are readable small mitten-like pixel shapes, no individual fingers.
+- Legs and shoes are simple flat pixel shapes, minimal shading and no detailed anatomy.
+- Uniform large pixel blocks everywhere on characters. NO subpixel details, NO smooth gradients, NO antialiasing, NO dithering, NO blur, NO painterly shading, NO high-resolution decorative linework.
+Composition: four evenly spaced full-body sprites in one horizontal row, feet aligned, same sprite size. Pose 1 standing with hands together, pose 2 same body with eyes closed for blinking, pose 3 waving, pose 4 three-quarter side walking with a clear small step. Keep arms and legs unambiguous. Plenty of blank space around each sprite.
+Backdrop: flat light warm-gray background; simple very pale peach panels, no texture, no decorative illustrations. Tiny flat pixel ground shadows.
+Text verbatim: heading "小棉 · 简约像素版". Labels under four sprites "站立", "眨眼", "挥手", "行走". No extra text, no logo or watermark.
+Final impression: charming, very simple retro game character, obviously and substantially coarser and less detailed than the input. This is a style preview, not an animation export.

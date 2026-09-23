@@ -1,0 +1,1506 @@
+{
+  "front": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_front\\walk_front-v3.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "b49a9c34fa6509f59dd2e0e9168ff4e1590354ae06f1d51b8cc3c96b14502d7f",
+    "frame_regions": [
+      [
+        0,
+        0,
+        371,
+        553
+      ],
+      [
+        371,
+        0,
+        357,
+        552
+      ],
+      [
+        728,
+        0,
+        360,
+        553
+      ],
+      [
+        1088,
+        0,
+        360,
+        553
+      ],
+      [
+        0,
+        553,
+        371,
+        533
+      ],
+      [
+        371,
+        552,
+        357,
+        534
+      ],
+      [
+        728,
+        553,
+        360,
+        533
+      ],
+      [
+        1088,
+        553,
+        360,
+        533
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          371,
+          553
+        ],
+        "visible_bounds_in_cell": [
+          58,
+          67,
+          319,
+          515
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          371,
+          0,
+          357,
+          552
+        ],
+        "visible_bounds_in_cell": [
+          50,
+          66,
+          311,
+          515
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          728,
+          0,
+          360,
+          553
+        ],
+        "visible_bounds_in_cell": [
+          44,
+          66,
+          305,
+          515
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1088,
+          0,
+          360,
+          553
+        ],
+        "visible_bounds_in_cell": [
+          52,
+          65,
+          310,
+          515
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          553,
+          371,
+          533
+        ],
+        "visible_bounds_in_cell": [
+          53,
+          39,
+          322,
+          486
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          371,
+          552,
+          357,
+          534
+        ],
+        "visible_bounds_in_cell": [
+          49,
+          38,
+          313,
+          490
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          728,
+          553,
+          360,
+          533
+        ],
+        "visible_bounds_in_cell": [
+          44,
+          39,
+          308,
+          488
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1088,
+          553,
+          360,
+          533
+        ],
+        "visible_bounds_in_cell": [
+          52,
+          38,
+          316,
+          484
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "front_right": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_front_right\\walk_front_right-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "bfb05bac3f786386508bdd8cb74d30620495a36805eca2446d0f993f7925391d",
+    "frame_regions": [
+      [
+        0,
+        0,
+        366,
+        545
+      ],
+      [
+        366,
+        0,
+        362,
+        548
+      ],
+      [
+        728,
+        0,
+        362,
+        546
+      ],
+      [
+        1090,
+        0,
+        358,
+        546
+      ],
+      [
+        0,
+        545,
+        366,
+        541
+      ],
+      [
+        366,
+        548,
+        362,
+        538
+      ],
+      [
+        728,
+        546,
+        362,
+        540
+      ],
+      [
+        1090,
+        546,
+        358,
+        540
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          366,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          34,
+          10,
+          338,
+          542
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          366,
+          0,
+          362,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          28,
+          10,
+          329,
+          545
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          728,
+          0,
+          362,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          33,
+          10,
+          334,
+          544
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1090,
+          0,
+          358,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          28,
+          10,
+          327,
+          543
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          545,
+          366,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          32,
+          4,
+          336,
+          532
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          366,
+          548,
+          362,
+          538
+        ],
+        "visible_bounds_in_cell": [
+          34,
+          3,
+          332,
+          532
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          728,
+          546,
+          362,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          30,
+          2,
+          332,
+          533
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1090,
+          546,
+          358,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          28,
+          4,
+          330,
+          533
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "right": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_right\\walk_right-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "dc253f3cc646f4d8a510831c356bd5ae387cda1ccbb11ed463952ef52bd0c69a",
+    "frame_regions": [
+      [
+        0,
+        0,
+        385,
+        547
+      ],
+      [
+        385,
+        0,
+        330,
+        547
+      ],
+      [
+        715,
+        0,
+        355,
+        547
+      ],
+      [
+        1070,
+        0,
+        378,
+        546
+      ],
+      [
+        0,
+        547,
+        385,
+        539
+      ],
+      [
+        385,
+        547,
+        330,
+        539
+      ],
+      [
+        715,
+        547,
+        355,
+        539
+      ],
+      [
+        1070,
+        546,
+        378,
+        540
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          385,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          48,
+          24,
+          348,
+          534
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          385,
+          0,
+          330,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          27,
+          24,
+          274,
+          534
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          715,
+          0,
+          355,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          57,
+          24,
+          288,
+          535
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1070,
+          0,
+          378,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          65,
+          24,
+          374,
+          533
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          547,
+          385,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          50,
+          13,
+          359,
+          515
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          385,
+          547,
+          330,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          29,
+          13,
+          274,
+          515
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          715,
+          547,
+          355,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          58,
+          13,
+          291,
+          515
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1070,
+          546,
+          378,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          68,
+          14,
+          375,
+          518
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "back_right": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_back_right\\walk_back_right-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "22864f2d433a021ab7b5b03726cb420e73fcd682732c3ade25153fd99f48b838",
+    "frame_regions": [
+      [
+        0,
+        0,
+        373,
+        552
+      ],
+      [
+        373,
+        0,
+        360,
+        553
+      ],
+      [
+        733,
+        0,
+        361,
+        553
+      ],
+      [
+        1094,
+        0,
+        354,
+        552
+      ],
+      [
+        0,
+        552,
+        373,
+        534
+      ],
+      [
+        373,
+        553,
+        360,
+        533
+      ],
+      [
+        733,
+        553,
+        361,
+        533
+      ],
+      [
+        1094,
+        552,
+        354,
+        534
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          373,
+          552
+        ],
+        "visible_bounds_in_cell": [
+          66,
+          26,
+          317,
+          535
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          373,
+          0,
+          360,
+          553
+        ],
+        "visible_bounds_in_cell": [
+          56,
+          27,
+          303,
+          535
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          733,
+          0,
+          361,
+          553
+        ],
+        "visible_bounds_in_cell": [
+          58,
+          26,
+          302,
+          534
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1094,
+          0,
+          354,
+          552
+        ],
+        "visible_bounds_in_cell": [
+          60,
+          28,
+          308,
+          534
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          552,
+          373,
+          534
+        ],
+        "visible_bounds_in_cell": [
+          65,
+          18,
+          319,
+          521
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          373,
+          553,
+          360,
+          533
+        ],
+        "visible_bounds_in_cell": [
+          54,
+          19,
+          303,
+          519
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          733,
+          553,
+          361,
+          533
+        ],
+        "visible_bounds_in_cell": [
+          58,
+          19,
+          303,
+          518
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1094,
+          552,
+          354,
+          534
+        ],
+        "visible_bounds_in_cell": [
+          59,
+          19,
+          308,
+          521
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "back": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_back\\walk_back-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "6108cad9cc266f7c07731894a319bf9cd4402668491f3cd8d2abb0399ca9f303",
+    "frame_regions": [
+      [
+        0,
+        0,
+        366,
+        539
+      ],
+      [
+        366,
+        0,
+        363,
+        539
+      ],
+      [
+        729,
+        0,
+        361,
+        539
+      ],
+      [
+        1090,
+        0,
+        358,
+        539
+      ],
+      [
+        0,
+        539,
+        366,
+        547
+      ],
+      [
+        366,
+        539,
+        363,
+        547
+      ],
+      [
+        729,
+        539,
+        361,
+        547
+      ],
+      [
+        1090,
+        539,
+        358,
+        547
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          366,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          84,
+          15,
+          291,
+          527
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          366,
+          0,
+          363,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          84,
+          16,
+          288,
+          527
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          729,
+          0,
+          361,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          82,
+          15,
+          286,
+          527
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1090,
+          0,
+          358,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          83,
+          16,
+          287,
+          527
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          539,
+          366,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          80,
+          13,
+          290,
+          527
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          366,
+          539,
+          363,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          76,
+          13,
+          287,
+          527
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          729,
+          539,
+          361,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          75,
+          13,
+          286,
+          526
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1090,
+          539,
+          358,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          76,
+          13,
+          287,
+          531
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "back_left": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_back_left\\walk_back_left-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "158b9171ea5ae86d6909ecd1e717d54ab5bd47268c0584a8834fc92e2804fed0",
+    "frame_regions": [
+      [
+        0,
+        0,
+        386,
+        544
+      ],
+      [
+        386,
+        0,
+        370,
+        545
+      ],
+      [
+        756,
+        0,
+        368,
+        545
+      ],
+      [
+        1124,
+        0,
+        324,
+        545
+      ],
+      [
+        0,
+        544,
+        386,
+        542
+      ],
+      [
+        386,
+        545,
+        370,
+        541
+      ],
+      [
+        756,
+        545,
+        368,
+        541
+      ],
+      [
+        1124,
+        545,
+        324,
+        541
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          386,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          68,
+          17,
+          327,
+          534
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          386,
+          0,
+          370,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          52,
+          17,
+          294,
+          535
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          756,
+          0,
+          368,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          60,
+          17,
+          314,
+          535
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1124,
+          0,
+          324,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          56,
+          17,
+          301,
+          535
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          544,
+          386,
+          542
+        ],
+        "visible_bounds_in_cell": [
+          71,
+          11,
+          335,
+          530
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          386,
+          545,
+          370,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          63,
+          10,
+          311,
+          525
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          756,
+          545,
+          368,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          65,
+          10,
+          315,
+          527
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1124,
+          545,
+          324,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          54,
+          10,
+          305,
+          528
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "left": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_left\\walk_left-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "67530b700d1177a39d5ed2d197071e454e620002eaab1346f991eb4f3b984f8d",
+    "frame_regions": [
+      [
+        0,
+        0,
+        396,
+        544
+      ],
+      [
+        396,
+        0,
+        363,
+        545
+      ],
+      [
+        759,
+        0,
+        350,
+        548
+      ],
+      [
+        1109,
+        0,
+        339,
+        545
+      ],
+      [
+        0,
+        544,
+        396,
+        542
+      ],
+      [
+        396,
+        545,
+        363,
+        541
+      ],
+      [
+        759,
+        548,
+        350,
+        538
+      ],
+      [
+        1109,
+        545,
+        339,
+        541
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          396,
+          544
+        ],
+        "visible_bounds_in_cell": [
+          63,
+          27,
+          335,
+          523
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          396,
+          0,
+          363,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          66,
+          28,
+          299,
+          526
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          759,
+          0,
+          350,
+          548
+        ],
+        "visible_bounds_in_cell": [
+          70,
+          27,
+          300,
+          530
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1109,
+          0,
+          339,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          50,
+          28,
+          314,
+          524
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          544,
+          396,
+          542
+        ],
+        "visible_bounds_in_cell": [
+          64,
+          22,
+          337,
+          509
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          396,
+          545,
+          363,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          59,
+          20,
+          304,
+          511
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          759,
+          548,
+          350,
+          538
+        ],
+        "visible_bounds_in_cell": [
+          60,
+          18,
+          301,
+          508
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1109,
+          545,
+          339,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          55,
+          21,
+          314,
+          509
+        ],
+        "duration_ms": 185
+      }
+    ]
+  },
+  "front_left": {
+    "image": "output\\character-resources\\future_starlight_pixel_detailed_v1\\source\\walk_front_left\\walk_front_left-v2.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "e8e2d22d9a2d7b218a4fa29f18bef4294943be7c237bc7b65f7fba3660696c9b",
+    "frame_regions": [
+      [
+        0,
+        0,
+        384,
+        545
+      ],
+      [
+        384,
+        0,
+        356,
+        546
+      ],
+      [
+        740,
+        0,
+        360,
+        546
+      ],
+      [
+        1100,
+        0,
+        348,
+        547
+      ],
+      [
+        0,
+        545,
+        384,
+        541
+      ],
+      [
+        384,
+        546,
+        356,
+        540
+      ],
+      [
+        740,
+        546,
+        360,
+        540
+      ],
+      [
+        1100,
+        547,
+        348,
+        539
+      ]
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          384,
+          545
+        ],
+        "visible_bounds_in_cell": [
+          60,
+          20,
+          358,
+          539
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          384,
+          0,
+          356,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          29,
+          20,
+          322,
+          542
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          740,
+          0,
+          360,
+          546
+        ],
+        "visible_bounds_in_cell": [
+          33,
+          19,
+          326,
+          542
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1100,
+          0,
+          348,
+          547
+        ],
+        "visible_bounds_in_cell": [
+          37,
+          20,
+          330,
+          542
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          545,
+          384,
+          541
+        ],
+        "visible_bounds_in_cell": [
+          60,
+          6,
+          356,
+          522
+        ],
+        "duration_ms": 185
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          384,
+          546,
+          356,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          27,
+          5,
+          324,
+          522
+        ],
+        "duration_ms": 175
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          740,
+          546,
+          360,
+          540
+        ],
+        "visible_bounds_in_cell": [
+          32,
+          5,
+          327,
+          525
+        ],
+        "duration_ms": 165
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1100,
+          547,
+          348,
+          539
+        ],
+        "visible_bounds_in_cell": [
+          34,
+          5,
+          332,
+          523
+        ],
+        "duration_ms": 185
+      }
+    ]
+  }
+}

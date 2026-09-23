@@ -84,6 +84,31 @@ void ValidateBitmapGeometry(
     throw std::invalid_argument(message.str());
 }
 
+std::optional<D2D1_RECT_F> ResolveAnimationSourceRectangle(
+    ID2D1Bitmap1& bitmap, const CharacterAnimationFrame& frame,
+    const CharacterImageGeometry& geometry, const std::filesystem::path& imagePath)
+{
+    if (!frame.sourceRegion)
+    {
+        ValidateBitmapGeometry(bitmap, geometry, imagePath);
+        return std::nullopt;
+    }
+    const auto& region = *frame.sourceRegion;
+    const auto pixels = bitmap.GetPixelSize();
+    if (region.width == 0 || region.height == 0 || region.x >= pixels.width || region.y >= pixels.height
+        || region.width > pixels.width - region.x || region.height > pixels.height - region.y)
+    {
+        throw std::invalid_argument("Character atlas source region lies outside its bitmap.");
+    }
+    // Direct2D source rectangles use DIPs. Authored atlas regions always use
+    // pixels, including PNGs whose resolution metadata differs from 96 DPI.
+    const auto size = bitmap.GetSize();
+    const float dipPerPixelX = size.width / pixels.width;
+    const float dipPerPixelY = size.height / pixels.height;
+    return D2D1::RectF(region.x * dipPerPixelX, region.y * dipPerPixelY,
+        (region.x + region.width) * dipPerPixelX, (region.y + region.height) * dipPerPixelY);
+}
+
 void LogExpressionAssetFallback(
     const std::filesystem::path& imagePath,
     const char* diagnostic) noexcept
@@ -300,23 +325,20 @@ void CharacterRenderer::LoadCharacterAssets(
             {
                 if (!frame.relativePath.has_value())
                 {
-                    loadedClip.frames.push_back(baseBitmap->second);
+                    loadedClip.frames.push_back({baseBitmap->second, std::nullopt, frame.destinationRegion});
                     continue;
                 }
 
                 failedPath = assetRoot / *frame.relativePath;
                 const auto cachedBitmap = loadedAnimationFrameBitmaps.find(
                     *frame.relativePath);
-                if (cachedBitmap != loadedAnimationFrameBitmaps.end())
-                {
-                    loadedClip.frames.push_back(cachedBitmap->second);
-                    continue;
-                }
-
-                ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(failedPath);
-                ValidateBitmapGeometry(*bitmap.Get(), imageGeometry, failedPath);
-                loadedAnimationFrameBitmaps.emplace(*frame.relativePath, bitmap);
-                loadedClip.frames.push_back(std::move(bitmap));
+                ComPtr<ID2D1Bitmap1> bitmap = cachedBitmap != loadedAnimationFrameBitmaps.end()
+                    ? cachedBitmap->second : LoadBitmap(failedPath);
+                const auto sourceRectangle = ResolveAnimationSourceRectangle(
+                    *bitmap.Get(), frame, imageGeometry, failedPath);
+                if (cachedBitmap == loadedAnimationFrameBitmaps.end())
+                    loadedAnimationFrameBitmaps.emplace(*frame.relativePath, bitmap);
+                loadedClip.frames.push_back({std::move(bitmap), sourceRectangle, frame.destinationRegion});
             }
             loadedAnimationClips.push_back(std::move(loadedClip));
         }
@@ -424,7 +446,7 @@ void CharacterRenderer::LoadCharacterAssets(
     // All potentially failing work precedes this commit. A failed new default
     // image therefore leaves the old appearance, selection and cache intact.
     currentCharacterBitmap_.Reset();
-    currentAnimationBitmap_.Reset();
+    ClearAnimationFrame();
     currentPoseBitmap_.Reset();
     currentExpression_.reset();
     characterBitmaps_.swap(loadedBitmaps);
@@ -435,6 +457,7 @@ void CharacterRenderer::LoadCharacterAssets(
     poseUseSequence_ = 0;
     deferredGraphicsFailure_.reset();
     characterImageGeometry_ = imageGeometry;
+    imageInterpolation_ = characterDefinition.GetImageInterpolation();
     lastCharacterBounds_ = {};
 }
 
@@ -578,7 +601,10 @@ bool CharacterRenderer::SetAnimationFrame(
             && clip.baseExpression == baseExpression
             && frameIndex < clip.frames.size())
         {
-            currentAnimationBitmap_ = clip.frames[frameIndex];
+            const auto& frame = clip.frames[frameIndex];
+            currentAnimationBitmap_ = frame.bitmap;
+            currentAnimationSourceRectangle_ = frame.sourceRectangle;
+            currentAnimationDestinationRegion_ = frame.destinationRegion;
             return true;
         }
     }
@@ -590,6 +616,8 @@ bool CharacterRenderer::SetAnimationFrame(
 void CharacterRenderer::ClearAnimationFrame() noexcept
 {
     currentAnimationBitmap_.Reset();
+    currentAnimationSourceRectangle_.reset();
+    currentAnimationDestinationRegion_.reset();
 }
 
 void CharacterRenderer::Render()
@@ -851,7 +879,7 @@ void CharacterRenderer::Shutdown() noexcept
     }
 
     currentCharacterBitmap_.Reset();
-    currentAnimationBitmap_.Reset();
+    ClearAnimationFrame();
     currentPoseBitmap_.Reset();
     currentExpression_.reset();
     characterBitmaps_.clear();
@@ -862,6 +890,7 @@ void CharacterRenderer::Shutdown() noexcept
     poseUseSequence_ = 0;
     deferredGraphicsFailure_.reset();
     characterImageGeometry_ = {};
+    imageInterpolation_ = CharacterImageInterpolation::Linear;
     lastCharacterBounds_ = {};
     characterSurface_.Reset();
     characterVisual_.Reset();
@@ -1063,11 +1092,25 @@ void CharacterRenderer::DrawCharacter(
         top + renderedHeight);
     lastCharacterBounds_ = destination;
 
+    auto imageDestination = destination;
+    const bool animationActive = currentPoseBitmap_ == nullptr && currentAnimationBitmap_ != nullptr;
+    if (animationActive && currentAnimationDestinationRegion_)
+    {
+        const auto& region = *currentAnimationDestinationRegion_;
+        imageDestination = D2D1::RectF(left + region.left * renderedScale,
+            top + region.top * renderedScale,
+            left + (region.left + region.width) * renderedScale,
+            top + (region.top + region.height) * renderedScale);
+    }
+    const auto interpolation = imageInterpolation_ == CharacterImageInterpolation::NearestNeighbor
+        ? D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR : D2D1_BITMAP_INTERPOLATION_MODE_LINEAR;
+
     deviceContext.DrawBitmap(
         activeBitmap,
-        destination,
+        imageDestination,
         1.0f,
-        D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+        interpolation,
+        animationActive && currentAnimationSourceRectangle_ ? &*currentAnimationSourceRectangle_ : nullptr);
 
     if (visualState_.effect == CharacterEffect::None
         || visualState_.effectOpacity <= 0.0f || visualState_.effectScale <= 0.0f)
@@ -1098,7 +1141,7 @@ void CharacterRenderer::DrawCharacter(
         {
             deviceContext.DrawBitmap(
                 effect.bitmap.Get(), effectDestination, visualState_.effectOpacity,
-                D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+                interpolation);
         }
         return;
     }

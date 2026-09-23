@@ -283,11 +283,15 @@ install(DIRECTORY "${PROJECT_SOURCE_DIR}/workers/tts/"
 
 add_executable(AIFriendsConsumerSettingsCoreTests
     tests/ConsumerSettingsTests.cpp
+    src/controlcenter/ControlCenterTuning.cpp
+    src/tts/TtsModelRegistry.cpp
     src/chat/DeepSeekModelList.h
     src/memory/MemoryJson.cpp
     src/memory/MemoryJson.h
     src/platform/windows/AutoStartup.cpp
     src/platform/windows/AutoStartup.h
+    src/platform/windows/ApplicationPaths.cpp
+    src/platform/windows/DisplayMonitorInfo.cpp
     src/platform/windows/DesktopPresentationDebugLog.cpp
     src/platform/windows/DesktopPresentationDebugLog.h
     src/presentation/FloatingZOrderPolicy.h

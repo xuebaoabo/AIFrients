@@ -1,0 +1,17 @@
+{
+  "file": "idle-v1.png",
+  "generator": "built-in imagegen",
+  "width": 1024,
+  "height": 1536,
+  "pixelFormat": "Format32bppArgb",
+  "alphaMin": 0,
+  "alphaMax": 254,
+  "alpha0Count": 1128184,
+  "alpha1To10Count": 22072,
+  "alpha11To199Count": 9158,
+  "alpha200To249Count": 17301,
+  "alpha250To255Count": 396149,
+  "boundsAlphaOver10": { "left": 241, "top": 105, "right": 803, "bottom": 1478 },
+  "notes": "Original output preserved without image editing. Character shape and costume match requested detailed pixel reference in generator preview. True alpha background verified by read-only pixel inspection; majority of character is alpha 250-254. Some low-alpha edge pixels are present. Local view_image preview appears to misrender transparency; use desktop renderer or browser for final alpha compositing QA.",
+  "original": "C:/Users/13959/.codex/generated_images/01a0ce26-6eb0-78b0-9853-4cef8dc3d23e/exec-6499ce12-5a05-44f8-8e90-aa8916a84875.png"
+}

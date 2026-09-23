@@ -1,0 +1,9 @@
+Use case: precise-object-edit
+Asset type: correction of a desktop-pet 8-frame coarse pixel-art walking atlas.
+Input image 1 is the EDIT TARGET: an 8-pose atlas with 4 columns and 2 rows.
+Input image 2 is only the character identity, exact clothes and coarse pixel-style reference.
+CORRECT ONE ERROR ONLY: the bottom row of image1 points the wrong way. ALL EIGHT characters must face the SAME BACK-LEFT THREE-QUARTER direction as the TOP ROW. Every nose/visible ear side points toward screen-left. We see her back and left-facing sliver of cheek; no front face.
+Keep the top row exactly unchanged. Rebuild only the four BOTTOM ROW sprites to face back-left, matching the top row viewing angle precisely. Do NOT mirror the whole atlas. Do NOT rotate characters between frames. Bottom row must face screen-left, NEVER screen-right.
+Preserve a natural small low-knee two-step walk: bottom-left/frame5 is the opposite foot contacting forward compared with top-left/frame1, frame6 weight bearing, frame7 passing, frame8 low forward swing completing the cycle. Arms reverse from top row. No high knee or crossed legs.
+Preserve exact grid positions, equal 4 columns by 2 rows, image dimensions, character scale, foot baseline, all outfit colors, hair length, coarse square stepped pixels, and transparent margins. No labels or grid lines.
+The only change is correcting lower row facing direction while keeping four distinct walking phases. Maintain actual RGBA transparency, not black background; no shadows, glow, floor, props, text or extra details.

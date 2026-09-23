@@ -1,0 +1,34 @@
+{
+  "status": "user_approved_exact_attachments",
+  "instruction": "Use these exact user-supplied PNG files as the only master references. Do not substitute later spread-leg candidates or regenerate master stance. Preserve face, hair, body proportions and leg silhouette while changing theme clothing.",
+  "files": {
+    "detailed": {
+      "user_attachment": "C:/Users/13959/AppData/Local/Temp/codex-clipboard-e80d4b31-9a8c-4966-bb4f-71f7f8aae761.png",
+      "saved": "output/character-resources/pixel_user_approved_20260923/detailed.png",
+      "sha256": "0e22ee9589b49e26629a806d614e899dbb411a0a48ddde29871c3bf419a11b2f",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ]
+    },
+    "simple": {
+      "user_attachment": "C:/Users/13959/AppData/Local/Temp/codex-clipboard-5f318e61-5ac7-47e8-a798-a990d8856135.png",
+      "saved": "output/character-resources/pixel_user_approved_20260923/simple.png",
+      "sha256": "f6588b127f5ab4023f4dcaac48a776f51314a5b659c9351b177e4b47f3e46bc0",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ]
+    }
+  }
+}

@@ -25,6 +25,12 @@ struct CharacterImageGeometry final
     float anchorY = 0.0f;
 };
 
+enum class CharacterImageInterpolation
+{
+    Linear,
+    NearestNeighbor
+};
+
 struct CharacterInteractionRegion final
 {
     float left = 0.0f;
@@ -47,6 +53,7 @@ public:
     [[nodiscard]] unsigned int GetViewportWidthDip() const noexcept;
     [[nodiscard]] unsigned int GetViewportHeightDip() const noexcept;
     [[nodiscard]] const CharacterImageGeometry& GetImageGeometry() const noexcept;
+    [[nodiscard]] CharacterImageInterpolation GetImageInterpolation() const noexcept;
     [[nodiscard]] const CharacterInteractionRegion& GetHeadInteractionRegion() const noexcept;
     [[nodiscard]] const std::vector<CharacterExpressionAsset>& GetExpressionAssets() const noexcept;
     [[nodiscard]] const std::vector<CharacterPoseAsset>& GetPoseAssets() const noexcept;
@@ -77,6 +84,7 @@ private:
     unsigned int viewportWidthDip_ = 0;
     unsigned int viewportHeightDip_ = 0;
     CharacterImageGeometry imageGeometry_;
+    CharacterImageInterpolation imageInterpolation_ = CharacterImageInterpolation::Linear;
     CharacterInteractionRegion headInteractionRegion_;
     std::vector<CharacterExpressionAsset> expressionAssets_;
     std::vector<CharacterPoseAsset> poseAssets_;

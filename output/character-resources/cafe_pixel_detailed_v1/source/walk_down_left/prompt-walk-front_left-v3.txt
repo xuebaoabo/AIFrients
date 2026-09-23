@@ -1,0 +1,8 @@
+Use case: precise-object-edit
+Input image is an existing 8-frame walking sprite atlas (4 columns, 2 rows). EDIT THIS EXACT IMAGE. Keep the entire TOP ROW unchanged. Keep ALL eight characters' heads, faces, hair, torsos, arms, aprons and skirts unchanged. Keep their exact positions, scale, canvas, transparency, pixel style and southwest-facing orientation unchanged.
+Only repair the LEGS BELOW THE SKIRT in the FOUR BOTTOM-ROW cells. Currently the bottom row repeats the same forward foot as the top row. We need the OTHER FOOT to step forward.
+BOTTOM LEFT cell: the shoe currently on the RIGHT SIDE of this cell is behind/higher. Move THAT RIGHT-SIDE SHOE down and forward until its sole reaches the ground baseline. Its leg should extend forward. Move the LEFT-SIDE SHOE up/back so its heel is lifted and its knee bends slightly. In this cell the RIGHT-SIDE SHOE must visibly sit LOWER in the image than the LEFT-SIDE SHOE. Both toes still point lower-left.
+BOTTOM SECOND cell: RIGHT-SIDE SHOE planted low, LEFT-SIDE SHOE lifted behind with heel up.
+BOTTOM THIRD cell: LEFT-SIDE LEG passes beside the supporting RIGHT-SIDE LEG; knees and ankles nearly side by side; left heel lifted a little, right shoe planted.
+BOTTOM FOURTH cell: LEFT-SIDE SHOE swings forward low toward contact while RIGHT-SIDE LEG still supports. Let this prepare the loop back to top-left.
+Keep the two legs in separate lanes; NO crossed catwalk legs, no third foot, no missing foot, no high knees. Crucial: bottom-left must show the opposite forward shoe from top-left. This is the only correction. Do not redraw or rotate the characters. Keep original fine pixel details. Genuine RGBA transparency, no backdrop, no shadows, no lines or labels. Same 4x2 atlas and same size as input.

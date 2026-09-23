@@ -1,0 +1,10 @@
+Use case: stylized-concept
+Asset type: production desktop-pet idle sprite, simplified coarse pixel-art variant.
+Input image 1 is STYLE AND CHARACTER REFERENCE ONLY. Preserve the character and the deliberately simple chunky pixel-art style of the first standing figure: cute roughly three-head-high proportions, large simple brown eyes, brown long wavy/curly hair, soft face, very limited big blocky color clusters. Do not reproduce the sheet, text, panels, ground or original clothes.
+Primary request: One full-body front-facing Xiaomian character wearing a cozy coffee-shop staff uniform: white long-sleeved blouse, caramel-brown apron, warm brown plaid skirt just above her knees, creamy white socks, dark-brown Mary Jane shoes. Represent the plaid using only a few large square pixel color blocks, not fine fabric texture.
+Pose: neutral standing, feet close together, arms naturally slightly bent and hands lightly joined in front of the apron. Gentle small neutral smile, eyes open. Long brown curls fall to her hips. No props.
+Style: Keep the SAME COARSE PIXEL SIZE and simplicity as the standing figure in the reference. Strong large square stepped edges, hand-built low-resolution game sprite enlarged crisply, flat colors, at most 2-3 tones per material. No refined illustration, no tiny pixel detailing, no gradients, no soft brushwork, no smooth vector edges, no glow. Cute and readable at small desktop scale.
+Composition: portrait canvas exactly 1024 pixels wide by 1536 pixels high. One character, horizontally centered, entire figure visible from top of hair to soles, no cropping. Figure top approximately y=140, soles approximately y=1450, leave transparent margins. No perspective, front view.
+Background: genuinely transparent RGBA alpha background. All pixels outside the character must be transparent; no checkerboard pattern painted into the image, no ground, no shadow.
+Text: none.
+Constraints: no coffee cup, tray, hat, hair accessory, logo, lettering, border, panel, additional character, scenery, or floor. Preserve character identity and the reference's modest simplified detail level; do NOT make it more polished or detailed.

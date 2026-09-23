@@ -1,0 +1,1075 @@
+{
+  "expressions": {
+    "idle": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        100,
+        964,
+        1493
+      ],
+      "alpha128_bbox": [
+        220,
+        115,
+        803,
+        1470
+      ]
+    },
+    "smile": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        107,
+        1004,
+        1493
+      ],
+      "alpha128_bbox": [
+        224,
+        110,
+        799,
+        1469
+      ]
+    },
+    "happy": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        117,
+        868,
+        1471
+      ],
+      "alpha128_bbox": [
+        225,
+        119,
+        798,
+        1469
+      ]
+    },
+    "shy": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        116,
+        964,
+        1512
+      ],
+      "alpha128_bbox": [
+        226,
+        119,
+        798,
+        1469
+      ]
+    },
+    "thinking": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        57,
+        71,
+        1010,
+        1471
+      ],
+      "alpha128_bbox": [
+        225,
+        121,
+        798,
+        1469
+      ]
+    },
+    "surprised": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        71,
+        940,
+        1494
+      ],
+      "alpha128_bbox": [
+        228,
+        120,
+        796,
+        1469
+      ]
+    },
+    "sad": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        222,
+        117,
+        964,
+        1471
+      ],
+      "alpha128_bbox": [
+        224,
+        119,
+        799,
+        1469
+      ]
+    },
+    "sleepy": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        117,
+        964,
+        1471
+      ],
+      "alpha128_bbox": [
+        224,
+        119,
+        799,
+        1469
+      ]
+    },
+    "wink": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        117,
+        802,
+        1472
+      ],
+      "alpha128_bbox": [
+        225,
+        119,
+        799,
+        1469
+      ]
+    },
+    "starry": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        67,
+        954,
+        1472
+      ],
+      "alpha128_bbox": [
+        225,
+        118,
+        799,
+        1470
+      ]
+    },
+    "curious": {
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "alpha_bbox": [
+        65,
+        67,
+        938,
+        1494
+      ],
+      "alpha128_bbox": [
+        225,
+        118,
+        799,
+        1469
+      ]
+    }
+  },
+  "walks": {
+    "right": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        41,
+        21,
+        1434,
+        1086
+      ],
+      "alpha128_bbox": [
+        50,
+        28,
+        1398,
+        1074
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            50,
+            28,
+            312,
+            534
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            51,
+            28,
+            268,
+            534
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            51,
+            28,
+            268,
+            534
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            51,
+            28,
+            312,
+            534
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            50,
+            28,
+            320,
+            531
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            51,
+            28,
+            268,
+            531
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            51,
+            28,
+            268,
+            531
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            51,
+            28,
+            312,
+            531
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    },
+    "front": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        17,
+        1422,
+        1086
+      ],
+      "alpha128_bbox": [
+        60,
+        23,
+        1388,
+        1075
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            63,
+            23,
+            303,
+            535
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            61,
+            23,
+            302,
+            535
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            61,
+            23,
+            302,
+            535
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            61,
+            23,
+            302,
+            534
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            60,
+            23,
+            302,
+            532
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            60,
+            21,
+            302,
+            532
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            60,
+            21,
+            302,
+            532
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            60,
+            21,
+            302,
+            530
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    },
+    "back": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        17,
+        1438,
+        1072
+      ],
+      "alpha128_bbox": [
+        74,
+        41,
+        1375,
+        1064
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            77,
+            41,
+            290,
+            529
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            77,
+            41,
+            289,
+            529
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            77,
+            41,
+            289,
+            529
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            72,
+            41,
+            289,
+            529
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            74,
+            32,
+            289,
+            521
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            77,
+            32,
+            289,
+            521
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            77,
+            32,
+            289,
+            521
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            77,
+            32,
+            289,
+            521
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    },
+    "left": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        19,
+        1434,
+        1070
+      ],
+      "alpha128_bbox": [
+        57,
+        33,
+        1412,
+        1064
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            59,
+            33,
+            319,
+            530
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            67,
+            33,
+            314,
+            530
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            75,
+            33,
+            319,
+            530
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            50,
+            33,
+            319,
+            530
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            57,
+            27,
+            327,
+            521
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            75,
+            27,
+            325,
+            521
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            76,
+            27,
+            323,
+            521
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            55,
+            27,
+            326,
+            518
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    },
+    "front_right": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        11,
+        1434,
+        1086
+      ],
+      "alpha128_bbox": [
+        52,
+        14,
+        1375,
+        1072
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            52,
+            15,
+            310,
+            532
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            50,
+            14,
+            310,
+            535
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            37,
+            15,
+            294,
+            535
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            23,
+            15,
+            288,
+            525
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            52,
+            11,
+            310,
+            524
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            50,
+            10,
+            309,
+            529
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            46,
+            11,
+            301,
+            529
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            25,
+            11,
+            289,
+            510
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    },
+    "front_left": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        23,
+        22,
+        1428,
+        1086
+      ],
+      "alpha128_bbox": [
+        56,
+        26,
+        1413,
+        1075
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            57,
+            26,
+            325,
+            534
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            58,
+            26,
+            326,
+            534
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            59,
+            26,
+            327,
+            534
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            58,
+            26,
+            327,
+            528
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            56,
+            26,
+            325,
+            526
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            58,
+            26,
+            326,
+            532
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            58,
+            26,
+            325,
+            532
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            58,
+            26,
+            326,
+            526
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    },
+    "back_right": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        15,
+        1434,
+        1076
+      ],
+      "alpha128_bbox": [
+        58,
+        43,
+        1385,
+        1063
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            59,
+            43,
+            304,
+            522
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            65,
+            43,
+            298,
+            517
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            64,
+            43,
+            287,
+            519
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            60,
+            43,
+            299,
+            522
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            58,
+            43,
+            304,
+            519
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            58,
+            44,
+            304,
+            519
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            63,
+            43,
+            287,
+            514
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            60,
+            44,
+            298,
+            520
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    },
+    "back_left": {
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        33,
+        7,
+        1430,
+        1040
+      ],
+      "alpha128_bbox": [
+        73,
+        47,
+        1420,
+        1037
+      ],
+      "cell_size": [
+        362,
+        543
+      ],
+      "cells": [
+        {
+          "index": 1,
+          "alpha128_bbox": [
+            73,
+            47,
+            335,
+            524
+          ]
+        },
+        {
+          "index": 2,
+          "alpha128_bbox": [
+            73,
+            47,
+            335,
+            524
+          ]
+        },
+        {
+          "index": 3,
+          "alpha128_bbox": [
+            79,
+            47,
+            335,
+            524
+          ]
+        },
+        {
+          "index": 4,
+          "alpha128_bbox": [
+            73,
+            47,
+            334,
+            524
+          ]
+        },
+        {
+          "index": 5,
+          "alpha128_bbox": [
+            73,
+            19,
+            335,
+            494
+          ]
+        },
+        {
+          "index": 6,
+          "alpha128_bbox": [
+            73,
+            19,
+            335,
+            494
+          ]
+        },
+        {
+          "index": 7,
+          "alpha128_bbox": [
+            76,
+            19,
+            335,
+            494
+          ]
+        },
+        {
+          "index": 8,
+          "alpha128_bbox": [
+            73,
+            19,
+            334,
+            494
+          ]
+        }
+      ],
+      "saturated_red_pixels_alpha_ge128": 0
+    }
+  }
+}

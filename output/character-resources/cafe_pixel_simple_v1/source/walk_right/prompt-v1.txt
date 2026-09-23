@@ -1,0 +1,17 @@
+Use case: stylized-concept
+Asset type: production desktop pet walking sprite atlas.
+Input image 1: exact character identity, palette, SIMPLE COARSE PIXEL STYLE and coffee-shop clothing reference. Retain her chunky pixel blocks, large simple brown eyes, brown long curls, cute roughly three-head-high proportions, white blouse, caramel brown apron, warm brown large-block plaid skirt, creamy socks and dark-brown Mary Jane shoes. Do not add detail or accessories.
+Generate ONE walking animation atlas of this same character in EXACT RIGHT-FACING PROFILE. Every pose must face screen-right, nose pointing to the right and eyes visible in side profile. Show full body. Her hair naturally hangs behind her. Animate walking in place.
+Canvas exactly 2048×1536 pixels, with an invisible strict 4 column × 2 row equal grid. Each cell exactly 512×768. Each cell contains precisely ONE full-body character centered at local x=256, top of hair at local y approximately 60, soles at local y approximately 730. No character may touch or cross its cell edges. Use identical body scale, outfit and foot baseline in every cell. No grid lines, no labels or text. The cell order is left to right, top row then bottom row.
+Create eight DISTINCT ordered phases of a smooth complete two-step walk cycle:
+1 top-left: right foot steps far forward (screen-right), left foot extended backward, heel-first contact.
+2 top-second: right foot planted, body weight on right leg, left heel lifting behind, knees slightly bent.
+3 top-third: left foot passes beside the right supporting shin, one bent knee at mid-step, narrow stance.
+4 top-fourth: left thigh lifted forward with bent left knee, right leg supports behind, left foot airborne.
+5 bottom-left: left foot now far forward, right foot extended backward, opposite contact.
+6 bottom-second: left foot planted and carrying weight, right heel lifting behind.
+7 bottom-third: right foot passes beside left supporting shin, narrow stance, opposite passing pose.
+8 bottom-fourth: right thigh lifted forward with bent right knee, left leg supports behind, right foot airborne.
+Her arms swing gently opposite her legs. Distinct alternating leg placements are essential; do not repeat the same pose. No skating or four identical poses. Maintain the same sweet slight smile and exact identity throughout.
+Style: low-resolution chunky pixel-art game sprite with large square stepped edges, flat limited palette, 2-3 tones per material. No refined illustration, no gradients, no smoothing, no tiny cloth texture.
+Background must be genuinely transparent RGBA alpha. No ground shadows, glow, floor, checkerboard painted into image, background, scenery, props, cup, tray, hat, text or watermark.

@@ -1,6 +1,8 @@
 #include "character/CharacterDefinition.h"
 #include "character/CharacterAppearanceCatalog.h"
 #include "character/CharacterWalkDirection.h"
+#include "character/CafePixelAtlasLayout.h"
+#include "character/PixelThemeAtlasLayout.h"
 
 #include <algorithm>
 #include <array>
@@ -239,6 +241,50 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
         throw std::invalid_argument("Unknown character appearance.");
     }
 
+    if (IsPixelAppearance(appearanceId))
+    {
+        const auto root = std::filesystem::path(L"assets/characters/xiaomian") / appearanceId;
+        std::vector<CharacterExpressionAsset> expressions;
+        for (const auto& info : CharacterExpressions)
+        {
+            if (info.expression > CharacterExpression::Curious) break;
+            expressions.push_back({info.expression, root / (std::string(info.id) + ".png")});
+        }
+        AddExpandedExpressionAssets(expressions);
+        const bool detailed = appearanceId.ends_with(L"_detailed_v1");
+        CharacterDefinition definition(
+            "xiaomian", CharacterExpression::Idle, 344, 416,
+            CharacterImageGeometry{1024, 1536, 512.0f, 1480.0f},
+            detailed
+                ? CharacterInteractionRegion{340.0f / 1024, 160.0f / 1536, 680.0f / 1024, 455.0f / 1536}
+                : CharacterInteractionRegion{295.0f / 1024, 240.0f / 1536, 735.0f / 1024, 620.0f / 1536},
+            std::move(expressions), {});
+        definition.appearanceId_ = appearanceId;
+        definition.imageInterpolation_ = CharacterImageInterpolation::NearestNeighbor;
+        definition.walkTimingPolicy_ = CharacterWalkTimingPolicy::AuthoredFrameDurations;
+        if (includeDirectionalWalking)
+        {
+            constexpr std::array durations{185, 175, 165, 185, 185, 175, 165, 185};
+            for (const auto direction : CharacterWalkDirections)
+            {
+                const auto layout = GetPixelThemeAtlasLayout(appearanceId, direction);
+                if (std::any_of(layout.begin(), layout.end(), [](const auto& frame)
+                    { return frame.source.width == 0 || frame.source.height == 0; })) continue;
+                const auto path = root / L"walk"
+                    / (L"walk_" + std::wstring(GetCharacterWalkFileToken(direction)) + L".png");
+                std::vector<CharacterAnimationFrame> frames;
+                for (std::size_t index = 0; index < layout.size(); ++index)
+                {
+                    frames.push_back({path, std::chrono::milliseconds(durations[index]),
+                        layout[index].source, layout[index].destination});
+                }
+                definition.animationClips_.emplace_back(GetCharacterWalkAnimationKind(direction),
+                    CharacterExpression::Idle, std::move(frames));
+            }
+        }
+        return definition;
+    }
+
     if (appearanceId == L"walk_3d_trial_v1")
     {
         std::vector<CharacterExpressionAsset> expressions;
@@ -434,6 +480,11 @@ unsigned int CharacterDefinition::GetViewportHeightDip() const noexcept
 const CharacterImageGeometry& CharacterDefinition::GetImageGeometry() const noexcept
 {
     return imageGeometry_;
+}
+
+CharacterImageInterpolation CharacterDefinition::GetImageInterpolation() const noexcept
+{
+    return imageInterpolation_;
 }
 
 const CharacterInteractionRegion&
