@@ -24,6 +24,8 @@ struct RuntimeTuningLoadResult final
     bool sourceFileExists = false;
 };
 
+enum class PresentationStyleSaveOutcome { Saved, Conflict, Protected, Failed };
+
 class RuntimeTuningStore final
 {
 public:
@@ -35,6 +37,10 @@ public:
         const std::filesystem::path& configPath,
         const std::filesystem::path& legacyCharacterConfigPath,
         const AIFriendsRuntimeConfig& fallbackConfig) noexcept;
+    // Patch only this preference, preserving every other byte in an existing file.
+    [[nodiscard]] static PresentationStyleSaveOutcome SavePresentationStyle(
+        const std::filesystem::path& configPath, std::wstring_view expectedStyle,
+        std::wstring_view selectedStyle, const AIFriendsRuntimeConfig& missingFileDefaults) noexcept;
     [[nodiscard]] static bool Save(
         const std::filesystem::path& configPath,
         const AIFriendsRuntimeConfig& config) noexcept;

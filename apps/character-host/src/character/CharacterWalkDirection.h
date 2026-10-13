@@ -27,6 +27,26 @@ inline constexpr std::array CharacterWalkDirections{
     CharacterWalkDirection::Right,
     CharacterWalkDirection::FrontRight};
 
+[[nodiscard]] inline constexpr CharacterAnimationKind GetCharacterWalkStartKind(CharacterWalkDirection direction) noexcept
+{
+    constexpr std::array kinds{CharacterAnimationKind::WalkStartFront, CharacterAnimationKind::WalkStartFrontLeft,
+        CharacterAnimationKind::WalkStartLeft, CharacterAnimationKind::WalkStartBackLeft,
+        CharacterAnimationKind::WalkStartBack, CharacterAnimationKind::WalkStartBackRight,
+        CharacterAnimationKind::WalkStartRight, CharacterAnimationKind::WalkStartFrontRight};
+    const auto index = static_cast<std::size_t>(direction);
+    return kinds[index < kinds.size() ? index : 0];
+}
+
+[[nodiscard]] inline constexpr CharacterAnimationKind GetCharacterWalkStopKind(CharacterWalkDirection direction) noexcept
+{
+    constexpr std::array kinds{CharacterAnimationKind::WalkStopFront, CharacterAnimationKind::WalkStopFrontLeft,
+        CharacterAnimationKind::WalkStopLeft, CharacterAnimationKind::WalkStopBackLeft,
+        CharacterAnimationKind::WalkStopBack, CharacterAnimationKind::WalkStopBackRight,
+        CharacterAnimationKind::WalkStopRight, CharacterAnimationKind::WalkStopFrontRight};
+    const auto index = static_cast<std::size_t>(direction);
+    return kinds[index < kinds.size() ? index : 0];
+}
+
 struct CharacterWalkUnitVector final
 {
     double x = 0.0;

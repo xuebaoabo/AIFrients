@@ -76,6 +76,15 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
     public ObservableCollection<TuningActionMetadata> CharacterExpressionActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterExtraActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> CharacterWalkActions { get; } = [];
+    public ObservableCollection<TuningActionMetadata> CharacterSceneActions { get; } = [];
+    public bool HasCharacterSceneActions => CharacterSceneActions.Count != 0;
+    public ObservableCollection<TuningActionMetadata> CompanionStateActions { get; } = [];
+    public ObservableCollection<TuningFieldViewModel> CompanionRoutineFields { get; } = [];
+    public ObservableCollection<TuningFieldViewModel> CharacterFeedbackFields { get; } = [];
+    public ObservableCollection<TuningSectionViewModel> CharacterMotionSections { get; } = [];
+    public bool HasCompanionRoutine => CompanionRoutineFields.Count != 0 || CompanionStateActions.Count != 0;
+    public bool IsDailyCompanionRoutine => GetFieldText("companionRoutine.mode") == "daily";
+    public bool IsCycleCompanionRoutine => GetFieldText("companionRoutine.mode") == "cycle";
     public ObservableCollection<TuningActionMetadata> DesktopLifeActions { get; } = [];
     public ObservableCollection<TuningActionMetadata> MoreActions { get; } = [];
     public bool HasMoreActions => MoreActions.Count != 0;
@@ -277,17 +286,19 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
                 return;
             }
             var changedValues = new Dictionary<string, object>(StringComparer.Ordinal);
+            bool isCompanionStateAction = method == "tuning.action" && CompanionStateActions.Any(candidate => candidate.Id == action);
             if ((method is "tuning.save" or "tuning.action" or "tuning.models")
-                && action is not ("stopPreview" or "animation:stop"))
+                && action is not ("stopPreview" or "animation:stop") && !isCompanionStateAction)
             {
                 foreach (TuningFieldViewModel field in _fieldDictionary.Values)
                 {
+                    if (field.Key.StartsWith("companionRoutine.", StringComparison.Ordinal)) continue;
                     bool canSubmitSecret = method == "tuning.save" && field.TextValue.Length != 0;
                     if ((field.IsDirty || _defaultsAreUnsaved) && field.IsEditable && (!field.IsSecret || canSubmitSecret))
                     {
                         if (field.HasValidationError)
                         {
-                            FailureMessage = "请先填写有效的数值，再保存或预览。";
+                            FailureMessage = "请先填写有效的设置，再保存或预览。";
                             return;
                         }
                         changedValues.Add(field.Key, field.GetTransportValue());
@@ -298,6 +309,21 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
             // Current-page values are captured after peer previews; later edits belong to the next save.
             draftRevisions[this] = _fieldDictionary.ToDictionary(pair => pair.Key, pair => pair.Value.Revision);
             var parameters = new Dictionary<string, object> { ["page"] = _page, ["values"] = changedValues };
+            if (method == "tuning.save")
+            {
+                // Deferred schedules join the final save so peer previews cannot acknowledge or apply them.
+                var routineValueDictionary = new Dictionary<string, object>(StringComparer.Ordinal);
+                foreach (TuningViewModel page in GetSessionPages().Where(page => page.IsCharacter))
+                {
+                    foreach (TuningFieldViewModel field in page.CompanionRoutineFields)
+                    {
+                        if (!field.IsEditable || (!field.IsDirty && !page._defaultsAreUnsaved)) continue;
+                        routineValueDictionary[field.Key] = field.GetTransportValue();
+                        draftRevisions[page][field.Key] = field.Revision;
+                    }
+                }
+                if (routineValueDictionary.Count != 0) parameters.Add("routineValues", routineValueDictionary);
+            }
             if (action is not null)
             {
                 parameters.Add("action", action);
@@ -422,6 +448,7 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
             draftRevisions[page] = page._fieldDictionary.ToDictionary(pair => pair.Key, pair => pair.Value.Revision);
             foreach (TuningFieldViewModel field in page._fieldDictionary.Values)
             {
+                if (field.Key.StartsWith("companionRoutine.", StringComparison.Ordinal)) continue;
                 if ((field.IsDirty || page._defaultsAreUnsaved) && field.IsEditable && !field.IsSecret)
                 {
                     changedValues.Add(field.Key, field.GetTransportValue());
@@ -618,9 +645,18 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
         string? selectedTitle = SelectedCategory?.Title;
         PrimarySections.Clear();
         AdvancedSections.Clear();
+        CharacterFeedbackFields.Clear();
+        CharacterMotionSections.Clear();
         foreach (TuningGroupViewModel group in Groups)
         {
             TuningFieldViewModel[] fields = group.Fields.ToArray();
+            if (IsCharacter && group.Id == "appearance")
+            {
+                foreach (TuningFieldViewModel field in fields.Where(field => field.Key is "character.effectsEnabled" or "character.posesEnabled"))
+                    CharacterFeedbackFields.Add(field);
+                CharacterMotionSections.Add(new TuningSectionViewModel("轻量动态", "启用后轻轻左右移动、上下漂浮；行走和互动会接管动作。",
+                    fields.Where(field => field.Key == "character.ambientMotionEnabled")));
+            }
             if (IsAi && group.Id == "provider")
             {
                 string[] primaryKeys = ["dialogue.provider", "dialogue.ollama.model", "dialogue.deepSeek.model"];
@@ -673,6 +709,13 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
                     HasCharacterWalkActions = true
                 });
             }
+            else if (IsCharacter && group.Id == "characterScene")
+            {
+                PrimarySections.Add(new TuningSectionViewModel(group.Title, group.Description, fields)
+                {
+                    HasCharacterSceneActions = true
+                });
+            }
             else if (IsCharacter && group.Id == "placement")
             {
                 string[] positionKeys = ["character.placement.x", "character.placement.y"];
@@ -696,6 +739,12 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
                 PrimarySections.Add(new TuningSectionViewModel(group.Title, group.Description, fields));
             }
         }
+
+        // Put the visible floating loop next to its switch; retain every advanced editor below it.
+        if (IsCharacter)
+            foreach (string id in new[] { "idle", "life", "roam", "thinking", "reacting" })
+                if (Groups.FirstOrDefault(group => group.Id == id) is TuningGroupViewModel group)
+                    CharacterMotionSections.Add(new TuningSectionViewModel(group.Title, group.Description, group.Fields));
 
         // Tabs expose every section directly; reuse the existing editors so drafts and previews survive navigation.
         EditorCategories.Clear();
@@ -816,15 +865,24 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
                     or "serious" or "skeptical" or "bored" or "tired" or "crying"
                     or "mischievous" or "speechless")))).ToArray());
         CollectionUpdates.Apply(CharacterExtraActions, snapshot.Actions.Where(action => IsCharacter
-            && (action.Id.StartsWith("pose.", StringComparison.Ordinal)
+            && action.Id != "emotion.open"
+            && (action.Category == "effect"
+                || action.Id.StartsWith("pose.", StringComparison.Ordinal)
                 || action.Id.StartsWith("effect.", StringComparison.Ordinal))).ToArray());
         CollectionUpdates.Apply(CharacterWalkActions, snapshot.Actions.Where(action => IsCharacter
             && action.Id.StartsWith("animation:walk_", StringComparison.Ordinal)).ToArray());
+        CollectionUpdates.Apply(CharacterSceneActions, snapshot.Actions.Where(action => IsCharacter
+            && action.Category == "characterScene").ToArray());
+        CollectionUpdates.Apply(CompanionStateActions, snapshot.Actions.Where(action => IsCharacter
+            && action.Category == "companionState").ToArray());
+        CollectionUpdates.Apply(CompanionRoutineFields, Groups.Where(group => IsCharacter && group.Id == "companionRoutine")
+            .SelectMany(group => group.Fields).ToArray());
         if (!CharacterExpressionActions.Any(action => action.Id == SelectedExpression))
             SelectedExpression = CharacterExpressionActions.FirstOrDefault(action => action.Id == "smile")?.Id
                 ?? CharacterExpressionActions.FirstOrDefault()?.Id ?? string.Empty;
         if (!CharacterExtraActions.Any(action => action.Id == SelectedCharacterExtra))
-            SelectedCharacterExtra = CharacterExtraActions.FirstOrDefault()?.Id ?? string.Empty;
+            SelectedCharacterExtra = CharacterExtraActions.FirstOrDefault(action => action.Id == "emotion.auto")?.Id
+                ?? CharacterExtraActions.FirstOrDefault()?.Id ?? string.Empty;
         CollectionUpdates.Apply(MoreActions, snapshot.Actions.Where(action => action.Id is "clearDeepSeekKey" or "restoreBaseline"
             || (IsVoice && action.Id is not ("applyModel" or "previewVoice" or "stopPreview"))).ToArray());
         if (updateForm)
@@ -889,6 +947,10 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
         NotifyStateValue(PreviewVoiceAction, nameof(PreviewVoiceAction));
         NotifyStateValue(StopPreviewAction, nameof(StopPreviewAction));
         NotifyStateValue(StopWalkPreviewAction, nameof(StopWalkPreviewAction));
+        NotifyStateValue(HasCharacterSceneActions, nameof(HasCharacterSceneActions));
+        NotifyStateValue(HasCompanionRoutine, nameof(HasCompanionRoutine));
+        NotifyStateValue(IsDailyCompanionRoutine, nameof(IsDailyCompanionRoutine));
+        NotifyStateValue(IsCycleCompanionRoutine, nameof(IsCycleCompanionRoutine));
         NotifyStateValue(HasInvalidValues, nameof(HasInvalidValues));
         NotifyStateValue(ServiceModel, nameof(ServiceModel));
         NotifyStateValue(ProviderName, nameof(ProviderName));
@@ -902,6 +964,8 @@ internal sealed partial class TuningViewModel : INotifyPropertyChanged
         NotifyStateValue(string.Join('\n', CharacterAppearanceOptions.Select(option => option.Value + "|" + option.Label)),
             nameof(CharacterAppearanceOptions));
         NotifyVoiceMixerChanged();
+        NotifyConsumerVoiceChanged();
+        NotifyConsumerAiChanged();
     }
 
     private void NotifyStateValue<T>(T value, string name)
@@ -944,6 +1008,7 @@ internal sealed class TuningSectionViewModel(string title, string description, I
     public bool HasCharacterActions { get; init; }
     public bool HasCharacterExtraActions { get; init; }
     public bool HasCharacterWalkActions { get; init; }
+    public bool HasCharacterSceneActions { get; init; }
     public bool HasDesktopLifeActions { get; init; }
     public bool HasProactivePreset { get; init; }
     public TuningFieldViewModel? HeaderToggle { get; init; }
@@ -1002,6 +1067,8 @@ internal sealed class TuningFieldViewModel : INotifyPropertyChanged
     public bool IsEnabled => Kind == "readonly" || _metadata.IsEnabled;
     public bool IsEditable => Kind is "number" or "integer" or "boolean" or "choice" or "text" or "secret";
     public bool IsNumber => Kind is "number" or "integer";
+    public bool IsDailyCompanionRoutineField => IsCompanionRoutineTime;
+    public bool IsCycleCompanionRoutineField => Key is "companionRoutine.focusState" or "companionRoutine.focusMinutes" or "companionRoutine.restMinutes";
     public bool IsExactInteger => _metadata.IsExactInteger;
     public bool IsSecret => Kind == "secret";
     public bool HasStoredValue => _metadata.HasValue;
@@ -1014,11 +1081,28 @@ internal sealed class TuningFieldViewModel : INotifyPropertyChanged
     public int DecimalPlaces => Kind == "integer" ? 0 : 6;
     public bool HasSlider => _metadata.HasSlider && IsNumber && _metadata.Minimum.HasValue && _metadata.Maximum.HasValue;
     public int MaximumLength => _metadata.MaximumLength;
-    public bool HasValidationError => IsExactInteger
-        ? !long.TryParse(_textValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out long integer) || integer < Minimum || integer > Maximum
-        : IsNumber && (NumberValue is not double number || number < Minimum || number > Maximum
-            || (Kind == "integer" && Math.Truncate(number) != number));
-    public string ValidationMessage => HasValidationError ? "请输入范围内的有效数值。" : string.Empty;
+    private bool IsCompanionRoutineTime => Key is "companionRoutine.workStart" or "companionRoutine.studyStart" or "companionRoutine.restStart";
+    public bool HasValidationError
+    {
+        get
+        {
+            if (IsCompanionRoutineTime)
+                return !TimeOnly.TryParseExact(_textValue, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+            if (IsExactInteger)
+                return !long.TryParse(_textValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out long integer)
+                    || integer < Minimum || integer > Maximum;
+            return IsNumber && (NumberValue is not double number || number < Minimum || number > Maximum
+                || (Kind == "integer" && Math.Truncate(number) != number));
+        }
+    }
+    public string ValidationMessage
+    {
+        get
+        {
+            if (!HasValidationError) return string.Empty;
+            return IsCompanionRoutineTime ? "请输入 24 小时制时间，如 09:00。" : "请输入范围内的有效数值。";
+        }
+    }
     public string ApplyHint => CanLiveApply ? "实时生效" : "保存后生效";
     public bool RequiresSaveHint => IsEditable && !CanLiveApply;
     public string SecretHint => _metadata.HasValue

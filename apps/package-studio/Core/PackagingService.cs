@@ -20,6 +20,33 @@ public sealed class PackagingService
     public Task<BuildResult> BuildAsync(PackageSettings settings, Action<BuildEvent>? progress = null, CancellationToken cancellationToken = default)
         => ExecuteAsync(settings.Clone(), false, progress, cancellationToken);
 
+    internal async Task<BuildResult> BuildWithPreparationAsync(
+        PackageSettings settings,
+        Action<BuildEvent>? progress,
+        Action<PreflightReport, bool>? showChecks,
+        CancellationToken cancellationToken = default)
+    {
+        var snapshot = settings.Clone();
+        PreflightReport report = await preflight.CheckAsync(snapshot, false, cancellationToken).ConfigureAwait(false);
+        showChecks?.Invoke(report, false);
+        List<PreflightCheck> errorList = report.Checks.Where(check => check.Severity == CheckSeverity.Error).ToList();
+        if (errorList.Count > 0)
+        {
+            // Only the missing prepared payload can be resolved by the preparation step.
+            // Toolchain, output and version errors must stop before copying large dependencies.
+            if (errorList.Any(check => check.Name != "已准备的语音载荷"))
+                RequireReadyReport(report);
+            PreflightReport sourceReport = await preflight.CheckAsync(snapshot, true, cancellationToken).ConfigureAwait(false);
+            showChecks?.Invoke(sourceReport, true);
+            RequireReadyReport(sourceReport);
+            progress?.Invoke(new("首次发布：准备语音依赖后将自动继续打包。", null, "prepare"));
+            BuildResult prepared = await PreparePayloadAsync(snapshot, progress, cancellationToken).ConfigureAwait(false);
+            progress?.Invoke(new("语音准备日志：" + prepared.LogPath, null, "output"));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return await BuildAsync(snapshot, progress, cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task<BuildResult> ExecuteAsync(PackageSettings settings, bool preparing, Action<BuildEvent>? progress, CancellationToken cancellationToken)
     {
         using var lease = await ProjectOperationLease.AcquireAsync(settings.ProjectRoot, cancellationToken).ConfigureAwait(false);
@@ -44,8 +71,7 @@ public sealed class PackagingService
         {
             Report(new("正在检查项目和运行环境…", null, "preflight"));
             var report = await preflight.CheckAsync(settings, preparing, cancellationToken).ConfigureAwait(false);
-            if (!report.CanProceed)
-                throw new InvalidOperationException(string.Join(Environment.NewLine, report.Checks.Where(check => check.Severity == CheckSeverity.Error).Select(check => check.Name + "：" + check.Message)));
+            RequireReadyReport(report);
             cancellationToken.ThrowIfCancellationRequested();
             var prefix = "AIFSTUDIO_" + Guid.NewGuid().ToString("N") + ":";
             var arguments = new List<string> { "-StatusPrefix", prefix };
@@ -115,8 +141,17 @@ public sealed class PackagingService
             var result = new BuildResult(artifact, manifest, logPath, settings.ProductVersion, settings.PackageKind,
                 verified.Sha256, started, DateTimeOffset.UtcNow, baseVersion, release);
             await SaveResultAsync(result, settings.PackageKind == PackageKind.FullInstaller ? "Installer" : "Update", cancellationToken).ConfigureAwait(false);
+            // The artifact, release manifest and build record are committed. Cancellation
+            // during optional log export must not relabel the finished package as failed.
             Report(new("发布包生成成功，已完成哈希验证。请保留发布清单以生成后续增量更新。", 100, "complete"));
-            await FileSafety.CopyAtomicAsync(logPath, Path.ChangeExtension(artifact, ".log"), null, cancellationToken, allowSourceWrites: true).ConfigureAwait(false);
+            try
+            {
+                await FileSafety.CopyAtomicAsync(logPath, Path.ChangeExtension(artifact, ".log"), null, CancellationToken.None, allowSourceWrites: true).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Report(new("安装包已完成，输出目录中的日志副本未能保存。完整日志：" + logPath + "。" + exception.Message, null, "output"));
+            }
             return result;
         }
         catch (OperationCanceledException exception)
@@ -129,6 +164,14 @@ public sealed class PackagingService
             Report(new(exception.Message, null, "failed", true));
             throw new InvalidOperationException(exception.Message + Environment.NewLine + "日志：" + logPath, exception);
         }
+    }
+
+    private static void RequireReadyReport(PreflightReport report)
+    {
+        if (!report.CanProceed)
+            throw new InvalidOperationException(string.Join(Environment.NewLine,
+                report.Checks.Where(check => check.Severity == CheckSeverity.Error)
+                    .Select(check => check.Name + "：" + check.Message)));
     }
 
     internal async Task<BuildResult> VerifyArtifactAsync(PackageSettings settings, string scriptManifestPath, DateTimeOffset started, CancellationToken cancellationToken)

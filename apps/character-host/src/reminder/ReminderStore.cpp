@@ -38,10 +38,11 @@ bool IsWhitespaceOnly(std::string_view text) noexcept
         });
 }
 
-ReminderItem ParseReminderLine(std::string_view line)
+ReminderItem ParseReminderLine(std::string_view line, bool withAttachments)
 {
     const MemoryJson::Value root = MemoryJson::Parse(line);
-    if (!root.HasExactlyMembers({"id", "text", "dueAtUtc", "createdAtUtc"}))
+    if (!(withAttachments ? root.HasExactlyMembers({"id", "text", "dueAtUtc", "createdAtUtc", "attachments"})
+        : root.HasExactlyMembers({"id", "text", "dueAtUtc", "createdAtUtc"})))
     {
         throw std::runtime_error("reminder item schema is invalid");
     }
@@ -60,6 +61,7 @@ ReminderItem ParseReminderLine(std::string_view line)
     }
 
     ReminderItem item;
+    if (withAttachments) item.attachments = ParseLocalAttachments(*root.FindMember("attachments"));
     item.id = static_cast<std::uint64_t>(id->integerValue);
     item.text = TrimReminderText(MemoryJson::Utf8ToWide(text->stringValue));
     if (!IsSafeReminderText(item.text)
@@ -139,7 +141,7 @@ std::vector<ReminderItem> ReminderStore::Load(
         if (!header.HasExactlyMembers({"version"})
             || version == nullptr
             || version->type != MemoryJson::ValueType::Integer
-            || version->integerValue != StoreFormatVersion)
+            || (version->integerValue != StoreFormatVersion && version->integerValue != 2))
         {
             throw std::runtime_error("reminder store version is unsupported");
         }
@@ -156,7 +158,7 @@ std::vector<ReminderItem> ReminderStore::Load(
             {
                 throw std::runtime_error("reminder store contains an empty item line");
             }
-            ReminderItem item = ParseReminderLine(line);
+            ReminderItem item = ParseReminderLine(line, version->integerValue == 2);
             if (!ids.insert(item.id).second)
             {
                 throw std::runtime_error("reminder store contains a duplicate id");
@@ -196,10 +198,11 @@ bool ReminderStore::Save(
         {
             throw std::runtime_error("too many pending reminders to save");
         }
-        std::string document = "{\"version\":1}\n";
+        const bool withAttachments = std::any_of(reminders.begin(),reminders.end(),[](const auto& item) { return !item.attachments.empty(); });
+        std::string document = withAttachments ? "{\"version\":2}\n" : "{\"version\":1}\n";
         for (const ReminderItem& item : reminders)
         {
-            if (item.id == 0 || !IsSafeReminderText(item.text)
+            if (item.id == 0 || !ValidLocalAttachments(item.attachments) || !IsSafeReminderText(item.text)
                 || item.createdAtFileTime == 0
                 || item.dueAtFileTime <= item.createdAtFileTime)
             {
@@ -213,6 +216,7 @@ bool ReminderStore::Save(
             document += ",\"createdAtUtc\":";
             MemoryJson::AppendEscapedString(
                 document, FormatReminderUtcTimestamp(item.createdAtFileTime));
+            if (withAttachments) { document += ",\"attachments\":"; AppendLocalAttachments(document,item.attachments); }
             document += "}\n";
         }
 

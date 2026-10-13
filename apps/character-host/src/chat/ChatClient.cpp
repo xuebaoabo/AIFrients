@@ -1,4 +1,5 @@
 #include "chat/ChatClient.h"
+#include "platform/windows/ProcessIsolationPolicy.h"
 
 #include "character/XiaomianPrompt.h"
 #include "chat/DeepSeekModelList.h"
@@ -25,6 +26,13 @@
 
 namespace
 {
+void RequireNetworkAccess()
+{
+    if (aifriends::platform::IsProcessIsolated())
+        throw ChatServiceException("Network services are disabled in process isolation.",
+            L"网络功能在隔离模式下禁用。");
+}
+
 constexpr wchar_t HttpMethod[] = L"POST";
 constexpr wchar_t ContentTypeHeader[] = L"Content-Type: application/json; charset=utf-8\r\n";
 constexpr wchar_t AcceptHeader[] = L"Accept: application/json\r\n";
@@ -949,6 +957,7 @@ ChatClient::ChatClient(ChatRequestOptions options)
 
 void ChatClient::ValidateConfiguration() const
 {
+    RequireNetworkAccess();
     if (provider_ == ChatProvider::DeepSeek
         && !DialogueCredentialStore::HasDeepSeekApiKey())
     {
@@ -964,6 +973,7 @@ ChatResponse ChatClient::SendChatMessage(
     std::wstring_view longTermMemoryContext,
     OnlineApiUsageSource source) const
 {
+    RequireNetworkAccess();
     if (message.empty())
     {
         throw std::invalid_argument("ChatClient requires a non-empty message.");
@@ -983,6 +993,7 @@ ChatResponse ChatClient::CompleteAuxiliary(
     OnlineApiUsageSource source,
     AuxiliaryCompletionOptions options) const
 {
+    RequireNetworkAccess();
     if (systemInstruction.empty() || input.empty())
     {
         throw std::invalid_argument(
@@ -1001,6 +1012,7 @@ ChatResponse ChatClient::SendRequestBody(
     const std::string& requestBody,
     OnlineApiUsageSource source) const
 {
+    RequireNetworkAccess();
     OnlineUsageRequestRecorder usageRecorder(provider_, model_, source);
     URL_COMPONENTSW urlComponents{};
     urlComponents.dwStructSize = sizeof(urlComponents);
@@ -1218,6 +1230,7 @@ ChatRequestOptions ChatClient::GetRequestOptions() const
 std::vector<std::wstring> ChatClient::DiscoverModels(
     const std::wstring& endpointUrl, ChatProvider provider)
 {
+    RequireNetworkAccess();
     const bool deepSeek = provider == ChatProvider::DeepSeek;
     // Online discovery always uses the official HTTPS origin, never the local endpoint.
     const std::wstring modelsUrl = deepSeek
@@ -1329,6 +1342,7 @@ std::vector<std::wstring> ChatClient::DiscoverModels(
 LocalEndpointStatus ChatClient::ProbeLocalEndpoint(
     const std::wstring& endpointUrl) noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return LocalEndpointStatus::Unsupported;
     try
     {
         URL_COMPONENTSW url{};

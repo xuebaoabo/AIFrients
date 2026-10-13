@@ -22,6 +22,7 @@ struct AIFriendsAppDataLayout final
     std::filesystem::path memosTemporaryPath;
     std::filesystem::path todosPath;
     std::filesystem::path todosTemporaryPath;
+    std::filesystem::path desktopCardsPath;
     std::filesystem::path legacyMigrationMarkerPath;
 };
 
@@ -37,6 +38,8 @@ struct AIFriendsLegacyDataLayout final
 
 [[nodiscard]] AIFriendsAppDataLayout CreateAIFriendsAppDataLayout(
     const std::filesystem::path& localAppDataDirectory);
+[[nodiscard]] AIFriendsAppDataLayout CreateAIFriendsAppDataLayoutAtRoot(
+    const std::filesystem::path& rootDirectory);
 [[nodiscard]] AIFriendsLegacyDataLayout CreateAIFriendsLegacyDataLayout(
     const std::filesystem::path& executableDirectory);
 [[nodiscard]] AIFriendsAppDataLayout GetAIFriendsAppDataLayout();

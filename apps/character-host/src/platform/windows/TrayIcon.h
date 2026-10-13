@@ -3,10 +3,12 @@
 #include <Windows.h>
 
 #include <functional>
+#include <string_view>
 
 enum class TrayIconCommand
 {
     Chat,
+    DesktopNotes,
     Settings,
     OnlineApiUsage,
     Floating,
@@ -29,6 +31,7 @@ public:
     void Create(HINSTANCE instance, CommandCallback commandCallback);
     void Destroy() noexcept;
     void NotifyFocusCompleted() noexcept;
+    void NotifyCompanionActionUnavailable(std::wstring_view text) noexcept;
 
 private:
     static LRESULT CALLBACK WindowProcedure(

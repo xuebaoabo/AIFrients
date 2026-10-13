@@ -1,4 +1,5 @@
 #include "platform/windows/AutoStartup.h"
+#include "platform/windows/ProcessIsolationPolicy.h"
 
 #include "platform/windows/DesktopPresentationDebugLog.h"
 
@@ -51,6 +52,7 @@ void LogRegistryFailure(std::wstring_view operation, LSTATUS error) noexcept
 
 bool ReadRunCommand(std::optional<std::wstring>& command, bool logFailures = true)
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     command.reset();
     HKEY rawKey = nullptr;
     const LSTATUS openResult = RegOpenKeyExW(
@@ -116,6 +118,7 @@ bool ReadRunCommand(std::optional<std::wstring>& command, bool logFailures = tru
 
 bool WriteRunCommand(std::wstring_view command) noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     HKEY rawKey = nullptr;
     DWORD disposition = 0;
     const LSTATUS createResult = RegCreateKeyExW(
@@ -154,6 +157,7 @@ bool WriteRunCommand(std::wstring_view command) noexcept
 
 bool RemoveRunCommand() noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     HKEY rawKey = nullptr;
     const LSTATUS openResult = RegOpenKeyExW(
         HKEY_CURRENT_USER,
@@ -195,6 +199,7 @@ AutoStartupSystemOperations CreateRegistryOperations()
 AutoStartupStatus AutoStartup::ReadStatus(
     const std::filesystem::path& executablePath) noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return {};
     try
     {
         std::optional<std::wstring> command;
@@ -222,6 +227,7 @@ bool AutoStartup::Apply(
     bool enabled,
     const std::filesystem::path& executablePath) noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     return Apply(enabled, executablePath, CreateRegistryOperations());
 }
 
@@ -229,6 +235,7 @@ bool AutoStartup::Reconcile(
     bool enabled,
     const std::filesystem::path& executablePath) noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     const bool reconciled = Apply(enabled, executablePath);
     DesktopPresentationDebugLog::Write(
         reconciled
@@ -242,6 +249,7 @@ bool AutoStartup::Apply(
     const std::filesystem::path& executablePath,
     const AutoStartupSystemOperations& operations) noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     try
     {
         if (!operations.readCommand || !operations.writeCommand

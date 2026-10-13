@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "scope": "Node DOM execution of the actual final HTML player plus on-disk original-byte/hash checks",
+  "scene_count": 6,
+  "atlas_count": 18,
+  "frame_count": 288,
+  "global_unique_trimmed_pixel_count": 288,
+  "all_runtime_png_bytes_equal_selected_originals": true,
+  "manifest_sha256": "af07152a8ea21b7ceb1781c7853597d49dbce3fbd927278228c73aed2ee57192",
+  "preview_sha256": "647ed2da17d3c509343bf593db8cd6e11da338764a420767652201873344c652",
+  "layout_header_sha256": "e75137a2c6be148f76d24e1665c0b67fc1b2af31f430768fe8a498901569ce05",
+  "cases": [
+    "all six scene selectors",
+    "18 atlas image preloads",
+    "slider and frame stepping",
+    "16-to-17 and32-to-33 atlas switches",
+    "12fps 4000ms and16fps 3000ms complete loop",
+    "nonloop stop atframe48",
+    "background switching",
+    "nearest-neighbor canvas drawImage"
+  ],
+  "limits": "No browser/native graphics rendered by this DOM smoke; visual continuity is recorded separately by reviewers and native rendering remains for integration."
+}

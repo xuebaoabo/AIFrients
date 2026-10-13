@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 struct CharacterPlacementTuning final
 {
@@ -32,7 +33,9 @@ struct CharacterTuningConfig final
     bool posesEnabled = true;
     bool effectsEnabled = true;
     bool ambientMotionEnabled = true;
+    std::wstring presentationStyle = L"configured";
 
+    [[nodiscard]] static bool IsPresentationStyleValid(std::wstring_view value) noexcept;
     [[nodiscard]] static CharacterTuningConfig Defaults() noexcept;
     void Validate() noexcept;
 };

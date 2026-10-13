@@ -4,6 +4,7 @@
 
 #include <shellapi.h>
 
+#include <algorithm>
 #include <cwchar>
 #include <stdexcept>
 #include <utility>
@@ -21,6 +22,7 @@ constexpr UINT ChatCommandId = 4;
 constexpr UINT OnlineApiUsageCommandId = 5;
 constexpr UINT SettingsCommandId = 6;
 constexpr UINT DesktopLifeCommandId = 7;
+constexpr UINT DesktopNotesCommandId = 8;
 
 NOTIFYICONDATAW CreateIconData(HWND windowHandle)
 {
@@ -124,6 +126,22 @@ void TrayIcon::NotifyFocusCompleted() noexcept
     static_cast<void>(Shell_NotifyIconW(NIM_MODIFY, &data));
 }
 
+void TrayIcon::NotifyCompanionActionUnavailable(std::wstring_view text) noexcept
+{
+    if (!iconAdded_ || !windowHandle_ || text.empty()) return;
+    auto data = CreateIconData(windowHandle_);
+    data.uFlags = NIF_INFO;
+    data.dwInfoFlags = NIIF_INFO | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
+    wcscpy_s(data.szInfoTitle, L"小棉");
+    auto length = std::min(text.size(), static_cast<std::size_t>(_countof(data.szInfo) - 1));
+    // A truncated UTF-16 message must not leave half a surrogate pair at its end.
+    if (length < text.size() && length > 0 && text[length - 1] >= 0xD800
+        && text[length - 1] <= 0xDBFF) --length;
+    std::copy_n(text.begin(), length, data.szInfo);
+    data.szInfo[length] = L'\0';
+    static_cast<void>(Shell_NotifyIconW(NIM_MODIFY, &data));
+}
+
 LRESULT CALLBACK TrayIcon::WindowProcedure(
     HWND windowHandle,
     UINT message,
@@ -220,6 +238,7 @@ void TrayIcon::ShowContextMenu() noexcept
     }
 
     AppendMenuW(menu, MF_STRING, ChatCommandId, L"聊天");
+    AppendMenuW(menu, MF_STRING, DesktopNotesCommandId, L"桌面便签\tCtrl+Alt+N");
     AppendMenuW(menu, MF_STRING, SettingsCommandId, L"设置");
     AppendMenuW(menu, MF_STRING, OnlineApiUsageCommandId, L"用量与费用");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -250,6 +269,9 @@ void TrayIcon::ShowContextMenu() noexcept
     {
     case ChatCommandId:
         commandCallback_(TrayIconCommand::Chat);
+        break;
+    case DesktopNotesCommandId:
+        commandCallback_(TrayIconCommand::DesktopNotes);
         break;
     case SettingsCommandId:
         commandCallback_(TrayIconCommand::Settings);

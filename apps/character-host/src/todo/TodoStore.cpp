@@ -1,4 +1,5 @@
 #include "todo/TodoStore.h"
+#include "memo/LocalCreationStorage.h"
 #include "memory/MemoryJson.h"
 #include "memory/LongTermMemoryItem.h"
 
@@ -61,22 +62,19 @@ std::string ReadString(const MemoryJson::Value& value, const char* name)
 }
 }
 
-std::vector<TodoItem> TodoStore::Load(const std::filesystem::path& path)
+TodoStore::Document TodoStore::LoadDocument(const std::filesystem::path& path)
 {
-    if (path.empty()) throw std::runtime_error("Todo path unavailable");
-    if (!std::filesystem::exists(path)) return {};
-    if (std::filesystem::file_size(path) > MaximumStoreBytes)
-        throw std::runtime_error("Todo file too large");
-    std::ifstream input(path, std::ios::binary);
-    if (!input) throw std::runtime_error("Todo file unavailable");
-    std::ostringstream content;
-    content << input.rdbuf();
-    if (input.bad()) throw std::runtime_error("Todo read failed");
-    const auto root = MemoryJson::Parse(content.str());
+    Document document;
+    auto snapshot = LocalCreationStorage::Read(path);
+    document.baselineBytes.swap(snapshot.bytes); document.baselineExists = snapshot.exists;
+    if (!document.baselineExists) return document;
+    const auto root = MemoryJson::Parse(document.baselineBytes);
     const auto* version = root.FindMember("version");
     const auto* entries = root.FindMember("items");
-    if (!root.HasExactlyMembers({"version", "items"}) || !version
-        || version->type != MemoryJson::ValueType::Integer || version->integerValue != 1
+    if (!version || version->type != MemoryJson::ValueType::Integer
+        || (version->integerValue != 1 && version->integerValue != 2 && version->integerValue != 3)
+        || !(version->integerValue == 1 ? root.HasExactlyMembers({"version", "items"})
+            : root.HasExactlyMembers({"version", "items", "creations"}))
         || !entries || entries->type != MemoryJson::ValueType::Array
         || entries->values.size() > MaximumTodoItems)
         throw std::runtime_error("Unsupported todo document");
@@ -85,8 +83,9 @@ std::vector<TodoItem> TodoStore::Load(const std::filesystem::path& path)
     std::unordered_set<std::wstring> ids, sources;
     for (const auto& entry : entries->values)
     {
-        if (!entry.HasExactlyMembers({"id", "text", "createdAtUtc", "updatedAtUtc",
-                "completed", "completedAtUtc", "sourceMemoId"}))
+        if (!(version->integerValue == 3
+            ? entry.HasExactlyMembers({"id", "text", "createdAtUtc", "updatedAtUtc", "completed", "completedAtUtc", "sourceMemoId", "attachments"})
+            : entry.HasExactlyMembers({"id", "text", "createdAtUtc", "updatedAtUtc", "completed", "completedAtUtc", "sourceMemoId"})))
             throw std::runtime_error("Invalid todo schema");
         const auto* completed = entry.FindMember("completed");
         if (!completed || completed->type != MemoryJson::ValueType::Boolean)
@@ -96,21 +95,29 @@ std::vector<TodoItem> TodoStore::Load(const std::filesystem::path& path)
             ReadString(entry, "createdAtUtc"), ReadString(entry, "updatedAtUtc"),
             completed->booleanValue, ReadString(entry, "completedAtUtc"),
             MemoryJson::Utf8ToWide(ReadString(entry, "sourceMemoId"))};
+        if (version->integerValue == 3) item.attachments = ParseLocalAttachments(*entry.FindMember("attachments"));
         Validate(item, ids, sources);
         result.push_back(std::move(item));
     }
-    return result;
+    document.items.swap(result);
+    if (version->integerValue >= 2) document.creations = LocalCreationStorage::ParseReceipts(root);
+    return document;
 }
 
-bool TodoStore::Save(const std::filesystem::path& path, const std::vector<TodoItem>& items) noexcept
+std::vector<TodoItem> TodoStore::Load(const std::filesystem::path& path)
+{ return LoadDocument(path).items; }
+
+LocalStoreSaveOutcome TodoStore::SaveDocument(const std::filesystem::path& path,
+    const std::vector<TodoItem>& items, const std::vector<LocalCreateReceipt>& creations,
+    const std::string& baseline, bool baselineExists, std::string* savedBytes) noexcept
 {
-    std::filesystem::path temporary;
     try
     {
-        if (path.empty() || items.size() > MaximumTodoItems) return false;
-        temporary = path; temporary += L".tmp";
+        if (path.empty() || items.size() > MaximumTodoItems) return LocalStoreSaveOutcome::Failed;
         std::unordered_set<std::wstring> ids, sources;
-        std::string document = "{\"version\":1,\"items\":[";
+        const bool withAttachments = std::any_of(items.begin(),items.end(),[](const auto& item) { return !item.attachments.empty(); });
+        for (const auto& item : items) if (!ValidLocalAttachments(item.attachments)) return LocalStoreSaveOutcome::Failed;
+        std::string document = withAttachments ? "{\"version\":3,\"items\":[" : creations.empty() ? "{\"version\":1,\"items\":[" : "{\"version\":2,\"items\":[";
         for (const auto& item : items)
         {
             Validate(item, ids, sources);
@@ -122,24 +129,29 @@ bool TodoStore::Save(const std::filesystem::path& path, const std::vector<TodoIt
             document += item.completed ? ",\"completed\":true" : ",\"completed\":false";
             document += ",\"completedAtUtc\":"; MemoryJson::AppendEscapedString(document, item.completedAtUtc);
             document += ",\"sourceMemoId\":"; MemoryJson::AppendEscapedString(document, item.sourceMemoId);
+            if (withAttachments) { document += ",\"attachments\":"; AppendLocalAttachments(document,item.attachments); }
             document += '}';
         }
-        document += "]}\n";
-        if (document.size() > MaximumStoreBytes) return false;
-        std::filesystem::create_directories(path.parent_path());
-        std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-        output.write(document.data(), static_cast<std::streamsize>(document.size()));
-        output.flush();
-        if (!output) throw std::runtime_error("Todo write failed");
-        output.close();
-        if (!output || !MoveFileExW(temporary.c_str(), path.c_str(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-            throw std::runtime_error("Todo replace failed");
-        return true;
+        document += ']';
+        if (withAttachments || !creations.empty()) LocalCreationStorage::AppendReceipts(document, creations);
+        document += "}\n";
+        if (document.size() > MaximumStoreBytes) return LocalStoreSaveOutcome::Failed;
+        return LocalCreationStorage::Save(path, std::move(document), baseline, baselineExists, savedBytes);
     }
     catch (...)
     {
-        if (!temporary.empty()) DeleteFileW(temporary.c_str());
-        return false;
+        return LocalStoreSaveOutcome::Failed;
     }
+}
+
+bool TodoStore::Save(const std::filesystem::path& path, const std::vector<TodoItem>& items) noexcept
+{
+    try
+    {
+        auto document = LoadDocument(path);
+        LocalCreationStorage::Reconcile(document.creations, items);
+        return SaveDocument(path, items, document.creations, document.baselineBytes, document.baselineExists, nullptr)
+            == LocalStoreSaveOutcome::Saved;
+    }
+    catch (...) { return false; }
 }

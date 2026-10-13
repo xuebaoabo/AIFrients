@@ -12,15 +12,12 @@ namespace AIFriendsControlCenter;
 internal sealed class ControlCenterActivation(string instanceKey) : IDisposable
 {
     private const int MaximumPageBytes = 32;
-    private readonly string _pipeName = $"AIFriendsNext.ControlCenter.Activation.v1.{instanceKey}";
+    private readonly string _pipeName = $"{ControlCenterApplication.ActivationPipePrefix}.{instanceKey}";
     private readonly CancellationTokenSource _lifetime = new();
     private Task? _listener;
+    private int _disposeStarted;
 
-    public static string NormalizePage(string? page) => page switch
-    {
-        "ai" or "voice" or "character" or "data" or "privacy" or "usage" or "diagnostics" => page,
-        _ => "general"
-    };
+    public static string NormalizePage(string? page) => ControlCenterNavigation.NormalizePage(page);
 
     public void Start(MainWindow window) => _listener = ListenAsync(window, _lifetime.Token);
 
@@ -61,7 +58,10 @@ internal sealed class ControlCenterActivation(string instanceKey) : IDisposable
                 byte[] body = new byte[(int)length];
                 await pipe.ReadExactlyAsync(body, timeout.Token).ConfigureAwait(false);
                 string page = new UTF8Encoding(false, true).GetString(body);
-                await window.Dispatcher.InvokeAsync(() => window.ActivatePage(NormalizePage(page)));
+                // A queued UI callback must expire with its request or the closing owner.
+                await window.Dispatcher.InvokeAsync(() => window.ActivatePage(NormalizePage(page)),
+                    System.Windows.Threading.DispatcherPriority.Normal, timeout.Token)
+                    .Task.WaitAsync(timeout.Token).ConfigureAwait(false);
                 await pipe.WriteAsync(new byte[] { 1 }, timeout.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -80,8 +80,10 @@ internal sealed class ControlCenterActivation(string instanceKey) : IDisposable
         }
     }
 
+    /// <summary>Cancels activation once, including UI callbacks still waiting in the queue.</summary>
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposeStarted, 1) != 0) return;
         _lifetime.Cancel();
         _lifetime.Dispose();
     }

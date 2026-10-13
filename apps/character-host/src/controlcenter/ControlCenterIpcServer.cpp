@@ -228,6 +228,7 @@ struct ControlCenterIpcServer::State final
     std::mutex collectionMutex;
     std::shared_ptr<Collection> pendingCollection;
     CommandHandler commandHandler;
+    std::wstring isolatedInstanceKey;
 
     [[nodiscard]] bool Stopping() const noexcept
     {
@@ -247,8 +248,12 @@ struct ControlCenterIpcServer::State final
             throw std::runtime_error("Control Center IPC events could not be created.");
 
         const auto sid = CurrentUserSid();
-        const auto pipeName = L"\\\\.\\pipe\\AIFriendsNext.ControlCenter.v1." + sid
-            + L"." + std::to_wstring(sessionId);
+        if (!isolatedInstanceKey.empty() && (isolatedInstanceKey.size() != 42
+            || !isolatedInstanceKey.starts_with(L"character-")
+            || isolatedInstanceKey.substr(10).find_first_not_of(L"0123456789abcdef") != std::wstring::npos))
+            throw std::invalid_argument("Invalid private character instance key.");
+        const auto pipeName = L"\\\\.\\pipe\\AIFriendsNext.ControlCenter.v1."
+            + (isolatedInstanceKey.empty() ? sid + L"." + std::to_wstring(sessionId) : isolatedInstanceKey);
         // A protected DACL grants pipe access only to the host's current user.
         const auto descriptorText = L"D:P(A;;GRGW;;;" + sid + L")";
         PSECURITY_DESCRIPTOR descriptor = nullptr;
@@ -566,12 +571,19 @@ struct ControlCenterIpcServer::State final
             "tuning.get", "tuning.preview", "tuning.save", "tuning.reload", "tuning.defaults",
             "tuning.models", "tuning.action", "data.get", "data.export", "data.reset",
             "data.open-folder", "data.clear", "usage.get", "usage.balance-refresh", "diagnostics.run",
-            "diagnostics.export", "diagnostics.export-status"};
+            "diagnostics.export", "diagnostics.export-status",
+            "character.capture", "character.open-settings", "character.open-interactions", "character.open-hub", "character.end-session"};
         if (std::find(std::begin(methods), std::end(methods), method) == std::end(methods))
         {
             DesktopPresentationDebugLog::Write(L"Control Center IPC rejected an unsupported method.");
             return SendError(requestId, "unknown_method", L"当前版本不支持此控制中心操作。");
         }
+        if (isolatedInstanceKey.empty() && method.starts_with("character."))
+            return SendError(requestId, "unknown_method", L"Private character command is unavailable.");
+        if (!isolatedInstanceKey.empty() && method != "settings.get" && method != "tuning.get"
+            && method != "tuning.preview" && method != "tuning.save" && method != "tuning.reload"
+            && method != "tuning.action" && !method.starts_with("character."))
+            return SendError(requestId, "isolated_scope", L"This session permits character settings only.");
         try
         {
             if (method == "diagnostics.run") return RunDiagnostics(requestId);
@@ -637,13 +649,14 @@ ControlCenterIpcServer::~ControlCenterIpcServer()
     Stop();
 }
 
-bool ControlCenterIpcServer::Start(HWND uiWindow, UINT collectMessage, CommandHandler handler) noexcept
+bool ControlCenterIpcServer::Start(HWND uiWindow, UINT collectMessage, CommandHandler handler, std::wstring_view isolatedInstanceKey) noexcept
 {
     if (state_) return true;
     try
     {
         auto state = std::make_unique<State>();
         state->commandHandler = std::move(handler);
+        state->isolatedInstanceKey = isolatedInstanceKey;
         state->Initialize(uiWindow, collectMessage);
         state->worker = std::thread([workerState = state.get()] { workerState->Serve(); });
         state_ = std::move(state);
@@ -701,7 +714,7 @@ void ControlCenterIpcServer::ProcessPendingCollection(const RuntimeDiagnosticsCo
                 throw std::length_error("操作结果过大，请缩小查询范围后重试。");
             bool exitAfterResponse = false;
             int exitCode = EXIT_SUCCESS;
-            if (request->method == "data.reset")
+            if (request->method == "data.reset" || request->method == "character.end-session")
             {
                 const auto resetResult = MemoryJson::Parse(result);
                 const auto* exit = resetResult.FindMember("hostWillExit");

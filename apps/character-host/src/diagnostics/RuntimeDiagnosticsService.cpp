@@ -2,6 +2,7 @@
 
 #include "Version.h"
 #include "chat/DialogueCredentialStore.h"
+#include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/AutoStartup.h"
 #include "practice/LanguagePracticeSession.h"
 #include "PracticeAsrApi.h"
@@ -102,23 +103,6 @@ DiagnosticItem StoreItem(const char* id, const wchar_t* name,
         item.detail = L"上次加载成功，当前文件可访问；未重新读取内容。";
     }
     return item;
-}
-
-std::wstring TtsReason(std::wstring_view diagnostic)
-{
-    // Only known fixed messages are mapped; arbitrary worker text is never displayed.
-    if (diagnostic == L"TTS Python executable is unavailable.")
-        return L"未找到本地语音运行环境。";
-    if (diagnostic == L"TTS model directory is unavailable.")
-        return L"未找到本地语音模型。";
-    if (diagnostic == L"TTS worker directory is unavailable."
-        || diagnostic == L"TTS worker script is unavailable.")
-        return L"本地语音服务文件缺失。";
-    if (diagnostic == L"TTS voice reference WAV is unavailable.")
-        return L"参考语音文件不可用。";
-    if (diagnostic == L"TTS benchmark directory is unavailable.")
-        return L"语音所需的辅助资源目录不可用。";
-    return L"语音服务启动或运行失败，文字聊天仍可使用。";
 }
 
 PathStatus InspectSpeechFile(const std::filesystem::path& path, std::uint64_t& bytes) noexcept
@@ -462,7 +446,7 @@ DiagnosticsRun RuntimeDiagnosticsService::CollectItem(
         else if (context.tts.GetRuntimeStatus() == TtsRuntimeStatus::Loading)
             voice.summary = L"语音服务正在加载，请稍后重新诊断";
         else if (context.tts.GetRuntimeStatus() == TtsRuntimeStatus::Error)
-            voice.detail = TtsReason(context.tts.GetRuntimeDiagnostic());
+            voice.detail = DescribeTtsRuntimeDiagnostic(context.tts.GetRuntimeDiagnostic());
         else voice.detail = L"语音服务尚未启动，文字聊天仍可使用。";
         items.push_back(std::move(voice));
         break;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <string_view>
 
 struct ApplicationPaths final
 {
@@ -55,5 +56,18 @@ struct TtsRuntimePathCheck final
     const std::filesystem::path& benchmarkDirectory,
     const std::filesystem::path& voiceWav,
     bool voiceWavRequired) noexcept;
+// Checks runtime files independently of a selected model; Available does not
+// establish dependency compatibility, successful loading or audible playback.
+[[nodiscard]] TtsRuntimePathCheck CheckTtsInstallationPaths(
+    const ApplicationPaths& paths,
+    const std::filesystem::path& environmentPythonOverride,
+    const std::filesystem::path& benchmarkDirectory,
+    const std::filesystem::path& voiceWav,
+    bool voiceWavRequired) noexcept;
 [[nodiscard]] const wchar_t* GetTtsRuntimePathDiagnostic(
     TtsRuntimePathStatus status) noexcept;
+[[nodiscard]] const wchar_t* GetTtsRuntimePathUserMessage(
+    TtsRuntimePathStatus status) noexcept;
+// Maps only fixed native diagnostics; arbitrary worker text is not user-facing.
+[[nodiscard]] const wchar_t* DescribeTtsRuntimeDiagnostic(
+    std::wstring_view diagnostic) noexcept;

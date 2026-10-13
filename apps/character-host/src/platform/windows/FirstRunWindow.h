@@ -50,6 +50,7 @@ public:
         const FirstRunDraft&,
         std::wstring_view)>;
     using CancelCallback = std::function<void()>;
+    using TextOnlyCallback = std::function<bool(const FirstRunDraft&)>;
     using VoicePreviewCallback = std::function<std::uint64_t()>;
     using VoiceRetryCallback = std::function<bool()>;
     using VoiceCancelCallback = std::function<void()>;
@@ -71,6 +72,7 @@ public:
     void SetAiValidationCallback(AiValidationCallback callback) noexcept;
     void SetCompleteCallback(CompleteCallback callback) noexcept;
     void SetCancelCallback(CancelCallback callback) noexcept;
+    void SetTextOnlyCallback(TextOnlyCallback callback) noexcept;
     void SetVoicePreviewCallback(VoicePreviewCallback callback) noexcept;
     void SetVoiceRetryCallback(VoiceRetryCallback callback) noexcept;
     void SetVoiceCancelCallback(VoiceCancelCallback callback) noexcept;
@@ -110,6 +112,7 @@ private:
     void CancelVoicePreview() noexcept;
     void UpdateVoiceControls();
     void Cancel() noexcept;
+    void HandleTextOnly() noexcept;
     void ClearApiKey() noexcept;
     [[nodiscard]] std::wstring BuildSummary() const;
 
@@ -152,12 +155,14 @@ private:
     AiValidationCallback aiValidationCallback_;
     CompleteCallback completeCallback_;
     CancelCallback cancelCallback_;
+    TextOnlyCallback textOnlyCallback_;
     VoicePreviewCallback voicePreviewCallback_;
     VoiceRetryCallback voiceRetryCallback_;
     VoiceCancelCallback voiceCancelCallback_;
     ModelSelectedCallback modelSelectedCallback_;
     FirstRunVoicePreparationState voicePreparationState_ =
         FirstRunVoicePreparationState::NotStarted;
+    std::uint64_t voicePreparationRevision_ = 0;
     FirstRunVoicePreviewEvent lastVoicePreviewEvent_ =
         FirstRunVoicePreviewEvent::Cancelled;
     std::wstring voiceDiagnostic_;

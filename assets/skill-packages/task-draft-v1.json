@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "task-draft",
+  "version": 1,
+  "hostApi": 1,
+  "source": "xiaomian.project-authored",
+  "name": "事项文本草稿",
+  "description": "只处理本卡明确提供的文本，输出本次草稿；不保存业务记录。",
+  "reads": [
+    "input.currentText"
+  ],
+  "writes": [
+    "preview.currentDraft"
+  ],
+  "connections": [],
+  "program": "taskChecklist",
+  "labels": [
+    "逐条核对本次事项",
+    "执行前在原工具中单独确认"
+  ],
+  "maxItems": 4
+}

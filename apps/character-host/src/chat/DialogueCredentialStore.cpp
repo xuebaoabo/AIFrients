@@ -1,4 +1,5 @@
 #include "chat/DialogueCredentialStore.h"
+#include "platform/windows/ProcessIsolationPolicy.h"
 
 #include <Windows.h>
 #include <wincred.h>
@@ -29,6 +30,7 @@ void ClearAndFreeCredential(PCREDENTIALW credential) noexcept
 
 bool DialogueCredentialStore::HasDeepSeekApiKey() noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     PCREDENTIALW credential = nullptr;
     if (!CredReadW(
             DeepSeekCredentialTarget,
@@ -47,6 +49,7 @@ bool DialogueCredentialStore::HasDeepSeekApiKey() noexcept
 
 std::optional<std::wstring> DialogueCredentialStore::ReadDeepSeekApiKey()
 {
+    if (aifriends::platform::IsProcessIsolated()) return std::nullopt;
     PCREDENTIALW credential = nullptr;
     if (!CredReadW(
             DeepSeekCredentialTarget,
@@ -83,6 +86,7 @@ std::optional<std::wstring> DialogueCredentialStore::ReadDeepSeekApiKey()
 bool DialogueCredentialStore::WriteDeepSeekApiKey(
     std::wstring_view apiKey) noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     if (apiKey.empty()
         || apiKey.size() > static_cast<std::size_t>(
             CRED_MAX_CREDENTIAL_BLOB_SIZE / sizeof(wchar_t))
@@ -106,6 +110,7 @@ bool DialogueCredentialStore::WriteDeepSeekApiKey(
 
 bool DialogueCredentialStore::DeleteDeepSeekApiKey() noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return false;
     if (CredDeleteW(DeepSeekCredentialTarget, CRED_TYPE_GENERIC, 0))
     {
         return true;

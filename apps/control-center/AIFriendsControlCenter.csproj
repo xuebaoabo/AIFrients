@@ -10,8 +10,8 @@
     <AssemblyName>AIFriendsControlCenter</AssemblyName>
     <RootNamespace>AIFriendsControlCenter</RootNamespace>
     <Product>AI Friends Next</Product>
-    <Title>AI Friends Next Control Center</Title>
-    <Description>AI Friends Next management interface</Description>
+    <Title>AI Friends Next User Settings</Title>
+    <Description>AI Friends Next everyday settings</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PlatformTarget>x64</PlatformTarget>
     <UseAppHost>true</UseAppHost>
@@ -28,6 +28,32 @@
     <PublishDir>$(MSBuildThisFileDirectory)..\..\build\bin\$(Configuration)\control-center\</PublishDir>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(AIFriendsIsolatedCharacterSettingsBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);AIFRIENDS_ISOLATED_CHARACTER_SETTINGS</DefineConstants>
+    <StartupObject>AIFriendsControlCenter.IsolatedCharacterSettingsBootstrap</StartupObject>
+    <AssemblyName>AIFriendsIsolatedCharacterSettings</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(AIFriendsIsolatedCompanionHubBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);AIFRIENDS_ISOLATED_CHARACTER_SETTINGS;AIFRIENDS_ISOLATED_COMPANION_HUB</DefineConstants>
+    <StartupObject>AIFriendsControlCenter.IsolatedCharacterSettingsBootstrap</StartupObject>
+    <AssemblyName>AIFriendsIsolatedCompanionSettings</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(AIFriendsIsolatedCompanionStyleBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);AIFRIENDS_ISOLATED_CHARACTER_SETTINGS;AIFRIENDS_ISOLATED_COMPANION_HUB;AIFRIENDS_ISOLATED_COMPANION_STYLE</DefineConstants>
+    <StartupObject>AIFriendsControlCenter.IsolatedCharacterSettingsBootstrap</StartupObject>
+    <AssemblyName Condition="'$(AIFriendsIsolatedCompanionPreferencesBuild)' != 'true'">AIFriendsIsolatedCompanionStyleSettings</AssemblyName>
+    <AssemblyName Condition="'$(AIFriendsIsolatedCompanionPreferencesBuild)' == 'true'">AIFriendsIsolatedCompanionPreferencesSettings</AssemblyName>
+    <DefineConstants Condition="'$(AIFriendsIsolatedCompanionPreferencesBuild)' == 'true'">$(DefineConstants);AIFRIENDS_ISOLATED_COMPANION_PREFERENCES</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Debugging views belong only to AIFriendsDeveloperTools, never the user executable. -->
+  <ItemGroup>
+    <Page Remove="TuningPage.xaml;VoiceMixerPage.xaml;PixelWardrobeView.xaml;DiagnosticsPage.xaml;UsagePage.xaml" />
+    <Compile Remove="TuningPage.xaml.cs;VoiceMixerPage.xaml.cs;PixelWardrobeView.xaml.cs;PixelWardrobeSprite.cs;DiagnosticsPage.xaml.cs;DiagnosticsViewModel.cs;UsagePage.xaml.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="WPF-UI" Version="4.3.0" />

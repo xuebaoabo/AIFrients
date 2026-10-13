@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cwchar>
 #include <stdexcept>
 #include <system_error>
 #include <utility>
@@ -19,17 +20,18 @@ namespace
 constexpr wchar_t WindowClassName[] = L"AIFriendsReplyBubbleWindow";
 constexpr UINT_PTR HideTimerId = 1;
 constexpr float MinimumTextWidthDip = 56.0f;
-constexpr float MaximumTextWidthDip = 368.0f;
-constexpr float MaximumTextHeightDip = 132.0f;
+constexpr float MaximumTextWidthDip = 384.0f;
+constexpr float MaximumTextHeightDip = 148.0f;
 constexpr float FontSizeDip = 16.0f;
-constexpr float HorizontalPaddingDip = 12.0f;
+constexpr float HorizontalPaddingDip = 16.0f;
 constexpr float VerticalPaddingDip = 14.0f;
-constexpr float AvatarSizeDip = 32.0f;
-constexpr float AvatarGapDip = 10.0f;
-constexpr float TailWidthDip = 16.0f;
-constexpr float TailHalfHeightDip = 10.0f;
-constexpr float CornerRadiusDip = 15.0f;
-constexpr float CharacterGapDip = -6.0f;
+constexpr float AvatarSizeDip = 28.0f;
+constexpr float AvatarGapDip = 12.0f;
+constexpr float TailWidthDip = 12.0f;
+constexpr float TailHalfHeightDip = 6.0f;
+constexpr float CornerRadiusDip = 18.0f;
+constexpr float CharacterGapDip = 8.0f;
+constexpr float IdentityHeightDip = 24.0f;
 constexpr float MinimumWindowWidthDip = 108.0f;
 constexpr unsigned int MinimumDurationMs = 4'000;
 constexpr unsigned int MaximumDurationMs = 12'000;
@@ -151,6 +153,10 @@ void ReplyBubbleWindow::Create(HINSTANCE instance)
     textFormat_->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
     textFormat_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
     textFormat_->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+    CheckHResult(writeFactory_->CreateTextFormat(L"Microsoft YaHei UI", nullptr,
+        DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
+        11.0f, L"zh-CN", labelFormat_.GetAddressOf()), "ReplyBubble identity text format");
+    labelFormat_->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
     CheckHResult(
         writeFactory_->CreateEllipsisTrimmingSign(textFormat_.Get(), ellipsisSign_.GetAddressOf()),
         "DirectWrite ellipsis creation for ReplyBubbleWindow");
@@ -222,6 +228,7 @@ void ReplyBubbleWindow::Destroy() noexcept
     ellipsisSign_.Reset();
     textLayout_.Reset();
     textFormat_.Reset();
+    labelFormat_.Reset();
     writeFactory_.Reset();
     d2dFactory_.Reset();
 
@@ -525,7 +532,7 @@ void ReplyBubbleWindow::MeasureContent()
         MinimumWindowWidthDip,
         textWidth + avatarColumn + (HorizontalPaddingDip * 2.0f) + TailWidthDip);
     const float heightDip = std::max(textHeight, avatarPixels_.empty() ? 0.0f : AvatarSizeDip)
-        + (VerticalPaddingDip * 2.0f);
+        + (VerticalPaddingDip * 2.0f) + IdentityHeightDip;
     windowSizePx_ = SIZE{
         DipToPx(widthDip, layoutDpi_),
         DipToPx(heightDip, layoutDpi_)};
@@ -725,13 +732,20 @@ void ReplyBubbleWindow::Paint() noexcept
                 1.0f);
         }
 
+        textBrush_->SetColor(ToD2DColor(CompanionUiPalette::MutedText));
+        const wchar_t* identity = bodyRight - bodyLeft >= 210.0f ? L"小棉  ·  点击继续聊" : L"小棉";
+        renderTarget_->DrawText(identity, static_cast<UINT32>(std::wcslen(identity)), labelFormat_.Get(),
+            D2D1::RectF(bodyLeft + HorizontalPaddingDip, VerticalPaddingDip - 2.0f,
+                bodyRight - HorizontalPaddingDip, VerticalPaddingDip + IdentityHeightDip - 4.0f),
+            textBrush_.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        textBrush_->SetColor(ToD2DColor(CompanionUiPalette::Text));
         if (avatarBitmap_)
         {
             const float avatarScale = AvatarSizeDip / static_cast<float>(std::max(avatarWidth_, avatarHeight_));
             const float avatarWidth = static_cast<float>(avatarWidth_) * avatarScale;
             const float avatarHeight = static_cast<float>(avatarHeight_) * avatarScale;
             const float left = bodyLeft + HorizontalPaddingDip + (AvatarSizeDip - avatarWidth) * 0.5f;
-            const float top = VerticalPaddingDip + (AvatarSizeDip - avatarHeight) * 0.5f;
+            const float top = VerticalPaddingDip + IdentityHeightDip + (AvatarSizeDip - avatarHeight) * 0.5f;
             renderTarget_->DrawBitmap(avatarBitmap_.Get(),
                 D2D1::RectF(left, top, left + avatarWidth, top + avatarHeight),
                 1.0f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
@@ -739,7 +753,7 @@ void ReplyBubbleWindow::Paint() noexcept
         const float avatarColumn = avatarPixels_.empty() ? 0.0f : AvatarSizeDip + AvatarGapDip;
         const D2D1_POINT_2F textOrigin = D2D1::Point2F(
             bodyLeft + HorizontalPaddingDip + avatarColumn,
-            VerticalPaddingDip);
+            VerticalPaddingDip + IdentityHeightDip);
         renderTarget_->DrawTextLayout(
             textOrigin,
             textLayout_.Get(),

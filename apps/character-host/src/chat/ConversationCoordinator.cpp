@@ -157,9 +157,11 @@ void LogWorkerFailure(const char* message) noexcept
 struct ConversationCoordinator::Completion final
 {
     std::optional<CompanionBoundaryOperation> companionBoundary;
+    std::optional<ReminderOperationResult> reminderOperation;
     std::optional<ChatResponse> normalAssistantResponse;
     std::wstring userMessage;
     std::wstring failureMessage;
+    bool skipMemoryExtraction = false;
 };
 
 struct ConversationCoordinator::AsyncState final
@@ -185,7 +187,7 @@ ConversationCoordinator::~ConversationCoordinator()
     Shutdown();
 }
 
-void ConversationCoordinator::Start(DWORD uiThreadId)
+void ConversationCoordinator::Start(DWORD uiThreadId, bool trackSystemPresence)
 {
     if (started_)
     {
@@ -199,7 +201,8 @@ void ConversationCoordinator::Start(DWORD uiThreadId)
     history_ = historyStore_.Load();
     TrimHistory();
     reminderService_->Load();
-    presenceTracker_->Start();
+    trackSystemPresence_ = trackSystemPresence;
+    if (trackSystemPresence_) presenceTracker_->Start();
     longTermMemoryService_.Start();
     uiThreadId_ = uiThreadId;
     asyncState_->acceptsCompletions.store(true, std::memory_order_release);
@@ -233,6 +236,12 @@ void ConversationCoordinator::SetAssistantReplyCompletedCallback(
     assistantReplyCompletedCallback_ = std::move(callback);
 }
 
+void ConversationCoordinator::SetAssistantReplyFailedCallback(
+    AssistantReplyFailedCallback callback) noexcept
+{
+    assistantReplyFailedCallback_ = std::move(callback);
+}
+
 void ConversationCoordinator::SetHistoryPath(std::filesystem::path path)
 {
     historyStore_.SetPath(std::move(path));
@@ -241,6 +250,11 @@ void ConversationCoordinator::SetHistoryPath(std::filesystem::path path)
 void ConversationCoordinator::SetCompanionBoundaryCallback(CompanionBoundaryCallback callback) noexcept
 {
     companionBoundaryCallback_ = std::move(callback);
+}
+
+void ConversationCoordinator::SetReminderOperationCallback(ReminderOperationCallback callback) noexcept
+{
+    reminderOperationCallback_ = std::move(callback);
 }
 
 void ConversationCoordinator::SetLongTermMemoryPath(std::filesystem::path path)
@@ -282,11 +296,31 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
         history_.push_back(ChatMessage{ChatMessageRole::User, message});
         TrimHistory();
 
+        if (const auto localReply = longTermMemoryService_.ProcessLocalCommand(message))
+        {
+            Completion completion;
+            completion.normalAssistantResponse = ChatResponse{*localReply};
+            completion.userMessage = message;
+            completion.skipMemoryExtraction = true;
+            {
+                const std::scoped_lock lock(asyncState_->completionMutex);
+                asyncState_->completion = std::move(completion);
+            }
+            // Use the usual completion boundary so the submit callback can first
+            // finish setting up the reply bubble and speech presentation.
+            if (!PostThreadMessageW(uiThreadId_, CompletionMessage, 0, 0))
+            {
+                OutputDebugStringW(L"Local memory completion will be processed by the pending-completion poll.\n");
+            }
+            return true;
+        }
+
         const std::shared_ptr<AsyncState> asyncState = asyncState_;
         const ChatRequestOptions requestOptions = requestOptions_;
         const std::wstring longTermMemoryContext =
-            longTermMemoryService_.CreateChatContext();
+            longTermMemoryService_.CreateChatContext(message);
         const std::shared_ptr<PresenceTracker> presenceTracker = presenceTracker_;
+        const bool trackSystemPresence = trackSystemPresence_;
         const std::shared_ptr<ReminderService> reminderService = reminderService_;
         const DWORD uiThreadId = uiThreadId_;
         std::thread(
@@ -294,6 +328,7 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
              requestOptions,
              longTermMemoryContext,
              presenceTracker,
+             trackSystemPresence,
              reminderService,
              uiThreadId,
              message = std::move(message),
@@ -305,7 +340,6 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                     // Local control requests must survive missing credentials or chat failure.
                     completion.companionBoundary = CompanionBoundaryService::Parse(message, requestOptions);
                     const ChatClient chatClient(requestOptions);
-                    chatClient.ValidateConfiguration();
                     std::wstring reminderRequestContext;
                     bool processedReminderCandidate = false;
                     std::optional<ReminderOperationResult> reminderOperationResult;
@@ -314,6 +348,7 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                         processedReminderCandidate = true;
                         reminderOperationResult = reminderService->ProcessCandidate(
                             message, requestOptions);
+                        completion.reminderOperation = *reminderOperationResult;
                         if (!reminderOperationResult->deterministicReply.empty())
                         {
                             DesktopPresentationDebugLog::Write(
@@ -343,15 +378,19 @@ bool ConversationCoordinator::SubmitUserMessage(std::wstring message)
                     }
                     if (!completion.normalAssistantResponse)
                     {
+                        chatClient.ValidateConfiguration();
                         std::wstring requestContext = longTermMemoryContext;
                         AppendContextBlock(
                             requestContext, BuildLocalTimeRuntimeContext());
-                        presenceTracker->RefreshNow();
-                        const PresenceSnapshot presenceSnapshot =
-                            presenceTracker->ConsumeSnapshotForChat();
-                        AppendContextBlock(
-                            requestContext,
-                            BuildPresenceContext(presenceSnapshot));
+                        if (trackSystemPresence)
+                        {
+                            presenceTracker->RefreshNow();
+                            const PresenceSnapshot presenceSnapshot =
+                                presenceTracker->ConsumeSnapshotForChat();
+                            AppendContextBlock(
+                                requestContext,
+                                BuildPresenceContext(presenceSnapshot));
+                        }
                         AppendContextBlock(
                             requestContext, reminderRequestContext);
                         if (completion.companionBoundary)
@@ -499,6 +538,7 @@ bool ConversationCoordinator::TryConsumeRecentReturn(
 
 InputPresence ConversationCoordinator::RefreshPresenceNow() noexcept
 {
+    if (!trackSystemPresence_) return InputPresence::Unknown;
     presenceTracker_->RefreshNow();
     return presenceTracker_->GetInputPresence();
 }
@@ -533,6 +573,21 @@ bool ConversationCoordinator::RecordLocalAssistantMessage(
             L"Local assistant message could not be recorded in conversation history.\n");
         return false;
     }
+}
+
+bool ConversationCoordinator::RecordLocalExchange(std::wstring user, std::wstring assistant) noexcept
+{
+    if (!started_ || isSending_ || user.empty() || assistant.empty()) return false;
+    try
+    {
+        chatWindow_.AppendUserMessage(user); chatWindow_.AppendAssistantMessage(assistant);
+        history_.push_back({ChatMessageRole::User, std::move(user)});
+        history_.push_back({ChatMessageRole::Assistant, std::move(assistant)}); TrimHistory();
+        // The caller owns the actual tool result and its character feedback.
+        // Recording a receipt must not replace failure or completion feedback.
+        return historyStore_.Save(history_);
+    }
+    catch (...) { return false; }
 }
 
 bool ConversationCoordinator::RecordProactiveAssistantMessage(
@@ -587,9 +642,17 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
         }
     }
 
+    const auto notifyReminder = [&]() noexcept
+    {
+        if (!completion.reminderOperation || !reminderOperationCallback_) return;
+        try { reminderOperationCallback_(*completion.reminderOperation); }
+        catch (...) { OutputDebugStringW(L"Reminder interaction observer failed; persisted reminder remains valid.\n"); }
+    };
+
     if (!completion.normalAssistantResponse)
     {
         RecoverFromRequestFailure(completion.failureMessage);
+        notifyReminder();
         return;
     }
 
@@ -610,6 +673,7 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
     catch (...)
     {
         RecoverFromRequestFailure();
+        notifyReminder();
         return;
     }
 
@@ -629,9 +693,13 @@ void ConversationCoordinator::CompleteRequest(Completion completion) noexcept
         }
     }
 
-    longTermMemoryService_.EnqueueExtraction(
-        std::move(completion.userMessage),
-        completion.normalAssistantResponse->content);
+    notifyReminder();
+    if (!completion.skipMemoryExtraction && !completion.reminderOperation)
+    {
+        longTermMemoryService_.EnqueueExtraction(
+            std::move(completion.userMessage),
+            completion.normalAssistantResponse->content);
+    }
 }
 
 void ConversationCoordinator::RecoverFromRequestFailure(
@@ -661,6 +729,13 @@ void ConversationCoordinator::RecoverFromRequestFailure(
     catch (...)
     {
         OutputDebugStringW(L"CharacterRuntime failed to recover from a chat error.\n");
+    }
+
+    // Presentation feedback is an observer; recovery remains complete even if it fails.
+    if (assistantReplyFailedCallback_)
+    {
+        try { assistantReplyFailedCallback_(); }
+        catch (...) { OutputDebugStringW(L"Assistant failure observer failed; chat recovery remains valid.\n"); }
     }
 }
 

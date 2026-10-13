@@ -1,0 +1,34 @@
+{
+  "atlases": [
+    {
+      "source": "source/tea/tea-part1-v2.png",
+      "prompt": "source/tea/prompt-part1-v2.txt",
+      "grid": [
+        4,
+        4
+      ]
+    },
+    {
+      "source": "source/tea/tea-part2-v2.png",
+      "prompt": "source/tea/prompt-part2-v2.txt",
+      "grid": [
+        4,
+        4
+      ]
+    },
+    {
+      "source": "source/tea/tea-part3-v2.png",
+      "prompt": "source/tea/prompt-part3-v2.txt",
+      "grid": [
+        4,
+        4
+      ]
+    }
+  ],
+  "visual_continuity_review": {
+    "status": "accepted",
+    "reviewed_frame_count": 48,
+    "method": "Frame-by-frame visual comparison of all three selected atlases by root and independent review agent; runtime timing verification remains separate.",
+    "notes": "Corrected the page1 frame4-to5 cup reversal, page2 initial eye flash, and page3 premature re-lifting. 16/17,32/33,48/1 maintain the intended raise/sip/lower progression. Minor edge, finger and texture redraw drift remains; not claimed pixel-perfect or seamless."
+  }
+}

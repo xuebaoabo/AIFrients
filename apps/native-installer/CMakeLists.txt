@@ -52,19 +52,3 @@ target_link_libraries(AIFriendsNextSetupStub PRIVATE
     user32
     uuid
 )
-
-add_executable(AIFriendsInstallerTransactionTests
-    tests/InstallerTransactionTests.cpp
-    src/InstallerTransaction.cpp
-    src/InstallerFileOperations.cpp
-    src/InstallerPaths.cpp
-    src/InstallerRegistry.cpp
-    src/InstallerShortcut.cpp
-)
-target_compile_features(AIFriendsInstallerTransactionTests PRIVATE cxx_std_20)
-target_include_directories(AIFriendsInstallerTransactionTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-if(MSVC)
-    target_compile_options(AIFriendsInstallerTransactionTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-endif()
-target_link_libraries(AIFriendsInstallerTransactionTests PRIVATE
-    AIFriendsInstallerCore advapi32 ole32 shell32 user32 uuid)

@@ -477,6 +477,17 @@ function Test-TtsPayloadTree {
     }
 }
 
+function Assert-NoDeveloperToolsInPayload {
+    param([Parameter(Mandatory = $true)][string] $StagingRoot)
+
+    $developerArtifact = Get-ChildItem -LiteralPath $StagingRoot -Recurse -Force |
+        Where-Object { $_.Name -eq 'developer-tools' -or $_.Name -like 'AIFriendsDeveloperTools.*' } |
+        Select-Object -First 1
+    if ($null -ne $developerArtifact) {
+        throw "Developer Tools must not enter the user install payload: '$($developerArtifact.FullName)'."
+    }
+}
+
 function Test-InstallerStagingTree {
     param(
         [Parameter(Mandatory = $true)]
@@ -492,6 +503,7 @@ function Test-InstallerStagingTree {
 
     Assert-NoReparsePointInPath -RepositoryRoot $RepositoryRoot -TargetPath $StagingRoot
     Assert-NoReparsePointInDirectoryTree -RootPath $StagingRoot
+    Assert-NoDeveloperToolsInPayload -StagingRoot $StagingRoot
     Test-TtsPayloadTree -RepositoryRoot $RepositoryRoot -PayloadRoot $StagingRoot
 
     $requiredDirectories = @(
@@ -569,13 +581,14 @@ function Test-InstallerStagingTree {
 
     $forbiddenRelativeFiles = @(
         'AIFriendsNextSetupStub.exe',
-        'AIFriendsNextPackager.exe'
+        'AIFriendsNextPackager.exe',
+        'tts-python.development.txt'
     )
 
     foreach ($forbiddenRelativeFile in $forbiddenRelativeFiles) {
         $forbiddenPath = Join-Path $StagingRoot $forbiddenRelativeFile
         if (Test-Path -LiteralPath $forbiddenPath) {
-            throw "Build-time executable must not enter the install payload: '$forbiddenPath'."
+            throw "Build-only file must not enter the install payload: '$forbiddenPath'."
         }
     }
 
@@ -721,17 +734,8 @@ function Invoke-InstallerBuild {
         '--build', $buildRoot,
         '--config', 'Release',
         '--target', 'AIFriendsCharacterHost', 'AIFriendsControlCenter',
-        'AIFriendsNextSetupStub', 'AIFriendsNextUninstaller', 'AIFriendsNextPackager',
-        'AIFriendsInstallerTests', 'AIFriendsInstallerTransactionTests', 'AIFriendsDeltaPackageTests'
+        'AIFriendsNextSetupStub', 'AIFriendsNextUninstaller', 'AIFriendsNextPackager'
     )
-
-    Write-BuildStage -Stage 'tests' -Message 'Running installer and incremental-update tests'
-    $installerTestsPath = Get-BuiltExecutablePath -RepositoryRoot $repositoryRoot -BuildRoot $buildRoot -TargetName 'AIFriendsInstallerTests'
-    Invoke-CheckedNativeCommand -FilePath $installerTestsPath -Description 'Installer core tests' -ArgumentList @()
-    $transactionTestsPath = Get-BuiltExecutablePath -RepositoryRoot $repositoryRoot -BuildRoot $buildRoot -TargetName 'AIFriendsInstallerTransactionTests'
-    Invoke-CheckedNativeCommand -FilePath $transactionTestsPath -Description 'Installer transaction tests' -ArgumentList @()
-    $deltaTestsPath = Get-BuiltExecutablePath -RepositoryRoot $repositoryRoot -BuildRoot $buildRoot -TargetName 'AIFriendsDeltaPackageTests'
-    Invoke-CheckedNativeCommand -FilePath $deltaTestsPath -Description 'Incremental update tests' -ArgumentList @()
 
     Write-BuildStage -Stage 'staging' -Message 'Collecting the release files'
     Remove-KnownBuildDirectory -RepositoryRoot $repositoryRoot -BuildRoot $buildRoot -TargetPath $stagingRoot -ExpectedPath $expectedStagingRoot

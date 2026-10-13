@@ -46,13 +46,13 @@
     <DrawingBrush x:Key="WorkbenchDotsBrush" TileMode="Tile" Viewport="0,0,18,18" ViewportUnits="Absolute"
                   Viewbox="0,0,18,18" ViewboxUnits="Absolute" Stretch="None">
         <DrawingBrush.Drawing>
-            <GeometryDrawing Brush="{DynamicResource WorkbenchDotBrush}">
+            <GeometryDrawing Brush="{DynamicResource XiaomianRefresh.WorkbenchDotBrush}">
                 <GeometryDrawing.Geometry><EllipseGeometry Center="2,2" RadiusX="0.8" RadiusY="0.8" /></GeometryDrawing.Geometry>
             </GeometryDrawing>
         </DrawingBrush.Drawing>
     </DrawingBrush>
 
-    <!-- WPF UI primitives share the same quiet green palette as the page cards. -->
+    <!-- Legacy resource names remain available for frozen code-behind. -->
     <Color x:Key="SystemAccentColorPrimary">#267F8C</Color>
     <Color x:Key="SystemAccentColorSecondary">#1F6D78</Color>
     <Color x:Key="SystemAccentColorTertiary">#18545F</Color>
@@ -73,29 +73,63 @@
     <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="{StaticResource ErrorColor}" />
     <SolidColorBrush x:Key="SystemFillColorCriticalBackgroundBrush" Color="{StaticResource ErrorSoftColor}" />
 
-    <FontFamily x:Key="AppFontFamily">Segoe UI Variable, Segoe UI, Microsoft YaHei UI</FontFamily>
-    <sys:Double x:Key="BodyFontSize">13</sys:Double>
+    <!-- Independent warm dusk resources: App.ApplyTheme only replaces legacy names. -->
+    <SolidColorBrush x:Key="XiaomianRefresh.CanvasBrush" Color="#211B32" />
+    <SolidColorBrush x:Key="XiaomianRefresh.SurfaceBrush" Color="#30273E" />
+    <SolidColorBrush x:Key="XiaomianRefresh.SidebarBrush" Color="#2A2238" />
+    <SolidColorBrush x:Key="XiaomianRefresh.FieldBrush" Color="#261F35" />
+    <SolidColorBrush x:Key="XiaomianRefresh.AccentBrush" Color="#EEA798" />
+    <SolidColorBrush x:Key="XiaomianRefresh.AccentHoverBrush" Color="#F5BCAD" />
+    <SolidColorBrush x:Key="XiaomianRefresh.AccentSoftBrush" Color="#493449" />
+    <SolidColorBrush x:Key="XiaomianRefresh.AccentTextBrush" Color="#211B32" />
+    <SolidColorBrush x:Key="XiaomianRefresh.FocusBrush" Color="#D6B7F5" />
+    <SolidColorBrush x:Key="XiaomianRefresh.TextPrimaryBrush" Color="#F7EFE7" />
+    <SolidColorBrush x:Key="XiaomianRefresh.TextSecondaryBrush" Color="#C1B3CB" />
+    <SolidColorBrush x:Key="XiaomianRefresh.BorderBrush" Color="#57475F" />
+    <SolidColorBrush x:Key="XiaomianRefresh.WarningBrush" Color="#F1C494" />
+    <SolidColorBrush x:Key="XiaomianRefresh.WarningSoftBrush" Color="#43313A" />
+    <SolidColorBrush x:Key="XiaomianRefresh.WarningBorderBrush" Color="#88635E" />
+    <SolidColorBrush x:Key="XiaomianRefresh.ErrorBrush" Color="#F3A5B5" />
+    <SolidColorBrush x:Key="XiaomianRefresh.ErrorSoftBrush" Color="#492B40" />
+    <SolidColorBrush x:Key="XiaomianRefresh.NeutralSoftBrush" Color="#3B304B" />
+    <SolidColorBrush x:Key="XiaomianRefresh.WorkbenchPanelBrush" Color="#30273E" />
+    <SolidColorBrush x:Key="XiaomianRefresh.WorkbenchOutlineBrush" Color="#57475F" />
+    <SolidColorBrush x:Key="XiaomianRefresh.WorkbenchDotBrush" Color="#18D6B7F5" />
+    <LinearGradientBrush x:Key="XiaomianRefresh.WorkbenchBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#211B32" Offset="0" />
+        <GradientStop Color="#2B223B" Offset="1" />
+    </LinearGradientBrush>
+    <DrawingBrush x:Key="XiaomianRefresh.WorkbenchDotsBrush" TileMode="Tile" Viewport="0,0,30,30" ViewportUnits="Absolute" Viewbox="0,0,30,30" ViewboxUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Brush="{DynamicResource XiaomianRefresh.WorkbenchDotBrush}">
+                <GeometryDrawing.Geometry><EllipseGeometry Center="2,2" RadiusX="0.8" RadiusY="0.8" /></GeometryDrawing.Geometry>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <FontFamily x:Key="AppFontFamily">Microsoft YaHei UI, Segoe UI</FontFamily>
+    <sys:Double x:Key="BodyFontSize">14</sys:Double>
     <sys:Double x:Key="CaptionFontSize">12</sys:Double>
-    <sys:Double x:Key="PageTitleFontSize">21</sys:Double>
-    <sys:Double x:Key="SectionTitleFontSize">16</sys:Double>
-    <Thickness x:Key="PagePadding">20,17,20,14</Thickness>
+    <sys:Double x:Key="PageTitleFontSize">26</sys:Double>
+    <sys:Double x:Key="SectionTitleFontSize">17</sys:Double>
+    <Thickness x:Key="PagePadding">24,24,24,22</Thickness>
     <Thickness x:Key="SidebarPadding">20,20,20,16</Thickness>
-    <Thickness x:Key="CardPadding">18</Thickness>
-    <Thickness x:Key="ButtonPadding">14,9</Thickness>
+    <Thickness x:Key="CardPadding">22</Thickness>
+    <Thickness x:Key="ButtonPadding">17,10</Thickness>
     <Thickness x:Key="NavigationPadding">13,10</Thickness>
-    <Thickness x:Key="BadgePadding">10,4</Thickness>
-    <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
-    <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+    <Thickness x:Key="BadgePadding">11,5</Thickness>
+    <CornerRadius x:Key="CardCornerRadius">18</CornerRadius>
+    <CornerRadius x:Key="ControlCornerRadius">12</CornerRadius>
     <BooleanToVisibilityConverter x:Key="BooleanVisibilityConverter" />
 
     <Style x:Key="PageTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
         <Setter Property="FontSize" Value="{StaticResource PageTitleFontSize}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="SubtitleTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="CaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextStyle}">
@@ -104,19 +138,20 @@
     </Style>
     <Style x:Key="DraftStatusTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
         <Style.Triggers>
-            <DataTrigger Binding="{Binding HasFailure}" Value="True"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+            <DataTrigger Binding="{Binding HasFailure}" Value="True"><Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.WarningBrush}" /></DataTrigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="SectionTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
         <Setter Property="FontSize" Value="{StaticResource SectionTitleFontSize}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource WorkbenchPanelBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource WorkbenchOutlineBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.WorkbenchPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.WorkbenchOutlineBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
@@ -125,7 +160,7 @@
     <Style x:Key="ButtonBaseStyle" TargetType="Button">
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="{StaticResource ButtonPadding}" />
-        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="MinHeight" Value="42" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -141,7 +176,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+                            <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.85" />
@@ -155,67 +190,68 @@
         </Setter>
     </Style>
     <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
-        <Setter Property="Background" Value="{DynamicResource ErrorSoftBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.ErrorSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.ErrorBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.ErrorBrush}" />
     </Style>
     <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
         <Setter Property="Margin" Value="0,18,0,8" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="FeedbackCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
         <Setter Property="Padding" Value="16,12" />
-        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding HasError}" Value="True">
-                <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.WarningSoftBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.WarningBorderBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
-        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentTextBrush}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentHoverBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.BorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.NeutralSoftBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="SettingsSegmentStyle" TargetType="RadioButton">
         <Setter Property="MinWidth" Value="78" />
-        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="13,6" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template"><Setter.Value>
             <ControlTemplate TargetType="RadioButton">
-                <Border x:Name="ChoiceSurface" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                <Border x:Name="ChoiceSurface" Background="{DynamicResource XiaomianRefresh.FieldBrush}" BorderBrush="{DynamicResource XiaomianRefresh.BorderBrush}"
                         BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                 </Border>
                 <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ChoiceSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ChoiceSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></Trigger>
                     <Trigger Property="IsChecked" Value="True">
-                        <Setter TargetName="ChoiceSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-                        <Setter TargetName="ChoiceSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                        <Setter TargetName="ChoiceSurface" Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" />
+                        <Setter TargetName="ChoiceSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
                         <Setter Property="FontWeight" Value="SemiBold" />
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ChoiceSurface" Property="BorderThickness" Value="2" /></Trigger>
@@ -225,11 +261,11 @@
         </Setter.Value></Setter>
     </Style>
     <Style x:Key="SidebarNavigationButtonStyle" TargetType="RadioButton">
-        <Setter Property="MinHeight" Value="40" />
-        <Setter Property="Margin" Value="0,0,0,2" />
-        <Setter Property="Padding" Value="10,7" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="Padding" Value="13,11" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -240,18 +276,19 @@
                     <ContentPresenter VerticalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource NeutralSoftBrush}" /></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource XiaomianRefresh.NeutralSoftBrush}" /></Trigger>
                     <Trigger Property="IsChecked" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
                         <Setter Property="FontWeight" Value="SemiBold" />
                     </Trigger>
-                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="NavSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="NavSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" /></Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate>
         </Setter.Value></Setter>
     </Style>
     <Style x:Key="LinkButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.FocusBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="0,7" />
@@ -266,16 +303,19 @@
                 <ControlTemplate TargetType="Expander">
                     <StackPanel>
                         <ToggleButton x:Name="ExpanderToggle" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondaryBrush}">
+                                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource XiaomianRefresh.TextSecondaryBrush}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="HeaderSurface" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="0,12">
-                                        <DockPanel><TextBlock x:Name="Chevron" Text="›" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center" /><ContentPresenter Content="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}" VerticalAlignment="Center" /></DockPanel>
+                                        <DockPanel><Path x:Name="Chevron" Data="M 2,1 L 7,6 L 2,11" Stroke="{TemplateBinding Foreground}"
+                                                         StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                         Width="10" Height="12" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                            <ContentPresenter Content="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}" VerticalAlignment="Center" /></DockPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
-                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chevron" Property="Text" Value="⌄" /></Trigger>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HeaderSurface" Property="Background" Value="{DynamicResource NeutralSoftBrush}" /></Trigger>
-                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HeaderSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chevron" Property="Data" Value="M 1,3 L 6,8 L 11,3" /></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HeaderSurface" Property="Background" Value="{DynamicResource XiaomianRefresh.NeutralSoftBrush}" /></Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HeaderSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </ToggleButton.Template>
@@ -299,10 +339,10 @@
     <Style x:Key="ChoiceItemStyle" TargetType="ListBoxItem">
         <Setter Property="Padding" Value="12,7" />
         <Setter Property="Margin" Value="0,0,7,6" />
-        <Setter Property="MinHeight" Value="34" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.CanvasBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template"><Setter.Value>
@@ -312,11 +352,11 @@
                     <ContentPresenter VerticalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
                         <Setter Property="FontWeight" Value="SemiBold" />
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ChoiceSurface" Property="BorderThickness" Value="2" /></Trigger>
@@ -338,30 +378,31 @@
     </Style>
     <Style x:Key="SectionTabItemStyle" TargetType="TabItem">
         <Setter Property="Padding" Value="12,8" />
-        <Setter Property="Margin" Value="0,0,14,0" />
+        <Setter Property="Margin" Value="0,0,8,0" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Template"><Setter.Value>
             <ControlTemplate TargetType="TabItem">
-                <Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
-                    <ContentPresenter x:Name="TabHeader" ContentSource="Header" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Border x:Name="TabSurface" Background="{DynamicResource XiaomianRefresh.FieldBrush}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter x:Name="TabHeader" ContentSource="Header" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" />
                 </Border>
                 <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}" /></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                        <Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                        <Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}" />
+                        <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" />
+                            <Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
+                        <Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
                         <Setter TargetName="TabHeader" Property="TextElement.FontWeight" Value="SemiBold" />
                     </Trigger>
-                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" /></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" /></Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate>
         </Setter.Value></Setter>
     </Style>
     <Style x:Key="SectionTabsStyle" TargetType="TabControl">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -382,57 +423,57 @@
     <Style x:Key="StatusBadgeStyle" TargetType="Border">
         <Setter Property="Padding" Value="{StaticResource BadgePadding}" />
         <Setter Property="CornerRadius" Value="7" />
-        <Setter Property="Background" Value="{DynamicResource NeutralSoftBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.NeutralSoftBrush}" />
         <Style.Triggers>
             <Trigger Property="Tag" Value="normal">
-                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" />
             </Trigger>
             <Trigger Property="Tag" Value="running">
-                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" />
             </Trigger>
             <Trigger Property="Tag" Value="warning">
-                <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.WarningSoftBrush}" />
             </Trigger>
             <Trigger Property="Tag" Value="error">
-                <Setter Property="Background" Value="{DynamicResource ErrorSoftBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.ErrorSoftBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="StatusBadgeTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="normal">
-                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="running">
-                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="warning">
-                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.WarningBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="error">
-                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.ErrorBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="StatusMarkerStyle" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
         <Setter Property="CornerRadius" Value="2" />
         <Style.Triggers>
             <Trigger Property="Tag" Value="warning">
-                <Setter Property="Background" Value="{DynamicResource WarningBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.WarningBrush}" />
             </Trigger>
             <Trigger Property="Tag" Value="error">
-                <Setter Property="Background" Value="{DynamicResource ErrorBrush}" />
+                <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.ErrorBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="DiagnosticProgressBarStyle" TargetType="ProgressBar">
         <Setter Property="Height" Value="8" />
-        <Setter Property="Background" Value="{DynamicResource NeutralSoftBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.NeutralSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
@@ -475,17 +516,17 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ui:ToggleSwitch">
-                    <Border x:Name="SwitchTrack" Width="38" Height="22" CornerRadius="11" Background="{DynamicResource NeutralSoftBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                        <Ellipse x:Name="SwitchThumb" Width="16" Height="16" Margin="2" Fill="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Left" />
+                    <Border x:Name="SwitchTrack" Width="44" Height="26" CornerRadius="13" Background="{DynamicResource XiaomianRefresh.NeutralSoftBrush}" BorderBrush="{DynamicResource XiaomianRefresh.BorderBrush}" BorderThickness="1">
+                        <Ellipse x:Name="SwitchThumb" Width="20" Height="20" Margin="2" Fill="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" HorizontalAlignment="Left" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource AccentBrush}" />
-                            <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
+                            <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" />
                             <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right" />
-                            <Setter TargetName="SwitchThumb" Property="Fill" Value="{DynamicResource AccentTextBrush}" />
+                            <Setter TargetName="SwitchThumb" Property="Fill" Value="{DynamicResource XiaomianRefresh.AccentTextBrush}" />
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" /></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="SwitchTrack" Property="Opacity" Value="0.45" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -503,14 +544,14 @@
                 <ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent">
                         <Track x:Name="PART_Track" VerticalAlignment="Center" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
-                            <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Background="{DynamicResource AccentBrush}" Style="{StaticResource SliderTrackButtonStyle}" /></Track.DecreaseRepeatButton>
-                            <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Background="{DynamicResource BorderBrush}" Style="{StaticResource SliderTrackButtonStyle}" /></Track.IncreaseRepeatButton>
-                            <Track.Thumb><Thumb Width="16" Height="16"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="{DynamicResource AccentBrush}" /></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+                            <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Background="{DynamicResource XiaomianRefresh.AccentBrush}" Style="{StaticResource SliderTrackButtonStyle}" /></Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Background="{DynamicResource XiaomianRefresh.BorderBrush}" Style="{StaticResource SliderTrackButtonStyle}" /></Track.IncreaseRepeatButton>
+                            <Track.Thumb><Thumb Width="16" Height="16"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="{DynamicResource XiaomianRefresh.AccentBrush}" /></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
                         </Track>
                         <Border x:Name="SliderFocus" BorderBrush="Transparent" BorderThickness="1" CornerRadius="5" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="SliderFocus" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="SliderFocus" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -519,7 +560,7 @@
     </Style>
     <Style x:Key="DividerStyle" TargetType="Separator">
         <Setter Property="Height" Value="1" />
-        <Setter Property="Background" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.BorderBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Separator">
@@ -527,6 +568,168 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+    <!-- Form templates use the independent palette and preserve the standard WPF parts. -->
+    <Style TargetType="UserControl">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
+    </Style>
+    <Style x:Key="XiaomianRefresh.InputStyle" TargetType="Control">
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.FieldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+    </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource XiaomianRefresh.InputStyle}">
+        <Setter Property="CaretBrush" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" />
+        <Setter Property="SelectionOpacity" Value="0.35" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="InputSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="0" Padding="0" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="InputSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" /></Trigger>
+                        <Trigger Property="Validation.HasError" Value="True"><Setter TargetName="InputSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.ErrorBrush}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="InputSurface" Property="Opacity" Value="0.5" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource XiaomianRefresh.InputStyle}">
+        <Setter Property="CaretBrush" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border x:Name="InputSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="0" Padding="0" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="InputSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="InputSurface" Property="Opacity" Value="0.5" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="XiaomianRefresh.ComboBoxItemStyle" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="OptionSurface" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="OptionSurface" Property="Background" Value="{DynamicResource XiaomianRefresh.NeutralSoftBrush}" /></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="OptionSurface" Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource XiaomianRefresh.ComboBoxItemStyle}" />
+    <Style TargetType="ComboBox" BasedOn="{StaticResource XiaomianRefresh.InputStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <Border x:Name="InputSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" />
+                        <ToggleButton x:Name="DropDownToggle" Style="{x:Null}" Focusable="False" ClickMode="Press"
+                                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                      Width="Auto" Height="Auto" MinWidth="0" MinHeight="0" Margin="0" Padding="0"
+                                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"><Path x:Name="DropDownArrow" Data="M 0 0 L 4 4 L 8 0" Width="8" Height="4" Stretch="Fill" Stroke="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" StrokeThickness="1.5"
+                                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" /></Border>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="SelectionContent" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="12,9,34,9" IsHitTestVisible="False"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Margin="0,0,28,0"
+                                 IsReadOnly="{TemplateBinding IsReadOnly}" Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Border Background="{DynamicResource XiaomianRefresh.FieldBrush}" BorderBrush="{DynamicResource XiaomianRefresh.BorderBrush}" BorderThickness="1"
+                                    CornerRadius="12" Padding="6" Margin="0,6,0,0" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="InputSurface" Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.FocusBrush}" /></Trigger>
+                        <Trigger Property="IsEditable" Value="True"><Setter TargetName="SelectionContent" Property="Visibility" Value="Collapsed" /><Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Expander" BasedOn="{StaticResource SectionExpanderStyle}" />
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource XiaomianRefresh.SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource XiaomianRefresh.TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.BorderBrush}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+    </Style>
+    <Style x:Key="XiaomianRefresh.ScrollThumbStyle" TargetType="Thumb">
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
+            <Border x:Name="ThumbSurface" Background="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" CornerRadius="5" Margin="2" Opacity="0.45" />
+            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbSurface" Property="Opacity" Value="0.8" /></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="XiaomianRefresh.ScrollTrackButtonStyle" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="12" />
+        <Setter Property="MinWidth" Value="12" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+            <Grid Background="{TemplateBinding Background}">
+                <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+                    <Track.DecreaseRepeatButton><RepeatButton x:Name="DecreaseButton" Command="ScrollBar.PageUpCommand" Style="{StaticResource XiaomianRefresh.ScrollTrackButtonStyle}" /></Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton><RepeatButton x:Name="IncreaseButton" Command="ScrollBar.PageDownCommand" Style="{StaticResource XiaomianRefresh.ScrollTrackButtonStyle}" /></Track.IncreaseRepeatButton>
+                    <Track.Thumb><Thumb Style="{StaticResource XiaomianRefresh.ScrollThumbStyle}" /></Track.Thumb>
+                </Track>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+                    <Setter TargetName="DecreaseButton" Property="Command" Value="{x:Static ScrollBar.PageLeftCommand}" />
+                    <Setter TargetName="IncreaseButton" Property="Command" Value="{x:Static ScrollBar.PageRightCommand}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+        <Style.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Width" Value="Auto" /><Setter Property="Height" Value="12" /><Setter Property="MinWidth" Value="0" /></Trigger></Style.Triggers>
+    </Style>
+    <!-- Body text must remain readable when frozen App.ApplyTheme selects a light system theme. -->
+    <Style TargetType="TextBlock">
+        <!-- This also works in a detached visual tree: no visibility-dependent colour gate. -->
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}, FallbackValue={StaticResource XiaomianRefresh.TextPrimaryBrush}, TargetNullValue={StaticResource XiaomianRefresh.TextPrimaryBrush}}" />
     </Style>
 </ResourceDictionary>
 

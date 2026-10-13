@@ -1,0 +1,1905 @@
+{
+  "id": "dance",
+  "fps": 16,
+  "frame_count": 48,
+  "cycle_ms": 3000,
+  "measured_unique_frame_count": 48,
+  "loop": true,
+  "uniform_scale": 3.5450236966824646,
+  "nominal_cell_size": [
+    313.5,
+    313.5
+  ],
+  "virtual_cell_envelope": [
+    -0.5,
+    -2.5,
+    314.5,
+    316.5
+  ],
+  "scene_viewport": [
+    0,
+    244,
+    1122,
+    1122
+  ],
+  "frames": [
+    {
+      "atlas_frame_index": 0,
+      "source_rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        58,
+        3,
+        265,
+        309
+      ],
+      "visible_pixels": 40821,
+      "trimmed_pixel_size": [
+        207,
+        306
+      ],
+      "trimmed_pixel_sha256": "c24f1ba6931bb58743cb7aca680b6744b63ec0ef933d9ee31300b57b7db2cf0c",
+      "minimum_visible_margin_px": 3,
+      "index": 0,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        210.929,
+        263.498,
+        944.749,
+        1348.275
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 1,
+      "source_rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        3,
+        265,
+        309
+      ],
+      "visible_pixels": 40730,
+      "trimmed_pixel_size": [
+        208,
+        306
+      ],
+      "trimmed_pixel_sha256": "9dfe4d4cd2cc6870bb0b2e8f4b05365e7f38ebb56e226797d6d28e2075923da4",
+      "minimum_visible_margin_px": 3,
+      "index": 1,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        7.090047,
+        252.862559,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        209.156,
+        263.498,
+        946.521,
+        1348.275
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 2,
+      "source_rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        3,
+        265,
+        309
+      ],
+      "visible_pixels": 41012,
+      "trimmed_pixel_size": [
+        208,
+        306
+      ],
+      "trimmed_pixel_sha256": "53fd1f2a58064931e05e5c2a12aae1768621d9329ef75fa23a8abc815486d40f",
+      "minimum_visible_margin_px": 3,
+      "index": 2,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        207.384,
+        263.498,
+        944.749,
+        1348.275
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 3,
+      "source_rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        59,
+        2,
+        265,
+        309
+      ],
+      "visible_pixels": 40705,
+      "trimmed_pixel_size": [
+        206,
+        307
+      ],
+      "trimmed_pixel_sha256": "646a2d1df9dddd0ff21497478403a9bbb8750913f0294eb9f526a889d1cb7fb2",
+      "minimum_visible_margin_px": 2,
+      "index": 3,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        3.545024,
+        252.862559,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        212.701,
+        259.953,
+        942.976,
+        1348.275
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 4,
+      "source_rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        2,
+        264,
+        308
+      ],
+      "visible_pixels": 40577,
+      "trimmed_pixel_size": [
+        207,
+        306
+      ],
+      "trimmed_pixel_sha256": "9f9a9c83a41f4bd9e89d7ccd2747c6d848bc3c88113c9b61d93664c73f1fd415",
+      "minimum_visible_margin_px": 2,
+      "index": 4,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        254.635071,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        207.384,
+        261.725,
+        941.204,
+        1346.502
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 5,
+      "source_rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        2,
+        264,
+        307
+      ],
+      "visible_pixels": 40878,
+      "trimmed_pixel_size": [
+        208,
+        305
+      ],
+      "trimmed_pixel_sha256": "a0b70dc0e976ad5d0b69896cceef8b4fd6be9c844a3ccfec4a9503e84a489bce",
+      "minimum_visible_margin_px": 2,
+      "index": 5,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        7.090047,
+        254.635071,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        205.611,
+        261.725,
+        942.976,
+        1342.957
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 6,
+      "source_rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        2,
+        266,
+        307
+      ],
+      "visible_pixels": 40936,
+      "trimmed_pixel_size": [
+        209,
+        305
+      ],
+      "trimmed_pixel_sha256": "6cbd5f617ef9a07ffe20d27ca4e59d7c937219e3ff199ff9e23f41ddd544d93a",
+      "minimum_visible_margin_px": 2,
+      "index": 6,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        254.635071,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        207.384,
+        261.725,
+        948.294,
+        1342.957
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 7,
+      "source_rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        58,
+        2,
+        266,
+        307
+      ],
+      "visible_pixels": 40892,
+      "trimmed_pixel_size": [
+        208,
+        305
+      ],
+      "trimmed_pixel_sha256": "9b82b067971d0cd8216879ed18099e18a6d612a54cb8afee561298c1c6479300",
+      "minimum_visible_margin_px": 2,
+      "index": 7,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        3.545024,
+        254.635071,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        209.156,
+        261.725,
+        946.521,
+        1342.957
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 8,
+      "source_rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        53,
+        3,
+        268,
+        309
+      ],
+      "visible_pixels": 41111,
+      "trimmed_pixel_size": [
+        215,
+        306
+      ],
+      "trimmed_pixel_sha256": "3a68481827fe5f228b9f6c67d0258dca11683fb436dc491740a1584f638ad3f1",
+      "minimum_visible_margin_px": 3,
+      "index": 8,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        193.204,
+        263.498,
+        955.384,
+        1348.275
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 9,
+      "source_rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        52,
+        3,
+        269,
+        309
+      ],
+      "visible_pixels": 41339,
+      "trimmed_pixel_size": [
+        217,
+        306
+      ],
+      "trimmed_pixel_sha256": "631fb2e548753ecb7cb642740d230b77dd907c99a0f7a8daf2a8a59c33fdd9cc",
+      "minimum_visible_margin_px": 3,
+      "index": 9,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        7.090047,
+        252.862559,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        191.431,
+        263.498,
+        960.701,
+        1348.275
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 10,
+      "source_rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        53,
+        3,
+        269,
+        309
+      ],
+      "visible_pixels": 41399,
+      "trimmed_pixel_size": [
+        216,
+        306
+      ],
+      "trimmed_pixel_sha256": "2e073aaffb6aaed141463afbf658d3bfb1abda98d2a8b74a700d1f8a710c4001",
+      "minimum_visible_margin_px": 3,
+      "index": 10,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        193.204,
+        263.498,
+        958.929,
+        1348.275
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 11,
+      "source_rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        54,
+        3,
+        269,
+        309
+      ],
+      "visible_pixels": 41610,
+      "trimmed_pixel_size": [
+        215,
+        306
+      ],
+      "trimmed_pixel_sha256": "4bd5e3851617b7b8b623afbc689ac3e5ee9d1afa6ac6cedf6ed5c160766d869d",
+      "minimum_visible_margin_px": 3,
+      "index": 11,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        3.545024,
+        252.862559,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        194.976,
+        263.498,
+        957.156,
+        1348.275
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 12,
+      "source_rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        52,
+        3,
+        270,
+        309
+      ],
+      "visible_pixels": 41780,
+      "trimmed_pixel_size": [
+        218,
+        306
+      ],
+      "trimmed_pixel_sha256": "bb426b7b79175473da65aac6244a8cefcf9376b8502f4050c7631223acd6f925",
+      "minimum_visible_margin_px": 3,
+      "index": 12,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        251.090047,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        189.659,
+        261.725,
+        962.474,
+        1346.502
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 13,
+      "source_rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        50,
+        3,
+        270,
+        309
+      ],
+      "visible_pixels": 41992,
+      "trimmed_pixel_size": [
+        220,
+        306
+      ],
+      "trimmed_pixel_sha256": "56398ad17c38c919887797d1b1f3df743f756136d8eaaaa0042aaa00f424fb42",
+      "minimum_visible_margin_px": 3,
+      "index": 13,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        7.090047,
+        251.090047,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        184.341,
+        261.725,
+        964.246,
+        1346.502
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 14,
+      "source_rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        51,
+        3,
+        271,
+        309
+      ],
+      "visible_pixels": 41983,
+      "trimmed_pixel_size": [
+        220,
+        306
+      ],
+      "trimmed_pixel_sha256": "cd56ffcf68144caaa4a600300ce10f66d387b4a6e817818358de938e541b5086",
+      "minimum_visible_margin_px": 3,
+      "index": 14,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        5.317536,
+        251.090047,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        186.114,
+        261.725,
+        966.019,
+        1346.502
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 15,
+      "source_rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        51,
+        3,
+        277,
+        309
+      ],
+      "visible_pixels": 42210,
+      "trimmed_pixel_size": [
+        226,
+        306
+      ],
+      "trimmed_pixel_sha256": "7adde5485962afa6e4ecbf922c193cf0a0ae6812a185a80bd883270a9cc7ce90",
+      "minimum_visible_margin_px": 3,
+      "index": 15,
+      "atlas_index": 0,
+      "atlas": "dance_01.png",
+      "destination_rect": [
+        3.545024,
+        251.090047,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        184.341,
+        261.725,
+        985.517,
+        1346.502
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 0,
+      "source_rect": [
+        0,
+        0,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        6,
+        266,
+        309
+      ],
+      "visible_pixels": 41304,
+      "trimmed_pixel_size": [
+        210,
+        303
+      ],
+      "trimmed_pixel_sha256": "9154dec580babd6600adf419573b0f2aa367d679174df8ecf8867956236c123c",
+      "minimum_visible_margin_px": 3,
+      "index": 16,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1113.137441,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        274.133,
+        948.294,
+        1348.275
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 1,
+      "source_rect": [
+        314,
+        0,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        6,
+        262,
+        309
+      ],
+      "visible_pixels": 40250,
+      "trimmed_pixel_size": [
+        207,
+        303
+      ],
+      "trimmed_pixel_sha256": "ffe54c523c0f88a9a05dfabcb02f6a0efbb5b7497d306be7b38be64d8baec68d",
+      "minimum_visible_margin_px": 3,
+      "index": 17,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        7.090047,
+        252.862559,
+        1109.592417,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        274.133,
+        935.886,
+        1348.275
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 2,
+      "source_rect": [
+        627,
+        0,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        6,
+        259,
+        309
+      ],
+      "visible_pixels": 40028,
+      "trimmed_pixel_size": [
+        204,
+        303
+      ],
+      "trimmed_pixel_sha256": "b03959bc7fb30a823f30e40cb739df913299ae3e411f5fd37314f2968ed045ed",
+      "minimum_visible_margin_px": 3,
+      "index": 18,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1109.592417,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        200.294,
+        274.133,
+        923.479,
+        1348.275
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 3,
+      "source_rect": [
+        940,
+        0,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        6,
+        259,
+        309
+      ],
+      "visible_pixels": 40148,
+      "trimmed_pixel_size": [
+        204,
+        303
+      ],
+      "trimmed_pixel_sha256": "9c8612c7e09c61dd7a4d6df23426724ad27db9abaf3a2907b4f1ce7ff9cef5f2",
+      "minimum_visible_margin_px": 3,
+      "index": 19,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        3.545024,
+        252.862559,
+        1113.137441,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        198.521,
+        274.133,
+        921.706,
+        1348.275
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 4,
+      "source_rect": [
+        0,
+        312,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        2,
+        265,
+        309
+      ],
+      "visible_pixels": 40872,
+      "trimmed_pixel_size": [
+        208,
+        307
+      ],
+      "trimmed_pixel_sha256": "e132e4bf968cbbf5f2dd41d7aa114bc1a3e0c72dc80b698654714fe67a83664e",
+      "minimum_visible_margin_px": 2,
+      "index": 20,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        247.545024,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        207.384,
+        254.635,
+        944.749,
+        1342.957
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 5,
+      "source_rect": [
+        314,
+        312,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        3,
+        262,
+        309
+      ],
+      "visible_pixels": 40766,
+      "trimmed_pixel_size": [
+        207,
+        306
+      ],
+      "trimmed_pixel_sha256": "751ea01baf65cf686a2c8ef09757b78e80cba0238bff36bad3e4794fbda7240f",
+      "minimum_visible_margin_px": 3,
+      "index": 21,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        7.090047,
+        247.545024,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        258.18,
+        935.886,
+        1342.957
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 6,
+      "source_rect": [
+        627,
+        312,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        3,
+        263,
+        309
+      ],
+      "visible_pixels": 40915,
+      "trimmed_pixel_size": [
+        207,
+        306
+      ],
+      "trimmed_pixel_sha256": "5849f76badda2b96fbb7c539cc99be7d9f8343aff2f00110b6ea4b333e83d0f6",
+      "minimum_visible_margin_px": 3,
+      "index": 22,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        247.545024,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        258.18,
+        937.659,
+        1342.957
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 7,
+      "source_rect": [
+        940,
+        312,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        3,
+        265,
+        309
+      ],
+      "visible_pixels": 41048,
+      "trimmed_pixel_size": [
+        208,
+        306
+      ],
+      "trimmed_pixel_sha256": "7eb754bcabd505a15de80455cdba59c05c7d1eaf411419d380872696b450a0f5",
+      "minimum_visible_margin_px": 3,
+      "index": 23,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        3.545024,
+        247.545024,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        205.611,
+        258.18,
+        942.976,
+        1342.957
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 8,
+      "source_rect": [
+        0,
+        626,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        59,
+        2,
+        269,
+        309
+      ],
+      "visible_pixels": 41297,
+      "trimmed_pixel_size": [
+        210,
+        307
+      ],
+      "trimmed_pixel_sha256": "beebed11d9244e8009466f48925955b145b83da88aa87b2ddae85ccfae267cf1",
+      "minimum_visible_margin_px": 2,
+      "index": 24,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        249.317536,
+        1113.137441,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        214.474,
+        256.408,
+        958.929,
+        1344.73
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 9,
+      "source_rect": [
+        314,
+        626,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        2,
+        270,
+        309
+      ],
+      "visible_pixels": 41693,
+      "trimmed_pixel_size": [
+        214,
+        307
+      ],
+      "trimmed_pixel_sha256": "b9b8579fee5fe75612fb10e32113e48db0ce753e7f4003da5d7be98765fe2ae8",
+      "minimum_visible_margin_px": 2,
+      "index": 25,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        7.090047,
+        249.317536,
+        1109.592417,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        205.611,
+        256.408,
+        964.246,
+        1344.73
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 10,
+      "source_rect": [
+        627,
+        626,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        2,
+        276,
+        309
+      ],
+      "visible_pixels": 41957,
+      "trimmed_pixel_size": [
+        220,
+        307
+      ],
+      "trimmed_pixel_sha256": "152bf9f28607a281066765279e00185918897d82322352ea55acedcb971ced91",
+      "minimum_visible_margin_px": 2,
+      "index": 26,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        249.317536,
+        1109.592417,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        256.408,
+        983.744,
+        1344.73
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 11,
+      "source_rect": [
+        940,
+        626,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        2,
+        279,
+        309
+      ],
+      "visible_pixels": 42235,
+      "trimmed_pixel_size": [
+        223,
+        307
+      ],
+      "trimmed_pixel_sha256": "969e7decbf30a2b6fc757d22e2a5ca13c83b903004ebf6366b6e8e911795bdfe",
+      "minimum_visible_margin_px": 2,
+      "index": 27,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        3.545024,
+        249.317536,
+        1113.137441,
+        1106.047393
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        256.408,
+        992.607,
+        1344.73
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 12,
+      "source_rect": [
+        0,
+        938,
+        314,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        58,
+        2,
+        278,
+        309
+      ],
+      "visible_pixels": 41693,
+      "trimmed_pixel_size": [
+        220,
+        307
+      ],
+      "trimmed_pixel_sha256": "dd3ae05d11bf4d6b282c1a79bba88b5804603f65c4bb1001ce6b8d8fb2a29940",
+      "minimum_visible_margin_px": 2,
+      "index": 28,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        244.0,
+        1113.137441,
+        1120.227488
+      ],
+      "visible_bounds_on_canvas": [
+        210.929,
+        251.09,
+        990.834,
+        1339.412
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 13,
+      "source_rect": [
+        314,
+        938,
+        313,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        3,
+        280,
+        308
+      ],
+      "visible_pixels": 42001,
+      "trimmed_pixel_size": [
+        225,
+        305
+      ],
+      "trimmed_pixel_sha256": "231828622c63dd5b14e6a0c6e682e85816374b2e0dbdb4e760f3b778644808a8",
+      "minimum_visible_margin_px": 3,
+      "index": 29,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        7.090047,
+        244.0,
+        1109.592417,
+        1120.227488
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        254.635,
+        999.697,
+        1335.867
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 14,
+      "source_rect": [
+        627,
+        938,
+        313,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        3,
+        284,
+        309
+      ],
+      "visible_pixels": 42102,
+      "trimmed_pixel_size": [
+        228,
+        306
+      ],
+      "trimmed_pixel_sha256": "c4474cda5b8781c82317aecc11ded5f63dcdf3c5ad748114c4508ddbd3fb9cfb",
+      "minimum_visible_margin_px": 3,
+      "index": 30,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        5.317536,
+        244.0,
+        1109.592417,
+        1120.227488
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        254.635,
+        1012.104,
+        1339.412
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 15,
+      "source_rect": [
+        940,
+        938,
+        314,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        3,
+        289,
+        309
+      ],
+      "visible_pixels": 42354,
+      "trimmed_pixel_size": [
+        233,
+        306
+      ],
+      "trimmed_pixel_sha256": "1cec590bb8e91c053649e8291e140e7f57021baf99df611cdced11cf1dd9d0b4",
+      "minimum_visible_margin_px": 3,
+      "index": 31,
+      "atlas_index": 1,
+      "atlas": "dance_02.png",
+      "destination_rect": [
+        3.545024,
+        244.0,
+        1113.137441,
+        1120.227488
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        254.635,
+        1028.057,
+        1339.412
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 0,
+      "source_rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        7,
+        277,
+        310
+      ],
+      "visible_pixels": 42451,
+      "trimmed_pixel_size": [
+        221,
+        303
+      ],
+      "trimmed_pixel_sha256": "985dfdc9f060496fe21500a4ac91c51bc7427dc52c89c87446dba78ad2101a17",
+      "minimum_visible_margin_px": 4,
+      "index": 32,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        277.678,
+        987.289,
+        1351.82
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 1,
+      "source_rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        9,
+        267,
+        310
+      ],
+      "visible_pixels": 41968,
+      "trimmed_pixel_size": [
+        212,
+        301
+      ],
+      "trimmed_pixel_sha256": "0ac70c0c984c7e428a8a5e95b1be50f58c23eb8ab7509d0cf5ac9efe682d1fbe",
+      "minimum_visible_margin_px": 4,
+      "index": 33,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        7.090047,
+        252.862559,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        284.768,
+        953.611,
+        1351.82
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 2,
+      "source_rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        8,
+        268,
+        310
+      ],
+      "visible_pixels": 41840,
+      "trimmed_pixel_size": [
+        212,
+        302
+      ],
+      "trimmed_pixel_sha256": "c4d37c92e5f9c75f4c6586ebed6c6eca71ffc9726c018d5f0ec44ed89923517c",
+      "minimum_visible_margin_px": 4,
+      "index": 34,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        281.223,
+        955.384,
+        1351.82
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 3,
+      "source_rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        11,
+        268,
+        310
+      ],
+      "visible_pixels": 41744,
+      "trimmed_pixel_size": [
+        212,
+        299
+      ],
+      "trimmed_pixel_sha256": "f6d0d4023d2856d61b4ae83d3f1510f41281b9c78f1841f6da859be9a20ac321",
+      "minimum_visible_margin_px": 4,
+      "index": 35,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        3.545024,
+        252.862559,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        291.858,
+        953.611,
+        1351.82
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 4,
+      "source_rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        8,
+        268,
+        309
+      ],
+      "visible_pixels": 41939,
+      "trimmed_pixel_size": [
+        213,
+        301
+      ],
+      "trimmed_pixel_sha256": "5a40a60167d96fbefc2ecb7f3bd52a42607a22d63ec1afbf331c4561080c9ee6",
+      "minimum_visible_margin_px": 4,
+      "index": 36,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        254.635071,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        200.294,
+        282.995,
+        955.384,
+        1350.047
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 5,
+      "source_rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        10,
+        267,
+        308
+      ],
+      "visible_pixels": 41791,
+      "trimmed_pixel_size": [
+        212,
+        298
+      ],
+      "trimmed_pixel_sha256": "a0aae21cdb65992bb31710350ea046ee6e2c68c90702f6cd77335ef30ce3e815",
+      "minimum_visible_margin_px": 5,
+      "index": 37,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        7.090047,
+        254.635071,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        290.085,
+        953.611,
+        1346.502
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 6,
+      "source_rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        9,
+        268,
+        308
+      ],
+      "visible_pixels": 41894,
+      "trimmed_pixel_size": [
+        213,
+        299
+      ],
+      "trimmed_pixel_sha256": "21d7b1c149f7a278e86bf7c8744cdfacca8ddae529bc4b0fb33732d4ce9c8b68",
+      "minimum_visible_margin_px": 5,
+      "index": 38,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        254.635071,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        200.294,
+        286.54,
+        955.384,
+        1346.502
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 7,
+      "source_rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        11,
+        268,
+        308
+      ],
+      "visible_pixels": 41704,
+      "trimmed_pixel_size": [
+        212,
+        297
+      ],
+      "trimmed_pixel_sha256": "de9ba29b9a18f7f87047f940921c85fc0e83a474f23c74b46d11f2cabc2bcfae",
+      "minimum_visible_margin_px": 5,
+      "index": 39,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        3.545024,
+        254.635071,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        293.63,
+        953.611,
+        1346.502
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 8,
+      "source_rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        11,
+        268,
+        310
+      ],
+      "visible_pixels": 41858,
+      "trimmed_pixel_size": [
+        212,
+        299
+      ],
+      "trimmed_pixel_sha256": "853e8e82f1cde62b03d03c4e38aa3ba5f5d8ba47070cbbf59cf49e30539c6b7e",
+      "minimum_visible_margin_px": 3,
+      "index": 40,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        291.858,
+        955.384,
+        1351.82
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 9,
+      "source_rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        12,
+        267,
+        310
+      ],
+      "visible_pixels": 41845,
+      "trimmed_pixel_size": [
+        212,
+        298
+      ],
+      "trimmed_pixel_sha256": "c3152213d79a3471de77a0f2c58206a59ea75f3c62e07c21c443ec8982784d9e",
+      "minimum_visible_margin_px": 3,
+      "index": 41,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        7.090047,
+        252.862559,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        295.403,
+        953.611,
+        1351.82
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 10,
+      "source_rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        12,
+        268,
+        310
+      ],
+      "visible_pixels": 41854,
+      "trimmed_pixel_size": [
+        213,
+        298
+      ],
+      "trimmed_pixel_sha256": "15d0cd2570e7d430fb2b8fe260ac358734ff9d1f29d2c133d9b4b5c3fc86b712",
+      "minimum_visible_margin_px": 3,
+      "index": 42,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        252.862559,
+        1109.592417,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        200.294,
+        295.403,
+        955.384,
+        1351.82
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 11,
+      "source_rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        12,
+        268,
+        310
+      ],
+      "visible_pixels": 41865,
+      "trimmed_pixel_size": [
+        212,
+        298
+      ],
+      "trimmed_pixel_sha256": "d764bf520eecda52991678cdfc295bd14020f5cfb3d2b1bab30cfc18dbc997b8",
+      "minimum_visible_margin_px": 3,
+      "index": 43,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        3.545024,
+        252.862559,
+        1113.137441,
+        1109.592417
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        295.403,
+        953.611,
+        1351.82
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 12,
+      "source_rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        10,
+        268,
+        309
+      ],
+      "visible_pixels": 41929,
+      "trimmed_pixel_size": [
+        212,
+        299
+      ],
+      "trimmed_pixel_sha256": "1a38912dc76636fbc264fa8900462da1a8eff691b95eb8f5db09d923397d9878",
+      "minimum_visible_margin_px": 5,
+      "index": 44,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        251.090047,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        286.54,
+        955.384,
+        1346.502
+      ],
+      "duration_ms": 62
+    },
+    {
+      "atlas_frame_index": 13,
+      "source_rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        11,
+        267,
+        308
+      ],
+      "visible_pixels": 41836,
+      "trimmed_pixel_size": [
+        212,
+        297
+      ],
+      "trimmed_pixel_sha256": "a2ea2ad486524c21a8c1cad17e056f13aba6a1f0bbc2cc5bd703452d2d7a9bfd",
+      "minimum_visible_margin_px": 6,
+      "index": 45,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        7.090047,
+        251.090047,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        290.085,
+        953.611,
+        1342.957
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 14,
+      "source_rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        11,
+        268,
+        308
+      ],
+      "visible_pixels": 41821,
+      "trimmed_pixel_size": [
+        212,
+        297
+      ],
+      "trimmed_pixel_sha256": "1a86636400404393eb5fd4967506241c7971d70f83990677b08e1f1c28f7eb7e",
+      "minimum_visible_margin_px": 6,
+      "index": 46,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        5.317536,
+        251.090047,
+        1109.592417,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        203.839,
+        290.085,
+        955.384,
+        1342.957
+      ],
+      "duration_ms": 63
+    },
+    {
+      "atlas_frame_index": 15,
+      "source_rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        11,
+        268,
+        308
+      ],
+      "visible_pixels": 41759,
+      "trimmed_pixel_size": [
+        212,
+        297
+      ],
+      "trimmed_pixel_sha256": "34cf9a693b711bc7f210f91799c7986591ba16d181a5d597ba959ae20e601e03",
+      "minimum_visible_margin_px": 6,
+      "index": 47,
+      "atlas_index": 2,
+      "atlas": "dance_03.png",
+      "destination_rect": [
+        3.545024,
+        251.090047,
+        1113.137441,
+        1113.137441
+      ],
+      "visible_bounds_on_canvas": [
+        202.066,
+        290.085,
+        953.611,
+        1342.957
+      ],
+      "duration_ms": 62
+    }
+  ],
+  "atlas_boundaries_and_loop": [
+    {
+      "from_frame": 15,
+      "to_frame": 16,
+      "visible_bounds_delta_on_canvas": [
+        19.498,
+        12.408,
+        -37.223,
+        1.773
+      ],
+      "maximum_absolute_edge_delta": 37.223
+    },
+    {
+      "from_frame": 31,
+      "to_frame": 32,
+      "visible_bounds_delta_on_canvas": [
+        1.773,
+        23.043,
+        -40.768,
+        12.408
+      ],
+      "maximum_absolute_edge_delta": 40.768
+    },
+    {
+      "from_frame": 47,
+      "to_frame": 0,
+      "visible_bounds_delta_on_canvas": [
+        8.863,
+        -26.587,
+        -8.862,
+        5.318
+      ],
+      "maximum_absolute_edge_delta": 26.587
+    }
+  ],
+  "geometry_warnings": [],
+  "visible_bounds_range_on_canvas": [
+    [
+      184.341,
+      214.474
+    ],
+    [
+      251.09,
+      295.403
+    ],
+    [
+      921.706,
+      1028.057
+    ],
+    [
+      1335.867,
+      1351.82
+    ]
+  ]
+}

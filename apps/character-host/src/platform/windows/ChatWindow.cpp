@@ -1,6 +1,8 @@
 #include "platform/windows/ChatWindow.h"
 
 #include "platform/windows/CompanionUiPalette.h"
+#include "platform/windows/FloatingToolStyle.h"
+#include "platform/windows/FloatingToolDialog.h"
 
 #include <CommCtrl.h>
 #include <imm.h>
@@ -21,17 +23,17 @@ constexpr wchar_t SendingButtonText[] = L"等待回复";
 constexpr int InputControlId = 1002;
 constexpr int SendButtonControlId = 1003;
 constexpr UINT_PTR InputSubclassId = 1;
-constexpr unsigned int InitialWidthDip = 520;
-constexpr unsigned int InitialClientHeightDip = 126;
+constexpr unsigned int InitialWidthDip = 560;
+constexpr unsigned int InitialClientHeightDip = 208;
 constexpr unsigned int MinimumWidthDip = 420;
-constexpr unsigned int MinimumClientHeightDip = 126;
-constexpr unsigned int WindowMarginDip = 14;
-constexpr unsigned int StatusHeightDip = 40;
+constexpr unsigned int MinimumClientHeightDip = 180;
+constexpr unsigned int WindowMarginDip = 20;
+constexpr unsigned int StatusHeightDip = 34;
 constexpr unsigned int StatusGapDip = 8;
-constexpr unsigned int ComposerRadiusDip = 12;
+constexpr unsigned int ComposerRadiusDip = 18;
 constexpr unsigned int InputPaddingDip = 12;
-constexpr unsigned int SendButtonWidthDip = 88;
-constexpr unsigned int SendButtonHeightDip = 36;
+constexpr unsigned int SendButtonWidthDip = 92;
+constexpr unsigned int SendButtonHeightDip = 38;
 constexpr unsigned int CharacterGapDip = 16;
 constexpr LRESULT InputTextLimit = 4000;
 constexpr WPARAM EditSelectionEndWParam = static_cast<WPARAM>(-1);
@@ -56,12 +58,14 @@ int ScaleDip(unsigned int valueDip, unsigned int dpi) noexcept
 RECT ComposerRectangle(int widthPx, int heightPx, unsigned int dpi, bool hasStatus) noexcept
 {
     const int margin = ScaleDip(WindowMarginDip, dpi);
-    const int statusSpace = hasStatus ? ScaleDip(StatusHeightDip + StatusGapDip, dpi) : 0;
+    const int statusSpace = ScaleDip(StatusHeightDip + StatusGapDip, dpi);
+    const int top = margin + ScaleDip(42, dpi);
+    static_cast<void>(hasStatus); // Status and keyboard hints share a stable footer.
     return RECT{
         margin,
-        margin,
+        top,
         std::max(margin + 1, widthPx - margin),
-        std::max(margin + 1, heightPx - margin - statusSpace)};
+        std::max(top + 1, heightPx - margin - statusSpace)};
 }
 
 std::wstring TrimMessage(std::wstring message)
@@ -196,6 +200,9 @@ void ChatWindow::Destroy() noexcept
         DeleteObject(inputBrush_);
     }
     controlFont_ = nullptr;
+    if (headingFont_) DeleteObject(headingFont_);
+    if (captionFont_) DeleteObject(captionFont_);
+    headingFont_ = captionFont_ = nullptr;
     backgroundBrush_ = nullptr;
     inputBrush_ = nullptr;
 
@@ -215,6 +222,7 @@ void ChatWindow::Toggle() noexcept
 
 void ChatWindow::Show() noexcept
 {
+    if (confirmingExit_) return;
     if (windowHandle_ == nullptr)
     {
         return;
@@ -235,6 +243,7 @@ void ChatWindow::Show() noexcept
 
 void ChatWindow::Hide() noexcept
 {
+    if (confirmingExit_) return;
     if (windowHandle_ != nullptr)
     {
         ShowWindow(windowHandle_, SW_HIDE);
@@ -346,6 +355,8 @@ bool ChatWindow::PreTranslateMessage(const MSG& message) noexcept
         return false;
     }
 
+    if (confirmingExit_) return true;
+
     if (message.wParam == VK_ESCAPE)
     {
         Hide();
@@ -370,6 +381,116 @@ bool ChatWindow::PreTranslateMessage(const MSG& message) noexcept
 bool ChatWindow::IsVisible() const noexcept
 {
     return windowHandle_ != nullptr && IsWindowVisible(windowHandle_);
+}
+
+bool ChatWindow::ConfirmExit() noexcept
+{
+    if (confirmingExit_) return false;
+    if (windowHandle_ == nullptr && inputEdit_ == nullptr) return true;
+
+    confirmingExit_ = true;
+    struct ConfirmationScope final
+    {
+        bool& active;
+        ~ConfirmationScope() { active = false; }
+    } confirmationScope{confirmingExit_};
+
+    const HWND exitWindow = windowHandle_;
+    const HWND exitInput = inputEdit_;
+    DWORD selectionStart = 0, selectionEnd = 0;
+    LRESULT firstVisibleLine = 0;
+
+    auto controlsValid = [&]() noexcept
+    {
+        return exitWindow != nullptr && exitInput != nullptr
+            && windowHandle_ == exitWindow && inputEdit_ == exitInput
+            && IsWindow(exitWindow) && IsWindow(exitInput);
+    };
+    auto captureViewport = [&]() noexcept
+    {
+        if (!controlsValid()) return false;
+        DWORD start = MAXDWORD, end = MAXDWORD;
+        SendMessageW(exitInput, EM_GETSEL, reinterpret_cast<WPARAM>(&start), reinterpret_cast<LPARAM>(&end));
+        const LRESULT line = SendMessageW(exitInput, EM_GETFIRSTVISIBLELINE, 0, 0);
+        if (start == MAXDWORD || end == MAXDWORD || line < 0) return false;
+        selectionStart = start;
+        selectionEnd = end;
+        firstVisibleLine = line;
+        return true;
+    };
+    auto revealDraft = [&]() noexcept
+    {
+        if (!controlsValid()) return false;
+        // Show() intentionally selects the end during ordinary use. Exit
+        // recovery shows the same editor without changing its selection.
+        ShowWindow(exitWindow, SW_SHOWNORMAL);
+        SetForegroundWindow(exitWindow);
+        SetFocus(exitInput);
+        SendMessageW(exitInput, EM_SETSEL, selectionStart, static_cast<LPARAM>(selectionEnd));
+        const LRESULT currentLine = SendMessageW(exitInput, EM_GETFIRSTVISIBLELINE, 0, 0);
+        if (currentLine < 0) return false;
+        SendMessageW(exitInput, EM_LINESCROLL, 0, firstVisibleLine - currentLine);
+        DWORD start = MAXDWORD, end = MAXDWORD;
+        SendMessageW(exitInput, EM_GETSEL, reinterpret_cast<WPARAM>(&start), reinterpret_cast<LPARAM>(&end));
+        return controlsValid() && IsWindowVisible(exitWindow) && GetFocus() == exitInput
+            && start == selectionStart && end == selectionEnd
+            && SendMessageW(exitInput, EM_GETFIRSTVISIBLELINE, 0, 0) == firstVisibleLine;
+    };
+    auto readDraft = [&](std::wstring& draft)
+    {
+        if (!controlsValid()) return false;
+        SetLastError(ERROR_SUCCESS);
+        const int length = GetWindowTextLengthW(exitInput);
+        if (length < 0 || (length == 0 && GetLastError() != ERROR_SUCCESS)) return false;
+        std::wstring text(static_cast<std::size_t>(length) + 1, L'\0');
+        SetLastError(ERROR_SUCCESS);
+        const int copied = GetWindowTextW(exitInput, text.data(), length + 1);
+        if (copied != length || (copied == 0 && GetLastError() != ERROR_SUCCESS)
+            || !controlsValid() || GetWindowTextLengthW(exitInput) != length) return false;
+        text.resize(static_cast<std::size_t>(copied));
+        draft = std::move(text);
+        return true;
+    };
+    auto restoreDraft = [&](bool useLatestViewport) noexcept
+    {
+        if (useLatestViewport) static_cast<void>(captureViewport());
+        static_cast<void>(revealDraft());
+    };
+
+    try
+    {
+        if (!captureViewport()) return false;
+        const std::uint64_t revision = draftRevision_;
+        std::wstring draft;
+        if (!readDraft(draft)) { restoreDraft(true); return false; }
+        if (IsInputMethodComposing()) { restoreDraft(false); return false; }
+        if (draft.empty() && revision == draftRevision_) return true;
+
+        if (!revealDraft()) { restoreDraft(false); return false; }
+        if (revision != draftRevision_ || IsInputMethodComposing())
+        {
+            restoreDraft(true);
+            return false;
+        }
+
+        const int answer = FloatingToolDialog::Show(exitWindow,
+            L"聊天框里还有未发送的内容，退出后将丢弃。\n\n仍要退出小棉吗？",
+            L"退出小棉", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2);
+        std::wstring latestDraft;
+        const bool sameText = readDraft(latestDraft) && latestDraft == draft;
+        const bool unchanged = sameText && revision == draftRevision_ && !IsInputMethodComposing();
+        if (answer == IDYES && unchanged) return true;
+
+        // A modal callback can update the editor. Preserve that latest body and
+        // caret rather than writing the old snapshot back into the control.
+        restoreDraft(!sameText);
+        return false;
+    }
+    catch (...)
+    {
+        restoreDraft(true);
+        return false;
+    }
 }
 
 LRESULT CALLBACK ChatWindow::WindowProcedure(
@@ -469,7 +590,8 @@ LRESULT ChatWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam)
         }
         if (LOWORD(wParam) == InputControlId && HIWORD(wParam) == EN_CHANGE)
         {
-            if (statusIsError_)
+            ++draftRevision_;
+            if (statusIsError_ && !confirmingExit_)
             {
                 SetStatusMessage({}, false);
             }
@@ -482,7 +604,7 @@ LRESULT ChatWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam)
     {
         const HDC deviceContext = reinterpret_cast<HDC>(wParam);
         SetTextColor(deviceContext, CompanionUiPalette::Text);
-        SetBkColor(deviceContext, CompanionUiPalette::Surface);
+        SetBkColor(deviceContext, RuntimeUiTheme::Field);
         return reinterpret_cast<LRESULT>(inputBrush_);
     }
 
@@ -658,6 +780,7 @@ void ChatWindow::PositionInitialWindow()
 
 void ChatWindow::SubmitInput() noexcept
 {
+    if (confirmingExit_) return;
     if (inputEdit_ == nullptr || !submitCallback_)
     {
         return;
@@ -717,6 +840,17 @@ void ChatWindow::PaintWindow(HDC targetDeviceContext) noexcept
 
     const unsigned int dpi = GetDpiForWindow(windowHandle_);
     const int margin = ScaleDip(WindowMarginDip, dpi);
+    const HGDIOBJ originalFont = SelectObject(deviceContext, headingFont_ ? headingFont_ : controlFont_);
+    SetBkMode(deviceContext, TRANSPARENT);
+    SetTextColor(deviceContext, CompanionUiPalette::Text);
+    RECT heading{margin, ScaleDip(15, dpi), clientRectangle.right - margin, ScaleDip(42, dpi)};
+    DrawTextW(deviceContext, L"和小棉聊聊", -1, &heading, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    SelectObject(deviceContext, captionFont_ ? captionFont_ : controlFont_);
+    SetTextColor(deviceContext, CompanionUiPalette::MutedText);
+    RECT subtitle{margin, ScaleDip(42, dpi), clientRectangle.right - margin, ScaleDip(61, dpi)};
+    DrawTextW(deviceContext, isSending_ ? L"小棉正在想你的上一句话" : L"从一句话开始，慢慢聊。", -1, &subtitle,
+        DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    SelectObject(deviceContext, originalFont);
     const RECT composerRectangle = ComposerRectangle(
         static_cast<int>(clientRectangle.right),
         static_cast<int>(clientRectangle.bottom),
@@ -726,12 +860,11 @@ void ChatWindow::PaintWindow(HDC targetDeviceContext) noexcept
         deviceContext,
         composerRectangle,
         ScaleDip(ComposerRadiusDip, dpi),
-        CompanionUiPalette::Surface,
-        GetFocus() == inputEdit_ ? CompanionUiPalette::Accent : CompanionUiPalette::Border);
+        RuntimeUiTheme::Field,
+        GetFocus() == inputEdit_ ? RuntimeUiTheme::BorderFocused : CompanionUiPalette::Border);
 
-    if (!statusMessage_.empty())
     {
-        const HGDIOBJ previousFont = SelectObject(deviceContext, controlFont_);
+        const HGDIOBJ previousFont = SelectObject(deviceContext, captionFont_ ? captionFont_ : controlFont_);
         SetBkMode(deviceContext, TRANSPARENT);
         SetTextColor(
             deviceContext,
@@ -743,7 +876,7 @@ void ChatWindow::PaintWindow(HDC targetDeviceContext) noexcept
             clientRectangle.bottom - margin};
         DrawTextW(
             deviceContext,
-            statusMessage_.c_str(),
+            statusMessage_.empty() ? L"Enter 发送   ·   Shift + Enter 换行   ·   Esc 暂时收起" : statusMessage_.c_str(),
             -1,
             &statusRectangle,
             DT_LEFT | DT_TOP | DT_WORDBREAK | DT_END_ELLIPSIS | DT_NOPREFIX);
@@ -755,43 +888,7 @@ void ChatWindow::PaintWindow(HDC targetDeviceContext) noexcept
 
 void ChatWindow::DrawSendButton(const DRAWITEMSTRUCT& drawItem) noexcept
 {
-    const bool disabled = (drawItem.itemState & ODS_DISABLED) != 0;
-    const bool pressed = (drawItem.itemState & ODS_SELECTED) != 0;
-    COLORREF fillColor = CompanionUiPalette::Accent;
-    if (disabled)
-    {
-        fillColor = CompanionUiPalette::Border;
-    }
-    else if (pressed)
-    {
-        fillColor = CompanionUiPalette::AccentPressed;
-    }
-
-    const unsigned int dpi = GetDpiForWindow(windowHandle_);
-    FillRoundedRectangle(
-        drawItem.hDC,
-        drawItem.rcItem,
-        ScaleDip(10, dpi),
-        fillColor,
-        fillColor);
-    SetBkMode(drawItem.hDC, TRANSPARENT);
-    SetTextColor(drawItem.hDC, disabled ? CompanionUiPalette::MutedText : CompanionUiPalette::Surface);
-    const HGDIOBJ previousFont = SelectObject(drawItem.hDC, controlFont_);
-    RECT textRectangle = drawItem.rcItem;
-    DrawTextW(
-        drawItem.hDC,
-        isSending_ ? SendingButtonText : SendButtonText,
-        -1,
-        &textRectangle,
-        DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
-    SelectObject(drawItem.hDC, previousFont);
-    if ((drawItem.itemState & ODS_FOCUS) != 0)
-    {
-        RECT focusRectangle = drawItem.rcItem;
-        const int focusInset = ScaleDip(4, dpi);
-        InflateRect(&focusRectangle, -focusInset, -focusInset);
-        DrawFocusRect(drawItem.hDC, &focusRectangle);
-    }
+    RuntimeUiTheme::DrawButton(drawItem, RuntimeUiTheme::ButtonRole::Primary);
 }
 
 void ChatWindow::RecreateUiResources() noexcept
@@ -800,6 +897,8 @@ void ChatWindow::RecreateUiResources() noexcept
     {
         DeleteObject(controlFont_);
     }
+    if (headingFont_) DeleteObject(headingFont_);
+    if (captionFont_) DeleteObject(captionFont_);
     if (backgroundBrush_ != nullptr)
     {
         DeleteObject(backgroundBrush_);
@@ -816,8 +915,10 @@ void ChatWindow::RecreateUiResources() noexcept
         -ScaleDip(14, dpi), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
         CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Microsoft YaHei UI");
+    headingFont_ = FloatingToolStyle::Font(dpi, 18, FW_SEMIBOLD);
+    captionFont_ = FloatingToolStyle::Font(dpi, 11);
     backgroundBrush_ = CreateSolidBrush(CompanionUiPalette::Background);
-    inputBrush_ = CreateSolidBrush(CompanionUiPalette::Surface);
+    inputBrush_ = CreateSolidBrush(RuntimeUiTheme::Field);
 
     if (inputEdit_ != nullptr)
     {
@@ -886,6 +987,11 @@ LRESULT CALLBACK ChatWindow::InputSubclassProcedure(
     auto* window = reinterpret_cast<ChatWindow*>(referenceData);
     if (window != nullptr)
     {
+        if (message == WM_IME_STARTCOMPOSITION || message == WM_IME_ENDCOMPOSITION
+            || message == WM_IME_COMPOSITION
+            || (message == WM_IME_NOTIFY && (wParam == IMN_OPENCANDIDATE
+                || wParam == IMN_CHANGECANDIDATE || wParam == IMN_CLOSECANDIDATE)))
+            ++window->draftRevision_;
         if (message == WM_IME_STARTCOMPOSITION)
         {
             window->imeComposing_ = true;
@@ -901,6 +1007,8 @@ LRESULT CALLBACK ChatWindow::InputSubclassProcedure(
     }
 
     const LRESULT result = DefSubclassProc(windowHandle, message, wParam, lParam);
+    if (window != nullptr && ((message == WM_SETTEXT && result != FALSE) || message == EM_REPLACESEL))
+        ++window->draftRevision_;
     if (window != nullptr
         && (message == WM_PAINT || message == WM_PRINTCLIENT)
         && GetWindowTextLengthW(windowHandle) == 0)

@@ -1,0 +1,34 @@
+{
+  "atlases": [
+    {
+      "source": "source/reading/reading-part1-v1.png",
+      "prompt": "source/reading/prompt-part1-v1.txt",
+      "grid": [
+        4,
+        4
+      ]
+    },
+    {
+      "source": "source/reading/reading-part2-v3.png",
+      "prompt": "source/reading/prompt-part2-v3.txt",
+      "grid": [
+        4,
+        4
+      ]
+    },
+    {
+      "source": "source/reading/reading-part3-v2.png",
+      "prompt": "source/reading/prompt-part3-v2.txt",
+      "grid": [
+        4,
+        4
+      ]
+    }
+  ],
+  "visual_continuity_review": {
+    "status": "accepted",
+    "reviewed_frame_count": 48,
+    "method": "Root frame-by-frame visual inspection; independent reviewer identified continuity errors in earlier candidates that were corrected.",
+    "notes": "The hand approaches and lifts a page, turns it left, then gradually withdraws and blinks. Part2's initial reset and final hand teleport were corrected; part3's unintended second page turn was removed. All48 selected frames inspected; small redraw/hand-edge and furniture texture differences remain."
+  }
+}

@@ -1,6 +1,7 @@
 # Build
 build/
 build-asr/
+build-asr-vulkan/
 out/
 
 # User-prepared, pinned offline ASR source and large runtime/model payloads.
@@ -10,12 +11,10 @@ runtime/asr/
 # .NET intermediate output (including direct IDE builds)
 apps/control-center/bin/
 apps/control-center/obj/
-tests/control-center/bin/
-tests/control-center/obj/
+apps/developer-tools/bin/
+apps/developer-tools/obj/
 apps/package-studio/bin/
 apps/package-studio/obj/
-tests/package-studio/bin/
-tests/package-studio/obj/
 
 # Visual Studio
 .vs/

@@ -23,7 +23,7 @@ public:
     ControlCenterIpcServer(const ControlCenterIpcServer&) = delete;
     ControlCenterIpcServer& operator=(const ControlCenterIpcServer&) = delete;
 
-    [[nodiscard]] bool Start(HWND uiWindow, UINT collectMessage, CommandHandler handler = {}) noexcept;
+    [[nodiscard]] bool Start(HWND uiWindow, UINT collectMessage, CommandHandler handler = {}, std::wstring_view isolatedInstanceKey = {}) noexcept;
     void Stop() noexcept;
     void ProcessPendingCollection(const RuntimeDiagnosticsContext& context) noexcept;
 

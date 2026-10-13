@@ -12,6 +12,7 @@ internal sealed class SettingsSession : INotifyPropertyChanged
     private Task? _initializationTask;
     private string _operationMessage = string.Empty;
     private bool _hasFailure;
+    private bool _isClosed;
 
     public SettingsSession(ControlCenterClient client, CancellationToken windowToken)
     {
@@ -33,7 +34,7 @@ internal sealed class SettingsSession : INotifyPropertyChanged
     private TuningViewModel[] TuningPages => _tuningPageArray;
     public bool IsBusy { get; private set; }
     public bool HasData => General.HasData && TuningPages.All(page => page.HasGroups);
-    public bool CanEdit => HasData && !IsBusy;
+    public bool CanEdit => HasData && !IsBusy && !_isClosed && !_windowToken.IsCancellationRequested;
     public bool HasChanges => General.IsDirty || TuningPages.Any(page => page.HasUnsavedChanges);
     public bool HasFailure => _hasFailure || General.HasError || TuningPages.Any(page => page.HasFailure);
     public bool CanSave => CanEdit && HasChanges && General.CanSave
@@ -59,7 +60,7 @@ internal sealed class SettingsSession : INotifyPropertyChanged
             TuningViewModel? failedPage = TuningPages.FirstOrDefault(page => page.HasFailure);
             if (failedPage is not null) return failedPage.FailureMessage;
             if (General.IsSaveProtected || TuningPages.Any(page => page.IsSaveProtected))
-                return "设置处于恢复保护状态，暂时无法保存。请查看系统诊断。";
+                return "设置处于恢复保护状态，暂时无法保存。请重新启动小棉后重试。";
             TuningViewModel? invalidPage = TuningPages.FirstOrDefault(page => page.HasInvalidValues);
             if (invalidPage is not null) return $"请在「{invalidPage.Title}」中填写范围内的有效数值，再保存所有更改。";
             return "可实时预览的设置会立即应用；保存后在下次启动时保留。";
@@ -67,7 +68,7 @@ internal sealed class SettingsSession : INotifyPropertyChanged
     }
     public string ServiceName => Ai.HasGroups ? Ai.ProviderName : "等待连接";
     public string ServiceModel => Ai.HasGroups ? Ai.ServiceModel : "连接后显示当前对话模型";
-    public string VoiceName => Voice.ServiceModel.Length == 0 ? "小棉的声音" : Voice.ServiceModel;
+    public string VoiceName => Voice.HasGroups ? Voice.ConsumerVoiceSelectionLabel : "小棉的声音";
     public string VoiceStatus => Voice.HasGroups ? Voice.NativeStatus : "连接后显示语音状态";
     public string VoiceBadge => Voice switch
     {
@@ -88,7 +89,11 @@ internal sealed class SettingsSession : INotifyPropertyChanged
 
     #region Initialization and global operations
 
-    public Task InitializeAsync() => _initializationTask ??= InitializeCoreAsync();
+    public Task InitializeAsync()
+    {
+        if (_isClosed || _windowToken.IsCancellationRequested) return Task.CompletedTask;
+        return _initializationTask ??= InitializeCoreAsync();
+    }
 
     private async Task InitializeCoreAsync()
     {
@@ -97,6 +102,7 @@ internal sealed class SettingsSession : INotifyPropertyChanged
         try
         {
             await General.LoadAsync(_windowToken);
+            if (_isClosed) return;
             foreach (TuningViewModel page in TuningPages) await page.ActivateAsync(_windowToken);
         }
         finally
@@ -193,7 +199,7 @@ internal sealed class SettingsSession : INotifyPropertyChanged
 
     public async Task RefreshAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy || _isClosed || _windowToken.IsCancellationRequested) return;
         IsBusy = true;
         _hasFailure = false;
         _operationMessage = string.Empty;
@@ -208,7 +214,7 @@ internal sealed class SettingsSession : INotifyPropertyChanged
 
     private async Task RefreshSnapshotsAsync()
     {
-        if (!General.IsDirty) await General.LoadAsync(_windowToken);
+        await General.LoadAsync(_windowToken, preserveDrafts: true);
         await RefreshTuningSnapshotsAsync();
     }
 
@@ -219,11 +225,14 @@ internal sealed class SettingsSession : INotifyPropertyChanged
 
     public void Close()
     {
+        if (_isClosed) return;
+        _isClosed = true;
         foreach (TuningViewModel page in TuningPages)
         {
             page.Deactivate();
             page.ClearSecrets();
         }
+        NotifyStateChanged();
     }
 
     private void OnDraftChanged(object? sender, PropertyChangedEventArgs e)

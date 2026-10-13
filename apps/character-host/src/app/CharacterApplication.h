@@ -2,8 +2,17 @@
 
 #include "character/CharacterActionController.h"
 #include "character/CharacterAssetAnimator.h"
+#include "character/CharacterAutoSceneController.h"
+#include "character/CompanionRoutineController.h"
+#include "character/CompanionMomentController.h"
+#include "character/RestCompanionController.h"
+#include "character/FocusRestFlowController.h"
+#include "character/CharacterPresentationStyle.h"
+#include "platform/windows/RestCompanionWindow.h"
 #include "character/CharacterBlinkAnimator.h"
 #include "character/CharacterDefinition.h"
+#include "character/CharacterResourceInspection.h"
+#include "character/CharacterResourceSelection.h"
 #include "character/DesktopLifeController.h"
 #include "character/CharacterExpression.h"
 #include "character/CharacterInteractionController.h"
@@ -12,6 +21,7 @@
 #include "character/CharacterRuntime.h"
 #include "character/CharacterSpeechExpression.h"
 #include "character/CharacterVisualController.h"
+#include "character/ChibiEmotionPreviewController.h"
 #include "chat/ConversationCoordinator.h"
 #include "controlcenter/ControlCenterIpcServer.h"
 #include "controlcenter/ControlCenterManagement.h"
@@ -20,13 +30,21 @@
 #include "diagnostics/DiagnosticSupportBundle.h"
 #include "diagnostics/LocalProductEvents.h"
 #include "platform/windows/ApplicationPaths.h"
+#include "platform/windows/IsolatedSessionOptions.h"
 #include "platform/windows/ChatWindow.h"
 #include "platform/windows/FloatingMenuWindow.h"
+#include "platform/windows/ChibiEmotionWindow.h"
+#include "platform/windows/CharacterResourcesWindow.h"
 #include "platform/windows/ReminderWindow.h"
 #include "platform/windows/ReminderToastWindow.h"
 #include "platform/windows/FocusWindow.h"
 #include "platform/windows/LanguagePracticeWindow.h"
+#include "practice/PracticeReviewStore.h"
 #include "platform/windows/MemoWindow.h"
+#include "platform/windows/ProjectSpaceWindow.h"
+#include "platform/windows/LocalPlanWindow.h"
+#include "platform/windows/RestrictedSkillPackagesWindow.h"
+#include "platform/windows/ProductivityWorkspace.h"
 #include "todo/TodoService.h"
 #include "platform/windows/CharacterWindow.h"
 #include "platform/windows/FirstRunWindow.h"
@@ -46,6 +64,7 @@
 #include <Windows.h>
 
 #include <exception>
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -58,14 +77,19 @@ public:
     CharacterApplication();
     ~CharacterApplication();
 
-    int Run(HINSTANCE instance, int showCommand);
+    int Run(HINSTANCE instance, int showCommand, const HostLaunchOptions& options = {},
+        const std::optional<std::filesystem::path>& ordinaryDataRoot = {});
 
 private:
+    void RunIsolatedResourceCheck();
+    void RunIsolatedDisplayCheck();
     static LRESULT CALLBACK ControlCenterSubclassProcedure(
         HWND window, UINT message, WPARAM wParam, LPARAM lParam,
         UINT_PTR subclassId, DWORD_PTR referenceData);
     static LRESULT CALLBACK DesktopLifeLifecycleProcedure(HWND window, UINT message,
         WPARAM wParam, LPARAM lParam, UINT_PTR subclassId, DWORD_PTR referenceData);
+    void InitializeIsolatedCharacterSettings();
+    [[nodiscard]] std::string HandleIsolatedCharacterSettingsCommand(std::string_view method, const MemoryJson::Value& parameters);
     void StartControlCenterIpc() noexcept;
     void StopControlCenterIpc() noexcept;
     void OpenControlCenter(std::wstring_view page) noexcept;
@@ -88,11 +112,37 @@ private:
         CharacterExpression expression = CharacterExpression::Idle;
         const CharacterAnimationClip* clip = nullptr;
         std::size_t frameIndex = 0;
+        float sceneOpacity = 1.0f;
+        bool sceneEyesOnly = false;
+        bool emotionContinuity = false;
     };
 
     void RegisterGlobalHotKeys() noexcept;
     void UnregisterGlobalHotKeys() noexcept;
     void HandleGlobalHotKey(int hotKeyId) noexcept;
+    void HandleCompanionAction(std::string_view action);
+    [[nodiscard]] CharacterPresentationStylePolicy CurrentPresentationStylePolicy(CharacterRuntime::Clock::time_point now) const noexcept;
+    void SelectPresentationStyle(CharacterPresentationStyle style) noexcept;
+    void SynchronizePresentationStyle(bool restoreSaved = false) noexcept;
+    void UpdatePresentationStyleMenu() noexcept;
+    void SavePresentationStyleDefault() noexcept;
+    void RestoreSavedPresentationStyle() noexcept;
+    bool OpenRestCompanionWindow() noexcept;
+    bool CanStartRestCompanion() const noexcept;
+    void HandleRestCompanionAction(RestCompanionWindow::Action action) noexcept;
+    void CancelRestCompanion(bool hideCard = true) noexcept;
+    void UpdateRestCompanion(CharacterRuntime::Clock::time_point now) noexcept;
+    bool CanStartFocusRestFlow() const noexcept;
+    void RefreshRestCompanionCard(CharacterRuntime::Clock::time_point now) noexcept;
+    void HandleFocusRestFlowAction(RestCompanionWindow::Action action) noexcept;
+    void StopFocusRestFlow() noexcept;
+    void StartCompanionMoment(std::string_view action);
+    void CancelCompanionMoment(bool dismissOwnedBubble = true) noexcept;
+    void UpdateCompanionMoment(CharacterRuntime::Clock::time_point now) noexcept;
+    void ReportCompanionActionFailure(std::wstring_view message) noexcept;
+    void UpdateCompanionRoutine(CharacterRuntime::Clock::time_point now);
+    void ApplyCompanionRoutineState(bool announce, bool manual = false);
+    [[nodiscard]] bool IsCompanionFocused() const noexcept;
     void HandleTrayIconCommand(TrayIconCommand command) noexcept;
     [[nodiscard]] bool HandleDesktopLifeAction(std::string_view action) noexcept;
     [[nodiscard]] bool UpdateDesktopLife(CharacterRuntime::Clock::time_point now);
@@ -100,7 +150,29 @@ private:
     void ShowChatComposerForInteraction() noexcept;
     void ToggleFloatingMenu() noexcept;
     void OpenFloatingTool(FloatingMenuAction action) noexcept;
+    [[nodiscard]] bool OpenChibiEmotionWindow() noexcept;
+    [[nodiscard]] bool OpenCharacterResourcesWindow() noexcept;
+    void CaptureCharacterResourceBase(bool userRequestedSafeSettings);
+    [[nodiscard]] CharacterResourcesAppliedState ReadCharacterResourceState() const;
+    [[nodiscard]] CharacterResourcesApplyResult ApplyCharacterResourceSnapshot(
+        std::shared_ptr<const CharacterResourceInspectionSnapshot> snapshot,
+        const CharacterResourcesAppliedState& expected, bool restoreDefault) noexcept;
+    void ApplyCheckedCharacterAppearance(
+        std::shared_ptr<const CharacterResourceInspectionSnapshot> snapshot);
+    void SynchronizeCharacterResourceState() noexcept;
+    bool ApplyChibiEmotionPreview(CharacterExpression expression,
+        std::optional<CharacterEffect> effectOverride, bool hold,
+        std::shared_ptr<const CharacterResourceInspectionSnapshot> previewResources) noexcept;
+    void SynchronizeChibiEmotionState(CharacterRuntime::Clock::time_point now) noexcept;
+    [[nodiscard]] bool OpenProductivityPanel(const ProductivityKey& key, std::wstring_view draft,
+        const std::optional<ReminderEditorDraft>& timeDraft);
+    [[nodiscard]] bool OpenProductivityCard(const ProductivityKey& key);
+    void RestoreDesktopCards();
+    void ShowDesktopNotes(std::optional<ProductivityKind> kind = std::nullopt) noexcept;
+    void HandleProductivityFeedback(ProductivityKind kind, bool completed, std::wstring_view text, bool success = true);
     void HandleFocusSessionChanged(bool completed) noexcept;
+    void ObserveChibiEmotionFeedback(CharacterExpression expression,
+        CharacterRuntime::Clock::time_point now) noexcept;
     void HideFloatingTools() noexcept;
     void SynchronizeFloatingTools() noexcept;
     [[nodiscard]] bool ConsumeFloatingToolEscape() noexcept;
@@ -154,7 +226,7 @@ private:
     void HandleMotionChanged(const MotionRuntimeConfig& motion) noexcept;
     void HandleLifeChanged(const CharacterLifeRuntimeConfig& life) noexcept;
     void HandleRoamChanged(const RoamRuntimeConfig& roam) noexcept;
-    void HandlePreviewExpression(CharacterExpression expression) noexcept;
+    [[nodiscard]] bool HandlePreviewExpression(CharacterExpression expression) noexcept;
     void HandleDialogueChanged(const DialogueRuntimeConfig& dialogue) noexcept;
     void HandleProactiveChanged(const ProactiveRuntimeConfig& proactive) noexcept;
     void HandleReminderChanged(const ReminderRuntimeConfig& reminder) noexcept;
@@ -176,6 +248,7 @@ private:
     void RefreshDialogueModels() noexcept;
     void RefreshTtsModels() noexcept;
     [[nodiscard]] bool ApplyVoiceModel() noexcept;
+    [[nodiscard]] TtsRuntimePathCheck CheckVoiceInstallation() const;
     [[nodiscard]] bool IsSelectedVoiceModelReady() const noexcept;
     void CancelVoiceModelCheck() noexcept;
     void ResumeRuntimeExpression() noexcept;
@@ -212,7 +285,8 @@ private:
              bool isDesktopActive,
              CharacterExpression runtimeVisualExpression,
              CharacterPose visiblePose,
-             std::optional<CharacterExpression> interactionExpressionOverride) noexcept;
+             std::optional<CharacterExpression> interactionExpressionOverride,
+        bool visualEffectActive = false) noexcept;
     void UpdateInteractionLifecycle(
         bool isDesktopActive,
         CharacterActivityState activityState,
@@ -231,10 +305,13 @@ private:
     void SynchronizeFloatingRootPosition(bool capturePlacement) noexcept;
     [[nodiscard]] bool TryStartAutomaticFloatingRoam(
         CharacterRuntime::Clock::time_point now) noexcept;
+    [[nodiscard]] bool IsWalkDirectionAvailable(CharacterWalkDirection direction) const noexcept;
+    [[nodiscard]] const CharacterAnimationClip* FindWalkStopClip(CharacterAnimationKind walkKind) const noexcept;
+    void QueueNativeWalkStop(CharacterRuntime::Clock::time_point now) noexcept;
     [[nodiscard]] CharacterMotionTransform ResolveBaseMotionForPresentation(
         CharacterActivityState activityState,
         CharacterRuntime::Clock::duration activityElapsed,
-        bool isDesktopActive) const noexcept;
+        bool isDesktopActive, bool interactionActive) const noexcept;
     [[nodiscard]] CharacterMotionTransform ResolveLifeMotionForPresentation(
         CharacterRuntime::Clock::time_point now,
         CharacterActivityState activityState,
@@ -248,7 +325,11 @@ private:
     CharacterDefinition characterDefinition_;
     CharacterRuntime characterRuntime_;
     CharacterVisualController characterVisualController_;
+    ChibiEmotionPreviewController chibiEmotionPreviewController_;
     CharacterAssetAnimator characterAssetAnimator_;
+    CharacterAutoSceneController characterAutoSceneController_;
+    CompanionRoutineController companionRoutineController_;
+    bool companionRoutineConfigured_ = false;
     CharacterSpeechExpression characterSpeechExpression_;
     std::optional<CharacterPose> pendingReplyPose_;
     std::optional<CharacterExpression> pendingReplyExpression_;
@@ -257,24 +338,57 @@ private:
     CharacterLifeAnimator characterLifeAnimator_;
     CharacterBlinkAnimator characterBlinkAnimator_;
     CharacterInteractionController characterInteractionController_;
+    RestCompanionController restCompanionController_;
+    RestCompanionWindow restCompanionWindow_;
+    CompanionMomentController companionMomentController_;
+    bool companionMomentBubbleOwned_ = false;
     std::optional<CharacterAnimationClip> activeRoamWalkClip_;
+    struct PreparedNativeWalk final
+    {
+        CharacterRootPosition start;
+        CharacterRootPosition target;
+        CharacterRootSize size;
+        CharacterRootWorkArea workArea;
+        double pixelsPerSecond = 0.0;
+        CharacterRuntime::Clock::time_point readyAt{};
+    };
+    std::optional<PreparedNativeWalk> preparedNativeWalk_;
+    const CharacterAnimationClip* pendingNativeWalkStop_ = nullptr;
+    std::optional<CharacterRuntime::Clock::time_point> nativeWalkLoopStartedAt_;
+    std::optional<CharacterRuntime::Clock::time_point> pendingNativeWalkStopAt_;
     CharacterActionController characterActionController_;
     CharacterRoamController characterRoamController_;
     AIFriendsRuntimeConfig runtimeConfig_;
     ApplicationPaths applicationPaths_;
     std::filesystem::path runtimeConfigPath_;
     std::filesystem::path legacyCharacterConfigPath_;
+    std::filesystem::path characterResourceChoicePath_;
+    CharacterResourceSelection::Base characterResourceBase_;
+    CharacterResourceSelection::Snapshot characterResourceChoice_;
+    std::shared_ptr<const CharacterResourceInspectionSnapshot> characterResourceSnapshot_;
+    std::wstring characterResourceDiagnostic_;
+    bool characterResourcePersisted_ = false;
+    bool characterResourceWritesEnabled_ = false;
     PresentationController presentationController_;
     CharacterWindow characterWindow_;
     TrayIcon trayIcon_;
     ChatWindow chatWindow_;
     MemoService memoService_;
     TodoService todoService_;
+    ProjectSpaceStore projectSpaceStore_;
+    ProjectSpaceWindow projectSpaceWindow_{projectSpaceStore_};
+    LocalPlanService localPlanService_;
+    LocalPlanWindow localPlanWindow_{localPlanService_};
+    RestrictedSkillPackages restrictedSkillPackages_;
+    RestrictedSkillPackagesWindow restrictedSkillWindow_{restrictedSkillPackages_};
     FloatingMenuWindow floatingMenuWindow_;
+    ChibiEmotionWindow chibiEmotionWindow_;
+    CharacterResourcesWindow characterResourcesWindow_;
     MemoWindow memoWindow_{memoService_};
     MemoWindow todoWindow_{todoService_};
     FocusSession focusSession_;
     FocusWindow focusWindow_{focusSession_};
+    FocusRestFlowController focusRestFlowController_{focusSession_, restCompanionController_};
     ReplyBubbleWindow replyBubbleWindow_;
     std::uint64_t speechBubbleRequestId_ = 0;
     std::wstring speechBubbleFullText_;
@@ -295,6 +409,7 @@ private:
     ConversationCoordinator conversationCoordinator_;
     ReminderWindow reminderWindow_{conversationCoordinator_.GetReminderService()};
     ReminderToastWindow reminderToastWindow_;
+    ProductivityWorkspace productivity_{memoService_, todoService_, conversationCoordinator_.GetReminderService()};
     ProactiveCompanionService proactiveCompanionService_;
     ProactiveCompanionState proactiveState_;
     bool companionBoundaryPersisted_ = true;
@@ -304,6 +419,7 @@ private:
     RuntimeConfigRecoveryResult runtimeConfigRecoveryResult_;
     TtsCoordinator ttsCoordinator_;
     LanguagePracticeSession practiceSession_{ttsCoordinator_};
+    PracticeReviewStore practiceReviewStore_;
     LanguagePracticeWindow practiceWindow_{practiceSession_};
     std::filesystem::path savedVoiceModel_;
     std::filesystem::path applyingVoiceModel_;
@@ -334,14 +450,30 @@ private:
     bool forceRestoreHotKeyRegistered_ = false;
     bool chatToggleHotKeyRegistered_ = false;
     bool tuningToggleHotKeyRegistered_ = false;
+    bool desktopNotesHotKeyRegistered_ = false;
+    std::array<bool, 7> companionHotKeysRegistered_{};
     bool presentationTransitionInProgress_ = false;
+    bool exitConfirmationInProgress_ = false;
     bool rendererRecoveryInProgress_ = false;
     bool desktopAmbientLifeActive_ = false;
     bool floatingActionPresentationActive_ = false;
     bool floatingRootPresentationActive_ = false;
     bool isApplyingRoamWindowPosition_ = false;
     bool headTouchBlockedForPointerSequence_ = false;
+    std::optional<CharacterRuntime::Clock::time_point> pendingCompanionMenuAt_;
     bool firstRunActive_ = false;
+    bool firstRunTextOnly_ = false;
+    bool isolatedSession_ = false;
+    bool isolatedCharacterSession_ = false;
+    CharacterPresentationStyle presentationStyle_ = CharacterPresentationStyle::Configured;
+    bool presentationStyleOnlyThisSession_ = false;
+    bool presentationStyleInitialConfigMissing_ = false;
+    std::wstring presentationStyleNotice_;
+    CharacterMotionTransform lastRenderedMotion_;
+    bool isolatedCompanionHub_ = false;
+    std::wstring isolatedCharacterInstanceKey_;
+    AIFriendsRuntimeConfig isolatedCharacterSavedConfig_;
+    bool isolatedStartupCheck_ = false;
     bool desktopLifeSessionLocked_ = false;
     bool desktopLifeSystemSuspended_ = false;
     bool desktopLifeSessionNotifications_ = false;

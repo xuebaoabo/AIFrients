@@ -27,28 +27,50 @@ if(NOT asr_status_result EQUAL 0 OR NOT asr_source_changes STREQUAL "")
     message(FATAL_ERROR "Use a clean, separate whisper.cpp checkout; do not modify the pinned dependency.")
 endif()
 
-# CPU baseline, statically linked ggml from the same pinned tree. No Python,
+# Statically linked CPU inference from the same pinned tree. No Python,
 # CUDA, OpenMP, network server, SDL, ffmpeg, libcurl or external ggml dependency.
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(AIFRIENDS_ASR_BACKEND "cpu" CACHE STRING "ASR backend: cpu or vulkan")
+set_property(CACHE AIFRIENDS_ASR_BACKEND PROPERTY STRINGS cpu vulkan)
+if(NOT AIFRIENDS_ASR_BACKEND MATCHES "^(cpu|vulkan)$")
+    message(FATAL_ERROR "AIFRIENDS_ASR_BACKEND must be cpu or vulkan.")
+endif()
 foreach(flag WHISPER_BUILD_TESTS WHISPER_BUILD_EXAMPLES WHISPER_BUILD_SERVER WHISPER_CURL
     WHISPER_SDL2 WHISPER_FFMPEG WHISPER_OPENVINO WHISPER_COREML WHISPER_USE_SYSTEM_GGML
     GGML_CUDA GGML_VULKAN GGML_METAL GGML_SYCL GGML_OPENCL GGML_BLAS GGML_RPC GGML_OPENMP
     GGML_NATIVE GGML_BACKEND_DL GGML_CPU_ALL_VARIANTS GGML_CCACHE GGML_LLAMAFILE)
     set(${flag} OFF CACHE BOOL "" FORCE)
 endforeach()
+if(AIFRIENDS_ASR_BACKEND STREQUAL "vulkan")
+    set(GGML_VULKAN ON CACHE BOOL "" FORCE)
+endif()
 set(GGML_CPU ON CACHE BOOL "" FORCE)
-# Portable x64 baseline. Acceleration is an explicit later build choice, not a
-# hidden dependency switch; hardware latency still requires manual acceptance.
+set(AIFRIENDS_ASR_CPU_PROFILE "avx2" CACHE STRING "ASR CPU profile: portable or avx2")
+set_property(CACHE AIFRIENDS_ASR_CPU_PROFILE PROPERTY STRINGS portable avx2)
+if(NOT AIFRIENDS_ASR_CPU_PROFILE MATCHES "^(portable|avx2)$")
+    message(FATAL_ERROR "AIFRIENDS_ASR_CPU_PROFILE must be portable or avx2.")
+endif()
 foreach(flag GGML_AVX GGML_AVX2 GGML_AVX_VNNI GGML_AVX512 GGML_AVX512_VBMI
     GGML_AVX512_VNNI GGML_AVX512_BF16 GGML_FMA GGML_F16C)
     set(${flag} OFF CACHE BOOL "" FORCE)
 endforeach()
+if(AIFRIENDS_ASR_CPU_PROFILE STREQUAL "avx2")
+    foreach(flag GGML_AVX GGML_AVX2 GGML_FMA GGML_F16C)
+        set(${flag} ON CACHE BOOL "" FORCE)
+    endforeach()
+endif()
 set(FETCHCONTENT_FULLY_DISCONNECTED ON CACHE BOOL "" FORCE)
 add_subdirectory("${AIFRIENDS_WHISPER_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/whisper" EXCLUDE_FROM_ALL)
 
 add_library(AIFriendsAsrRuntime SHARED PracticeAsrRuntime.cpp ../../shared/installer/Sha256.cpp)
 target_include_directories(AIFriendsAsrRuntime PRIVATE ../../shared ../../shared/protocol)
 target_compile_definitions(AIFriendsAsrRuntime PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+if(AIFRIENDS_ASR_CPU_PROFILE STREQUAL "avx2")
+    target_compile_definitions(AIFriendsAsrRuntime PRIVATE AIFRIENDS_ASR_AVX2)
+endif()
+if(AIFRIENDS_ASR_BACKEND STREQUAL "vulkan")
+    target_compile_definitions(AIFriendsAsrRuntime PRIVATE AIFRIENDS_ASR_VULKAN)
+endif()
 target_link_libraries(AIFriendsAsrRuntime PRIVATE whisper bcrypt)
 if(MSVC)
     target_compile_options(AIFriendsAsrRuntime PRIVATE /W4 /permissive- /EHsc /utf-8)

@@ -1,4 +1,5 @@
 #include "platform/windows/FirstRunWindow.h"
+#include "platform/windows/ApplicationPaths.h"
 
 #include "platform/windows/DesktopPresentationDebugLog.h"
 #include "platform/windows/RuntimeUiTheme.h"
@@ -408,6 +409,11 @@ void FirstRunWindow::SetCancelCallback(CancelCallback callback) noexcept
     cancelCallback_ = std::move(callback);
 }
 
+void FirstRunWindow::SetTextOnlyCallback(TextOnlyCallback callback) noexcept
+{
+    textOnlyCallback_ = std::move(callback);
+}
+
 void FirstRunWindow::SetVoicePreviewCallback(
     VoicePreviewCallback callback) noexcept
 {
@@ -496,6 +502,7 @@ void FirstRunWindow::UpdateVoicePreparationState(
     FirstRunVoicePreparationState state,
     std::wstring_view diagnostic)
 {
+    ++voicePreparationRevision_;
     voicePreparationState_ = state;
     voiceDiagnostic_.assign(diagnostic);
     if (state != FirstRunVoicePreparationState::Ready)
@@ -519,7 +526,8 @@ void FirstRunWindow::UpdateVoicePreviewEvent(
         return;
     }
     lastVoicePreviewEvent_ = event;
-    voiceDiagnostic_.assign(diagnostic);
+    voiceDiagnostic_.assign(event == FirstRunVoicePreviewEvent::Failed && !diagnostic.empty()
+        ? std::wstring_view(DescribeTtsRuntimeDiagnostic(diagnostic)) : diagnostic);
     if (event == FirstRunVoicePreviewEvent::PlaybackStarted)
     {
         voicePlaybackStarted_ = true;
@@ -672,7 +680,8 @@ LRESULT FirstRunWindow::HandleMessage(
         }
         if (id == CancelButtonId)
         {
-            Cancel();
+            if (flow_.CanUseTextOnly()) HandleTextOnly();
+            else Cancel();
             return 0;
         }
         if (id == VoicePreviewButtonId)
@@ -836,7 +845,8 @@ void FirstRunWindow::LayoutControls(int width, int) noexcept
         || flow_.GetPage() == FirstRunPage::Complete;
     MoveWindow(title_, left, Dip(52, dpi), innerWidth - (headerIllustration ? Dip(84, dpi) : 0),
         Dip(44, dpi), TRUE);
-    MoveWindow(body_, left, Dip(108, dpi), innerWidth, Dip(100, dpi), TRUE);
+    MoveWindow(body_, left, Dip(108, dpi), innerWidth,
+        Dip(flow_.GetPage() == FirstRunPage::Privacy ? 180 : 100, dpi), TRUE);
     MoveWindow(
         aiRadioButtons_[0], left, Dip(220, dpi), Dip(220, dpi), Dip(30, dpi), TRUE);
     MoveWindow(
@@ -881,7 +891,7 @@ void FirstRunWindow::LayoutControls(int width, int) noexcept
     MoveWindow(summary_, left, Dip(208, dpi), innerWidth, Dip(170, dpi), TRUE);
 
     MoveWindow(
-        cancelButton_, margin, Dip(542, dpi), Dip(110, dpi), Dip(42, dpi), TRUE);
+        cancelButton_, margin, Dip(542, dpi), Dip(180, dpi), Dip(42, dpi), TRUE);
     MoveWindow(
         backButton_, width - margin - Dip(238, dpi), Dip(542, dpi),
         Dip(104, dpi), Dip(42, dpi), TRUE);
@@ -1038,7 +1048,7 @@ void FirstRunWindow::UpdatePage()
         break;
     case FirstRunPage::Voice:
         title = L"听听小棉的声音";
-        body = L"下载完整 Qwen3-TTS-12Hz-1.7B-Base → 选择模型文件夹 → 检查并加载 → 真实试听并确认。软件提供运行环境和小棉声线；可取消并稍后继续。";
+        body = L"本地语音需要完整模型、运行环境和小棉声线。准备好后选择模型文件夹、检查并加载，再真实试听和确认听到；缺件请按提示修复安装。";
         SetControlsVisible(voiceRadioButtons_, true);
         ShowWindow(voiceStatus_, SW_SHOW);
         ShowWindow(modelPath_, SW_SHOW);
@@ -1081,7 +1091,11 @@ void FirstRunWindow::UpdatePage()
     }
 
     SetWindowTextW(title_, title);
-    SetWindowTextW(body_, body);
+    std::wstring displayedBody(body);
+    if (flow_.CanUseTextOnly())
+        displayedBody += L"\r\n\r\n设置未完成，下次启动继续；可先用文字和工具。";
+    SetWindowTextW(body_, displayedBody.c_str());
+    SetWindowTextW(cancelButton_, flow_.CanUseTextOnly() ? L"先用文字和工具" : L"暂时退出");
     SetWindowTextW(nextButton_, nextText);
     RECT client{};
     if (GetClientRect(windowHandle_, &client))
@@ -1268,7 +1282,7 @@ void FirstRunWindow::ShowModelDownloadInstructions()
         L"推荐：Qwen/Qwen3-TTS-12Hz-1.7B-Base\r\n\r\n"
         L"从官方页面下载完整目录，包括配置、文本 tokenizer、权重或分片索引及所有分片、speech_tokenizer 子目录。\r\n"
         L"选择直接包含 config.json 和 model.safetensors（或其索引）的那一级，不选父目录或 speech_tokenizer。\r\n"
-        L"请保存在安装目录和应用数据目录之外的自选位置，留足空间，之后不要随意移动。软件已提供运行环境，无需另装 Python。\r\n"
+        L"请保存在安装目录和应用数据目录之外的自选位置，留足空间，之后不要随意移动。本地语音还需完整运行环境；如提示安装资源缺件，请修复安装。\r\n"
         L"下载完成不表示 GPU 兼容；当前 Alpha 运行依赖为 ROCm 构建，其他 GPU 待实测。已验收快照一致性待确认。\r\n\r\n"
         L"现在打开官方模型页面？", L"模型下载说明", MB_YESNO | MB_ICONINFORMATION);
     if (answer == IDYES && reinterpret_cast<INT_PTR>(ShellExecuteW(windowHandle_, L"open",
@@ -1304,14 +1318,22 @@ void FirstRunWindow::HandleModelLoad()
     CancelVoicePreview();
     flow_.GetDraft().voicePreviewConfirmed = false;
     voicePlaybackStarted_ = false;
-    if (flow_.GetDraft().modelDir.empty())
-    {
-        UpdateVoicePreparationState(FirstRunVoicePreparationState::NotStarted, L"请先选择模型文件夹。");
-        return;
-    }
+    const auto preparationRevision = voicePreparationRevision_;
     if (!voiceRetryCallback_ || !voiceRetryCallback_())
-        UpdateVoicePreparationState(FirstRunVoicePreparationState::Error,
-            L"未能开始检查和加载，请确认模型目录，或等待当前加载结束后重试。");
+    {
+        // The host may already have supplied a specific missing-file recovery
+        // message, including when a retry reports the same failure again.
+        if (voicePreparationRevision_ == preparationRevision
+            || voicePreparationState_ != FirstRunVoicePreparationState::Error)
+        {
+            if (flow_.GetDraft().modelDir.empty())
+                UpdateVoicePreparationState(FirstRunVoicePreparationState::NotStarted,
+                    L"请先选择模型文件夹。");
+            else
+                UpdateVoicePreparationState(FirstRunVoicePreparationState::Error,
+                    L"未能开始检查和加载，请确认模型目录，或等待当前加载结束后重试。");
+        }
+    }
 }
 
 void FirstRunWindow::HandleVoicePreview()
@@ -1452,6 +1474,28 @@ void FirstRunWindow::UpdateVoiceControls()
             flow_.GetDraft().voicePreviewConfirmed
                 && voicePreparationState_ == FirstRunVoicePreparationState::Ready);
     }
+}
+
+void FirstRunWindow::HandleTextOnly() noexcept
+{
+    if (!flow_.PrepareTextOnlySession()) return;
+    CancelVoicePreview();
+    ClearApiKey();
+    bool accepted = false;
+    try
+    {
+        UpdateVoiceControls();
+        accepted = textOnlyCallback_ && textOnlyCallback_(flow_.GetDraft());
+    }
+    catch (...) { }
+    if (accepted)
+    {
+        Hide();
+        return;
+    }
+    MessageBoxW(windowHandle_,
+        L"暂时无法进入文字和工具，设置尚未完成，请重试；也可关闭窗口退出。",
+        L"设置尚未完成", MB_OK | MB_ICONINFORMATION);
 }
 
 void FirstRunWindow::Cancel() noexcept

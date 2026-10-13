@@ -1,0 +1,203 @@
+{
+  "scene_id": "dance",
+  "selection_entry": {
+    "label": "轻舞时光",
+    "fps": 16,
+    "frame_count": 48,
+    "atlases": [
+      {
+        "source": "source/dance/dance-part1-v3.png",
+        "prompt": "source/dance/prompt-part1-v3.txt",
+        "grid": [
+          4,
+          4
+        ],
+        "sha256": "8a7cbd073fe7acb3c9da30499198cd8c409b97f859a2308463755612f9afd7b8",
+        "prompt_sha256": "c22b0098f7a5f7d06282c462a13f28154e3f8b766a599f3fd98ef1197f753150",
+        "generation": "built-in image_gen",
+        "original_output_sha256": "8a7cbd073fe7acb3c9da30499198cd8c409b97f859a2308463755612f9afd7b8"
+      },
+      {
+        "source": "source/dance/dance-part2-v1.png",
+        "prompt": "source/dance/prompt-part2-v1.txt",
+        "grid": [
+          4,
+          4
+        ],
+        "sha256": "2a8af0082be1b98b85b70c06ef4a4ee723ade82c53cb1b9175e58df912ccec7b",
+        "prompt_sha256": "6f0064cbbcd8a259826f19d0e623b756621aa22b19425b4d011544d6ea50ff50",
+        "generation": "built-in image_gen",
+        "original_output_sha256": "2a8af0082be1b98b85b70c06ef4a4ee723ade82c53cb1b9175e58df912ccec7b"
+      },
+      {
+        "source": "source/dance/dance-part3-v3.png",
+        "prompt": "source/dance/prompt-part3-v3.txt",
+        "grid": [
+          4,
+          4
+        ],
+        "sha256": "ae309e0573af7853cf0d9b469356a63927cd226e224657236640235dcea21245",
+        "prompt_sha256": "acb419405d171fd766bbbddcbd14461aa93a76dd855a01a5825fc71c1134472e",
+        "generation": "built-in image_gen",
+        "original_output_sha256": "ae309e0573af7853cf0d9b469356a63927cd226e224657236640235dcea21245"
+      }
+    ],
+    "durations_ms": [
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62
+    ],
+    "loop": true,
+    "visual_continuity_review": {
+      "status": "accepted",
+      "reviewed_frame_count": 48,
+      "method": "Full-resolution source-atlas visual inspection in temporal row-major order; checked all row boundaries and 16-to-17, 32-to-33, and 48-to-1. Pixel uniqueness was measured separately and was not used as evidence of smooth motion. Realtime playback remains for runtime acceptance.",
+      "notes": [
+        "Page1 raises both arms gradually from the dress sides to a shallow shoulder-height V. The original fifth-cell backwards arm reset was corrected with imagegen; selected v3 places cell5 between cells4 and6.",
+        "Page2 starts from the preceding wide-arm pose, bends both elbows inward near the cheeks, then sweeps both forearms toward viewer right. Page3 continues that asymmetric rightward pose and retracts/lowers the hands to relaxed sides.",
+        "16-to-17 retains the raised shallow V. 32-to-33 retains the rightward dance gesture. 48-to-1 returns to the relaxed front stance with no conspicuous arm reset. Feet stay planted with aligned knees and ankles; there is no walking, outward bowed shins, or intentional mat movement.",
+        "All sixteen poses in page3 were retained while imagegen compacted the small ahoge curls to restore transparent horizontal gutters. The curl is slightly shorter on page3; hair, fingers, dress and mat texture also show small redrawing drift. This is an accepted continuous action sequence, not a pixel-perfect seamless loop.",
+        "The formal v2 alpha>=32 gutter/complete-frame checks pass on all three original PNGs. No PNG was cropped, resampled, recolored or modified by scripts after image generation."
+      ],
+      "atlas_sha256": [
+        "8a7cbd073fe7acb3c9da30499198cd8c409b97f859a2308463755612f9afd7b8",
+        "2a8af0082be1b98b85b70c06ef4a4ee723ade82c53cb1b9175e58df912ccec7b",
+        "ae309e0573af7853cf0d9b469356a63927cd226e224657236640235dcea21245"
+      ]
+    }
+  },
+  "measurements": {
+    "sizes": [
+      [
+        1254,
+        1254
+      ],
+      [
+        1254,
+        1254
+      ],
+      [
+        1254,
+        1254
+      ]
+    ],
+    "unique_frames": 48,
+    "cycle_ms": 3000,
+    "uniform_scale": 3.5450236966824646,
+    "minimum_margin_per_page": [
+      2,
+      2,
+      3
+    ],
+    "geometry_warnings": [],
+    "atlas_boundaries_and_loop": [
+      {
+        "from_frame": 15,
+        "to_frame": 16,
+        "visible_bounds_delta_on_canvas": [
+          19.498,
+          12.408,
+          -37.223,
+          1.773
+        ],
+        "maximum_absolute_edge_delta": 37.223
+      },
+      {
+        "from_frame": 31,
+        "to_frame": 32,
+        "visible_bounds_delta_on_canvas": [
+          1.773,
+          23.043,
+          -40.768,
+          12.408
+        ],
+        "maximum_absolute_edge_delta": 40.768
+      },
+      {
+        "from_frame": 47,
+        "to_frame": 0,
+        "visible_bounds_delta_on_canvas": [
+          8.863,
+          -26.587,
+          -8.862,
+          5.318
+        ],
+        "maximum_absolute_edge_delta": 26.587
+      }
+    ]
+  },
+  "discarded_candidates": [
+    {
+      "source": "source/dance/dance-part1-v1.png",
+      "reason": "Cell5 dropped the arms after the early upward arm arc."
+    },
+    {
+      "source": "source/dance/dance-part1-v2.png",
+      "reason": "First cell5 repair overshot the arm height and created a backward drop into cell6."
+    },
+    {
+      "source": "source/dance/dance-part3-v1.png",
+      "reason": "Animation accepted visually, but horizontal row gutters failed the formal two-pixel margin requirement at alpha>=32."
+    },
+    {
+      "source": "source/dance/dance-part3-v2.png",
+      "reason": "First gutter correction did not create the required transparent separation."
+    }
+  ],
+  "generation_prompt_history": [
+    "source/dance/prompt-part1-v1.txt",
+    "source/dance/prompt-part1-v2.txt",
+    "source/dance/prompt-part1-v3.txt",
+    "source/dance/prompt-part2-v1.txt",
+    "source/dance/prompt-part3-v1.txt",
+    "source/dance/prompt-part3-v2.txt",
+    "source/dance/prompt-part3-v3.txt"
+  ],
+  "runtime_assets_installed": false,
+  "pixels_edited_after_generation": false
+}

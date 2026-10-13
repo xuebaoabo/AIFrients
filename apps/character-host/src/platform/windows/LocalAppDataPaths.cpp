@@ -1,4 +1,5 @@
 #include "platform/windows/LocalAppDataPaths.h"
+#include "platform/windows/ProcessIsolationPolicy.h"
 
 #include <Windows.h>
 #include <ShlObj.h>
@@ -32,8 +33,14 @@ std::filesystem::path GetLocalAppDataDirectory()
 AIFriendsAppDataLayout CreateAIFriendsAppDataLayout(
     const std::filesystem::path& localAppDataDirectory)
 {
+    return CreateAIFriendsAppDataLayoutAtRoot(localAppDataDirectory / L"AIFriendsNext");
+}
+
+AIFriendsAppDataLayout CreateAIFriendsAppDataLayoutAtRoot(
+    const std::filesystem::path& rootDirectory)
+{
     AIFriendsAppDataLayout layout;
-    layout.rootDirectory = localAppDataDirectory / L"AIFriendsNext";
+    layout.rootDirectory = rootDirectory;
     layout.configDirectory = layout.rootDirectory / L"config";
     layout.dataDirectory = layout.rootDirectory / L"data";
     layout.logsDirectory = layout.rootDirectory / L"logs";
@@ -59,6 +66,7 @@ AIFriendsAppDataLayout CreateAIFriendsAppDataLayout(
     layout.memosTemporaryPath = layout.dataDirectory / L"memos.json.tmp";
     layout.todosPath = layout.dataDirectory / L"todos.json";
     layout.todosTemporaryPath = layout.dataDirectory / L"todos.json.tmp";
+    layout.desktopCardsPath = layout.dataDirectory / L"desktop_cards.json";
     layout.legacyMigrationMarkerPath =
         layout.rootDirectory / L"legacy_data_migration_v1.completed";
     return layout;
@@ -78,6 +86,8 @@ AIFriendsLegacyDataLayout CreateAIFriendsLegacyDataLayout(
 
 AIFriendsAppDataLayout GetAIFriendsAppDataLayout()
 {
+    if (aifriends::platform::IsProcessIsolated())
+        throw std::runtime_error("An isolated process requires an explicit data layout.");
     return CreateAIFriendsAppDataLayout(GetLocalAppDataDirectory());
 }
 

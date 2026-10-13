@@ -18,7 +18,8 @@
 
 namespace
 {
-constexpr std::int64_t MemoryFormatVersion = 1;
+constexpr std::int64_t LegacyMemoryFormatVersion = 1;
+constexpr std::int64_t MemoryFormatVersion = 2;
 constexpr std::uintmax_t MaximumMemoryFileBytes = 4U * 1024U * 1024U;
 
 void LogCount(std::wstring_view operation, std::size_t count) noexcept
@@ -76,20 +77,39 @@ void LogException(
     }
 }
 
-void ValidateVersionLine(std::string_view line)
+struct MemoryHeader final
+{
+    std::int64_t version = 0;
+    std::uint64_t lastAllocatedId = 0;
+};
+
+MemoryHeader ParseVersionLine(std::string_view line)
 {
     const MemoryJson::Value root = MemoryJson::Parse(line);
-    if (!root.HasExactlyMembers({"version"}))
-    {
-        throw std::runtime_error("long-term memory version line is invalid");
-    }
     const MemoryJson::Value* version = root.FindMember("version");
     if (version == nullptr
         || version->type != MemoryJson::ValueType::Integer
-        || version->integerValue != MemoryFormatVersion)
+        || (version->integerValue != MemoryFormatVersion
+            && version->integerValue != LegacyMemoryFormatVersion))
     {
         throw std::runtime_error("long-term memory version is unsupported");
     }
+    if (version->integerValue == LegacyMemoryFormatVersion)
+    {
+        if (!root.HasExactlyMembers({"version"}))
+        {
+            throw std::runtime_error("long-term memory legacy version line is invalid");
+        }
+        return {LegacyMemoryFormatVersion, 0};
+    }
+    const MemoryJson::Value* lastId = root.FindMember("lastId");
+    if (!root.HasExactlyMembers({"version", "lastId"})
+        || lastId == nullptr || lastId->type != MemoryJson::ValueType::Integer
+        || lastId->integerValue < 0)
+    {
+        throw std::runtime_error("long-term memory allocated-ID metadata is invalid");
+    }
+    return {MemoryFormatVersion, static_cast<std::uint64_t>(lastId->integerValue)};
 }
 
 LongTermMemoryItem ParseItemLine(std::string_view line)
@@ -169,11 +189,13 @@ void LongTermMemoryStore::SetPath(std::filesystem::path path)
 {
     path_ = std::move(path);
     lastLoadStatus_ = StoreLoadStatus::NotLoaded;
+    lastAllocatedId_ = 0;
 }
 
 std::vector<LongTermMemoryItem> LongTermMemoryStore::Load() const noexcept
 {
     lastLoadStatus_ = StoreLoadStatus::Error;
+    lastAllocatedId_ = 0;
     if (path_.empty())
     {
         return {};
@@ -217,6 +239,8 @@ std::vector<LongTermMemoryItem> LongTermMemoryStore::Load() const noexcept
 
         std::string line;
         bool versionRead = false;
+        MemoryHeader header;
+        std::uint64_t maximumItemId = 0;
         std::vector<LongTermMemoryItem> items;
         std::unordered_set<std::uint64_t> ids;
         while (std::getline(input, line))
@@ -232,7 +256,7 @@ std::vector<LongTermMemoryItem> LongTermMemoryStore::Load() const noexcept
 
             if (!versionRead)
             {
-                ValidateVersionLine(line);
+                header = ParseVersionLine(line);
                 versionRead = true;
                 continue;
             }
@@ -242,6 +266,7 @@ std::vector<LongTermMemoryItem> LongTermMemoryStore::Load() const noexcept
             {
                 throw std::runtime_error("long-term memory contains a duplicate id");
             }
+            maximumItemId = std::max(maximumItemId, item.id);
             items.push_back(std::move(item));
         }
         if (input.bad())
@@ -252,10 +277,17 @@ std::vector<LongTermMemoryItem> LongTermMemoryStore::Load() const noexcept
         {
             throw std::runtime_error("long-term memory version is missing");
         }
+        if (header.version == MemoryFormatVersion && header.lastAllocatedId < maximumItemId)
+        {
+            throw std::runtime_error("long-term memory allocated-ID metadata is below an existing id");
+        }
 
         EnforceLongTermMemoryLimit(items);
         LogCount(L"loaded", items.size());
         lastLoadStatus_ = StoreLoadStatus::Loaded;
+        // Read the complete legacy archive before retention can discard its highest ID.
+        lastAllocatedId_ = header.version == LegacyMemoryFormatVersion
+            ? maximumItemId : header.lastAllocatedId;
         return items;
     }
     catch (const std::exception& exception)
@@ -294,6 +326,8 @@ bool LongTermMemoryStore::Clear() const noexcept
             }
         }
         LogCount(L"cleared", 0);
+        lastAllocatedId_ = 0;
+        lastLoadStatus_ = StoreLoadStatus::Missing;
         return true;
     }
     catch (...)
@@ -306,8 +340,33 @@ bool LongTermMemoryStore::Clear() const noexcept
 bool LongTermMemoryStore::Save(
     const std::vector<LongTermMemoryItem>& items) const noexcept
 {
+    if (lastLoadStatus_ == StoreLoadStatus::NotLoaded)
+    {
+        static_cast<void>(Load());
+    }
+    std::uint64_t lastAllocatedId = lastAllocatedId_;
+    for (const LongTermMemoryItem& item : items)
+    {
+        lastAllocatedId = std::max(lastAllocatedId, item.id);
+    }
+    return Save(items, lastAllocatedId);
+}
+
+bool LongTermMemoryStore::Save(
+    const std::vector<LongTermMemoryItem>& items,
+    std::uint64_t lastAllocatedId) const noexcept
+{
     if (path_.empty())
     {
+        return false;
+    }
+    if (lastLoadStatus_ == StoreLoadStatus::NotLoaded)
+    {
+        static_cast<void>(Load());
+    }
+    if (lastLoadStatus_ == StoreLoadStatus::Error)
+    {
+        LogFailure(L"save", path_, L"unreadable existing memory must be recovered first");
         return false;
     }
 
@@ -315,6 +374,21 @@ bool LongTermMemoryStore::Save(
     temporaryPath += L".tmp";
     try
     {
+        if (lastAllocatedId > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())
+            || lastAllocatedId < lastAllocatedId_)
+        {
+            throw std::runtime_error("long-term memory allocated-ID metadata cannot be serialized");
+        }
+        std::unordered_set<std::uint64_t> ids;
+        for (const LongTermMemoryItem& item : items)
+        {
+            if (item.id > lastAllocatedId || !ids.insert(item.id).second)
+            {
+                throw std::runtime_error("long-term memory save contains invalid allocated ids");
+            }
+            // Validate even entries that the retention limit would discard.
+            static_cast<void>(SerializeItem(item));
+        }
         std::vector<LongTermMemoryItem> persistedItems = items;
         EnforceLongTermMemoryLimit(persistedItems);
 
@@ -333,7 +407,8 @@ bool LongTermMemoryStore::Save(
             throw std::runtime_error("temporary memory file could not be opened");
         }
 
-        output << "{\"version\":" << MemoryFormatVersion << "}\n";
+        output << "{\"version\":" << MemoryFormatVersion
+               << ",\"lastId\":" << lastAllocatedId << "}\n";
         for (const LongTermMemoryItem& item : persistedItems)
         {
             output << SerializeItem(item) << '\n';
@@ -364,6 +439,7 @@ bool LongTermMemoryStore::Save(
         }
 
         LogCount(L"saved", persistedItems.size());
+        lastAllocatedId_ = lastAllocatedId;
         return true;
     }
     catch (const std::exception& exception)

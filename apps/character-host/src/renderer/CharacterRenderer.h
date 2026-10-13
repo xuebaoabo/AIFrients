@@ -17,7 +17,9 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -25,6 +27,7 @@
 #include <vector>
 
 class SceneRenderer;
+class CharacterResourceInspectionSnapshot;
 
 class GraphicsDeviceLostError final : public std::runtime_error
 {
@@ -64,6 +67,12 @@ public:
     void LoadCharacterAssets(
         const CharacterDefinition& characterDefinition,
         const std::filesystem::path& assetRoot);
+    // Uses only the inspected immutable image bytes, including later optional loads.
+    // Unsafe sources or a broken default cannot replace the current appearance.
+    void LoadCharacterAssetsChecked(
+        std::shared_ptr<const CharacterResourceInspectionSnapshot> snapshot);
+    [[nodiscard]] std::shared_ptr<const CharacterResourceInspectionSnapshot>
+        GetCheckedInspectionSnapshot() const noexcept;
     void SetExpression(CharacterExpression expression);
     void SetVisualState(const CharacterVisualState& state) noexcept;
     [[nodiscard]] bool IsPoseAvailable(CharacterPose pose) const noexcept;
@@ -74,7 +83,8 @@ public:
     [[nodiscard]] bool SetAnimationFrame(
         CharacterAnimationKind kind,
         CharacterExpression baseExpression,
-        std::size_t frameIndex) noexcept;
+        std::size_t frameIndex, float sceneOpacity = 1.0f,
+        bool sceneEyesOnly = false) noexcept;
     void ClearAnimationFrame() noexcept;
     void Render();
     void Render(const CharacterMotionTransform& motionTransform);
@@ -104,6 +114,9 @@ private:
         Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
         std::optional<D2D1_RECT_F> sourceRectangle;
         std::optional<CharacterFrameDestination> destinationRegion;
+        Microsoft::WRL::ComPtr<ID2D1Bitmap1> fixedLayer;
+        // Checked assets retain authored metadata until this frame is selected.
+        std::optional<CharacterAnimationFrame> deferredSource;
     };
 
     struct LoadedAnimationClip final
@@ -111,6 +124,7 @@ private:
         CharacterAnimationKind kind = CharacterAnimationKind::Blink;
         CharacterExpression baseExpression = CharacterExpression::Idle;
         std::vector<LoadedAnimationFrame> frames;
+        bool unavailable = false;
     };
 
     struct RegisteredPose final
@@ -130,16 +144,40 @@ private:
         float top = 0.0f;
         float width = 0.0f;
         float height = 0.0f;
+        std::optional<std::filesystem::path> deferredSource;
+        bool unavailable = false;
+    };
+
+    struct CachedOptionalBitmap final
+    {
+        std::filesystem::path relativePath;
+        Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
+        std::uint64_t bytes = 0;
+        std::uint64_t lastUsed = 0;
     };
 
     friend class SceneRenderer;
     friend struct CharacterRendererTestAccess;
+    friend struct IsolatedDisplayCapture;
+    // Empty except while the isolated Host reads its own completed draw surface.
+    DrawContentCallback isolatedDrawObserver_;
 
     void CreateGraphicsDevices();
     void CreateCompositionObjects();
     void CreateCharacterSurface(unsigned int widthPx, unsigned int heightPx);
+    void LoadCharacterAssetsImpl(const CharacterDefinition& characterDefinition,
+        const std::filesystem::path& assetRoot,
+        std::shared_ptr<const CharacterResourceInspectionSnapshot> checkedSnapshot);
     [[nodiscard]] Microsoft::WRL::ComPtr<ID2D1Bitmap1> LoadBitmap(
         const std::filesystem::path& imagePath);
+    [[nodiscard]] Microsoft::WRL::ComPtr<ID2D1Bitmap1> LoadBitmapFromBytes(
+        std::span<const std::uint8_t> bytes);
+    [[nodiscard]] Microsoft::WRL::ComPtr<ID2D1Bitmap1> LoadCheckedOptionalBitmap(
+        const std::filesystem::path& relativePath);
+    [[nodiscard]] LoadedAnimationFrame ResolveAnimationFrame(
+        const LoadedAnimationFrame& frame, CharacterExpression baseExpression);
+    [[nodiscard]] Microsoft::WRL::ComPtr<ID2D1Bitmap1> CreateBitmapFromDecoder(
+        IWICBitmapDecoder& decoder);
     void RenderContent(const DrawContentCallback& drawContent);
     void DrawCharacter(
         ID2D1DeviceContext& deviceContext,
@@ -167,13 +205,25 @@ private:
     std::vector<LoadedAnimationClip> animationClips_;
     std::vector<RegisteredPose> poseAssets_;
     std::vector<LoadedEffect> effectAssets_;
+    // A 64 MiB / 12-image LRU for optional checked textures. Active draw
+    // references, expressions, poses and immutable source bytes are separate.
+    std::vector<CachedOptionalBitmap> optionalBitmapCache_;
+    std::uint64_t optionalBitmapUseSequence_ = 0;
+    std::shared_ptr<const CharacterResourceInspectionSnapshot> checkedSnapshot_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentCharacterBitmap_;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentAnimationBitmap_;
+    Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentAnimationFixedLayer_;
     std::optional<D2D1_RECT_F> currentAnimationSourceRectangle_;
     std::optional<CharacterFrameDestination> currentAnimationDestinationRegion_;
+    std::optional<LoadedAnimationFrame> currentSceneBase_;
+    std::optional<CharacterAnimationKind> currentSceneKind_;
+    std::size_t currentSceneFrameIndex_ = 0;
+    float currentSceneOpacity_ = 1.0f;
+    bool currentSceneEyesOnly_ = false;
     Microsoft::WRL::ComPtr<ID2D1Bitmap1> currentPoseBitmap_;
     std::optional<CharacterExpression> currentExpression_;
     CharacterVisualState visualState_;
+    bool chibiEmotionComposition_ = false;
     std::uint64_t poseUseSequence_ = 0;
     std::optional<HRESULT> deferredGraphicsFailure_;
     CharacterImageGeometry characterImageGeometry_;

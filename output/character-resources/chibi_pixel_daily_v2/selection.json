@@ -1,0 +1,653 @@
+{
+  "scene_pack_id": "chibi_pixel_daily_v2",
+  "appearance_id": "cream_knit_chibi_pixel_v1",
+  "approved_master": {
+    "source": "output/character-resources/xiaomian_cream_pixel_chibi_v1/xiaomian-cream-pixel-chibi-v1.png",
+    "sha256": "2203649278148ee65ff0baca4eb00f9634d0223b848893a0ae5929af46b43ba5"
+  },
+  "canvas": [
+    1122,
+    1402
+  ],
+  "anchor": [
+    561,
+    1366
+  ],
+  "clips": {
+    "reading": {
+      "label": "安静阅读",
+      "atlases": [
+        {
+          "source": "source/reading/reading-part1-v1.png",
+          "prompt": "source/reading/prompt-part1-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "04e5ae95f7dfdc5af2319cc4627240a5da3bd9b03ebe6f361fbc93a4eb415081",
+          "prompt_sha256": "f956bc6251542906d05cd6bb52e903dd5fbac3725f32c0dd3327c72258faf55f"
+        },
+        {
+          "source": "source/reading/reading-part2-v3.png",
+          "prompt": "source/reading/prompt-part2-v3.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "a4dd243f7ff993ae1951f5fda8f5fcb8a96db320bfdd82255afe6ce0c454bd09",
+          "prompt_sha256": "acbd07a3d6e6039189e4f916f6835f624cad08a60eda35a2256078c7e497c269"
+        },
+        {
+          "source": "source/reading/reading-part3-v2.png",
+          "prompt": "source/reading/prompt-part3-v2.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "8255c2ad2d34ea6913e31b3ac797072e6d7eaf2d03dd97dda0a0a1de53e463b8",
+          "prompt_sha256": "b1f1c22e619ed4f17e16aa06b777c0398345aacc6ce3d42cf209b7638958fc95"
+        }
+      ],
+      "frame_count": 48,
+      "durations_ms": [
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83
+      ],
+      "loop": true,
+      "visual_continuity_review": {
+        "status": "accepted",
+        "reviewed_frame_count": 48,
+        "method": "Root frame-by-frame visual inspection; independent reviewer identified continuity errors in earlier candidates that were corrected.",
+        "notes": "The hand approaches and lifts a page, turns it left, then gradually withdraws and blinks. Part2's initial reset and final hand teleport were corrected; part3's unintended second page turn was removed. All48 selected frames inspected; small redraw/hand-edge and furniture texture differences remain.",
+        "atlas_sha256": [
+          "04e5ae95f7dfdc5af2319cc4627240a5da3bd9b03ebe6f361fbc93a4eb415081",
+          "a4dd243f7ff993ae1951f5fda8f5fcb8a96db320bfdd82255afe6ce0c454bd09",
+          "8255c2ad2d34ea6913e31b3ac797072e6d7eaf2d03dd97dda0a0a1de53e463b8"
+        ],
+        "record_source": "output/character-resources/chibi_pixel_daily_v2/source/reading/selection-review.json",
+        "record_sha256": "a8abbd14cc118f4a37355436d1aee3d829dba0c422a1fc4b7b7774ec677f5d11"
+      },
+      "fps": 12
+    },
+    "tea": {
+      "label": "暖茶时光",
+      "atlases": [
+        {
+          "source": "source/tea/tea-part1-v2.png",
+          "prompt": "source/tea/prompt-part1-v2.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "567a00382486f5f421e5dc63ab8d776c873bf8a5f0c6cc2ddcb64aa5793aa5cd",
+          "prompt_sha256": "cab23de143964eee0396796294055e929ba81bd8dc157db8a795ef399ef956ac"
+        },
+        {
+          "source": "source/tea/tea-part2-v2.png",
+          "prompt": "source/tea/prompt-part2-v2.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "5962904c2a798e04b480129a45d527a8b8082ddac32211717db09247169052bb",
+          "prompt_sha256": "d31ac957a3decb430d07c405eb0842473e12c0de85e1dc6edf83b6fab89da155"
+        },
+        {
+          "source": "source/tea/tea-part3-v2.png",
+          "prompt": "source/tea/prompt-part3-v2.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "2ead8867498ba511a03f57b45c723552554f3e759488119e9a08e391daa6f0c2",
+          "prompt_sha256": "8cfd2e7af83b91d08dcf2337aafb6cef062702d3235e4ef4d99e164cfb4aa5f7"
+        }
+      ],
+      "frame_count": 48,
+      "durations_ms": [
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83
+      ],
+      "loop": true,
+      "visual_continuity_review": {
+        "status": "accepted",
+        "reviewed_frame_count": 48,
+        "method": "Frame-by-frame visual comparison of all three selected atlases by root and independent review agent; runtime timing verification remains separate.",
+        "notes": "Corrected the page1 frame4-to5 cup reversal, page2 initial eye flash, and page3 premature re-lifting. 16/17,32/33,48/1 maintain the intended raise/sip/lower progression. Minor edge, finger and texture redraw drift remains; not claimed pixel-perfect or seamless.",
+        "atlas_sha256": [
+          "567a00382486f5f421e5dc63ab8d776c873bf8a5f0c6cc2ddcb64aa5793aa5cd",
+          "5962904c2a798e04b480129a45d527a8b8082ddac32211717db09247169052bb",
+          "2ead8867498ba511a03f57b45c723552554f3e759488119e9a08e391daa6f0c2"
+        ],
+        "record_source": "output/character-resources/chibi_pixel_daily_v2/source/tea/selection-review.json",
+        "record_sha256": "2d11bdec43159b9b162833a8c247a9c93a58832de4aa097fa3c20b1e15014415"
+      },
+      "fps": 12
+    },
+    "rest": {
+      "label": "软垫陪伴",
+      "atlases": [
+        {
+          "source": "source/rest/rest-part1-v1.png",
+          "prompt": "source/rest/prompt-part1-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "9e5f6b76f3bd66c572d7a0e68ef7c930c857fd3435ad507f0ebbd5e6af2d2843",
+          "prompt_sha256": "1eeeb9faa868d9a3d7ad8f1ff521337cb6630ee1240f220ba63bfa2883161c7d"
+        },
+        {
+          "source": "source/rest/rest-part2-v1.png",
+          "prompt": "source/rest/prompt-part2-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "1cf5ec74ff3b99dfed9953c5f612c83cb8527e85d095cf55b170cd5b876b40a3",
+          "prompt_sha256": "77f109dc98d22a84c0337f9bd3e0a543656e51f44120068680b1e8664b8a1082"
+        },
+        {
+          "source": "source/rest/rest-part3-v3.png",
+          "prompt": "source/rest/prompt-part3-v3.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "e5a9409f7523060891a266040db8f5dd478f5c9590f14b9aa6ae8eea43ef5861",
+          "prompt_sha256": "60ef0601ac897745f0736d91da3e3e0e442979b74590bacafa9c6f548ab4f216"
+        }
+      ],
+      "frame_count": 48,
+      "durations_ms": [
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83
+      ],
+      "loop": true,
+      "visual_continuity_review": {
+        "status": "accepted",
+        "reviewed_frame_count": 48,
+        "method": "Root frame-by-frame visual inspection of all selected sheets; independent reviewer accepted part1 progression.",
+        "notes": "Blink and raise pillow, cuddle near face with closed eyes, reopen and lower to lap. Corrected final four frames that had begun lifting the pillow again. Part3 v3 restores transparent cell margins and complete soles with a slight uniform scene reduction; this introduces a small cross-page size difference. Cross-sheet endpoints and low-pillow loop return inspected. Small eye/texture/cushion-outline drift remains.",
+        "atlas_sha256": [
+          "9e5f6b76f3bd66c572d7a0e68ef7c930c857fd3435ad507f0ebbd5e6af2d2843",
+          "1cf5ec74ff3b99dfed9953c5f612c83cb8527e85d095cf55b170cd5b876b40a3",
+          "e5a9409f7523060891a266040db8f5dd478f5c9590f14b9aa6ae8eea43ef5861"
+        ],
+        "record_source": "output/character-resources/chibi_pixel_daily_v2/source/rest/selection-review.json",
+        "record_sha256": "56527eaf214aed1cd1fb8dedc08ccbaaa948097bc5e8b80eb1a557bc08822910"
+      },
+      "fps": 12
+    },
+    "dance": {
+      "label": "轻舞一下",
+      "atlases": [
+        {
+          "source": "source/dance/dance-part1-v3.png",
+          "prompt": "source/dance/prompt-part1-v3.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "8a7cbd073fe7acb3c9da30499198cd8c409b97f859a2308463755612f9afd7b8",
+          "prompt_sha256": "c22b0098f7a5f7d06282c462a13f28154e3f8b766a599f3fd98ef1197f753150",
+          "generation": "built-in image_gen",
+          "original_output_sha256": "8a7cbd073fe7acb3c9da30499198cd8c409b97f859a2308463755612f9afd7b8"
+        },
+        {
+          "source": "source/dance/dance-part2-v1.png",
+          "prompt": "source/dance/prompt-part2-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "2a8af0082be1b98b85b70c06ef4a4ee723ade82c53cb1b9175e58df912ccec7b",
+          "prompt_sha256": "6f0064cbbcd8a259826f19d0e623b756621aa22b19425b4d011544d6ea50ff50",
+          "generation": "built-in image_gen",
+          "original_output_sha256": "2a8af0082be1b98b85b70c06ef4a4ee723ade82c53cb1b9175e58df912ccec7b"
+        },
+        {
+          "source": "source/dance/dance-part3-v3.png",
+          "prompt": "source/dance/prompt-part3-v3.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "ae309e0573af7853cf0d9b469356a63927cd226e224657236640235dcea21245",
+          "prompt_sha256": "acb419405d171fd766bbbddcbd14461aa93a76dd855a01a5825fc71c1134472e",
+          "generation": "built-in image_gen",
+          "original_output_sha256": "ae309e0573af7853cf0d9b469356a63927cd226e224657236640235dcea21245"
+        }
+      ],
+      "frame_count": 48,
+      "durations_ms": [
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62
+      ],
+      "loop": true,
+      "fps": 16,
+      "visual_continuity_review": {
+        "status": "accepted",
+        "reviewed_frame_count": 48,
+        "method": "Full-resolution source-atlas visual inspection in temporal row-major order; checked all row boundaries and 16-to-17, 32-to-33, and 48-to-1. Pixel uniqueness was measured separately and was not used as evidence of smooth motion. Realtime playback remains for runtime acceptance.",
+        "notes": [
+          "Page1 raises both arms gradually from the dress sides to a shallow shoulder-height V. The original fifth-cell backwards arm reset was corrected with imagegen; selected v3 places cell5 between cells4 and6.",
+          "Page2 starts from the preceding wide-arm pose, bends both elbows inward near the cheeks, then sweeps both forearms toward viewer right. Page3 continues that asymmetric rightward pose and retracts/lowers the hands to relaxed sides.",
+          "16-to-17 retains the raised shallow V. 32-to-33 retains the rightward dance gesture. 48-to-1 returns to the relaxed front stance with no conspicuous arm reset. Feet stay planted with aligned knees and ankles; there is no walking, outward bowed shins, or intentional mat movement.",
+          "All sixteen poses in page3 were retained while imagegen compacted the small ahoge curls to restore transparent horizontal gutters. The curl is slightly shorter on page3; hair, fingers, dress and mat texture also show small redrawing drift. This is an accepted continuous action sequence, not a pixel-perfect seamless loop.",
+          "The formal v2 alpha>=32 gutter/complete-frame checks pass on all three original PNGs. No PNG was cropped, resampled, recolored or modified by scripts after image generation."
+        ],
+        "atlas_sha256": [
+          "8a7cbd073fe7acb3c9da30499198cd8c409b97f859a2308463755612f9afd7b8",
+          "2a8af0082be1b98b85b70c06ef4a4ee723ade82c53cb1b9175e58df912ccec7b",
+          "ae309e0573af7853cf0d9b469356a63927cd226e224657236640235dcea21245"
+        ],
+        "record_source": "output/character-resources/chibi_pixel_daily_v2/source/dance/selection-review.json",
+        "record_sha256": "f2ff5f1fa9633f672b22e02dbbc4ef5c652b554e8df12282a66bc992122841ae"
+      }
+    },
+    "fan": {
+      "label": "清凉摇扇",
+      "atlases": [
+        {
+          "source": "source/fan/fan-part1-v1.png",
+          "prompt": "source/fan/prompt-part1-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "2182b4afaf831603c6f4c95840805be16bf2d60b91c54a65b53ae9f5dde25337",
+          "prompt_sha256": "790efd93a42f383749342e74bdcbecc0479dbf4e948f0a45ac05e1cd7c955d84",
+          "generation": "built-in image_gen",
+          "original_output_sha256": "2182b4afaf831603c6f4c95840805be16bf2d60b91c54a65b53ae9f5dde25337"
+        },
+        {
+          "source": "source/fan/fan-part2-v1.png",
+          "prompt": "source/fan/prompt-part2-v2.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "d83bfbe1d50c4b51811a0296891a008ab31b37dd530603daeceb0676158134c0",
+          "prompt_sha256": "fec4adf11d061efca21ca24bf20434eba3606eb66ff5056562feeb7cc65ff164",
+          "generation": "built-in image_gen",
+          "original_output_sha256": "d83bfbe1d50c4b51811a0296891a008ab31b37dd530603daeceb0676158134c0"
+        },
+        {
+          "source": "source/fan/fan-part3-v2.png",
+          "prompt": "source/fan/prompt-part3-fix-v3.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "607d09feb41a66df37c4dda6f60d00797f5739264717da581310605e9911d9b5",
+          "prompt_sha256": "7ae8a1bd56540e66c580f193cbf852a978ef740682bdecfd9a42e858843afb05",
+          "generation": "built-in image_gen",
+          "original_output_sha256": "607d09feb41a66df37c4dda6f60d00797f5739264717da581310605e9911d9b5"
+        }
+      ],
+      "frame_count": 48,
+      "durations_ms": [
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62,
+        62,
+        63,
+        63,
+        62
+      ],
+      "loop": true,
+      "visual_continuity_review": {
+        "status": "accepted",
+        "reviewed_frame_count": 48,
+        "method": "Full-resolution source-atlas visual inspection by generator agent and independent chibi_integration_review agent; checked row transitions and 16-to-17,32-to-33,48-to-1 boundaries. Actual realtime playback remains for runtime acceptance.",
+        "notes": [
+          "Page1 gradually draws the fan inward and rotates it oblique; page2 carries the same near-cheek pose outward to a frontal fan; revised page3 makes a short return to the initial neutral pose.",
+          "16-to-17 retains the near-cheek narrow fan. 32-to-33 retains the outward frontal fan. 48-to-1 returns to approximately the same shoulder-side neutral pose.",
+          "Revised page3 frame12-to-13 no longer visibly resets outward. Slight fan-edge, finger and cushion-texture redrawing remains; this is not a pixel-perfect seamless loop."
+        ],
+        "atlas_sha256": [
+          "2182b4afaf831603c6f4c95840805be16bf2d60b91c54a65b53ae9f5dde25337",
+          "d83bfbe1d50c4b51811a0296891a008ab31b37dd530603daeceb0676158134c0",
+          "607d09feb41a66df37c4dda6f60d00797f5739264717da581310605e9911d9b5"
+        ],
+        "record_source": "output/character-resources/chibi_pixel_daily_v2/source/fan/selection-review.json",
+        "record_sha256": "3fc45faa24ddebd8db99cf297fede802ca3f481af4f1008292a986d77a479c51"
+      },
+      "fps": 16
+    },
+    "noodles": {
+      "label": "吃碗拉面",
+      "atlases": [
+        {
+          "source": "source/noodles/noodles-part1-v1.png",
+          "prompt": "source/noodles/prompt-part1-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "ae6216b3bd05598fc0721cc14fe2d243bcaeb4ac5d7bb29b2f0de9e75172142f",
+          "prompt_sha256": "2c9972c46889c2258d1892ef65a519b2f60b1ff1fd7cc7f5d4c7456ecde557a0"
+        },
+        {
+          "source": "source/noodles/noodles-part2-v1.png",
+          "prompt": "source/noodles/prompt-part2-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "659a116c1f281cc70d1f80a37024fca5a43a32bc85c360ce8f36f0a1ab3ee81b",
+          "prompt_sha256": "e927edfb429091052edd7c2a4e0e45e8090efdad9656a4af6a71063dfc3c1fde"
+        },
+        {
+          "source": "source/noodles/noodles-part3-v1.png",
+          "prompt": "source/noodles/prompt-part3-v1.txt",
+          "grid": [
+            4,
+            4
+          ],
+          "sha256": "ae180092e80ff7ed980a21721c11f8f754e0c0c98946192e1a4a59248a856328",
+          "prompt_sha256": "3497982fa89b56597f413d7fbdc7970159a78156ebdecb674e28eb78f1ad481d"
+        }
+      ],
+      "frame_count": 48,
+      "durations_ms": [
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83,
+        83,
+        84,
+        83
+      ],
+      "loop": true,
+      "visual_continuity_review": {
+        "status": "accepted",
+        "reviewed_frame_count": 48,
+        "method": "Manual review of all original atlas cells in row-major order, with row/page/loop seam comparisons",
+        "notes": [
+          "三页连续完成提起面条、吸食至筷子空、降低空筷子回碗边；后页提示词按前页实际右下末姿写入约束。",
+          "已核对每页4→5、8→9、12→13，及全段16→17、32→33、48→1；未发现手或筷子在换行/换页时明显重回动作起点。",
+          "第二页末帧闭眼、空筷子在嘴边；第三页由该姿势开始，随后睁眼并逐渐放低；末帧接近第一页开始时碗边姿势。",
+          "头发、针织纹理、轮廓及个别表情存在轻微生成漂移，不宣称跨帧逐像素锁定。",
+          "48帧均为imagegen新绘，未使用程序补帧、复用旧8帧或修改PNG像素。"
+        ],
+        "atlas_sha256": [
+          "ae6216b3bd05598fc0721cc14fe2d243bcaeb4ac5d7bb29b2f0de9e75172142f",
+          "659a116c1f281cc70d1f80a37024fca5a43a32bc85c360ce8f36f0a1ab3ee81b",
+          "ae180092e80ff7ed980a21721c11f8f754e0c0c98946192e1a4a59248a856328"
+        ],
+        "record_source": "output/character-resources/chibi_pixel_daily_v2/source/noodles/selection-review.json",
+        "record_sha256": "fd52bebb2b4ab5391553ef1e69e0e1343b1f412c4cd9fc1d187fa7b8b575dd45"
+      },
+      "fps": 12
+    }
+  },
+  "ready_for_packaging": true
+}

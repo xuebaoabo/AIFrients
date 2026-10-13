@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <iomanip>
+#include <functional>
 #include <limits>
 #include <map>
 #include <sstream>
@@ -35,6 +36,8 @@ struct JsonValue final
         Boolean,
     };
 
+    bool duplicateKeys = false;
+    std::size_t begin = 0, end = 0;
     Type type = Type::Null;
     std::map<std::string, JsonValue> object;
     std::vector<JsonValue> array;
@@ -86,6 +89,15 @@ public:
 
 private:
     JsonValue ParseValue(std::size_t depth)
+    {
+        SkipWhitespace();
+        const std::size_t begin = position_;
+        JsonValue result = ParseValueBody(depth);
+        result.begin = begin; result.end = position_;
+        return result;
+    }
+
+    JsonValue ParseValueBody(std::size_t depth)
     {
         SkipWhitespace();
         if (position_ >= json_.size())
@@ -153,6 +165,7 @@ private:
             const std::string name = ParseString();
             SkipWhitespace();
             Expect(':');
+            value.duplicateKeys = value.duplicateKeys || value.object.contains(name);
             value.object.insert_or_assign(name, ParseValue(depth + 1));
             SkipWhitespace();
             if (Consume('}'))
@@ -598,11 +611,13 @@ bool ValidationLeftParsedValuesUnchanged(
     // Unknown desktop scene ids intentionally fall back to the static scene;
     // they must not invalidate otherwise usable saved settings.
     return before.display.mode == after.display.mode
+        && before.companionRoutine == after.companionRoutine
         && before.character.appearanceId == after.character.appearanceId
         && before.character.placement.x == after.character.placement.x
         && before.character.placement.y == after.character.placement.y
         && before.character.placement.scale == after.character.placement.scale
         && before.character.floatingScale == after.character.floatingScale
+        && before.character.presentationStyle == after.character.presentationStyle
         && sameLoop(before.motion.idle, after.motion.idle)
         && sameLoop(before.motion.thinking, after.motion.thinking)
         && before.motion.reacting.liftRatio
@@ -722,10 +737,27 @@ void ApplyJson(const JsonValue& root, AIFriendsRuntimeConfig& config)
         AssignBool(Find(*startup, "enabled"), config.startup.enabled);
     }
 
+    // Older settings never opt a user into a newly introduced schedule.
+    config.companionRoutine = CompanionRoutineRuntimeConfig{};
+    if (const JsonValue* routine = RequireObject(Find(root, "companionRoutine"), "companionRoutine"))
+    {
+        auto& target = config.companionRoutine;
+        AssignString(Find(*routine, "mode"), target.mode);
+        AssignInt(Find(*routine, "workStartMinutes"), target.workStartMinutes);
+        AssignInt(Find(*routine, "studyStartMinutes"), target.studyStartMinutes);
+        AssignInt(Find(*routine, "restStartMinutes"), target.restStartMinutes);
+        AssignString(Find(*routine, "focusState"), target.focusState);
+        AssignInt(Find(*routine, "focusMinutes"), target.focusMinutes);
+        AssignInt(Find(*routine, "restMinutes"), target.restMinutes);
+        if (!target.HasDistinctDailyStarts())
+            throw std::invalid_argument("Companion routine start times must be distinct.");
+    }
+
     if (const JsonValue* character = RequireObject(
             Find(root, "character"), "character"))
     {
         AssignString(Find(*character, "appearanceId"), config.character.appearanceId);
+        AssignString(Find(*character, "presentationStyle"), config.character.presentationStyle);
         AssignFloat(Find(*character, "floatingScale"), config.character.floatingScale);
         AssignBool(Find(*character, "posesEnabled"), config.character.posesEnabled);
         AssignBool(Find(*character, "effectsEnabled"), config.character.effectsEnabled);
@@ -1411,6 +1443,146 @@ void CleanupTemporaryFile(
         }
     }
 }
+
+// File-scoped and process-local namespace; private profiles never use real-user editor locks.
+class ScopedRuntimeConfigWrite final
+{
+public:
+    explicit ScopedRuntimeConfigWrite(const std::filesystem::path& path)
+    {
+        auto identity = std::filesystem::absolute(path).lexically_normal().wstring();
+        CharUpperBuffW(identity.data(), static_cast<DWORD>(identity.size()));
+        const auto name = L"Local\\AIFriendsNext.RuntimeConfigWrite." + std::to_wstring(std::hash<std::wstring>{}(identity));
+        handle_ = CreateMutexW(nullptr, FALSE, name.c_str());
+        if (!handle_) throw std::runtime_error("Config write lock unavailable.");
+        const DWORD result = WaitForSingleObject(handle_, 0);
+        if (result != WAIT_OBJECT_0 && result != WAIT_ABANDONED)
+        { CloseHandle(handle_); handle_ = nullptr; throw std::runtime_error("Config writer busy."); }
+    }
+    ~ScopedRuntimeConfigWrite() { if (handle_) { ReleaseMutex(handle_); CloseHandle(handle_); } }
+    ScopedRuntimeConfigWrite(const ScopedRuntimeConfigWrite&) = delete;
+    ScopedRuntimeConfigWrite& operator=(const ScopedRuntimeConfigWrite&) = delete;
+private:
+    HANDLE handle_ = nullptr;
+};
+
+PresentationStyleSaveOutcome CommitRuntimeConfigContent(const std::filesystem::path& configPath,
+    const std::string& content, const RuntimeConfigReadResult* expected = nullptr)
+{
+    ScopedRuntimeConfigWrite lock(configPath);
+    if (content.size() > MaximumRuntimeConfigSizeBytes) return PresentationStyleSaveOutcome::Protected;
+    if (expected)
+    {
+        const auto current = ReadRuntimeConfigFile(configPath);
+        if (current.status != expected->status || current.content != expected->content)
+            return PresentationStyleSaveOutcome::Conflict;
+    }
+        if (!configPath.has_parent_path())
+        {
+            LogFailure(L"resolve parent directory", configPath);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        const std::filesystem::path directory = configPath.parent_path();
+        const DWORD initialDirectoryAttributes =
+            GetFileAttributesW(directory.c_str());
+        if (initialDirectoryAttributes != INVALID_FILE_ATTRIBUTES
+            && ((initialDirectoryAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0
+                || (initialDirectoryAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+                    != 0))
+        {
+            LogFailure(L"validate save directory", configPath);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        if (initialDirectoryAttributes == INVALID_FILE_ATTRIBUTES
+            && !IsMissingFileError(GetLastError()))
+        {
+            LogFailure(L"inspect save directory", configPath);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        std::filesystem::create_directories(directory);
+        const DWORD directoryAttributes = GetFileAttributesW(directory.c_str());
+        if (directoryAttributes == INVALID_FILE_ATTRIBUTES
+            || (directoryAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0
+            || (directoryAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+        {
+            LogFailure(L"validate created save directory", configPath);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        const DWORD targetAttributes = GetFileAttributesW(configPath.c_str());
+        if (targetAttributes != INVALID_FILE_ATTRIBUTES
+            && (targetAttributes
+                & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))
+                != 0)
+        {
+            LogFailure(L"validate save target", configPath);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        if (targetAttributes == INVALID_FILE_ATTRIBUTES
+            && !IsMissingFileError(GetLastError()))
+        {
+            LogFailure(L"inspect save target", configPath);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+
+        std::filesystem::path temporaryPath;
+        HANDLE temporaryFile = INVALID_HANDLE_VALUE;
+        DWORD error = ERROR_SUCCESS;
+        if (!CreateUniqueTemporaryFile(
+                directory,
+                temporaryPath,
+                temporaryFile,
+                error))
+        {
+            LogWin32Failure(L"temporary file creation", configPath, error);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        if (!WriteAll(temporaryFile, content, error))
+        {
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"temporary file write", configPath, error);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        if (!FlushFileBuffers(temporaryFile))
+        {
+            error = GetLastError();
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"temporary file flush", configPath, error);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+
+        const HANDLE fileToClose = temporaryFile;
+        temporaryFile = INVALID_HANDLE_VALUE;
+        if (!CloseHandle(fileToClose))
+        {
+            error = GetLastError();
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"temporary file close", configPath, error);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+
+        if (expected)
+        {
+            const auto current = ReadRuntimeConfigFile(configPath);
+            if (current.status != expected->status || current.content != expected->content)
+            {
+                CleanupTemporaryFile(temporaryFile, temporaryPath);
+                return PresentationStyleSaveOutcome::Conflict;
+            }
+        }
+        if (!MoveFileExW(
+                temporaryPath.c_str(),
+                configPath.c_str(),
+                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        {
+            error = GetLastError();
+            CleanupTemporaryFile(temporaryFile, temporaryPath);
+            LogWin32Failure(L"atomic replace", configPath, error);
+            return PresentationStyleSaveOutcome::Failed;
+        }
+        DesktopPresentationDebugLog::Write(
+            std::wstring(L"Runtime tuning saved to ") + configPath.wstring() + L".");
+        return PresentationStyleSaveOutcome::Saved;
+}
 }
 
 RuntimeTuningLoadResult RuntimeTuningStore::LoadWithStatus(
@@ -1578,6 +1750,11 @@ bool RuntimeTuningStore::Save(
 
         AIFriendsRuntimeConfig config = sourceConfig;
         config.Validate();
+        if (config.companionRoutine != sourceConfig.companionRoutine)
+        {
+            DesktopPresentationDebugLog::Write(L"Runtime config save rejected: invalid companion routine.");
+            return false;
+        }
         std::ostringstream output;
 
         output << std::fixed << std::setprecision(2)
@@ -1595,6 +1772,8 @@ bool RuntimeTuningStore::Save(
                << (config.startup.enabled ? "true" : "false")
                << "\n  },\n  \"character\": {\n    \"appearanceId\": ";
         WriteJsonString(output, config.character.appearanceId);
+        output << ",\n    \"presentationStyle\": ";
+        WriteJsonString(output, config.character.presentationStyle);
         output << ",\n    \"floatingScale\": " << config.character.floatingScale
                << ",\n    \"posesEnabled\": " << (config.character.posesEnabled ? "true" : "false")
                << ",\n    \"effectsEnabled\": " << (config.character.effectsEnabled ? "true" : "false")
@@ -1608,6 +1787,15 @@ bool RuntimeTuningStore::Save(
         output << ",\n    \"sceneId\": ";
         WriteJsonString(output, config.desktop.sceneId);
         output << ",\n    \"videoAutoplay\": " << (config.desktop.videoAutoplay ? "true" : "false")
+               << "\n  },\n  \"companionRoutine\": {\n    \"mode\": ";
+        WriteJsonString(output, config.companionRoutine.mode);
+        output << ",\n    \"workStartMinutes\": " << config.companionRoutine.workStartMinutes
+               << ",\n    \"studyStartMinutes\": " << config.companionRoutine.studyStartMinutes
+               << ",\n    \"restStartMinutes\": " << config.companionRoutine.restStartMinutes
+               << ",\n    \"focusState\": ";
+        WriteJsonString(output, config.companionRoutine.focusState);
+        output << ",\n    \"focusMinutes\": " << config.companionRoutine.focusMinutes
+               << ",\n    \"restMinutes\": " << config.companionRoutine.restMinutes
                << "\n  },\n  \"motion\": {\n"
                << std::setprecision(4)
                << "    \"idle\": {\n"
@@ -1747,106 +1935,63 @@ bool RuntimeTuningStore::Save(
         }
 
         const std::string content = output.str();
-        if (!configPath.has_parent_path())
-        {
-            LogFailure(L"resolve parent directory", configPath);
-            return false;
-        }
-        const std::filesystem::path directory = configPath.parent_path();
-        const DWORD initialDirectoryAttributes =
-            GetFileAttributesW(directory.c_str());
-        if (initialDirectoryAttributes != INVALID_FILE_ATTRIBUTES
-            && ((initialDirectoryAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0
-                || (initialDirectoryAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
-                    != 0))
-        {
-            LogFailure(L"validate save directory", configPath);
-            return false;
-        }
-        if (initialDirectoryAttributes == INVALID_FILE_ATTRIBUTES
-            && !IsMissingFileError(GetLastError()))
-        {
-            LogFailure(L"inspect save directory", configPath);
-            return false;
-        }
-        std::filesystem::create_directories(directory);
-        const DWORD directoryAttributes = GetFileAttributesW(directory.c_str());
-        if (directoryAttributes == INVALID_FILE_ATTRIBUTES
-            || (directoryAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0
-            || (directoryAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
-        {
-            LogFailure(L"validate created save directory", configPath);
-            return false;
-        }
-        const DWORD targetAttributes = GetFileAttributesW(configPath.c_str());
-        if (targetAttributes != INVALID_FILE_ATTRIBUTES
-            && (targetAttributes
-                & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))
-                != 0)
-        {
-            LogFailure(L"validate save target", configPath);
-            return false;
-        }
-        if (targetAttributes == INVALID_FILE_ATTRIBUTES
-            && !IsMissingFileError(GetLastError()))
-        {
-            LogFailure(L"inspect save target", configPath);
-            return false;
-        }
-
-        std::filesystem::path temporaryPath;
-        HANDLE temporaryFile = INVALID_HANDLE_VALUE;
-        DWORD error = ERROR_SUCCESS;
-        if (!CreateUniqueTemporaryFile(
-                directory,
-                temporaryPath,
-                temporaryFile,
-                error))
-        {
-            LogWin32Failure(L"temporary file creation", configPath, error);
-            return false;
-        }
-        if (!WriteAll(temporaryFile, content, error))
-        {
-            CleanupTemporaryFile(temporaryFile, temporaryPath);
-            LogWin32Failure(L"temporary file write", configPath, error);
-            return false;
-        }
-        if (!FlushFileBuffers(temporaryFile))
-        {
-            error = GetLastError();
-            CleanupTemporaryFile(temporaryFile, temporaryPath);
-            LogWin32Failure(L"temporary file flush", configPath, error);
-            return false;
-        }
-
-        const HANDLE fileToClose = temporaryFile;
-        temporaryFile = INVALID_HANDLE_VALUE;
-        if (!CloseHandle(fileToClose))
-        {
-            error = GetLastError();
-            CleanupTemporaryFile(temporaryFile, temporaryPath);
-            LogWin32Failure(L"temporary file close", configPath, error);
-            return false;
-        }
-
-        if (!MoveFileExW(
-                temporaryPath.c_str(),
-                configPath.c_str(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-        {
-            error = GetLastError();
-            CleanupTemporaryFile(temporaryFile, temporaryPath);
-            LogWin32Failure(L"atomic replace", configPath, error);
-            return false;
-        }
-        DesktopPresentationDebugLog::Write(
-            std::wstring(L"Runtime tuning saved to ") + configPath.wstring() + L".");
-        return true;
+        return CommitRuntimeConfigContent(configPath, content) == PresentationStyleSaveOutcome::Saved;
     }
     catch (...)
     {
         LogFailure(L"save", configPath);
         return false;
     }
+}
+
+PresentationStyleSaveOutcome RuntimeTuningStore::SavePresentationStyle(
+    const std::filesystem::path& configPath, std::wstring_view expectedStyle,
+    std::wstring_view selectedStyle, const AIFriendsRuntimeConfig& missingFileDefaults) noexcept
+{
+    try
+    {
+        if (!CharacterTuningConfig::IsPresentationStyleValid(expectedStyle)
+            || !CharacterTuningConfig::IsPresentationStyleValid(selectedStyle))
+            return PresentationStyleSaveOutcome::Protected;
+        ScopedRuntimeConfigWrite lock(configPath);
+        const auto read = ReadRuntimeConfigFile(configPath);
+        if (read.status == RuntimeConfigReadStatus::Missing)
+        {
+            if (expectedStyle != L"configured") return PresentationStyleSaveOutcome::Conflict;
+            auto candidate = missingFileDefaults;
+            candidate.character.presentationStyle = selectedStyle;
+            return Save(configPath, candidate) ? PresentationStyleSaveOutcome::Saved : PresentationStyleSaveOutcome::Failed;
+        }
+        if (read.status != RuntimeConfigReadStatus::Success) return PresentationStyleSaveOutcome::Protected;
+        const auto root = JsonParser(read.content).Parse();
+        const auto hasDuplicates = [](auto&& self, const JsonValue& node) -> bool
+        {
+            if (node.duplicateKeys) return true;
+            for (const auto& [key, child] : node.object) if (self(self, child)) return true;
+            for (const auto& child : node.array) if (self(self, child)) return true;
+            return false;
+        };
+        if (hasDuplicates(hasDuplicates, root)) return PresentationStyleSaveOutcome::Protected;
+        auto candidate = AIFriendsRuntimeConfig::BuiltInDefaults();
+        std::uint64_t schema = AIFriendsRuntimeConfig::CurrentSchemaVersion;
+        if (!ApplyJsonAndMigrateToCurrentSchema(root, candidate, schema)) return PresentationStyleSaveOutcome::Protected;
+        if (candidate.character.presentationStyle != expectedStyle) return PresentationStyleSaveOutcome::Conflict;
+        if (selectedStyle == expectedStyle) return PresentationStyleSaveOutcome::Saved;
+        const std::string value = "\"" + WideToUtf8(selectedStyle) + "\"";
+        std::string content = read.content;
+        if (const auto* character = Find(root, "character"))
+        {
+            if (character->type != JsonValue::Type::Object) return PresentationStyleSaveOutcome::Protected;
+            if (const auto* existing = Find(*character, "presentationStyle"))
+                content.replace(existing->begin, existing->end - existing->begin, value);
+            else
+                content.insert(character->end - 1, (character->object.empty() ? "" : ",")
+                    + std::string("\n    \"presentationStyle\": ") + value + "\n  ");
+        }
+        else
+            content.insert(root.end - 1, (root.object.empty() ? "" : ",")
+                + std::string("\n  \"character\": {\"presentationStyle\": ") + value + "}\n");
+        return CommitRuntimeConfigContent(configPath, content, &read);
+    }
+    catch (...) { return PresentationStyleSaveOutcome::Protected; }
 }

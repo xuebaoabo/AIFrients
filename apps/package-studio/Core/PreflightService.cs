@@ -16,6 +16,7 @@ public sealed class PreflightService : IPreflightService
     public PreflightService() : this(new ProcessRunner()) { }
     internal PreflightService(IProcessRunner runner) => this.runner = runner;
 
+    /// <summary>检查发布环境，并使用自动删除的临时文件确认输出目录或其已有父目录可写。</summary>
     public Task<PreflightReport> CheckAsync(PackageSettings settings, bool preparingPayload, CancellationToken cancellationToken = default)
     {
         var snapshot = settings.Clone();
@@ -64,10 +65,9 @@ public sealed class PreflightService : IPreflightService
         Check("输出目录", () =>
         {
             var directory = string.IsNullOrWhiteSpace(settings.OutputDirectory) ? Path.Combine(settings.ProjectRoot, "build", "installer") : settings.OutputDirectory;
-            if (!Path.IsPathFullyQualified(directory)) throw new InvalidDataException("输出目录必须是绝对路径。");
-            FileSafety.AssertNoReparsePoints(directory);
-            if (File.Exists(directory)) throw new IOException("输出路径是文件，请选择目录。");
+            ProbeOutputDirectory(directory);
         });
+        Check("现有构建缓存", () => ValidateBuildCache(settings.ProjectRoot));
         if (settings.PackageKind == PackageKind.IncrementalUpdate)
             Check("增量基线", () =>
             {
@@ -97,6 +97,8 @@ public sealed class PreflightService : IPreflightService
     internal static void ValidatePreparedPayload(string projectRoot)
     {
         var root = Path.Combine(projectRoot, "build", "external-alpha", "tts-payload");
+        if (!Directory.Exists(root))
+            throw new InvalidDataException("语音载荷尚未准备。请在打包工坊自动查找本机语音依赖，补齐路径后开始一键打包；也可展开“语音载荷准备”手动设置并准备。");
         RequireFiles(root,
             "runtime/python/python.exe", "runtime/python/python312.dll",
             "runtime/python/Lib/site-packages/qwen_tts-0.1.1.dist-info/METADATA",
@@ -126,10 +128,72 @@ public sealed class PreflightService : IPreflightService
             foreach (var argument in arguments) startInfo.ArgumentList.Add(argument);
             var lines = new List<string>();
             var code = await runner.RunAsync(startInfo, output => { lock (lines) lines.Add(output.Text); }, timeout.Token).ConfigureAwait(false);
-            checks.Add(new(name, code == 0 && validate(lines) ? "就绪" : failure, code == 0 && validate(lines) ? CheckSeverity.Success : CheckSeverity.Error));
+            bool isReady = code == 0 && validate(lines);
+            checks.Add(new(name, isReady ? "就绪" : failure, isReady ? CheckSeverity.Success : CheckSeverity.Error));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { checks.Add(new(name, "工具检查超时：" + failure, CheckSeverity.Error)); }
         catch (Exception exception) when (exception is not OperationCanceledException) { checks.Add(new(name, failure + " " + exception.Message, CheckSeverity.Error)); }
+    }
+
+    private static void ProbeOutputDirectory(string directory)
+    {
+        if (!Path.IsPathFullyQualified(directory)) throw new InvalidDataException("输出目录必须是绝对路径。");
+        directory = Path.GetFullPath(directory);
+        FileSafety.AssertNoReparsePoints(directory);
+        if (File.Exists(directory)) throw new IOException("输出路径是文件，请选择目录。");
+        var probeDirectory = new DirectoryInfo(directory);
+        while (!probeDirectory.Exists)
+        {
+            if (File.Exists(probeDirectory.FullName))
+                throw new IOException("输出路径的父级是文件，请选择有效目录：" + probeDirectory.FullName);
+            probeDirectory = probeDirectory.Parent ?? throw new DirectoryNotFoundException("输出目录没有可访问的已有父目录。");
+        }
+        FileSafety.AssertNoReparsePoints(probeDirectory.FullName);
+        var probePath = Path.Combine(probeDirectory.FullName, ".aifriends-write-probe-" + Guid.NewGuid().ToString("N") + ".tmp");
+        bool created = false;
+        try
+        {
+            // Preflight does not create the selected directory or replace any existing user file.
+            using var probe = new FileStream(probePath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            created = true;
+            probe.WriteByte(0);
+            probe.Flush(true);
+        }
+        catch (Exception exception) when (exception is UnauthorizedAccessException or IOException)
+        {
+            throw new IOException("输出目录或其已有父目录无法写入，请选择有写入权限且空间充足的目录：" + probeDirectory.FullName, exception);
+        }
+        finally
+        {
+            if (created && File.Exists(probePath)) File.Delete(probePath);
+        }
+    }
+
+    private static void ValidateBuildCache(string projectRoot)
+    {
+        var cachePath = Path.Combine(projectRoot, "build", "CMakeCache.txt");
+        FileSafety.AssertNoReparsePoints(cachePath);
+        if (!File.Exists(cachePath)) return;
+        var cacheValueDictionary = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var line in File.ReadLines(cachePath))
+        {
+            if (line.StartsWith('#') || line.StartsWith("//", StringComparison.Ordinal)) continue;
+            int typeSeparator = line.IndexOf(':');
+            int valueSeparator = line.IndexOf('=');
+            if (typeSeparator <= 0 || valueSeparator <= typeSeparator) continue;
+            string key = line[..typeSeparator];
+            if (key is "CMAKE_HOME_DIRECTORY" or "CMAKE_GENERATOR" or "CMAKE_GENERATOR_INSTANCE")
+                cacheValueDictionary[key] = line[(valueSeparator + 1)..];
+        }
+        if (!cacheValueDictionary.TryGetValue("CMAKE_HOME_DIRECTORY", out string? cachedRoot) || !Path.IsPathFullyQualified(cachedRoot))
+            throw new InvalidDataException("build/CMakeCache.txt 缺少有效的项目来源目录。请先备份所需构建产物，再手动重新配置构建目录。");
+        string expectedRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectRoot));
+        string actualRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(cachedRoot));
+        if (!StringComparer.OrdinalIgnoreCase.Equals(expectedRoot, actualRoot))
+            throw new InvalidDataException("build/CMakeCache.txt 属于另一个项目目录（" + actualRoot + "）。请先备份所需构建产物，再手动重新配置当前项目的构建目录。");
+        if (cacheValueDictionary.TryGetValue("CMAKE_GENERATOR", out string? generator) && generator.StartsWith("Visual Studio ", StringComparison.Ordinal) &&
+            cacheValueDictionary.TryGetValue("CMAKE_GENERATOR_INSTANCE", out string? instance) && !string.IsNullOrWhiteSpace(instance) && !Directory.Exists(instance))
+            throw new InvalidDataException("build/CMakeCache.txt 指向的 Visual Studio 已不存在（" + instance + "）。请安装对应工具，或备份所需构建产物后手动重新配置构建目录。");
     }
 
     private static void RequireFiles(string directory, params string[] files)

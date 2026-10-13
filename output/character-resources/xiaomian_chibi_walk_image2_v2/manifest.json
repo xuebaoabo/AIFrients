@@ -1,0 +1,192 @@
+{
+  "schema_version": 2,
+  "appearance_id": "cream_knit_chibi_pixel_v1",
+  "generation": "Codex built-in image_gen; documented gpt-image-2; Aseprite native whole-body rig",
+  "generation_documentation": "https://learn.chatgpt.com/docs/image-generation",
+  "generation_mode": "built-in; no personal API key",
+  "new_art": "Eight Image 2 pose-reference sheets and an Image 2 torso/hair underpainting atlas; independent sleeve and hand layers",
+  "reused_art": "Approved straight-leg artwork from walk-native-v1 neutral layers, reanimated with the new full-body gait",
+  "temporal_method": "Deterministic seven-layer rig; no optical-flow blending, no per-frame image regeneration",
+  "cell": [
+    320,
+    400
+  ],
+  "logical_canvas": [
+    1122,
+    1402
+  ],
+  "logical_anchor": [
+    561,
+    1366
+  ],
+  "native_anchor": [
+    160,
+    389
+  ],
+  "destination": [
+    -25.66666666666663,
+    -60.33333333333326,
+    1173.3333333333333,
+    1466.6666666666667
+  ],
+  "directions": [
+    "front",
+    "front_left",
+    "left",
+    "back_left",
+    "back",
+    "back_right",
+    "right",
+    "front_right"
+  ],
+  "frames_per_direction": 32,
+  "loop_duration_ms": 1280,
+  "frame_ms": 40,
+  "enter_frames": 12,
+  "exit_frames": 12,
+  "stride_native_pixels": [
+    26.666666666666668,
+    33.333333333333336,
+    80,
+    33.333333333333336,
+    26.666666666666668,
+    33.333333333333336,
+    80,
+    33.333333333333336
+  ],
+  "stride_logical_pixels": [
+    97.77777777777777,
+    122.22222222222223,
+    293.3333333333333,
+    122.22222222222223,
+    97.77777777777777,
+    122.22222222222223,
+    293.3333333333333,
+    122.22222222222223
+  ],
+  "native_projects": "art/characters/xiaomian/walk-image2-v2",
+  "prompt_set": "output/character-resources/xiaomian_chibi_walk_image2_v2/prompts",
+  "shared_gpu_join": "entry last and exit first reference walk atlas frame zero",
+  "assets": [
+    {
+      "file": "walk_front.png",
+      "bytes": 1045919,
+      "sha256": "3b57f9db0cb730bd952d5d1ba7980be011eab6cf4e4c8ee315bc0d0704817bab"
+    },
+    {
+      "file": "transitions_front.png",
+      "bytes": 539152,
+      "sha256": "dc798ab296740de16079f4a95c23471ae2ac16884ff2965a51ba267a6b85ac8a"
+    },
+    {
+      "file": "stance_front.png",
+      "bytes": 132047,
+      "sha256": "e6d88ae870d7a70803098f2d1de21568bf05d407839fa561a95f8a2babc7919b"
+    },
+    {
+      "file": "walk_front_left.png",
+      "bytes": 1230904,
+      "sha256": "a41da7eb3757571dffea4e3173e6be842912b00848b8eb1fbb2db9e4a60951f6"
+    },
+    {
+      "file": "transitions_front_left.png",
+      "bytes": 678336,
+      "sha256": "fd4c9710724822a70b17e635a36e7c14b1e0b7777ed2913b98d58805f15ed44f"
+    },
+    {
+      "file": "stance_front_left.png",
+      "bytes": 138410,
+      "sha256": "5ce11732f37a0a5bfa96e625719cb3f5e1f5f1d4b6638843a87af9772046e6e4"
+    },
+    {
+      "file": "walk_left.png",
+      "bytes": 1150589,
+      "sha256": "b30f2d3035fc92c963672e19a2c7496e945ea3ffa1814b2c0b8ac82eab7517e4"
+    },
+    {
+      "file": "transitions_left.png",
+      "bytes": 676017,
+      "sha256": "7cb110439f0303c54027be6dd6d152175abb37f4175c903c0505fba9ffa393ed"
+    },
+    {
+      "file": "stance_left.png",
+      "bytes": 116354,
+      "sha256": "1681594e867ca3ce57d8e75266d181788f196d2d186f9997f875da7d14a61892"
+    },
+    {
+      "file": "walk_back_left.png",
+      "bytes": 995141,
+      "sha256": "eb287cf087393d1fe7a5c841370916de88445cd8a147e5a8e1ad91ea92db33f5"
+    },
+    {
+      "file": "transitions_back_left.png",
+      "bytes": 566863,
+      "sha256": "17118176200f2db2bbb7c1f19b60b71c4fb98fb64e1bd453d6d3c59f164bdf01"
+    },
+    {
+      "file": "stance_back_left.png",
+      "bytes": 115110,
+      "sha256": "6ff10f85404fc4616969e47ae3011d35d47aca211f44b3ebca982b4481b03733"
+    },
+    {
+      "file": "walk_back.png",
+      "bytes": 870814,
+      "sha256": "7ad5a2d5cc79c988e8d51a7a4eb16c3237a62e6a317ea9973a3c77b6263101a8"
+    },
+    {
+      "file": "transitions_back.png",
+      "bytes": 476542,
+      "sha256": "3931f4b3a585dbe7529387f34a4991112a1cc6e5e413154f80f04b0391278828"
+    },
+    {
+      "file": "stance_back.png",
+      "bytes": 117350,
+      "sha256": "f3f356eebfe84c49ef1cdfe6da2303087ac6c58955606bcfd93e2402d4bfa3df"
+    },
+    {
+      "file": "walk_back_right.png",
+      "bytes": 926690,
+      "sha256": "3a781100e387a83ab8381204ce33deaf81ee2e4d8004bd92096410e7c57ad4db"
+    },
+    {
+      "file": "transitions_back_right.png",
+      "bytes": 517282,
+      "sha256": "bf2cbb821e68d7ef3dac53d979b6759787c12ccec5b69bf737da11b944181143"
+    },
+    {
+      "file": "stance_back_right.png",
+      "bytes": 105749,
+      "sha256": "f952c9f6cddb99cb739aea9e5a049bdc235980ed8a150247f9fe2939136735d4"
+    },
+    {
+      "file": "walk_right.png",
+      "bytes": 1196243,
+      "sha256": "96fdc6477c292ecdd904f2dd9a9d93b42840521a696933dd22ac5cfbdda02fa5"
+    },
+    {
+      "file": "transitions_right.png",
+      "bytes": 677750,
+      "sha256": "84a1f5c95232e698b18ce14d37142ef938982b06b9a04463cb738bf188157983"
+    },
+    {
+      "file": "stance_right.png",
+      "bytes": 115256,
+      "sha256": "abeeec0c905a0db4b5d42fa34404f4f02b7059245e01bb5833089f711b8d2a2b"
+    },
+    {
+      "file": "walk_front_right.png",
+      "bytes": 1157556,
+      "sha256": "c579312fc391667a9015f8a7c7b48d7d693c92e55395508e77924a47cf6fedc8"
+    },
+    {
+      "file": "transitions_front_right.png",
+      "bytes": 649246,
+      "sha256": "498d354b53b048ee1dedd1e3f829d8c10a39d199aec5834210e870df0e228e12"
+    },
+    {
+      "file": "stance_front_right.png",
+      "bytes": 132211,
+      "sha256": "546311f830b94677bdde54de495f54e4d2c037a1a2a2113d9c1478c68354fb3c"
+    }
+  ]
+}

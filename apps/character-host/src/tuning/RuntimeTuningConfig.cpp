@@ -267,6 +267,7 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     life.Validate();
     roam.Validate();
     proactive.Validate();
+    companionRoutine.Validate();
     if (dialogue.ollama.endpoint.empty())
     {
         dialogue.ollama.endpoint =
@@ -394,4 +395,31 @@ void AIFriendsRuntimeConfig::Validate() noexcept
     {
         voice.seed = VoiceRuntimeConfig::DefaultSeed;
     }
+}
+
+bool CompanionRoutineRuntimeConfig::HasDistinctDailyStarts() const noexcept
+{
+    return workStartMinutes != studyStartMinutes
+        && workStartMinutes != restStartMinutes
+        && studyStartMinutes != restStartMinutes;
+}
+
+void CompanionRoutineRuntimeConfig::Validate() noexcept
+{
+    if (mode != L"off" && mode != L"daily" && mode != L"cycle") mode = L"off";
+    if (focusState != L"work" && focusState != L"study") focusState = L"work";
+    const CompanionRoutineRuntimeConfig defaults;
+    const auto validTime = [](int minutes)
+    { return minutes >= 0 && minutes < MinutesPerDay; };
+    if (!validTime(workStartMinutes)) workStartMinutes = defaults.workStartMinutes;
+    if (!validTime(studyStartMinutes)) studyStartMinutes = defaults.studyStartMinutes;
+    if (!validTime(restStartMinutes)) restStartMinutes = defaults.restStartMinutes;
+    if (!HasDistinctDailyStarts())
+    {
+        workStartMinutes = defaults.workStartMinutes;
+        studyStartMinutes = defaults.studyStartMinutes;
+        restStartMinutes = defaults.restStartMinutes;
+    }
+    focusMinutes = std::clamp(focusMinutes, 1, MaximumFocusMinutes);
+    restMinutes = std::clamp(restMinutes, 1, MaximumRestMinutes);
 }

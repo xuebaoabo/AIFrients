@@ -9,9 +9,9 @@
 // Shared by the native floating tools.
 namespace FloatingToolStyle
 {
-constexpr COLORREF Paper = FloatingToolVisuals::PaperColor;
-constexpr COLORREF Surface = FloatingToolVisuals::InputColor;
-constexpr COLORREF Ink = FloatingToolVisuals::InkColor;
+constexpr COLORREF Paper = RuntimeUiTheme::Background;
+constexpr COLORREF Surface = RuntimeUiTheme::Field;
+constexpr COLORREF Ink = RuntimeUiTheme::Text;
 
 inline HFONT Font(UINT dpi, int size, int weight = FW_NORMAL) noexcept
 {

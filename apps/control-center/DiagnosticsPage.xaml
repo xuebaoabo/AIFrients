@@ -1,7 +1,7 @@
 <UserControl x:Class="AIFriendsControlCenter.DiagnosticsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Loaded="OnPageLoaded">
+             Loaded="OnPageLoaded" Foreground="{DynamicResource XiaomianRefresh.TextPrimaryBrush}">
     <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
         <StackPanel Style="{StaticResource PageContentStyle}">
             <TextBlock Text="系统诊断" Style="{StaticResource PageTitleTextStyle}" />
@@ -27,7 +27,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding CurrentItemText}" TextWrapping="Wrap" Margin="0,0,16,0"
                                    AutomationProperties.LiveSetting="Polite" />
-                        <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Foreground="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" />
                     </Grid>
                     <ProgressBar Margin="0,12,0,18" Style="{StaticResource DiagnosticProgressBarStyle}"
                                  Minimum="0" Maximum="{Binding ProgressMaximum, Mode=OneWay}" Value="{Binding CompletedCount, Mode=OneWay}"
@@ -47,11 +47,11 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}"
+            <Border Background="{DynamicResource XiaomianRefresh.WarningSoftBrush}" BorderBrush="{DynamicResource XiaomianRefresh.WarningBorderBrush}"
                     BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="{StaticResource CardPadding}"
                     Margin="0,0,0,16" Visibility="{Binding HasFailure, Converter={StaticResource BooleanVisibilityConverter}}">
                 <StackPanel>
-                    <TextBlock Text="这次检查未能完成" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
+                    <TextBlock Text="这次检查未能完成" FontWeight="SemiBold" Foreground="{DynamicResource XiaomianRefresh.WarningBrush}" />
                     <TextBlock Text="{Binding FailureMessage}" Margin="0,8,0,0" TextWrapping="Wrap"
                                AutomationProperties.LiveSetting="Assertive" />
                 </StackPanel>

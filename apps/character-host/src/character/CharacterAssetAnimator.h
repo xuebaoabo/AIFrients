@@ -1,6 +1,8 @@
 #pragma once
 
 #include "character/CharacterDefinition.h"
+#include "character/ChibiPixelSceneCatalog.h"
+#include "character/ChibiPixelScenePlayback.h"
 
 #include <array>
 #include <cmath>
@@ -18,10 +20,14 @@ public:
     {
         const CharacterAnimationClip* clip = nullptr;
         std::size_t index = 0;
+        float sceneOpacity = 1.0f;
+        bool sceneEyesOnly = false;
     };
 
     static std::optional<CharacterAnimationKind> ParseAnimation(std::string_view action) noexcept
     {
+        for (const auto& scene : ChibiPixelScenes)
+            if (action == scene.action) return scene.kind;
         using Kind = CharacterAnimationKind;
         constexpr std::array actions{
             std::pair{"animation:blink", Kind::Blink},
@@ -60,6 +66,11 @@ public:
     }
 
     void StopPreview() noexcept { previewKind_.reset(); heldFrame_.reset(); }
+    void StopTransientPreview() noexcept
+    {
+        if (!previewKind_ || !IsChibiPixelSceneAnimation(*previewKind_) || heldFrame_)
+            StopPreview();
+    }
     [[nodiscard]] bool IsPreviewActive() const noexcept { return previewKind_.has_value(); }
 
     [[nodiscard]] std::optional<Frame> SamplePreview(
@@ -72,6 +83,11 @@ public:
         if (!index)
         {
             auto elapsed = now - previewStartedAt_;
+            if (IsChibiPixelSceneAnimation(*previewKind_))
+            {
+                const auto sample = SampleChibiCompanion(*clip, elapsed);
+                return Frame{clip, sample.frame, sample.opacity, sample.eyesOnly};
+            }
             // Leave an open-eye interval when repeatedly previewing a blink.
             if (*previewKind_ == CharacterAnimationKind::Blink)
             {

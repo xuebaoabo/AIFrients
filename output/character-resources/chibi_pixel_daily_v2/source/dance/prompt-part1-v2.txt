@@ -1,0 +1,6 @@
+Use case: precise-object-edit.
+Edit target: input image1, the 4x4 sixteen-frame dance sprite sheet. Preserve this exact 1254x1254 square size, transparent RGBA background, cell placements, mat, identity and fine pixel style.
+Make ONLY ONE localized animation continuity correction to CELL5 (row2, column1). All other fifteen cells must remain visually unchanged. Do not redraw the whole sheet.
+Current issue: cell4 has already spread its arms outward while cell5 drops both hands back beside the dress, then cell6 raises them again. This creates a backwards jump between frames4 and5.
+Fix cell5 ONLY: position BOTH arms and small fists halfway between the arm poses in cell4 (row1,column4) and cell6 (row2,column2). The hands in cell5 must be slightly HIGHER and farther OUTWARD than cell4, and slightly LOWER/closer inward than cell6. Keep elbows gently bent. Both wrists should be around upper-waist/lower-rib height. This cell must continue the outward/upward hand trajectory, never return to the low relaxed start pose.
+Keep the face, hair, outfit, cloud bag, torso size, straight parallel knees and ankles, planted shoes, and oval mat of cell5 unchanged. Keep the other fifteen cells unchanged, including their existing arms. No new expressions, text, outlines, labels, borders, or extra objects. True transparent background and separate transparent gutters.

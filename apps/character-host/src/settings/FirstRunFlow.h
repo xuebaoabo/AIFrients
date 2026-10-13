@@ -5,11 +5,11 @@
 enum class FirstRunPage
 {
     Welcome,
+    Privacy,
     Ai,
     Voice,
     Display,
     Proactive,
-    Privacy,
     Startup,
     Complete,
 };
@@ -32,6 +32,10 @@ public:
     [[nodiscard]] const FirstRunDraft& GetDraft() const noexcept;
     [[nodiscard]] bool MoveNext() noexcept;
     [[nodiscard]] bool MoveBack() noexcept;
+    [[nodiscard]] bool CanUseTextOnly() const noexcept;
+    // Deferral is temporary: it invalidates voice confirmation without
+    // applying settings, saving credentials or completing onboarding.
+    [[nodiscard]] bool PrepareTextOnlySession() noexcept;
 
     [[nodiscard]] static bool ShouldShow(
         const AIFriendsRuntimeConfig& config) noexcept;

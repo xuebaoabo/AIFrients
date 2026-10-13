@@ -20,6 +20,8 @@ CharacterAnimationClip::CharacterAnimationClip(
 
     for (const CharacterAnimationFrame& frame : frames_)
     {
+        if (frame.fixedLayerRelativePath && !frame.relativePath)
+            throw std::invalid_argument("A layered animation requires an overlay image path.");
         if (frame.duration <= std::chrono::milliseconds::zero())
         {
             throw std::invalid_argument(

@@ -15,12 +15,12 @@
 
 切换回浮窗后继续使用原来的可爱角色和已验收的 28 种表情。切换成 **静态陪伴** 可恢复原有桌面背景／人物呈现。位置、大小和表情预览属于静态角色；真人视频与母图统一等比铺满桌面，裁剪多余边缘，人物不会拉伸。16:10 屏幕不再因 16:9 视频留下上下黑边；其它比例会裁剪不同边缘。回复气泡使用相同坐标变换。
 
-现有编译命令仍然有效：
+本地构建需要先配置再编译。清理 `build` 后，直接执行 `cmake --build` 会因缺少 `CMakeCache.txt` 而失败；使用以下脚本会自动完成这两个步骤，可从任意工作目录执行：
 
 Control Center 的 CMake 子命令固定使用英文 dotnet/MSBuild 诊断，避免 UTF-8 中文经过外层构建进程后乱码。无需更改系统区域、PowerShell 编码或手动运行 `chcp`，应用界面仍为中文。
 
 ```powershell
-cmake --build "C:\Projects\Personal\AIFriendsNext\build" --config Release --target AIFriendsCharacterHost AIFriendsControlCenter --parallel 4
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Projects\Personal\AIFriendsNext\scripts\build-local.ps1'
 if ($LASTEXITCODE -ne 0) { throw "构建失败，请先检查错误。" }
 Start-Process -FilePath 'C:\Projects\Personal\AIFriendsNext\build\bin\Release\AIFriendsCharacterHost.exe' `
     -WorkingDirectory 'C:\Projects\Personal\AIFriendsNext\build\bin\Release'

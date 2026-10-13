@@ -32,12 +32,13 @@ internal sealed class GeneralViewModel(ControlCenterClient client) : ManagementV
     public string CredentialText => HasKey ? "已配置 API Key" : "尚未配置 API Key";
     public string CredentialSeverity => HasKey ? "normal" : "warning";
     public string SaveHint => !HasData ? "连接小棉后可编辑设置。" : _nativeCanSave
-        ? "保存后应用所选设置" : "当前设置受到恢复保护，暂时无法保存；请查看系统诊断。";
+        ? "保存后应用所选设置" : "当前设置受到恢复保护，暂时无法保存；请重新启动小棉后重试。";
 
-    public Task LoadAsync(CancellationToken cancellationToken) => ExecuteAsync(async () =>
+    public Task LoadAsync(CancellationToken cancellationToken, bool preserveDrafts = false) => ExecuteAsync(async () =>
     {
         GeneralSnapshot submitted = CaptureValues();
-        Apply(ReadResult<GeneralSnapshot>(await Client.RequestAsync("settings.get", null, cancellationToken)), submitted);
+        GeneralSnapshot? draftBaseline = preserveDrafts ? _savedBaseline : null;
+        Apply(ReadResult<GeneralSnapshot>(await Client.RequestAsync("settings.get", null, cancellationToken)), submitted, draftBaseline);
     }, cancellationToken);
 
     public Task<bool> SaveAsync(CancellationToken cancellationToken) => ExecuteAsync(async () =>
@@ -74,22 +75,30 @@ internal sealed class GeneralViewModel(ControlCenterClient client) : ManagementV
         NotifyStateValue(IsSaveProtected, nameof(IsSaveProtected));
     }
 
-    private void Apply(GeneralSnapshot snapshot, GeneralSnapshot submitted)
+    private void Apply(GeneralSnapshot snapshot, GeneralSnapshot submitted, GeneralSnapshot? draftBaseline = null)
     {
         if (snapshot.AiMode is not ("local" or "byok") || snapshot.VoiceMode is not ("off" or "default" or "custom")
             || snapshot.ProactiveLevel is not ("quiet" or "normal" or "active" or "custom")
             || snapshot.DisplayMode is not ("floating" or "desktop"))
             throw new System.IO.InvalidDataException("Invalid settings response.");
+        GeneralSnapshot current = CaptureValues();
         _loading = true;
         try
         {
             // A reply acknowledges only the submitted values; preserve edits made while awaiting it.
-            if (AiMode == submitted.AiMode) AiMode = snapshot.AiMode;
-            if (VoiceMode == submitted.VoiceMode) VoiceMode = snapshot.VoiceMode;
-            if (ProactiveLevel == submitted.ProactiveLevel) ProactiveLevel = snapshot.ProactiveLevel;
-            if (DisplayMode == submitted.DisplayMode) DisplayMode = snapshot.DisplayMode;
-            if (StartupEnabled == submitted.StartupEnabled) StartupEnabled = snapshot.StartupEnabled;
-            if (FloatingAlwaysOnTop == submitted.FloatingAlwaysOnTop) FloatingAlwaysOnTop = snapshot.FloatingAlwaysOnTop;
+            // Reconnection also retains drafts that already differed from the prior baseline.
+            if (AiMode == submitted.AiMode
+                && (draftBaseline is null || submitted.AiMode == draftBaseline.AiMode)) AiMode = snapshot.AiMode;
+            if (VoiceMode == submitted.VoiceMode
+                && (draftBaseline is null || submitted.VoiceMode == draftBaseline.VoiceMode)) VoiceMode = snapshot.VoiceMode;
+            if (ProactiveLevel == submitted.ProactiveLevel
+                && (draftBaseline is null || submitted.ProactiveLevel == draftBaseline.ProactiveLevel)) ProactiveLevel = snapshot.ProactiveLevel;
+            if (DisplayMode == submitted.DisplayMode
+                && (draftBaseline is null || submitted.DisplayMode == draftBaseline.DisplayMode)) DisplayMode = snapshot.DisplayMode;
+            if (StartupEnabled == submitted.StartupEnabled
+                && (draftBaseline is null || submitted.StartupEnabled == draftBaseline.StartupEnabled)) StartupEnabled = snapshot.StartupEnabled;
+            if (FloatingAlwaysOnTop == submitted.FloatingAlwaysOnTop
+                && (draftBaseline is null || submitted.FloatingAlwaysOnTop == draftBaseline.FloatingAlwaysOnTop)) FloatingAlwaysOnTop = snapshot.FloatingAlwaysOnTop;
             if (HasKey != snapshot.HasKey)
             {
                 HasKey = snapshot.HasKey;
@@ -99,7 +108,23 @@ internal sealed class GeneralViewModel(ControlCenterClient client) : ManagementV
             }
             _nativeCanSave = snapshot.CanSave;
             HasData = true;
-            _savedBaseline = snapshot;
+            // A read reports current previews, not a confirmed save. Keep the
+            // original baseline for every retained draft until save or undo succeeds.
+            _savedBaseline = draftBaseline is null ? snapshot : snapshot with
+            {
+                AiMode = submitted.AiMode != draftBaseline.AiMode || current.AiMode != submitted.AiMode
+                    ? draftBaseline.AiMode : snapshot.AiMode,
+                VoiceMode = submitted.VoiceMode != draftBaseline.VoiceMode || current.VoiceMode != submitted.VoiceMode
+                    ? draftBaseline.VoiceMode : snapshot.VoiceMode,
+                ProactiveLevel = submitted.ProactiveLevel != draftBaseline.ProactiveLevel || current.ProactiveLevel != submitted.ProactiveLevel
+                    ? draftBaseline.ProactiveLevel : snapshot.ProactiveLevel,
+                DisplayMode = submitted.DisplayMode != draftBaseline.DisplayMode || current.DisplayMode != submitted.DisplayMode
+                    ? draftBaseline.DisplayMode : snapshot.DisplayMode,
+                StartupEnabled = submitted.StartupEnabled != draftBaseline.StartupEnabled || current.StartupEnabled != submitted.StartupEnabled
+                    ? draftBaseline.StartupEnabled : snapshot.StartupEnabled,
+                FloatingAlwaysOnTop = submitted.FloatingAlwaysOnTop != draftBaseline.FloatingAlwaysOnTop || current.FloatingAlwaysOnTop != submitted.FloatingAlwaysOnTop
+                    ? draftBaseline.FloatingAlwaysOnTop : snapshot.FloatingAlwaysOnTop,
+            };
             IsDirty = CaptureValues() != _savedBaseline;
             OnPropertyChanged(nameof(IsDirty));
         }

@@ -1,0 +1,79 @@
+<ui:FluentWindow x:Class="AIFriendsControlCenter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="小棉 · 开发者工具" Width="1040" Height="740" MinWidth="780" MinHeight="580"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource WorkbenchBackgroundBrush}"
+        FontFamily="{StaticResource AppFontFamily}" FontSize="{StaticResource BodyFontSize}"
+        Foreground="{DynamicResource TextPrimaryBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid Background="{DynamicResource WorkbenchBackgroundBrush}">
+        <Grid.RowDefinitions><RowDefinition Height="48" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Rectangle Grid.RowSpan="2" Fill="{DynamicResource WorkbenchDotsBrush}" Opacity="0.5" IsHitTestVisible="False" />
+        <Border Background="{DynamicResource WorkbenchPanelBrush}" BorderBrush="{DynamicResource WorkbenchOutlineBrush}" BorderThickness="0,0,0,1">
+            <Grid>
+                <ui:TitleBar Title="" Height="48" Foreground="{DynamicResource TextSecondaryBrush}" ButtonsForeground="{DynamicResource TextSecondaryBrush}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0" IsHitTestVisible="False">
+                    <Border Width="28" Height="28" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                        <Image Source="/Resources/CharacterPack/avatar.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <TextBlock Text="小棉" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0" />
+                    <TextBlock Text="/" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12,0" />
+                    <TextBlock Text="开发者工具" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="188" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource WorkbenchPanelBrush}" BorderBrush="{DynamicResource WorkbenchOutlineBrush}" BorderThickness="1"
+                    CornerRadius="15" Margin="12,12,0,12">
+                <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.08" /></Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <StackPanel Margin="16,17,10,20">
+                        <TextBlock Text="开发与调试" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="模型、参数与运行检查" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="MenuPanel" Margin="8,0,8,14">
+                            <TextBlock Text="调试工作台" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="10,1,0,7" />
+                            <RadioButton Tag="ai" GroupName="Navigation" Style="{StaticResource SidebarNavigationButtonStyle}" Checked="OnNavigate" ToolTip="对话参数"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Chat24" FontSize="19" /><TextBlock Text="对话参数" Margin="12,0,0,0" VerticalAlignment="Center" /></StackPanel></RadioButton>
+                            <RadioButton Tag="voice" GroupName="Navigation" Style="{StaticResource SidebarNavigationButtonStyle}" Checked="OnNavigate" ToolTip="语音调试"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Speaker224" FontSize="19" /><TextBlock Text="语音调试" Margin="12,0,0,0" VerticalAlignment="Center" /></StackPanel></RadioButton>
+                            <RadioButton Tag="character" GroupName="Navigation" Style="{StaticResource SidebarNavigationButtonStyle}" Checked="OnNavigate" ToolTip="角色调试"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Person24" FontSize="19" /><TextBlock Text="角色调试" Margin="12,0,0,0" VerticalAlignment="Center" /></StackPanel></RadioButton>
+                            <RadioButton Tag="usage" GroupName="Navigation" Style="{StaticResource SidebarNavigationButtonStyle}" Checked="OnNavigate" ToolTip="调用记录"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="DataUsage24" FontSize="19" /><TextBlock Text="调用记录" Margin="12,0,0,0" VerticalAlignment="Center" /></StackPanel></RadioButton>
+                            <RadioButton Tag="diagnostics" GroupName="Navigation" Style="{StaticResource SidebarNavigationButtonStyle}" Checked="OnNavigate" ToolTip="系统诊断"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="HeartPulse24" FontSize="19" /><TextBlock Text="系统诊断" Margin="12,0,0,0" VerticalAlignment="Center" /></StackPanel></RadioButton>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="14,0,14,14" Padding="0,12,0,0">
+                        <TextBlock Text="参数修改会影响当前小棉。更改后可保存或撤销。" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <ContentControl x:Name="PageHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                <Border x:Name="SaveBar" Grid.Row="1" Background="Transparent" Visibility="Collapsed">
+                    <Border HorizontalAlignment="Right" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="8,4" Margin="0,0,18,12" ToolTip="{Binding StatusMessage}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ChangeStatus}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                                       VerticalAlignment="Center" Margin="6,0,12,0" AutomationProperties.LiveSetting="Polite" />
+                            <Button Content="撤销" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource LinkButtonStyle}" Margin="0,0,8,0" />
+                            <Button Content="保存" Click="OnSaveAll" IsEnabled="{Binding CanSave}" Style="{StaticResource PrimaryButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+                </Border>
+                <Border x:Name="ConnectionBanner" Grid.RowSpan="2" Panel.ZIndex="2" VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                        Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="12,8" Margin="20,0,24,68" MaxWidth="520" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button Content="重新连接" DockPanel.Dock="Right" Click="OnReconnect" Style="{StaticResource LinkButtonStyle}" Margin="12,0,0,0" />
+                        <TextBlock Text="暂时无法连接小棉。当前输入会保留。" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}" />
+                    </DockPanel>
+                </Border>
+                <ui:SnackbarPresenter x:Name="SnackbarHost" Grid.RowSpan="2" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Margin="24,0,24,64" />
+            </Grid>
+        </Grid>
+        <ui:ContentDialogHost x:Name="DialogHost" Grid.RowSpan="2" />
+    </Grid>
+</ui:FluentWindow>

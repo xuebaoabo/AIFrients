@@ -1,0 +1,186 @@
+{
+  "scene_id": "fan",
+  "selection_entry": {
+    "label": "清凉摇扇",
+    "fps": 16,
+    "frame_count": 48,
+    "atlases": [
+      {
+        "source": "source/fan/fan-part1-v1.png",
+        "prompt": "source/fan/prompt-part1-v1.txt",
+        "grid": [
+          4,
+          4
+        ],
+        "sha256": "2182b4afaf831603c6f4c95840805be16bf2d60b91c54a65b53ae9f5dde25337",
+        "prompt_sha256": "790efd93a42f383749342e74bdcbecc0479dbf4e948f0a45ac05e1cd7c955d84",
+        "generation": "built-in image_gen",
+        "original_output_sha256": "2182b4afaf831603c6f4c95840805be16bf2d60b91c54a65b53ae9f5dde25337"
+      },
+      {
+        "source": "source/fan/fan-part2-v1.png",
+        "prompt": "source/fan/prompt-part2-v2.txt",
+        "grid": [
+          4,
+          4
+        ],
+        "sha256": "d83bfbe1d50c4b51811a0296891a008ab31b37dd530603daeceb0676158134c0",
+        "prompt_sha256": "fec4adf11d061efca21ca24bf20434eba3606eb66ff5056562feeb7cc65ff164",
+        "generation": "built-in image_gen",
+        "original_output_sha256": "d83bfbe1d50c4b51811a0296891a008ab31b37dd530603daeceb0676158134c0"
+      },
+      {
+        "source": "source/fan/fan-part3-v2.png",
+        "prompt": "source/fan/prompt-part3-fix-v3.txt",
+        "grid": [
+          4,
+          4
+        ],
+        "sha256": "607d09feb41a66df37c4dda6f60d00797f5739264717da581310605e9911d9b5",
+        "prompt_sha256": "7ae8a1bd56540e66c580f193cbf852a978ef740682bdecfd9a42e858843afb05",
+        "generation": "built-in image_gen",
+        "original_output_sha256": "607d09feb41a66df37c4dda6f60d00797f5739264717da581310605e9911d9b5"
+      }
+    ],
+    "durations_ms": [
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62,
+      62,
+      63,
+      63,
+      62
+    ],
+    "loop": true,
+    "visual_continuity_review": {
+      "status": "accepted",
+      "reviewed_frame_count": 48,
+      "method": "Full-resolution source-atlas visual inspection by generator agent and independent chibi_integration_review agent; checked row transitions and 16-to-17,32-to-33,48-to-1 boundaries. Actual realtime playback remains for runtime acceptance.",
+      "notes": [
+        "Page1 gradually draws the fan inward and rotates it oblique; page2 carries the same near-cheek pose outward to a frontal fan; revised page3 makes a short return to the initial neutral pose.",
+        "16-to-17 retains the near-cheek narrow fan. 32-to-33 retains the outward frontal fan. 48-to-1 returns to approximately the same shoulder-side neutral pose.",
+        "Revised page3 frame12-to-13 no longer visibly resets outward. Slight fan-edge, finger and cushion-texture redrawing remains; this is not a pixel-perfect seamless loop."
+      ],
+      "atlas_sha256": [
+        "2182b4afaf831603c6f4c95840805be16bf2d60b91c54a65b53ae9f5dde25337",
+        "d83bfbe1d50c4b51811a0296891a008ab31b37dd530603daeceb0676158134c0",
+        "607d09feb41a66df37c4dda6f60d00797f5739264717da581310605e9911d9b5"
+      ]
+    }
+  },
+  "measurements": {
+    "sizes": [
+      [
+        1254,
+        1254
+      ],
+      [
+        1254,
+        1254
+      ],
+      [
+        1254,
+        1254
+      ]
+    ],
+    "unique_frames": 48,
+    "cycle_ms": 3000,
+    "uniform_scale": 3.5675675675675675,
+    "virtual_cell_envelope": [
+      -0.5,
+      -0.5,
+      314.5,
+      314.5
+    ],
+    "minimum_margin_per_page": [
+      5,
+      4,
+      4
+    ],
+    "geometry_warnings": [],
+    "atlas_boundaries_and_loop": [
+      {
+        "from_frame": 15,
+        "to_frame": 16,
+        "visible_bounds_delta_on_canvas": [
+          -16.054,
+          -8.919,
+          12.486,
+          1.784
+        ],
+        "maximum_absolute_edge_delta": 16.054
+      },
+      {
+        "from_frame": 31,
+        "to_frame": 32,
+        "visible_bounds_delta_on_canvas": [
+          33.892,
+          -1.784,
+          19.622,
+          1.784
+        ],
+        "maximum_absolute_edge_delta": 33.892
+      },
+      {
+        "from_frame": 47,
+        "to_frame": 0,
+        "visible_bounds_delta_on_canvas": [
+          12.487,
+          16.054,
+          -33.892,
+          -1.783
+        ],
+        "maximum_absolute_edge_delta": 33.892
+      }
+    ]
+  },
+  "discarded_candidates": [
+    {
+      "source": "source/fan/fan-part3-v1.png",
+      "reason": "Third-page outer-to-neutral return began too far inward and frame12-to-13 showed a small outward reset; replaced using imagegen targeted continuity edit."
+    }
+  ],
+  "runtime_assets_installed": false,
+  "pixels_edited_after_generation": false
+}

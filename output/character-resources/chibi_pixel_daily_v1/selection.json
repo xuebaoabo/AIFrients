@@ -1,0 +1,145 @@
+{
+  "scene_pack_id": "chibi_pixel_daily_v1",
+  "appearance_id": "cream_knit_chibi_pixel_v1",
+  "approved_master": {
+    "source": "output/character-resources/xiaomian_cream_pixel_chibi_v1/xiaomian-cream-pixel-chibi-v1.png",
+    "sha256": "2203649278148ee65ff0baca4eb00f9634d0223b848893a0ae5929af46b43ba5"
+  },
+  "canvas": [
+    1122,
+    1402
+  ],
+  "anchor": [
+    561,
+    1366
+  ],
+  "clips": {
+    "reading": {
+      "label": "安静阅读",
+      "source": "source/reading/reading-v1.png",
+      "prompt": "source/reading/prompt-v1.txt",
+      "grid": [
+        4,
+        2
+      ],
+      "frame_count": 8,
+      "durations_ms": [
+        900,
+        360,
+        260,
+        240,
+        260,
+        360,
+        420,
+        900
+      ],
+      "loop": true
+    },
+    "tea": {
+      "label": "暖茶时光",
+      "source": "source/tea/tea-v1.png",
+      "prompt": "source/tea/prompt-v1.txt",
+      "grid": [
+        4,
+        2
+      ],
+      "frame_count": 8,
+      "durations_ms": [
+        700,
+        300,
+        280,
+        600,
+        500,
+        300,
+        300,
+        700
+      ],
+      "loop": true
+    },
+    "rest": {
+      "label": "软垫陪伴",
+      "source": "source/rest/rest-v1.png",
+      "prompt": "source/rest/prompt-v1.txt",
+      "grid": [
+        4,
+        2
+      ],
+      "frame_count": 8,
+      "durations_ms": [
+        700,
+        180,
+        130,
+        200,
+        700,
+        300,
+        300,
+        700
+      ],
+      "loop": true
+    },
+    "dance": {
+      "label": "轻舞一下",
+      "source": "source/dance/dance-v1.png",
+      "prompt": "source/dance/prompt-v1.txt",
+      "grid": [
+        4,
+        2
+      ],
+      "frame_count": 8,
+      "durations_ms": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "loop": true
+    },
+    "fan": {
+      "label": "清凉摇扇",
+      "source": "source/fan/fan-v1.png",
+      "prompt": "source/fan/prompt-v1.txt",
+      "grid": [
+        4,
+        2
+      ],
+      "frame_count": 8,
+      "durations_ms": [
+        190,
+        170,
+        170,
+        190,
+        190,
+        170,
+        170,
+        190
+      ],
+      "loop": true
+    },
+    "noodles": {
+      "label": "吃碗拉面",
+      "source": "source/noodles/noodles-v1.png",
+      "prompt": "source/noodles/prompt-v1.txt",
+      "grid": [
+        4,
+        2
+      ],
+      "frame_count": 8,
+      "durations_ms": [
+        650,
+        300,
+        300,
+        450,
+        400,
+        300,
+        300,
+        650
+      ],
+      "loop": true
+    }
+  },
+  "ready_for_packaging": true
+}

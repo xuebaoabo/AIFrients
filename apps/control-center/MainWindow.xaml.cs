@@ -14,6 +14,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private readonly SettingsSession _settings;
     private bool _dialogOpen;
     private bool _closeConfirmed;
+    private bool _isNavigating;
     private WindowState _lastWindowState = WindowState.Normal;
     private string _currentPage = "general";
 
@@ -37,13 +38,12 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         if (_pages.TryGetValue(serviceType, out object? page)) return page;
         CancellationToken token = _windowCancellation.Token;
         if (serviceType == typeof(GeneralPage)) page = new GeneralPage(_settings, this);
-        else if (serviceType == typeof(AiPage)) page = new AiPage(_settings.Ai);
-        else if (serviceType == typeof(VoicePage)) page = new VoicePage(_settings.Voice);
-        else if (serviceType == typeof(CharacterPage)) page = new CharacterPage(_settings.Character);
+        else if (serviceType == typeof(ConsumerAiPage)) page = new ConsumerAiPage(_settings);
+        else if (serviceType == typeof(ConsumerVoicePage)) page = new ConsumerVoicePage(_settings.Voice);
+        else if (serviceType == typeof(ConsumerCharacterPage)) page = new ConsumerCharacterPage(_settings.Character);
+        else if (serviceType == typeof(ConsumerUsagePage)) page = new ConsumerUsagePage(_client, this, token);
         else if (serviceType == typeof(DataPage)) page = new DataPage(_client, this, token);
         else if (serviceType == typeof(PrivacyPage)) page = new PrivacyPage(_client, this, token);
-        else if (serviceType == typeof(UsagePage)) page = new UsagePage(_client, this, token);
-        else if (serviceType == typeof(DiagnosticsPage)) page = new DiagnosticsPage(_client, token);
         else return null;
         _pages.Add(serviceType, page);
         return page;
@@ -59,15 +59,21 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         _currentPage = targetPage;
         Type pageType = targetPage switch
         {
-            "ai" => typeof(AiPage), "voice" => typeof(VoicePage), "character" => typeof(CharacterPage),
-            "data" => typeof(DataPage), "usage" => typeof(UsagePage), "diagnostics" => typeof(DiagnosticsPage),
+            "ai" => typeof(ConsumerAiPage), "voice" => typeof(ConsumerVoicePage), "character" => typeof(ConsumerCharacterPage),
+            "data" => typeof(DataPage), "usage" => typeof(ConsumerUsagePage),
             "privacy" => typeof(PrivacyPage),
             _ => typeof(GeneralPage)
         };
         PageHost.Content = GetService(pageType);
         UpdateSaveBar();
-        foreach (System.Windows.Controls.RadioButton button in MenuPanel.Children.OfType<System.Windows.Controls.RadioButton>())
-            button.IsChecked = (string)button.Tag == targetPage;
+        _isNavigating = true;
+        try
+        {
+            foreach (System.Windows.Controls.RadioButton button in MenuPanel.Children
+                .OfType<System.Windows.Controls.RadioButton>())
+                button.IsChecked = (string)button.Tag == targetPage;
+        }
+        finally { _isNavigating = false; }
     }
 
     internal void ShowFeedback(string message, bool error)
@@ -129,7 +135,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private void UpdateSaveBar()
     {
         bool settingsPage = _currentPage is "general" or "ai" or "voice" or "character";
-        bool visible = settingsPage && (_settings.HasChanges || _settings.HasFailure);
+        bool visible = _settings.HasChanges || (settingsPage && _settings.HasFailure);
         SaveBar.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         SnackbarHost.Margin = new Thickness(24, 0, 24, visible ? 64 : 24);
         ConnectionBanner.Margin = new Thickness(20, 0, 24, visible ? 68 : 16);
@@ -137,7 +143,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
 
     private void OnNavigate(object sender, RoutedEventArgs e)
     {
-        if (sender is System.Windows.Controls.RadioButton { Tag: string page } && IsLoaded) ActivatePage(page);
+        if (!_isNavigating && sender is System.Windows.Controls.RadioButton { Tag: string page } && IsLoaded) ActivatePage(page);
     }
 
     private async void OnSaveAll(object sender, RoutedEventArgs e) => await _settings.SaveAsync();

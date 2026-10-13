@@ -1,5 +1,6 @@
 #pragma once
 
+#include "attachments/LocalAttachment.h"
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -14,6 +15,7 @@ struct TodoItem final
     std::string completedAtUtc;
     // Optional provenance, not a cascading dependency on the memo store.
     std::wstring sourceMemoId;
+    std::vector<LocalAttachment> attachments;
 };
 
 inline constexpr std::size_t MaximumTodoCharacters = 2000;

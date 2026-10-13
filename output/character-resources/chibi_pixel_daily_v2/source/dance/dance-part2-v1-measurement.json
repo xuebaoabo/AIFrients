@@ -1,0 +1,421 @@
+{
+  "size": [
+    1254,
+    1254
+  ],
+  "grid": [
+    4,
+    4
+  ],
+  "byte_count": 1810672,
+  "measured_unique_frame_count": 16,
+  "visual_continuity_review": {
+    "status": "not_measured_by_pixel_checks"
+  },
+  "sha256": "2a8af0082be1b98b85b70c06ef4a4ee723ade82c53cb1b9175e58df912ccec7b",
+  "pixel_sha256": "b24f4574c9b518c16fb2bc739e410049edbbca60ee54908c007197f7d88248be",
+  "alpha_extrema": [
+    0,
+    255
+  ],
+  "visible_alpha_threshold": 32,
+  "transparent_pixels": 818413,
+  "low_alpha_pixels_1_to_3": 69408,
+  "low_alpha_pixels_1_to_31": 93440,
+  "visible_pixels": 660663,
+  "row_boundaries": [
+    0,
+    312,
+    626,
+    938,
+    1254
+  ],
+  "column_boundaries_by_row": [
+    [
+      0,
+      314,
+      627,
+      940,
+      1254
+    ],
+    [
+      0,
+      314,
+      627,
+      940,
+      1254
+    ],
+    [
+      0,
+      314,
+      627,
+      940,
+      1254
+    ],
+    [
+      0,
+      314,
+      627,
+      940,
+      1254
+    ]
+  ],
+  "nominal_cell_size": [
+    313.5,
+    313.5
+  ],
+  "frames": [
+    {
+      "atlas_frame_index": 0,
+      "source_rect": [
+        0,
+        0,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        6,
+        266,
+        309
+      ],
+      "visible_pixels": 41304,
+      "trimmed_pixel_size": [
+        210,
+        303
+      ],
+      "trimmed_pixel_sha256": "9154dec580babd6600adf419573b0f2aa367d679174df8ecf8867956236c123c",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 1,
+      "source_rect": [
+        314,
+        0,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        6,
+        262,
+        309
+      ],
+      "visible_pixels": 40250,
+      "trimmed_pixel_size": [
+        207,
+        303
+      ],
+      "trimmed_pixel_sha256": "ffe54c523c0f88a9a05dfabcb02f6a0efbb5b7497d306be7b38be64d8baec68d",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 2,
+      "source_rect": [
+        627,
+        0,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        6,
+        259,
+        309
+      ],
+      "visible_pixels": 40028,
+      "trimmed_pixel_size": [
+        204,
+        303
+      ],
+      "trimmed_pixel_sha256": "b03959bc7fb30a823f30e40cb739df913299ae3e411f5fd37314f2968ed045ed",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 3,
+      "source_rect": [
+        940,
+        0,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        6,
+        259,
+        309
+      ],
+      "visible_pixels": 40148,
+      "trimmed_pixel_size": [
+        204,
+        303
+      ],
+      "trimmed_pixel_sha256": "9c8612c7e09c61dd7a4d6df23426724ad27db9abaf3a2907b4f1ce7ff9cef5f2",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 4,
+      "source_rect": [
+        0,
+        312,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        2,
+        265,
+        309
+      ],
+      "visible_pixels": 40872,
+      "trimmed_pixel_size": [
+        208,
+        307
+      ],
+      "trimmed_pixel_sha256": "e132e4bf968cbbf5f2dd41d7aa114bc1a3e0c72dc80b698654714fe67a83664e",
+      "minimum_visible_margin_px": 2
+    },
+    {
+      "atlas_frame_index": 5,
+      "source_rect": [
+        314,
+        312,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        3,
+        262,
+        309
+      ],
+      "visible_pixels": 40766,
+      "trimmed_pixel_size": [
+        207,
+        306
+      ],
+      "trimmed_pixel_sha256": "751ea01baf65cf686a2c8ef09757b78e80cba0238bff36bad3e4794fbda7240f",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 6,
+      "source_rect": [
+        627,
+        312,
+        313,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        3,
+        263,
+        309
+      ],
+      "visible_pixels": 40915,
+      "trimmed_pixel_size": [
+        207,
+        306
+      ],
+      "trimmed_pixel_sha256": "5849f76badda2b96fbb7c539cc99be7d9f8343aff2f00110b6ea4b333e83d0f6",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 7,
+      "source_rect": [
+        940,
+        312,
+        314,
+        314
+      ],
+      "visible_bounds_in_cell": [
+        57,
+        3,
+        265,
+        309
+      ],
+      "visible_pixels": 41048,
+      "trimmed_pixel_size": [
+        208,
+        306
+      ],
+      "trimmed_pixel_sha256": "7eb754bcabd505a15de80455cdba59c05c7d1eaf411419d380872696b450a0f5",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 8,
+      "source_rect": [
+        0,
+        626,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        59,
+        2,
+        269,
+        309
+      ],
+      "visible_pixels": 41297,
+      "trimmed_pixel_size": [
+        210,
+        307
+      ],
+      "trimmed_pixel_sha256": "beebed11d9244e8009466f48925955b145b83da88aa87b2ddae85ccfae267cf1",
+      "minimum_visible_margin_px": 2
+    },
+    {
+      "atlas_frame_index": 9,
+      "source_rect": [
+        314,
+        626,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        2,
+        270,
+        309
+      ],
+      "visible_pixels": 41693,
+      "trimmed_pixel_size": [
+        214,
+        307
+      ],
+      "trimmed_pixel_sha256": "b9b8579fee5fe75612fb10e32113e48db0ce753e7f4003da5d7be98765fe2ae8",
+      "minimum_visible_margin_px": 2
+    },
+    {
+      "atlas_frame_index": 10,
+      "source_rect": [
+        627,
+        626,
+        313,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        2,
+        276,
+        309
+      ],
+      "visible_pixels": 41957,
+      "trimmed_pixel_size": [
+        220,
+        307
+      ],
+      "trimmed_pixel_sha256": "152bf9f28607a281066765279e00185918897d82322352ea55acedcb971ced91",
+      "minimum_visible_margin_px": 2
+    },
+    {
+      "atlas_frame_index": 11,
+      "source_rect": [
+        940,
+        626,
+        314,
+        312
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        2,
+        279,
+        309
+      ],
+      "visible_pixels": 42235,
+      "trimmed_pixel_size": [
+        223,
+        307
+      ],
+      "trimmed_pixel_sha256": "969e7decbf30a2b6fc757d22e2a5ca13c83b903004ebf6366b6e8e911795bdfe",
+      "minimum_visible_margin_px": 2
+    },
+    {
+      "atlas_frame_index": 12,
+      "source_rect": [
+        0,
+        938,
+        314,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        58,
+        2,
+        278,
+        309
+      ],
+      "visible_pixels": 41693,
+      "trimmed_pixel_size": [
+        220,
+        307
+      ],
+      "trimmed_pixel_sha256": "dd3ae05d11bf4d6b282c1a79bba88b5804603f65c4bb1001ce6b8d8fb2a29940",
+      "minimum_visible_margin_px": 2
+    },
+    {
+      "atlas_frame_index": 13,
+      "source_rect": [
+        314,
+        938,
+        313,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        55,
+        3,
+        280,
+        308
+      ],
+      "visible_pixels": 42001,
+      "trimmed_pixel_size": [
+        225,
+        305
+      ],
+      "trimmed_pixel_sha256": "231828622c63dd5b14e6a0c6e682e85816374b2e0dbdb4e760f3b778644808a8",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 14,
+      "source_rect": [
+        627,
+        938,
+        313,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        3,
+        284,
+        309
+      ],
+      "visible_pixels": 42102,
+      "trimmed_pixel_size": [
+        228,
+        306
+      ],
+      "trimmed_pixel_sha256": "c4474cda5b8781c82317aecc11ded5f63dcdf3c5ad748114c4508ddbd3fb9cfb",
+      "minimum_visible_margin_px": 3
+    },
+    {
+      "atlas_frame_index": 15,
+      "source_rect": [
+        940,
+        938,
+        314,
+        316
+      ],
+      "visible_bounds_in_cell": [
+        56,
+        3,
+        289,
+        309
+      ],
+      "visible_pixels": 42354,
+      "trimmed_pixel_size": [
+        233,
+        306
+      ],
+      "trimmed_pixel_sha256": "1cec590bb8e91c053649e8291e140e7f57021baf99df611cdced11cf1dd9d0b4",
+      "minimum_visible_margin_px": 3
+    }
+  ]
+}

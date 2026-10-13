@@ -1,0 +1,71 @@
+{
+  "appearance_id": "cream_knit_chibi_pixel_v1",
+  "label": "小棉 · Q版精致像素",
+  "approved_master": {
+    "source": "output/character-resources/xiaomian_cream_pixel_chibi_v1/xiaomian-cream-pixel-chibi-v1.png",
+    "sha256": "2203649278148ee65ff0baca4eb00f9634d0223b848893a0ae5929af46b43ba5"
+  },
+  "canvas": [
+    1122,
+    1402
+  ],
+  "anchor": [
+    561,
+    1366
+  ],
+  "head_region": [
+    250,
+    100,
+    855,
+    640
+  ],
+  "expressions": {
+    "idle": {
+      "source": "source/idle/idle-approved.png",
+      "prompt": "source/idle/provenance.txt"
+    },
+    "smile": {
+      "source": "source/smile/smile-v1.png",
+      "prompt": "source/smile/prompt-v1.txt"
+    },
+    "happy": {
+      "source": "source/happy/happy-v1.png",
+      "prompt": "source/happy/prompt-v1.txt"
+    },
+    "shy": {
+      "source": "source/shy/shy-v1.png",
+      "prompt": "source/shy/prompt-v1.txt"
+    },
+    "thinking": {
+      "source": "source/thinking/thinking-v1.png",
+      "prompt": "source/thinking/prompt-v1.txt"
+    },
+    "surprised": {
+      "source": "source/surprised/surprised-v1.png",
+      "prompt": "source/surprised/prompt-v1.txt"
+    },
+    "sad": {
+      "source": "source/sad/sad-v1.png",
+      "prompt": "source/sad/prompt-v1.txt"
+    },
+    "sleepy": {
+      "source": "source/sleepy/sleepy-v1.png",
+      "prompt": "source/sleepy/prompt-v1.txt"
+    },
+    "wink": {
+      "source": "source/wink/wink-v1.png",
+      "prompt": "source/wink/prompt-v1.txt"
+    },
+    "starry": {
+      "source": "source/starry/starry-v1.png",
+      "prompt": "source/starry/prompt-v1.txt"
+    },
+    "curious": {
+      "source": "source/curious/curious-v1.png",
+      "prompt": "source/curious/prompt-v1.txt"
+    }
+  },
+  "ready_for_packaging": true,
+  "stage": "static_expressions_only",
+  "actions_deferred": true
+}

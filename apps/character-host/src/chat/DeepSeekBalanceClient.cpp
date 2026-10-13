@@ -1,4 +1,5 @@
 #include "chat/DeepSeekBalanceClient.h"
+#include "platform/windows/ProcessIsolationPolicy.h"
 
 #include "chat/DialogueCredentialStore.h"
 #include "memory/MemoryJson.h"
@@ -140,6 +141,8 @@ DeepSeekBalanceResult ParseResult(std::string_view body)
 
 DeepSeekBalanceResult DeepSeekBalanceClient::Query() noexcept
 {
+    if (aifriends::platform::IsProcessIsolated())
+        return DeepSeekBalanceResult{DeepSeekBalanceQueryStatus::NetworkError};
     try
     {
         std::optional<std::wstring> storedKey =

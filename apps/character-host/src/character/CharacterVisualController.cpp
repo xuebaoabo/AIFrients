@@ -169,6 +169,7 @@ CharacterVisualState CharacterVisualController::Sample(
     if (transientPose_ != CharacterPose::None && HasExpired(now, poseStartedAt_, poseDuration_))
     {
         transientPose_ = CharacterPose::None;
+        transientComposedExpression_.reset();
         poseIsPreview_ = false;
     }
     if (transientEffect_ != CharacterEffect::None
@@ -179,6 +180,7 @@ CharacterVisualState CharacterVisualController::Sample(
 
     const bool hasPose = transientPose_ != CharacterPose::None && now >= poseStartedAt_;
     CharacterVisualState state;
+    std::optional<CharacterExpression> composedExpression;
     wasResting_ = false;
     if (hasPose && poseIsPreview_)
     {
@@ -196,6 +198,7 @@ CharacterVisualState CharacterVisualController::Sample(
     else if (hasPose)
     {
         state.pose = transientPose_;
+        composedExpression = transientComposedExpression_;
     }
     else if (inputs.activity == CharacterActivityState::Reacting)
     {
@@ -208,6 +211,14 @@ CharacterVisualState CharacterVisualController::Sample(
     else if (inputs.modelLoading)
     {
         state.pose = CharacterPose::Waiting;
+    }
+    else if (inputs.posesEnabled && inputs.expressionFirst && inputs.composedEmotions
+        && inputs.activity == CharacterActivityState::Idle
+        && transientPose_ == CharacterPose::None && transientEffect_ == CharacterEffect::None
+        && (inputs.focusRunning || inputs.focusPaused))
+    {
+        composedExpression = inputs.focusRunning
+            ? CharacterExpression::Serious : CharacterExpression::Relieved;
     }
     else if (inputs.resting)
     {
@@ -230,7 +241,8 @@ CharacterVisualState CharacterVisualController::Sample(
 
     if (inputs.effectsEnabled)
     {
-        if (transientEffect_ != CharacterEffect::None && now >= effectStartedAt_)
+        if (transientEffect_ != CharacterEffect::None && now >= effectStartedAt_
+            && !(inputs.composedEmotions && effectIsExpression_))
         {
             state.effect = transientEffect_;
             AnimateTransientEffect(state, ElapsedSeconds(now, effectStartedAt_), effectDuration_);
@@ -241,13 +253,19 @@ CharacterVisualState CharacterVisualController::Sample(
             AnimateSleepEffect(state, ElapsedSeconds(now, sleepEffectStartedAt_));
         }
     }
+    if (!inputs.effectsEnabled)
+    {
+        // Automatic expression decorations use the same existing feature switch.
+        state.effectOpacity = 0.0f;
+    }
     if (!inputs.posesEnabled)
     {
         state.pose = CharacterPose::None;
     }
     else if (inputs.expressionFirst && !(hasPose && poseIsPreview_))
     {
-        state.expressionOverride = ExpressionForPose(state.pose);
+        state.expressionOverride = inputs.composedEmotions && composedExpression
+            ? composedExpression : ExpressionForPose(state.pose);
         state.pose = CharacterPose::None;
     }
     return state;
@@ -276,8 +294,10 @@ std::optional<CharacterExpression> CharacterVisualController::ExpressionForPose(
 }
 
 void CharacterVisualController::TriggerPose(CharacterPose pose,
-    std::chrono::milliseconds duration, Clock::time_point now, bool preview) noexcept
+    std::chrono::milliseconds duration, Clock::time_point now, bool preview,
+    std::optional<CharacterExpression> composedExpression) noexcept
 {
+    transientComposedExpression_.reset();
     const bool knownPose = std::any_of(PoseActions.begin(), PoseActions.end(),
         [pose](const auto& action) { return action.second == pose; });
     transientPose_ = knownPose && duration > std::chrono::milliseconds::zero()
@@ -285,6 +305,9 @@ void CharacterVisualController::TriggerPose(CharacterPose pose,
     poseDuration_ = duration;
     poseStartedAt_ = now;
     poseIsPreview_ = preview && transientPose_ != CharacterPose::None;
+    if (transientPose_ != CharacterPose::None && !poseIsPreview_ && composedExpression
+        && FindCharacterExpression(*composedExpression))
+        transientComposedExpression_ = composedExpression;
 }
 
 void CharacterVisualController::TriggerEffect(CharacterEffect effect,
@@ -294,6 +317,7 @@ void CharacterVisualController::TriggerEffect(CharacterEffect effect,
         [effect](const auto& action) { return action.second == effect; });
     transientEffect_ = knownEffect && duration > std::chrono::milliseconds::zero()
         ? effect : CharacterEffect::None;
+    effectIsExpression_ = false;
     effectDuration_ = duration;
     effectStartedAt_ = now;
 }
@@ -339,10 +363,12 @@ void CharacterVisualController::NotifyInteraction(Clock::time_point now) noexcep
 void CharacterVisualController::ClearTransient() noexcept
 {
     transientPose_ = CharacterPose::None;
+    transientComposedExpression_.reset();
     poseDuration_ = {};
     poseStartedAt_ = {};
     poseIsPreview_ = false;
     transientEffect_ = CharacterEffect::None;
+    effectIsExpression_ = false;
     effectDuration_ = {};
     effectStartedAt_ = {};
     sleepEffectActive_ = false;
@@ -356,11 +382,108 @@ void CharacterVisualController::Reset() noexcept
     latestSpeechRequestId_ = 0;
     lastExpression_.reset();
     wasResting_ = false;
+    ClearCompanionContinuity();
+}
+
+bool CharacterVisualController::ObserveCompanionFeedback(
+    CharacterExpression expression, Clock::time_point now) noexcept
+{
+    ContinuityMood mood = ContinuityMood::None;
+    switch (expression)
+    {
+    case CharacterExpression::Smile: case CharacterExpression::Happy:
+    case CharacterExpression::Wink: case CharacterExpression::Starry:
+    case CharacterExpression::Laughing: case CharacterExpression::Excited:
+    case CharacterExpression::Proud: case CharacterExpression::Relieved:
+    case CharacterExpression::Touched: case CharacterExpression::Mischievous:
+        mood = ContinuityMood::Warm; break;
+    case CharacterExpression::Shy: case CharacterExpression::Embarrassed:
+        mood = ContinuityMood::Shy; break;
+    case CharacterExpression::Worried: case CharacterExpression::Sad:
+    case CharacterExpression::Crying: case CharacterExpression::Pouting:
+    case CharacterExpression::Angry:
+        mood = ContinuityMood::Concerned; break;
+    case CharacterExpression::Sleepy: case CharacterExpression::Tired: case CharacterExpression::Bored:
+        mood = ContinuityMood::LowEnergy; break;
+    case CharacterExpression::Surprised: case CharacterExpression::Curious:
+    case CharacterExpression::Skeptical: case CharacterExpression::Speechless:
+        mood = ContinuityMood::Curious; break;
+    default: return false;
+    }
+    if (continuityMood_ != ContinuityMood::None)
+    {
+        if (now < continuityStartedAt_) return false;
+        if (mood == continuityMood_ && ElapsedSeconds(now, continuityStartedAt_) < 6.0L) return false;
+    }
+    continuityMood_ = mood;
+    continuityStartedAt_ = now;
+    return true;
+}
+
+CharacterVisualController::ContinuitySnapshot CharacterVisualController::GetContinuitySnapshot(
+    Clock::time_point now) const noexcept
+{
+    if (continuityMood_ == ContinuityMood::None || now < continuityStartedAt_) return {};
+    CharacterExpression first = CharacterExpression::Idle, settled = CharacterExpression::Idle;
+    unsigned firstSeconds = 0, totalSeconds = 0;
+    switch (continuityMood_)
+    {
+    case ContinuityMood::Warm:
+        first = CharacterExpression::Happy; settled = CharacterExpression::Smile;
+        firstSeconds = 60; totalSeconds = 180; break;
+    case ContinuityMood::Shy:
+        first = CharacterExpression::Shy; settled = CharacterExpression::Smile;
+        firstSeconds = 45; totalSeconds = 120; break;
+    case ContinuityMood::Concerned:
+        first = CharacterExpression::Worried; settled = CharacterExpression::Curious;
+        firstSeconds = 30; totalSeconds = 90; break;
+    case ContinuityMood::LowEnergy:
+        first = CharacterExpression::Sleepy;
+        firstSeconds = 60; totalSeconds = 90; break;
+    case ContinuityMood::Curious:
+        first = CharacterExpression::Curious;
+        firstSeconds = 30; totalSeconds = 60; break;
+    default: return {};
+    }
+    // No time_point addition or integral-duration subtraction: even extreme
+    // synthetic clock values follow the existing overflow-safe elapsed helper.
+    const auto elapsed = ElapsedSeconds(now, continuityStartedAt_);
+    if (elapsed >= static_cast<long double>(totalSeconds)) return {};
+    const bool settling = elapsed >= static_cast<long double>(firstSeconds);
+    const auto remaining = static_cast<unsigned>(std::ceil(static_cast<long double>(totalSeconds) - elapsed));
+    return {continuityMood_, settling ? settled : first, remaining, settling};
+}
+
+std::optional<CharacterExpression> CharacterVisualController::ResolveCompanionContinuity(
+    Clock::time_point now, const ContinuityInputs& inputs) const noexcept
+{
+    if (!inputs.composedAppearance || !inputs.posesEnabled || inputs.activity != CharacterActivityState::Idle
+        || inputs.runtimeExpression != CharacterExpression::Idle || inputs.desktop || inputs.manualOverride
+        || inputs.speaking || inputs.composerVisible || inputs.modelLoading || inputs.focusActive || inputs.resting
+        || inputs.routineActive || inputs.actionActive || inputs.roaming || inputs.assetPreviewActive
+        || inputs.interactionActive || inputs.visualOverride) return std::nullopt;
+    return GetContinuitySnapshot(now).expression;
+}
+
+void CharacterVisualController::ClearCompanionContinuity() noexcept
+{
+    continuityMood_ = ContinuityMood::None;
+    continuityStartedAt_ = {};
 }
 
 void CharacterVisualController::OnExpression(
-    CharacterExpression expression, Clock::time_point now) noexcept
+    CharacterExpression expression, Clock::time_point now, bool composedEmotions) noexcept
 {
+    if (composedEmotions)
+    {
+        lastExpression_ = expression;
+        if (effectIsExpression_)
+        {
+            transientEffect_ = CharacterEffect::None;
+            effectIsExpression_ = false;
+        }
+        return; // The renderer composes Q emotions; keep explicit manual effects.
+    }
     if (lastExpression_ == expression)
     {
         return;
@@ -392,8 +515,11 @@ void CharacterVisualController::OnExpression(
         TriggerEffect(CharacterEffect::Tears, ExpressionEffectDuration, now);
         break;
     default:
-        break;
+        return;
     }
+    // Q compositions already contain their semantic symbol. Generic timed
+    // expression effects must not replace it or leave a stale symbol behind.
+    effectIsExpression_ = true;
 }
 
 std::optional<CharacterPose> CharacterVisualController::ParsePoseAction(

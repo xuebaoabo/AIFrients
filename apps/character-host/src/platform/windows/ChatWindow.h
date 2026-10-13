@@ -2,6 +2,7 @@
 
 #include <Windows.h>
 
+#include <cstdint>
 #include <functional>
 #include <string>
 
@@ -33,6 +34,8 @@ public:
 
     [[nodiscard]] bool PreTranslateMessage(const MSG& message) noexcept;
     [[nodiscard]] bool IsVisible() const noexcept;
+    [[nodiscard]] bool ConfirmExit() noexcept;
+    [[nodiscard]] std::uint64_t DraftRevision() const noexcept { return draftRevision_; }
 
 private:
     static LRESULT CALLBACK WindowProcedure(
@@ -65,6 +68,8 @@ private:
     HWND inputEdit_ = nullptr;
     HWND sendButton_ = nullptr;
     HFONT controlFont_ = nullptr;
+    HFONT headingFont_ = nullptr;
+    HFONT captionFont_ = nullptr;
     HBRUSH backgroundBrush_ = nullptr;
     HBRUSH inputBrush_ = nullptr;
     SubmitCallback submitCallback_;
@@ -73,4 +78,6 @@ private:
     bool isSending_ = false;
     bool statusIsError_ = false;
     bool imeComposing_ = false;
+    bool confirmingExit_ = false;
+    std::uint64_t draftRevision_ = 0;
 };

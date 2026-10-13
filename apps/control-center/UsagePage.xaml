@@ -1,7 +1,7 @@
 <UserControl x:Class="AIFriendsControlCenter.UsagePage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:AIFriendsControlCenter" Loaded="OnLoaded" Unloaded="OnUnloaded">
+             xmlns:local="clr-namespace:AIFriendsControlCenter" Loaded="OnLoaded" Unloaded="OnUnloaded" Foreground="{DynamicResource XiaomianRefresh.TextPrimaryBrush}">
     <UserControl.Resources>
         <DataTemplate x:Key="UsageMetricTemplate">
             <Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="1.1*" /></Grid.ColumnDefinitions>
@@ -75,7 +75,7 @@
                         <TextBlock Grid.Column="2" Text="Tokens" Style="{StaticResource CaptionTextStyle}" /><TextBlock Grid.Column="3" Text="耗时" Style="{StaticResource CaptionTextStyle}" /><TextBlock Grid.Column="4" Text="状态" Style="{StaticResource CaptionTextStyle}" />
                     </Grid>
                     <ItemsControl ItemsSource="{Binding RecentCalls}"><ItemsControl.ItemTemplate><DataTemplate>
-                        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+                        <Border BorderBrush="{DynamicResource XiaomianRefresh.BorderBrush}" BorderThickness="0,1,0,0">
                             <Expander Style="{StaticResource SectionExpanderStyle}" AutomationProperties.Name="{Binding TimeText}">
                                 <Expander.Header>
                                     <Grid>
@@ -87,7 +87,7 @@
                                         <Border Grid.Column="4" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding Severity}" HorizontalAlignment="Left"><TextBlock Text="{Binding Status}" Style="{StaticResource StatusBadgeTextStyle}" /></Border>
                                     </Grid>
                                 </Expander.Header>
-                                <Border Background="{DynamicResource CanvasBrush}" CornerRadius="8" Padding="16" Margin="24,0,0,12">
+                                <Border Background="{DynamicResource XiaomianRefresh.CanvasBrush}" CornerRadius="8" Padding="16" Margin="24,0,0,12">
                                     <StackPanel>
                                         <TextBlock TextWrapping="Wrap"><Run Text="模型： " /><Run Text="{Binding Provider, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Model, Mode=OneWay}" /></TextBlock>
                                         <TextBlock TextWrapping="Wrap" Margin="0,8"><Run Text="输入 " /><Run Text="{Binding PromptText, Mode=OneWay}" /><Run Text=" · 输出 " /><Run Text="{Binding CompletionText, Mode=OneWay}" /><Run Text=" · 缓存 " /><Run Text="{Binding CacheText, Mode=OneWay}" /></TextBlock>

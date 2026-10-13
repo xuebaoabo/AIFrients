@@ -9,6 +9,7 @@
 #include <deque>
 #include <filesystem>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -35,7 +36,10 @@ public:
         std::wstring userMessage,
         std::wstring assistantReply) noexcept;
     [[nodiscard]] std::vector<LongTermMemoryItem> Snapshot() const noexcept;
-    [[nodiscard]] std::wstring CreateChatContext() const noexcept;
+    [[nodiscard]] std::wstring CreateChatContext(
+        std::wstring_view userMessage = {}) const noexcept;
+    [[nodiscard]] std::optional<std::wstring> ProcessLocalCommand(
+        std::wstring_view message) noexcept;
 
 private:
     enum class OperationKind
@@ -50,6 +54,7 @@ private:
     {
         std::wstring userMessage;
         std::wstring assistantReply;
+        std::uint64_t memoryRevision = 0;
     };
 
     struct Operation final
@@ -77,8 +82,8 @@ private:
         std::wstring_view response);
     [[nodiscard]] bool ApplyOperations(
         const std::vector<Operation>& operations,
-        MutationCounts& counts,
-        std::vector<LongTermMemoryItem>& savedSnapshot);
+        std::uint64_t expectedRevision,
+        MutationCounts& counts);
 
     static constexpr std::size_t MaximumQueuedTurns = 12;
 
@@ -90,6 +95,7 @@ private:
     ChatRequestOptions requestOptions_;
     std::thread worker_;
     std::uint64_t nextId_ = 1;
+    std::uint64_t memoryRevision_ = 0;
     bool started_ = false;
     bool stopRequested_ = false;
 };

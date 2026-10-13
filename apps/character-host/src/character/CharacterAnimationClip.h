@@ -25,7 +25,17 @@ enum class CharacterAnimationKind
     WalkFrontLeft,
     WalkFrontRight,
     WalkBackLeft,
-    WalkBackRight
+    WalkBackRight,
+    WalkStartFront, WalkStartFrontLeft, WalkStartLeft, WalkStartBackLeft,
+    WalkStartBack, WalkStartBackRight, WalkStartRight, WalkStartFrontRight,
+    WalkStopFront, WalkStopFrontLeft, WalkStopLeft, WalkStopBackLeft,
+    WalkStopBack, WalkStopBackRight, WalkStopRight, WalkStopFrontRight,
+    SceneReading,
+    SceneTea,
+    SceneRest,
+    SceneDance,
+    SceneFan,
+    SceneNoodles
 };
 
 enum class CharacterAnimationPlayback
@@ -58,6 +68,8 @@ struct CharacterAnimationFrame final
     // character's logical canvas. Empty regions preserve full-frame playback.
     std::optional<CharacterSpriteRegion> sourceRegion;
     std::optional<CharacterFrameDestination> destinationRegion;
+    // A full-canvas stationary layer, drawn over locally animated body parts.
+    std::optional<std::filesystem::path> fixedLayerRelativePath;
 };
 
 class CharacterAnimationClip final

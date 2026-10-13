@@ -1,15 +1,17 @@
 #pragma once
 
-#include <Windows.h>
+#include "platform/windows/RuntimeUiTheme.h"
 
 namespace CompanionUiPalette
 {
-constexpr COLORREF Background = RGB(239, 248, 248);
-constexpr COLORREF Surface = RGB(255, 255, 255);
-constexpr COLORREF Border = RGB(213, 229, 231);
-constexpr COLORREF Text = RGB(32, 53, 59);
-constexpr COLORREF MutedText = RGB(97, 122, 128);
-constexpr COLORREF Accent = RGB(38, 127, 140);
-constexpr COLORREF AccentPressed = RGB(31, 109, 120);
-constexpr COLORREF ErrorText = RGB(173, 78, 75);
+constexpr COLORREF Background = RuntimeUiTheme::Background;
+constexpr COLORREF Surface = RuntimeUiTheme::Surface;
+constexpr COLORREF Border = RuntimeUiTheme::Border;
+constexpr COLORREF Text = RuntimeUiTheme::Text;
+constexpr COLORREF MutedText = RuntimeUiTheme::MutedText;
+constexpr COLORREF Accent = RuntimeUiTheme::Accent;
+constexpr COLORREF AccentPressed = RuntimeUiTheme::AccentPressed;
+constexpr COLORREF AccentText = RuntimeUiTheme::AccentText;
+constexpr COLORREF Focus = RuntimeUiTheme::Focus;
+constexpr COLORREF ErrorText = RuntimeUiTheme::Danger;
 }

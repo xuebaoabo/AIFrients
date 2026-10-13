@@ -231,6 +231,67 @@ UserDataOperationReport RemoveRuntimeConfigTemporaryFiles(
     return report;
 }
 
+bool IsProjectTemporaryName(std::wstring_view name) noexcept
+{
+    std::wstring_view prefix;
+    for (const auto candidate : {std::wstring_view(L"project_spaces.json."),
+                                 std::wstring_view(L"local_plans.json."),
+                                 std::wstring_view(L"memos.json."),
+                                 std::wstring_view(L"practice_review.json."),
+                                 std::wstring_view(L"character_appearance.json."),
+                                 std::wstring_view(L"todos.json.")})
+        if (name.starts_with(candidate)) { prefix = candidate; break; }
+    if (prefix.empty() || !name.ends_with(L".tmp")
+        || name.size() != prefix.size() + 38 + 4) return false;
+    const auto guid = name.substr(prefix.size(), 38);
+    if (guid.front() != L'{' || guid.back() != L'}') return false;
+    for (std::size_t i = 1; i < 37; ++i)
+    {
+        if (i == 9 || i == 14 || i == 19 || i == 24)
+        { if (guid[i] != L'-') return false; }
+        else if (!((guid[i] >= L'0' && guid[i] <= L'9')
+            || (guid[i] >= L'A' && guid[i] <= L'F')
+            || (guid[i] >= L'a' && guid[i] <= L'f'))) return false;
+    }
+    return true;
+}
+
+UserDataOperationReport RemoveProjectTemporaryFiles(const AIFriendsAppDataLayout& layout) noexcept
+{
+    UserDataOperationReport report;
+    try
+    {
+        if (layout.rootDirectory.empty() || layout.dataDirectory.lexically_normal()
+            != (layout.rootDirectory / L"data").lexically_normal())
+        { ++report.failedFileCount; return report; }
+        std::error_code error;
+        if (!std::filesystem::exists(layout.dataDirectory, error))
+        { if (error) ++report.failedFileCount; return report; }
+        const DWORD attributes = GetFileAttributesW(layout.dataDirectory.c_str());
+        if (error || attributes == INVALID_FILE_ATTRIBUTES
+            || !(attributes & FILE_ATTRIBUTE_DIRECTORY) || (attributes & FILE_ATTRIBUTE_REPARSE_POINT))
+        { ++report.failedFileCount; return report; }
+        std::filesystem::directory_iterator iterator(layout.dataDirectory, error), end;
+        while (!error && iterator != end)
+        {
+            const auto path = iterator->path();
+            if (IsProjectTemporaryName(path.filename().wstring()))
+            {
+                std::error_code removeError;
+                // Only this module's exact temporary file names; never recurse.
+                if (iterator->is_regular_file(removeError) && !removeError
+                    && std::filesystem::remove(path, removeError) && !removeError)
+                    ++report.completedFileCount;
+                else ++report.failedFileCount;
+            }
+            iterator.increment(error);
+        }
+        if (error) ++report.failedFileCount;
+    }
+    catch (...) { ++report.failedFileCount; }
+    return report;
+}
+
 bool IsExactRecoveryDirectory(
     const AIFriendsAppDataLayout& layout) noexcept
 {
@@ -379,6 +440,18 @@ UserDataOperationReport UserDataManager::ExportToDirectory(
                     exportDirectory / L"data" / L"memos.json"},
         FileMapping{sourceLayout.todosPath,
                     exportDirectory / L"data" / L"todos.json"},
+        FileMapping{sourceLayout.desktopCardsPath,
+                    exportDirectory / L"data" / L"desktop_cards.json"},
+        FileMapping{sourceLayout.dataDirectory / L"productivity_drafts.json",
+                    exportDirectory / L"data" / L"productivity_drafts.json"},
+        FileMapping{sourceLayout.dataDirectory / L"project_spaces.json",
+                    exportDirectory / L"data" / L"project_spaces.json"},
+        FileMapping{sourceLayout.dataDirectory / L"local_plans.json",
+                    exportDirectory / L"data" / L"local_plans.json"},
+        FileMapping{sourceLayout.dataDirectory / L"practice_review.json",
+                    exportDirectory / L"data" / L"practice_review.json"},
+        FileMapping{sourceLayout.dataDirectory / L"character_appearance.json",
+                    exportDirectory / L"data" / L"character_appearance.json"},
         FileMapping{sourceLayout.proactiveStatePath,
                     exportDirectory / L"data" / L"proactive_state.json"},
         FileMapping{sourceLayout.onlineApiUsagePath,
@@ -401,6 +474,18 @@ UserDataOperationReport UserDataManager::Reset(
         layout.memosTemporaryPath,
         layout.todosPath,
         layout.todosTemporaryPath,
+        layout.desktopCardsPath,
+        AppendSuffix(layout.desktopCardsPath, L".tmp"),
+        layout.dataDirectory / L"productivity_drafts.json",
+        layout.dataDirectory / L"productivity_drafts.json.tmp",
+        layout.dataDirectory / L"project_spaces.json",
+        layout.dataDirectory / L"project_spaces.json.tmp",
+        layout.dataDirectory / L"local_plans.json",
+        layout.dataDirectory / L"local_plans.json.tmp",
+        layout.dataDirectory / L"practice_review.json",
+        layout.dataDirectory / L"practice_review.json.tmp",
+        layout.dataDirectory / L"character_appearance.json",
+        layout.dataDirectory / L"character_appearance.json.tmp",
         AppendSuffix(layout.conversationHistoryPath, L".tmp"),
         AppendSuffix(layout.longTermMemoryPath, L".tmp"),
         AppendSuffix(layout.remindersPath, L".tmp"),
@@ -413,6 +498,10 @@ UserDataOperationReport UserDataManager::Reset(
         AppendSuffix(layout.remindersPath, L".migration-v1.tmp"),
         AppendSuffix(layout.proactiveStatePath, L".migration-v1.tmp")};
     UserDataOperationReport report = RemoveFiles(paths);
+    const auto projectTemporaryFiles = RemoveProjectTemporaryFiles(layout);
+    report.completedFileCount += projectTemporaryFiles.completedFileCount;
+    report.skippedFileCount += projectTemporaryFiles.skippedFileCount;
+    report.failedFileCount += projectTemporaryFiles.failedFileCount;
     const UserDataOperationReport runtimeTemporaryFiles =
         RemoveRuntimeConfigTemporaryFiles(layout.configDirectory);
     report.completedFileCount += runtimeTemporaryFiles.completedFileCount;

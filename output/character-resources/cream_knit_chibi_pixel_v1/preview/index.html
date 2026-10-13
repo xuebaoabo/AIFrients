@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小棉 · 奶油针织 Q 版</title><style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#654d43;background:#fbf7f1}
+*{box-sizing:border-box}body{margin:0}main{max-width:1240px;margin:auto;padding:32px 24px 48px}
+h1{font-size:28px;margin:5px 0 10px}p{line-height:1.65}.eyebrow{font-size:12px;letter-spacing:.18em;color:#a7826d}
+.intro{margin-bottom:28px}.intro p{margin:0;color:#907668}.workspace{display:grid;grid-template-columns:minmax(250px,1fr) 1.1fr;gap:26px}
+.panel{border:1px solid #e6d9cc;border-radius:22px;background:#fffdf8;padding:20px;min-width:0}
+.stage{display:grid;place-items:center;min-height:440px;height:60vh;max-height:670px;border-radius:15px;overflow:hidden}
+.checker{background-color:#fff;background-image:linear-gradient(45deg,#eee7df 25%,transparent 25%),linear-gradient(-45deg,#eee7df 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee7df 75%),linear-gradient(-45deg,transparent 75%,#eee7df 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+.cream{background:#f6eadb}.dark{background:#38302e}.green{background:#dce5db}
+.stage img{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}
+.caption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:18px}.caption strong{font-size:20px}
+a{color:#886754;text-underline-offset:4px}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0;font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #d9c7b7;background:#fffdfa;border-radius:9px;padding:8px 12px}
+button:focus-visible,a:focus-visible{outline:3px solid #be8968;outline-offset:3px}button[aria-pressed=true]{border-color:#a77a5b;background:#f3e5d4;box-shadow:0 0 0 1px #a77a5b}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.choice{padding:7px 5px 11px}.choice img{display:block;width:100%;height:138px;object-fit:contain;image-rendering:pixelated}.choice span{font-size:13px}.note{font-size:13px;color:#947b6b;margin:16px 0 0}
+@media(max-width:760px){main{padding:22px 14px}.workspace{grid-template-columns:1fr}.stage{min-height:340px;height:52vh}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.choice img{height:110px}}@media(max-width:420px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><main><header class="intro"><div class="eyebrow">XIAO MIAN · CHIBI PIXEL</div>
+<h1>小棉 · 奶油针织 Q 版</h1><p>栗棕卷发、奶油针织裙与云朵小包。11 种静态表情，陪你度过软乎乎的日常。</p></header>
+<div class="workspace"><section class="panel" aria-label="角色预览"><div id="stage" class="stage checker"><img id="hero" alt="小棉日常表情"></div>
+<div class="caption"><strong id="current">日常</strong><a id="original" href="#" target="_blank" rel="noopener">查看透明原图</a></div>
+<div class="toolbar" role="group" aria-label="预览背景"><span>背景</span><button data-bg="checker" aria-pressed="true">透明格</button><button data-bg="cream" aria-pressed="false">奶油</button><button data-bg="dark" aria-pressed="false">深色</button><button data-bg="green" aria-pressed="false">浅绿</button></div>
+<p class="note">已采纳的日常形象作为基准；动作将在下一阶段扩展。</p></section>
+<section class="panel" aria-label="选择表情"><div id="expressions" class="grid"></div><p class="note" id="status" aria-live="polite">点击小棉，切换表情。</p></section></div></main>
+<script type="application/json" id="pack-data">{"assets": [{"id": "idle", "label": "日常", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/idle.png", "size": [1122, 1402]}, {"id": "smile", "label": "微笑", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/smile.png", "size": [1122, 1402]}, {"id": "happy", "label": "开心", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/happy.png", "size": [1122, 1402]}, {"id": "shy", "label": "害羞", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/shy.png", "size": [1122, 1402]}, {"id": "thinking", "label": "思考", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/thinking.png", "size": [1122, 1402]}, {"id": "surprised", "label": "惊讶", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/surprised.png", "size": [1122, 1402]}, {"id": "sad", "label": "难过", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/sad.png", "size": [1122, 1402]}, {"id": "sleepy", "label": "困倦", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/sleepy.png", "size": [1122, 1402]}, {"id": "wink", "label": "眨眼", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/wink.png", "size": [1122, 1402]}, {"id": "starry", "label": "星星眼", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/starry.png", "size": [1122, 1402]}, {"id": "curious", "label": "好奇", "url": "../../../../assets/characters/xiaomian/cream_knit_chibi_pixel_v1/curious.png", "size": [1122, 1402]}], "canvas": [1122, 1402]}</script><script>
+const data=JSON.parse(document.getElementById('pack-data').textContent);
+const hero=document.getElementById('hero'),original=document.getElementById('original'),current=document.getElementById('current');
+function select(asset){hero.src=asset.url;hero.alt=`小棉${asset.label}表情`;current.textContent=asset.label;original.href=asset.url;document.querySelectorAll('.choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.id===asset.id)));document.getElementById('status').textContent=`已选择：${asset.label}`;}
+for(const asset of data.assets){const button=document.createElement('button');button.className='choice';button.dataset.id=asset.id;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',asset.label);const img=document.createElement('img');img.src=asset.url;img.alt='';img.loading='lazy';const label=document.createElement('span');label.textContent=asset.label;button.append(img,label);button.addEventListener('click',()=>select(asset));document.getElementById('expressions').append(button);}
+document.querySelectorAll('[data-bg]').forEach(button=>button.addEventListener('click',()=>{document.getElementById('stage').className='stage '+button.dataset.bg;document.querySelectorAll('[data-bg]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));}));
+hero.addEventListener('error',()=>{document.getElementById('status').textContent='原图加载失败，请检查资源文件是否完整。';});select(data.assets[0]);
+</script></body></html>

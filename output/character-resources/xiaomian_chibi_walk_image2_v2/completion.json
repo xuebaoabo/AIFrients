@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-09-26T22:20:56.5040746+08:00",
+  "status": "exported_and_integrated",
+  "generationMode": "Codex built-in image_gen; no personal API key",
+  "modelDocumentation": "https://learn.chatgpt.com/docs/image-generation",
+  "directions": 8,
+  "uniqueLoopFrames": 256,
+  "transitionFrames": 192,
+  "nativeProjects": 8,
+  "nativeLayersPerProject": 7,
+  "runtimePngs": 24,
+  "characterAnimatorChecks": 4762,
+  "characterAnimatorFailures": 0,
+  "nativeRenderAssertions": 600,
+  "nativeRenderFailures": 0,
+  "settingsTests": "passed",
+  "assetVerification": "passed; includes moving arms, logical-canvas bounds, exact joins and unchanged expression PNGs",
+  "releaseAssetHashes": "all 24 PNGs matched",
+  "previewStateMachine": "3-minute and 10-minute scenes simulated; 20,654 frame draws, pause/resume and all eight directions checked",
+  "contactSheetReview": "exported contact sheets and selected intermediate frames inspected",
+  "liveBrowserPlayback": false,
+  "liveDesktopPlayback": false,
+  "automaticAppRestart": false,
+  "rejectedTrials": "free-generated 24/32-frame atlases and optical-flow interpolation were excluded from final playback",
+  "frontArmOcclusionFix": {
+    "cause": "Front-facing far arm incorrectly moved behind the torso/hair for 16 loop frames",
+    "fix": "Both front-view arms stay in front of the torso/hair through the entire animation",
+    "framesChecked": 56,
+    "minimumVisibility": {
+      "left": 1.0,
+      "right": 1.0
+    },
+    "visibilityFailures": 0,
+    "nativeRenderAssertions": 600,
+    "nativeRenderFailures": 0
+  }
+}

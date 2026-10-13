@@ -1,16 +1,25 @@
 #include "app/CharacterApplication.h"
 #include "platform/windows/FloatingToolVisuals.h"
+#include "platform/windows/ApplicationPaths.h"
+#include "platform/windows/IsolatedSessionOptions.h"
+#include "platform/windows/HostWriteProtection.h"
+#include "platform/windows/LocalAppDataPaths.h"
+#include "platform/windows/ProcessIsolationPolicy.h"
 #include "diagnostics/LocalProductEvents.h"
 #include "../../../shared/platform/WindowsMaintenanceLock.h"
 
 #include <Windows.h>
 #include <objbase.h>
+#include <shellapi.h>
 
 #include <cstdlib>
 #include <iomanip>
+#include <memory>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -31,19 +40,15 @@ void CreateCharacterHostRunningMutex()
         nullptr,
         FALSE,
         CharacterHostRunningMutexName);
+    const DWORD markerError = GetLastError();
     if (characterHostRunningMutex == nullptr)
     {
-        throw std::system_error(GetLastError(), std::system_category(),
+        throw std::system_error(markerError, std::system_category(),
             "Could not publish the application running state");
     }
     const std::wstring userMutexName =
         aifriends::platform::ProductMutexName(L"CharacterHost.Active");
-    characterHostUserRunningMutex = CreateMutexW(nullptr, FALSE, userMutexName.c_str());
-    if (characterHostUserRunningMutex == nullptr)
-    {
-        throw std::system_error(GetLastError(), std::system_category(),
-            "Could not publish the per-user application running state");
-    }
+    characterHostUserRunningMutex = aifriends::platform::AcquireRunningMarker(userMutexName);
 }
 
 class ComApartment final
@@ -99,7 +104,7 @@ void EnablePerMonitorDpiAwareness()
     throw std::runtime_error(message.str());
 }
 
-void ReportFatalError(const char* message) noexcept
+void ReportFatalError(const char* message, bool showDialog = true) noexcept
 {
     const char* safeMessage = message != nullptr ? message : "Unknown fatal error.";
     wchar_t wideMessage[4096]{};
@@ -121,7 +126,7 @@ void ReportFatalError(const char* message) noexcept
 
     OutputDebugStringW(wideMessage);
     OutputDebugStringW(L"\n");
-    MessageBoxW(
+    if (showDialog) MessageBoxW(
         nullptr,
         wideMessage,
         L"AI Friends Character Host",
@@ -131,15 +136,61 @@ void ReportFatalError(const char* message) noexcept
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand)
 {
+    bool applicationStarted = false;
+    bool startupCheck = false;
+    std::unique_ptr<IsolatedSessionLock> isolatedLock;
+    std::unique_ptr<aifriends::platform::HostProfileWriteLock> normalWriteLock;
     try
     {
-        CreateCharacterHostRunningMutex();
+        int argumentCount = 0;
+        wchar_t** rawArguments = CommandLineToArgvW(GetCommandLineW(), &argumentCount);
+        if (!rawArguments) throw std::runtime_error("Command line could not be parsed.");
+        std::vector<std::wstring> arguments;
+        try
+        {
+            for (int index = 1; index < argumentCount; ++index)
+                arguments.emplace_back(rawArguments[index]);
+        }
+        catch (...) { LocalFree(rawArguments); throw; }
+        LocalFree(rawArguments);
+        for (const auto& argument : arguments)
+        {
+            for (const std::wstring_view checkArgument :
+                {std::wstring_view(L"--isolated-startup-check"), std::wstring_view(L"--isolated-resource-check"),
+                 std::wstring_view(L"--isolated-display-check")})
+            {
+                const auto checkLength = static_cast<int>(checkArgument.size());
+                if (argument.size() >= checkArgument.size() && CompareStringOrdinal(
+                    argument.data(), checkLength, checkArgument.data(), checkLength, TRUE) == CSTR_EQUAL)
+                    startupCheck = true;
+            }
+        }
+        const auto executablePath = GetApplicationExecutablePath();
+        HostLaunchOptions options = ParseHostLaunchOptions(arguments, executablePath);
+        startupCheck = options.isolatedStartupCheck;
+        if (options.IsIsolated())
+        {
+            isolatedLock = std::make_unique<IsolatedSessionLock>(options, executablePath);
+            options.isolatedDataRoot = isolatedLock->GetDataRoot();
+            aifriends::platform::EnableProcessIsolation();
+            if (startupCheck) showCommand = SW_HIDE;
+        }
+        else
+        {
+            CreateCharacterHostRunningMutex();
+            normalWriteLock = std::make_unique<aifriends::platform::HostProfileWriteLock>(
+                GetAIFriendsAppDataLayout().rootDirectory);
+        }
         EnablePerMonitorDpiAwareness();
         int exitCode = EXIT_FAILURE;
         {
             ComApartment comApartment;
             CharacterApplication application;
-            exitCode = application.Run(instance, showCommand);
+            applicationStarted = true;
+            exitCode = application.Run(instance, showCommand, options,
+                normalWriteLock
+                    ? std::optional<std::filesystem::path>(normalWriteLock->GetPhysicalDataRoot())
+                    : std::nullopt);
         }
         LocalProductEvents::Instance().Finish(exitCode == EXIT_SUCCESS);
         LocalProductEvents::Instance().Shutdown();
@@ -147,16 +198,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand)
     }
     catch (const std::exception& exception)
     {
-        LocalProductEvents::Instance().Finish(false, ProductEventReason::MainStdException);
-        ReportFatalError(exception.what());
-        LocalProductEvents::Instance().Shutdown();
+        if (applicationStarted)
+            LocalProductEvents::Instance().Finish(false, ProductEventReason::MainStdException);
+        ReportFatalError(exception.what(), !startupCheck);
+        if (applicationStarted) LocalProductEvents::Instance().Shutdown();
         return EXIT_FAILURE;
     }
     catch (...)
     {
-        LocalProductEvents::Instance().Finish(false, ProductEventReason::MainUnknownException);
-        ReportFatalError("The character host failed with an unknown error.");
-        LocalProductEvents::Instance().Shutdown();
+        if (applicationStarted)
+            LocalProductEvents::Instance().Finish(false, ProductEventReason::MainUnknownException);
+        ReportFatalError("The character host failed with an unknown error.", !startupCheck);
+        if (applicationStarted) LocalProductEvents::Instance().Shutdown();
         return EXIT_FAILURE;
     }
 }

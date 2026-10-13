@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "language-outline",
+  "version": 1,
+  "hostApi": 1,
+  "source": "xiaomian.project-authored",
+  "name": "英俄词句复习提纲",
+  "description": "只处理本卡明确提供的文本，输出本次草稿；不保存业务记录。",
+  "reads": [
+    "input.currentText"
+  ],
+  "writes": [
+    "preview.currentDraft"
+  ],
+  "connections": [],
+  "program": "languageRecall",
+  "labels": [
+    "遮住原文后尝试回忆",
+    "用中文说明含义",
+    "回看原文并标记不确定处"
+  ],
+  "maxItems": 4
+}

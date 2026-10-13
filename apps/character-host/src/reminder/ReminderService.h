@@ -38,7 +38,8 @@ enum class ReminderOperationFailure
     CapacityReached,
     IdExhausted,
     StoreSaveFailed,
-    InternalFailure
+    InternalFailure,
+    EditConflict
 };
 
 struct ReminderOperationResult final
@@ -75,9 +76,21 @@ public:
     [[nodiscard]] std::vector<ReminderItem> GetPendingSnapshot() const;
     // Explicit local actions from the floating page; no model request is needed.
     [[nodiscard]] ReminderOperationResult CreateDirect(std::wstring_view text,
-        std::uint64_t dueAtFileTime) noexcept;
+        std::uint64_t dueAtFileTime, const std::vector<LocalAttachment>* attachments = nullptr) noexcept;
     [[nodiscard]] ReminderOperationResult RescheduleDirect(std::uint64_t id,
         std::uint64_t dueAtFileTime) noexcept;
+    [[nodiscard]] ReminderOperationResult UpdateDirect(std::uint64_t id, std::wstring_view text,
+        std::uint64_t dueAtFileTime, const std::vector<LocalAttachment>* attachments = nullptr) noexcept;
+    // Compare and commit under the same mutation lock. The baseline belongs to
+    // this service instance; it does not arbitrate independent store writers.
+    [[nodiscard]] ReminderOperationResult UpdateDirectIfUnchanged(std::uint64_t id,
+        std::wstring_view text, std::uint64_t dueAtFileTime,
+        std::wstring_view expectedText, std::uint64_t expectedDueAtFileTime,
+        const std::vector<LocalAttachment>* attachments = nullptr,
+        const std::vector<LocalAttachment>* expectedAttachments = nullptr) noexcept;
+    [[nodiscard]] ReminderOperationResult CancelDirectIfUnchanged(std::uint64_t id,
+        std::wstring_view expectedText, std::uint64_t expectedDueAtFileTime,
+        const std::vector<LocalAttachment>* expectedAttachments = nullptr) noexcept;
     [[nodiscard]] ReminderOperationResult CancelDirect(std::uint64_t id) noexcept;
 
     [[nodiscard]] std::optional<ReminderItem> GetDueCandidate(
@@ -86,7 +99,11 @@ public:
 
 private:
     [[nodiscard]] ReminderOperationResult ApplyDirect(ReminderOperation operation,
-        std::uint64_t id, std::wstring_view text, std::uint64_t dueAtFileTime) noexcept;
+        std::uint64_t id, std::wstring_view text, std::uint64_t dueAtFileTime, bool updateText = false,
+        std::wstring_view expectedText = {},
+        std::optional<std::uint64_t> expectedDueAtFileTime = std::nullopt,
+        const std::vector<LocalAttachment>* attachments = nullptr,
+        const std::vector<LocalAttachment>* expectedAttachments = nullptr) noexcept;
     [[nodiscard]] bool SaveAndCommitPendingCandidate(
         std::vector<ReminderItem>& candidate,
         std::wstring_view operation,
@@ -95,6 +112,9 @@ private:
     std::filesystem::path storePath_;
     StoreLoadStatus lastLoadStatus_ = StoreLoadStatus::NotLoaded;
     std::vector<ReminderItem> reminders_;
+    // Numbered chat commands refer only to the last page/search page shown in chat.
+    // A missing target must not silently become the next item after delivery.
+    std::optional<std::vector<std::uint64_t>> lastListedInventoryIds_;
     std::uint64_t nextId_ = 1;
     mutable std::mutex remindersMutex_;
     std::mutex mutationMutex_;

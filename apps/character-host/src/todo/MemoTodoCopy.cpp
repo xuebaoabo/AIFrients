@@ -45,7 +45,9 @@ MemoTodoCopyResult CopyMemoToTodo(MemoService& memos, TodoService& todos,
             }
         }
         result.memoSaved = true;
-        const auto copied = todos.CopyFromMemo(result.memoId, copiedText);
+        const auto current = std::find_if(memos.Items().begin(),memos.Items().end(),[&](const auto& item) { return item.id == result.memoId; });
+        const auto copied = todos.CopyFromMemo(result.memoId, copiedText,
+            current == memos.Items().end() ? nullptr : &current->attachments);
         result.success = copied != TodoCopyOutcome::Failed;
         result.message = result.success
             ? L"已存为待办，原备忘录已保留。可从菜单打开待办。"

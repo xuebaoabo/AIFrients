@@ -1,5 +1,39 @@
 # L2 · 本地录音、识别与自动轮流练习
 
+## 2026-10-03 · 现有面板显示收音与语音组件状态
+
+- 练习“语音状态”详情读取已有收音快照：阶段、最近错误、识别接口已核对／运行时已加载及关闭收音失败。没有完成检查时明确标记未确认，不把 API 可用或模型加载当成麦克风正常；已有组件错误继续使用原 `PracticeSpeechInput::Describe` 中文说明。此详情不新增探测、录音或模型加载。
+- 同一 Error 状态下诊断改变，或收音快照字段改变，会刷新现有只读滚动详情；错误原文保留全文。TTS 缺件、模型检查与重试反馈也位于该现有面板；文字练习、已有朗读句子的手动词句核对及 Provider 依赖说明在详情中，不评估发音。实际 ASR 运行时与声音载荷是否可用仍待实机验收。
+- Native Release 最终主程序／陪练测试构建通过；当前语音恢复专项 **177 检查**和完整陪练 **7707 检查**分别通过，重叠不相加。只使用替身和项目隔离目录，真实 Host、模型 API、麦克风和扬声器均未启动；八张最终原生图已实看，实际 HWND DPI96，144 仅目标布局。ASR 后端和 Frozen 首装流程没有修改。见[回执](../output/validation/practice-voice-recovery-20261003/receipt.json)。
+
+
+## 2026-10-01 · Vulkan 显卡识别
+
+- 使用同一固定 whisper.cpp 1.8.3 和 large-v3-turbo-q8_0 模型，新增 `AIFRIENDS_ASR_BACKEND=cpu|vulkan`，默认构建仍为 CPU；本机 Release 目录已部署独立 Vulkan 构建。显卡为 AMD Radeon 8060S，现有驱动提供 Vulkan 1.4。没有换模型、驱动或系统安装。
+- 项目内编译工具使用官方 Khronos glslang 16.6.0（约 13.7 MB）及 Vulkan-Headers SDK 1.4.341.0（约 3.1 MB），固定下载地址和 SHA-256。`scripts/prepare-practice-vulkan-tools.ps1` 校验现有归档并准备工具；仅显式传 `-Download` 时下载。CLI 适配器只用于构建，保留依赖源码的固定提交和干净工作树。GPU 运行时只依赖系统 Vulkan loader。
+- 只读后端探针确认实际模型使用 `Vulkan0`；GPU 构建拒绝静默回落 CPU。C ABI 主接口仍为 V1，新增的可选 `AIFriendsGetPracticeAsrBackend` 只返回后端名称，不输出音频或转写正文。
+- 验证使用同一公开英语音频：4 秒样例三次为 1.85／0.494／0.485 秒，11 秒样例为 1.84／0.532／0.542 秒；首次模型加载约 1.64 秒。三次文本一致，4 秒结果也与 CPU 基线一致。预热后的 4 秒中位数从 CPU 的 15.04 秒降为 0.494 秒；首次推理包含 GPU 初始化开销。该结果不等于所有语言、设备及与 TTS 共用显卡时的全面实机结论。
+- 当前 DLL：`build/bin/Release/runtime/asr/AIFriendsAsrRuntime.dll`；CPU 回退副本：`build/asr-benchmark/cpu-fast/AIFriendsAsrRuntime.dll`。性能报告为 `vulkan-verified.json` 和 `vulkan-long.json`，仍位于 `build/asr-benchmark/`。
+
+隔离构建命令（先准备项目内工具）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-practice-vulkan-tools.ps1 -Download
+cmake -S apps/speech-runtime -B build-asr-vulkan -A x64 -DAIFRIENDS_WHISPER_SOURCE_DIR="$PWD/third_party/whisper.cpp" -DAIFRIENDS_ASR_BACKEND=vulkan -DVulkan_INCLUDE_DIR="$PWD/build/vulkan-toolchain/headers/Vulkan-Headers-vulkan-sdk-1.4.341.0/include" -DVulkan_LIBRARY="$PWD/build/vulkan-toolchain/lib/vulkan.lib" -DVulkan_GLSLC_EXECUTABLE="$PWD/build/vulkan-toolchain/bin/glslc.exe"
+$env:PATH = "$PWD/build/vulkan-toolchain/bin;$env:PATH"
+cmake --build build-asr-vulkan --config Release --target AIFriendsAsrRuntime --parallel 4
+```
+
+## 2026-10-01 · CPU 转写加速
+
+- 本机已检查支持 AVX2、FMA、BMI2。识别构建新增 `AIFRIENDS_ASR_CPU_PROFILE=avx2`（默认）和 `portable` 选项；加速构建启用 AVX／AVX2／FMA／F16C，加载前检查 CPU 及操作系统寄存器支持。不支持的机器可构建 portable 版本。没有更换 large-v3-turbo-q8_0 模型、改变语言检测或改写转写正文，C ABI 保持 V1。
+- 保留静态 CPU 后端、8 线程上限和现有离线依赖。对比了 Flash Attention，当前 CPU 样例上关闭更快，故继续关闭。没有安装 GPU SDK 或下载模型。已将最终加速 DLL 复制到 Release 主程序的 `runtime/asr` 目录。
+- 自动断句的结束静音由 2400 ms 缩短为 1088 ms；保留句首缓冲、句尾保留和半双工的扬声器尾音隔离。较长的自然停顿仍需实机观察是否提前断句。
+- 实测使用同一台机器、同一模型、同一公开 `samples/jfk.wav` 的前 4 秒，旧版两次为 109.84／112.12 秒，最终版本为 14.67／15.42 秒，中位数由 110.98 秒降至 15.04 秒（约 7.4 倍），两次转写文本一致。加载时间均约 1.4 秒。该结果只代表这段英语样例，不是实时性能或英俄／中文准确率的全面结论。
+- 可复现脚本：`scripts/benchmark-practice-asr.py`。机器上的报告和旧版回退 DLL 在 `build/asr-benchmark/`；测试仅读取现有模型和公开音频，不开启麦克风、不播放声音、不上传录音。
+
+以下 2026-09-16 记录中的“CPU 基线、加速关闭、未运行”描述保留为历史状态。
+
 > 诊断补充 · 2026-09-16：已将四项本地语音识别检查接入“系统诊断”源码，界面检查共 17 项；T0-A 支持包仍保留原 13 项白名单。检查仅查看文件元信息和已观察到的运行状态，不开麦、不加载 DLL／模型、不执行转写。Codex 未构建、运行或测试；新增诊断待用户验收。用户已自行准备的源码、DLL、模型文件保持原样，当前文件是否齐备以重新运行诊断为准。
 
 > 2026-09-16：**第二阶段源码接入完成；运行载荷未准备；未构建、未运行、未实机验收。** 本次先核对本地 `main` / HEAD 为 `24a420e`，完整保留第一阶段的已修改及未跟踪文件。没有执行 build/run/test/benchmark/configure、下载、安装、服务启停或 stage/commit/push。F1–F4、T0-A 仍为 **PASS / Frozen**。本文人工步骤仅供用户执行，不是执行记录。

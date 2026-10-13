@@ -1,0 +1,815 @@
+{
+  "utc": "2026-10-05T23:36:14.496790+00:00",
+  "status": "LIMITED QUEUE COMPLETE; SOURCE BUILD AND ISOLATED RUN VERIFIED; PROJECT OPERATIONS STOPPED",
+  "module": "project purpose and explicit association guidance",
+  "candidate": {
+    "schemaVersion": 1,
+    "candidateDirectory": "build/character-settings-ipc-20261005/bin/Release",
+    "hostExecutable": "AIFriendsCharacterHostExperiencePreferences.exe",
+    "settingsExecutable": "isolated-control-center/AIFriendsIsolatedCompanionPreferencesSettings.exe",
+    "hostSha256": "37CEDE9D098CBBA65AE5FF3694C7C11D63E940966893D82AA8757738D3329196",
+    "settingsSha256": "71CE8ABE88B45657D68AFFDD9E1E64582EFFD4F456A24027647A0CD82F32CCD0",
+    "receipt": "output/validation/project-space-guidance-20261005/receipt.json",
+    "settingsAssembly": "isolated-control-center/AIFriendsIsolatedCompanionPreferencesSettings.dll",
+    "settingsAssemblySha256": "587B9E7ADF59328B2F3502812F4CF48389F476C827128113A5713B98655AF42E"
+  },
+  "candidateFileHashes": [
+    {
+      "path": "build/character-settings-ipc-20261005/bin/Release/AIFriendsCharacterHostExperiencePreferences.exe",
+      "bytes": 4380672,
+      "sha256": "37CEDE9D098CBBA65AE5FF3694C7C11D63E940966893D82AA8757738D3329196"
+    },
+    {
+      "path": "build/character-settings-ipc-20261005/bin/Release/isolated-control-center/AIFriendsIsolatedCompanionPreferencesSettings.exe",
+      "bytes": 163328,
+      "sha256": "71CE8ABE88B45657D68AFFDD9E1E64582EFFD4F456A24027647A0CD82F32CCD0"
+    },
+    {
+      "path": "build/character-settings-ipc-20261005/bin/Release/isolated-control-center/AIFriendsIsolatedCompanionPreferencesSettings.dll",
+      "bytes": 24541696,
+      "sha256": "587B9E7ADF59328B2F3502812F4CF48389F476C827128113A5713B98655AF42E"
+    }
+  ],
+  "sourceFinalFiles": [
+    {
+      "path": "apps/character-host/src/platform/windows/ProjectSpaceWindow.h",
+      "bytes": 7241,
+      "sha256": "3F22700BE89AEA8EC6B06694A8F05A3CD5E0676BA118F8441CA2C52214587F5D"
+    },
+    {
+      "path": "apps/character-host/src/platform/windows/ProjectSpaceWindow.cpp",
+      "bytes": 101800,
+      "sha256": "8EA7E92A054F3AB0070C8208FB35AAB44BBDFE7688942EA16EF3CFBE7B6A6B0A"
+    },
+    {
+      "path": "apps/character-host/tests/ProjectSpaceWindowTests.cpp",
+      "bytes": 82683,
+      "sha256": "9DC45CC8ABE29DA331ED3E524CF6624A00E8BA022127949CA402CC45C45AFE4E"
+    },
+    {
+      "path": "apps/character-host/CMakeLists.txt",
+      "bytes": 56027,
+      "sha256": "DEFE79079DB870B1E877D7C35C7CCCFCC5CCE9285C48F2663D4BF83619E3635D"
+    },
+    {
+      "path": "docs/PROJECT_STATUS_AND_ROADMAP.md",
+      "bytes": 158486,
+      "sha256": "EEBC5E2F4C08507ED1151EB5F512FAEAE550E825F1E17EBBA38EC7422037755D"
+    },
+    {
+      "path": "docs/CHARACTER_INTERACTION_ROUTINES.md",
+      "bytes": 35559,
+      "sha256": "BB32156B95B7193CB3ED9914AECA61F77F70A107E642523889C3396F4D1E3D2D"
+    },
+    {
+      "path": "xiaomian-isolated-experience.json",
+      "bytes": 731,
+      "sha256": "DB8FE6CF2A0E026709C21B870D7840B703F96E336DA377EC043A6215164CFAC0"
+    },
+    {
+      "path": "tools/build-isolated-experience.ps1",
+      "bytes": 5495,
+      "sha256": "0D4E9A7C69BE5E166BE0F1013C588392F99307C954E512449D3260FE1CDD31E3"
+    }
+  ],
+  "normalSourceBuild": {
+    "command": [
+      "powershell.exe",
+      "-NoLogo",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "tools/build-isolated-experience.ps1",
+      "-BuildDirectory",
+      "output/validation/reading-rounds-feedback-20261005/native-build"
+    ],
+    "observedExitCode": 0,
+    "observedToolSessionId": 55250,
+    "nativeSourceBuild": true,
+    "entryShaSynchronized": true,
+    "realNativeHostChecks": 11,
+    "cleanupExecuted": false,
+    "userPass": false
+  },
+  "reproducedDefect": {
+    "pid": 46268,
+    "exited": true,
+    "exitCode": 1,
+    "checks": 13,
+    "command": [
+      "C:\\Projects\\Personal\\AIFriendsNext\\build\\character-settings-ipc-20261005\\bin\\Release\\AIFriendsProjectSpaceWindowTests.exe",
+      "C:\\Projects\\Personal\\AIFriendsNext\\output\\validation\\project-space-guidance-20261005\\reproduce-run01",
+      "--association-guidance"
+    ],
+    "seconds": 0.41,
+    "executableSha256": "A615487258B1458B5F499BA03D5BE65DE5542DDA6C9A7BC0C35E121C121E989B",
+    "userPass": false,
+    "realDataOrModelCalls": false,
+    "cleanupExecuted": false
+  },
+  "independentChecks": {
+    "targeted": {
+      "pid": 30008,
+      "exited": true,
+      "exitCode": 0,
+      "checks": 62,
+      "command": [
+        "C:\\Projects\\Personal\\AIFriendsNext\\build\\character-settings-ipc-20261005\\bin\\Release\\AIFriendsProjectSpaceWindowTests.exe",
+        "C:\\Projects\\Personal\\AIFriendsNext\\output\\validation\\project-space-guidance-20261005\\targeted-run02",
+        "--association-guidance"
+      ],
+      "seconds": 0.55,
+      "executableSha256": "A4B8BEE21B4AEFDF304C26D738C67808E5F9D82253762D0C642A8C51E59A357D",
+      "userPass": false,
+      "realDataOrModelCalls": false,
+      "cleanupExecuted": false
+    },
+    "fullProjectWindow": {
+      "pid": 13060,
+      "exited": true,
+      "exitCode": 0,
+      "checks": 353,
+      "command": [
+        "C:\\Projects\\Personal\\AIFriendsNext\\build\\character-settings-ipc-20261005\\bin\\Release\\AIFriendsProjectSpaceWindowTests.exe",
+        "C:\\Projects\\Personal\\AIFriendsNext\\output\\validation\\project-space-guidance-20261005\\full-run02"
+      ],
+      "seconds": 3.17,
+      "executableSha256": "A4B8BEE21B4AEFDF304C26D738C67808E5F9D82253762D0C642A8C51E59A357D",
+      "userPass": false,
+      "realDataOrModelCalls": false,
+      "cleanupExecuted": false
+    },
+    "actualFinalHost": {
+      "checks": 11,
+      "failures": 0,
+      "includesReadingSetup": true
+    }
+  },
+  "entryHashGateMatches": true,
+  "uniqueProtectedFilesUnchanged": 1973,
+  "frozenSettingsSourcesUnchanged": 9,
+  "existingPrivateProfile": [
+    {
+      "path": "build\\character-settings-ipc-20261005\\bin\\Release\\isolated-data\\manual-companion-experience\\data\\practice_review.json",
+      "exists": false,
+      "sha256": null,
+      "unchanged": true
+    },
+    {
+      "path": "build\\character-settings-ipc-20261005\\bin\\Release\\isolated-data\\manual-companion-experience\\config\\runtime_tuning.json",
+      "exists": true,
+      "sha256": "913005A0A32E7EA4A336D85F51F49ED92CED49FDDF8595BB8CC26B0B79CD9F30",
+      "unchanged": true
+    },
+    {
+      "path": "build\\character-settings-ipc-20261005\\bin\\Release\\isolated-data\\manual-companion-experience\\data\\restricted_skill_packages.json",
+      "exists": true,
+      "sha256": "5E91F650BAE20CD2A18A1E019F859207D522F29A632AD8293434B5D8A3F19D98",
+      "unchanged": true
+    }
+  ],
+  "priorAttachmentEvidenceUnchanged": 101,
+  "priorReadingEvidenceUnchanged": 338,
+  "readingImplementationFilesUnchanged": 10,
+  "retainedPriorNative": [
+    {
+      "path": "output/validation/project-space-guidance-20261005/retained-current-candidate/AIFriendsCharacterHostExperiencePreferences.exe",
+      "bytes": 4379648,
+      "sha256": "E69E733D648A3ED86038540959F707A2DF6A5F57691F89E08EE9D36C85E6D9BA",
+      "unchanged": true
+    }
+  ],
+  "noRealUserDataOrModelCalls": true,
+  "noHistoricalCountsAdded": true,
+  "cleanupResumed": false,
+  "diskRecoveryInvestigationResumed": false,
+  "unknownPid44548Inspected": false,
+  "userPass": false,
+  "ownFinalHostExited": true,
+  "ownFinalSettingsClosure": [],
+  "ownedTestProcessesExited": true,
+  "queueComplete": [
+    "local attachments and todo sticky notes",
+    "reading rounds and current voice word judgment",
+    "project space purpose and association action"
+  ],
+  "manualAcceptancePending": [
+    "actual original-voice listening and real ASR",
+    "physical multi-monitor/DPI/IME interaction",
+    "default external attachment apps and media listening"
+  ],
+  "furtherProjectWorkPaused": true,
+  "evidenceFileHashes": [
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual_project.py",
+      "bytes": 4179,
+      "sha256": "D365EB4E47A171EE751CA0E5D35FBF351BCC1892358536FC0BEEB21D9ACF6174"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/add_guidance_tests.py",
+      "bytes": 6007,
+      "sha256": "D1F706C662A637D9948C53CA51B0A7DF46B4B03DD7FEAA0FF927A53C8335BCC3"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run01.json",
+      "bytes": 404,
+      "sha256": "94CA07BE9896184C85688BDA44849122C50B903430C269B62952EB26D8411DFF"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run01.log",
+      "bytes": 768,
+      "sha256": "87B77C0CF3DC10DDA43CDA761C49B80D99FA51B98158BB40DF3E2C58EC20A603"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run01.owned-process.json",
+      "bytes": 324,
+      "sha256": "AAE46D647BAC0F3122272B4D3302E340C3C5602ABD33C47A7A6BD0458F2E017A"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run02.json",
+      "bytes": 404,
+      "sha256": "B481394D7F5DFD19062D57D33ACFC9B61117E349554A1DD720FD5A5294789487"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run02.log",
+      "bytes": 311,
+      "sha256": "08BDBDE7423971C30A43EA2495AE0F9665337CAAC951B38E47685708D3893DC1"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run02.owned-process.json",
+      "bytes": 324,
+      "sha256": "0D9EC7E72D12DD402CD35BF32435ECFB42E2929353B456D27E6657FF208CE2D5"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run03.json",
+      "bytes": 404,
+      "sha256": "FE03ECE8D17178D5F1DAB21431445BD2558F77ECB43474A3F35D807F0D36C75E"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run03.log",
+      "bytes": 260,
+      "sha256": "D1C10C2AFD30F7F24CD8FC0B2793ED0219C531B5306A40B222B2E6EA0C9CF528"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build-tests-run03.owned-process.json",
+      "bytes": 325,
+      "sha256": "27C0AE3F975E10957ED596D6202BD79E9A07AD68770EA308B9EA0C1B1330C7B4"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/build_tests.py",
+      "bytes": 1513,
+      "sha256": "3964CBEC961139455700F0F0F227F2F4C492F5DD7EC04AE91C31324C1E4A5E10"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/finalize_receipt.py",
+      "bytes": 3638,
+      "sha256": "A8DE7497ED91076D27F5B685C9240A59611BB6CB77DDC392537DD122D50D9E2E"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/finish_docs.py",
+      "bytes": 3753,
+      "sha256": "D54FF7F0848EDA8E6C365E220A7A6BF960E4E8748DFA53C4786479581F891E96"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/fix_guidance.py",
+      "bytes": 5332,
+      "sha256": "7945103C7878FDAEFEBE1804AFFB267AC51D09E7FC9DF866289B04319306C2DE"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01.owned-process.json",
+      "bytes": 290,
+      "sha256": "7E432832DD764D8F2033FE455E39911EAAC93E833BB99FB60BE87D766C5CD381"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01.result.json",
+      "bytes": 540,
+      "sha256": "BF50C156A20057E69FA72B5F7B6312F966AB822B29805D4F898E586AB171E72C"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01.stderr.txt",
+      "bytes": 259,
+      "sha256": "4314B034915963D17A84BE160A35518F1EB51130065FAEE0EB98ECF9DE25A7D3"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01.stdout.txt",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02.owned-process.json",
+      "bytes": 290,
+      "sha256": "7811A919467D69681BF7342B1DD29770BF64BBEA131D2B7FDAFF80DC1FFB1543"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02.result.json",
+      "bytes": 541,
+      "sha256": "78F47514409F633F856BC419071C51F1CDCF24F8C7D27589C5BA1DF84997B18D"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02.stderr.txt",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02.stdout.txt",
+      "bytes": 270,
+      "sha256": "61C7B38A51AFB911FA7D99E0F6CAE35D55103C9066C168171867B611D95065DC"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/normal-source-build.json",
+      "bytes": 482,
+      "sha256": "CB890FE16BEB71B3033E703EB6460AC4A8715A733B65950AE3E128DB0F33BCE2"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/preservation-final.json",
+      "bytes": 124689,
+      "sha256": "D19C19E0F2DBB9841B111CAD3601B558CA6386DAD8AC708F20EE9D974775FF43"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/reproduce-run01.owned-process.json",
+      "bytes": 326,
+      "sha256": "F4CF6709031638FDBDD39690D29059D8F4049DE2D62FAB1D5B5A065412EFAD63"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/reproduce-run01.result.json",
+      "bytes": 576,
+      "sha256": "66AD2BC764A8AD966B689FBEA7284175168B92BB1234B173CEB91ED7F7A418C0"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/reproduce-run01.stderr.txt",
+      "bytes": 275,
+      "sha256": "A1E1F427788F26CA353B4AE3B46D4DD17DC05A7B6FE01ADD96EBAEEB02A1CC98"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/reproduce-run01.stdout.txt",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/retained-current-candidate.json",
+      "bytes": 372,
+      "sha256": "5164A0C2C9B17B3EC8FEBB66A13C7AED4D58AE58A13EC06861CE892BC007CEF7"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/run_tests.py",
+      "bytes": 1869,
+      "sha256": "F306376CCE17CE92A5C0B69358AC2023CDBFC450626EB71BCD0EF5BACB58A448"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before.json",
+      "bytes": 1235,
+      "sha256": "CC07FC1C7113111087AD2685F6BF30FACEB39360F6661A0C65BB186BD68CDD5E"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-change.patch",
+      "bytes": 22330,
+      "sha256": "EB859AB4A3E85950115291FBEAEE29DE665D0C2B95E78302F084838268E55D71"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-final.json",
+      "bytes": 1400,
+      "sha256": "6E527018BA00D6A7F138914DF49965A07D899BCA6A8701D355CF56989862DF68"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01.owned-process.json",
+      "bytes": 324,
+      "sha256": "A88D7FCCE5306C9636DB9075C616172B8C8CC053EA6441468EEEBC681145EE3B"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01.result.json",
+      "bytes": 574,
+      "sha256": "95DF7D100493C55B67358EE5708F77FB3BF42570348B04690E54C033CF594A5D"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01.stderr.txt",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01.stdout.txt",
+      "bytes": 216,
+      "sha256": "E694D2EED4A6135718259DDA0C84F2917A850E2C6456EC1D3386E9020305C0D6"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02.owned-process.json",
+      "bytes": 325,
+      "sha256": "A309E556647D66EC6428FC421D9E3D2BC92CF21D476047F657FAE3CC466630BC"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02.result.json",
+      "bytes": 575,
+      "sha256": "F99E3E2DEF3489A183D543E2EE38C4DD4840B6741CB4FE993C940687E3FBB671"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02.stderr.txt",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02.stdout.txt",
+      "bytes": 217,
+      "sha256": "1C6EAEE18D3C009BA8441651E4A5525811A3506083CEE19DAAF994A7423FEE58"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/update_duplicate_regression.py",
+      "bytes": 787,
+      "sha256": "7D41C36C2FCA2D86EA30D82FA3E0FC118A29F1CC95B247A1BBB3F40AAC758A1B"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/USER_EXPERIENCE.txt",
+      "bytes": 579,
+      "sha256": "A8A2963B61CFFFA5EE207345C8CFA5E11F09F5BC035CB6D79B565A77734C41BD"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/verify_preservation.py",
+      "bytes": 4112,
+      "sha256": "331DB939BA3AF291C78DABDDD71091228E194185F94AC2F820E648CAED304271"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/checks.json",
+      "bytes": 1214,
+      "sha256": "8C1B72CD44A568C2519ABFAF8512B61EFA7DB9C241B853CDFE663FFA8D91DB1A"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/owned-host-history.jsonl",
+      "bytes": 303,
+      "sha256": "90D349A0AAF994B80B5F6A120E99CF5F62E166844191DAE7E81E957F441D8749"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/owned-host.json",
+      "bytes": 301,
+      "sha256": "4A54DEA020D3C544C76C7B08D3A678AA1C5232D47F1C9A2AEE59410D50709A8B"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/owned-settings-closure.json",
+      "bytes": 2,
+      "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/saved-project.json",
+      "bytes": 262,
+      "sha256": "C38C897FC4F1D9DF3E1D6EFA44A732637ED92DA0A250FFC4B26F5BC9A134510A"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/scope.json",
+      "bytes": 353,
+      "sha256": "D031F7C14674E853B50943FE3BBF4684DA3C262C5BBDB1274BCC64D2B2964EA8"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before/xiaomian-isolated-experience.json",
+      "bytes": 762,
+      "sha256": "9D6922D6BD0265697156DCEDD49E99062AE7059C649822A64BBF6ECDF27EC244"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/profile/data/memos.json",
+      "bytes": 198,
+      "sha256": "84941EA1309048834A90A185B52ADC013B6D229F9BF0199FF5E4E67D37883E19"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/profile/data/proactive_state.json",
+      "bytes": 117,
+      "sha256": "778796B1018073589E58A1F4A3B827A4E9139D04877A446BD37B0AA4E214B37B"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/profile/data/project_spaces.json",
+      "bytes": 229,
+      "sha256": "7BA105DF7C7EB13237B9CA4F5CE73A1B3E95044AEDD895A9104ABF6669F81B3E"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/profile/logs/character-session-dccbf758fe554e78a4e51c881e904997.json",
+      "bytes": 331,
+      "sha256": "374BC0B2A1827D1D5304672AA0F703AAF92E08CB6B1DF71BB26F91AC981AA6BF"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/profile/logs/desktop-presentation-debug.txt",
+      "bytes": 739,
+      "sha256": "A53D7D75BFE21D8F693FB309D83470988C92ED1ACD67DDF9559FBDD4A1B99F00"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/profile/recovery/startup_state.json",
+      "bytes": 163,
+      "sha256": "13A5F9DD00E22427A6C111FF3410298C2CF6DA48EA4D82CB43B6F4A4F8AE049B"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/actual-project-run01/profile/logs/product-events/events-v1.json",
+      "bytes": 1003,
+      "sha256": "33339B29987E3361D7E44CE65E4F91B9E1DDE72DB504CD88DBB75DD5A85D51AA"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/project-space-complete.png",
+      "bytes": 51254,
+      "sha256": "AE323831F36BC7EFCB0CF5298CBB19B69E8ED236642AB66492F6DC181BA4A979"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/projects.json",
+      "bytes": 688,
+      "sha256": "68048E6B9E0C5842489DF1CD65D2F43CA80D872C5AEBF8EBDC661B8300EA7B7C"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-144/associated-guidance.png",
+      "bytes": 86741,
+      "sha256": "F41CBE9A94EE48FAEA5A65A71B5B903CDFC0743700A5FF79F3676DD54481D06F"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-144/memos.json",
+      "bytes": 198,
+      "sha256": "505750F6EEE7B8EF43C09634855D3EF8750973D12D11749FDEE54FD2688C618D"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-144/project_spaces.json",
+      "bytes": 345,
+      "sha256": "C7A53DF1E047F966F981453B541EE58DD8EAD2A3C62201D5497D2537AB0E79C1"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-144/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-96/associated-guidance.png",
+      "bytes": 45166,
+      "sha256": "866A3455BFAB35F2B91AD19691B423408E56C21E7E6A901F19C7549628196B57"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-96/memos.json",
+      "bytes": 198,
+      "sha256": "F7C20E751DA5EFF6C78BFFE4DCC603F566CB08B0260D952B13986B080D697D3D"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-96/project_spaces.json",
+      "bytes": 345,
+      "sha256": "3745B84B2A3216BE67A82CE1B1C2D972A14BBBD09AC15DD3D573E0951761E99A"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run01/project-window-43188-378190671/guidance-96/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/project-narrow-bottom.png",
+      "bytes": 34184,
+      "sha256": "3AF7817A695D2380F7AA4635C3249B37AD250F720E9CD57F82A069414FBC78CC"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/project-search-and-provenance.json",
+      "bytes": 1618,
+      "sha256": "3B69D3A274DC0E5870C7E906BC27133D943365B0C0D24D88B0D130D3DF05367A"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/project-search-filtered.png",
+      "bytes": 64437,
+      "sha256": "5E40121CF7DC8E53DC4CD8435FA115CABA72ED4221A4E1437BF30642B34563F5"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/project-source-located.png",
+      "bytes": 36458,
+      "sha256": "D1AD6344130657FB7811EB7BB3C076908AA8047806E5AE2290FC0AD2DFD957E4"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/project-space-complete.png",
+      "bytes": 51254,
+      "sha256": "AE323831F36BC7EFCB0CF5298CBB19B69E8ED236642AB66492F6DC181BA4A979"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/project-status-undo.json",
+      "bytes": 558,
+      "sha256": "401E67A06140D44E0C79E06051CA910F2949527778DE781030B4E0DA89D9A68B"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/projects.json",
+      "bytes": 689,
+      "sha256": "80C57E13CD67C595632E68BE8C7B78C4430E7E7B42868E4EF2FB6477D0199A21"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/write-failure.json",
+      "bytes": 174,
+      "sha256": "300C9A913D941DC9DE6AF46A6CB71A9BE12F916E7A1DE336EA7B711A089779A8"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts/facts-current.png",
+      "bytes": 80891,
+      "sha256": "F43900CF42B83987BE6F5BD910EFB5728D6C2BA9C5D27FA4B1B536D666BE1588"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts/facts-read-error.png",
+      "bytes": 44299,
+      "sha256": "F29C7DB72096D3B5276709F387CE748682AD673406A00CC48A4EFD503F2D8163"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts/memos.json",
+      "bytes": 383,
+      "sha256": "46A8F91180B115E3DE7AF9F4581F716787CAC7F5082095BD09FE963FDC772A68"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts/project_spaces.json",
+      "bytes": 1916,
+      "sha256": "A091B2E0551497019E7F0F6AC62171AE52937E3EBA1F6AE517EB0506CD9B6A82"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts/todos.json",
+      "bytes": 741,
+      "sha256": "7CADD55CC67BF1ECC8750945B9EA0DB368DB67415621A7944E5F4B19B9DD48F7"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts-gate/facts-dirty-144.png",
+      "bytes": 30048,
+      "sha256": "00EBD09BB73361DDE4FB8404EBE7B4142C6BE8885524007460D4B83C042F2FC5"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts-gate/facts-permission-denied.png",
+      "bytes": 36353,
+      "sha256": "70C22D45E720A825CC1F5281EAD60EB3C32837DCB7AA8DF1FA06C3419DB881BC"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts-gate/memos.json",
+      "bytes": 376,
+      "sha256": "ADE1D75378E4CF3DE2703E2429F68F50F4B597A0875169A6E70B6ED53AC67918"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts-gate/project_spaces.json",
+      "bytes": 1916,
+      "sha256": "8AF04CC4EC22FA576CE250A1585A04525368A20BD16CDB87E2971172C02C6294"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts-gate/reminders.json",
+      "bytes": 148,
+      "sha256": "F43F81C36E888C80BB4AC63AC330DE91C3FA08215493983990AB1983EB86DF9E"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/facts-gate/todos.json",
+      "bytes": 760,
+      "sha256": "BCE8F9BABFBFC90B39AE3CA47BB5766B8F4999A11B97349BDBE1D59F918FE97C"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-144/associated-guidance.png",
+      "bytes": 86562,
+      "sha256": "FEA14D689131ECEEC510D42A2AE6E87D0445C668F3468096C6306193CAA0E698"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-144/memos.json",
+      "bytes": 198,
+      "sha256": "1D9231F04775A52651C6FE83FF74931D92B261CD14829B7BC4833CCE0B9B0470"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-144/project_spaces.json",
+      "bytes": 345,
+      "sha256": "F7DF7FB8882BD7B83ADBF3AC61CDC5A43755F1C55D59F83E026501B760BF6CD7"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-144/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-96/associated-guidance.png",
+      "bytes": 45183,
+      "sha256": "DB3AE4B80C44BF746959C2709ACD89600FD374CBD811F092969E23C16FCBAF48"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-96/memos.json",
+      "bytes": 198,
+      "sha256": "DA36A168870471F56C4618E672EE9EA0C4A227426B767F469BE2F854A4CF4110"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-96/project_spaces.json",
+      "bytes": 345,
+      "sha256": "168C83B655B95F1CCEA5593F30857B4B633304F6A623723E7A567402F200C23B"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/full-run02/project-window-13060-378411890/guidance-96/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/reproduce-run01/project-window-46268-377990843/guidance-96/memos.json",
+      "bytes": 188,
+      "sha256": "D02143F989FE264471E43E02054EF84798550998E752C3C65D9BBA5671712440"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/reproduce-run01/project-window-46268-377990843/guidance-96/project_spaces.json",
+      "bytes": 345,
+      "sha256": "2687BC0C17FD4821CCC1FC84BD6685D883A44B541E83AAEE72E1F8E335F46B4F"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/reproduce-run01/project-window-46268-377990843/guidance-96/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before/docs/CHARACTER_INTERACTION_ROUTINES.md",
+      "bytes": 34151,
+      "sha256": "7F0526B0CA59607619E4CBF5C7A86621C1F5C490A0AE5F8876303666738DB5C2"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before/docs/PROJECT_STATUS_AND_ROADMAP.md",
+      "bytes": 157078,
+      "sha256": "61EF801CF3E8FE9A3DFA8D30ED81FB4D346E8961D2A57FD29AE15727538C3933"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before/apps/character-host/CMakeLists.txt",
+      "bytes": 56027,
+      "sha256": "DEFE79079DB870B1E877D7C35C7CCCFCC5CCE9285C48F2663D4BF83619E3635D"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before/apps/character-host/tests/ProjectSpaceWindowTests.cpp",
+      "bytes": 77605,
+      "sha256": "4BA1F7F46731BAA17E25C8C79473C3CFFD0C4ABE1E5D1DBCB6FBFB8A82667B80"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before/apps/character-host/src/platform/windows/ProjectSpaceWindow.cpp",
+      "bytes": 100214,
+      "sha256": "98A8C0921C569C96B121C808C8A715A321B7065541D430D1A71A4C544373DFBA"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/source-before/apps/character-host/src/platform/windows/ProjectSpaceWindow.h",
+      "bytes": 7217,
+      "sha256": "69F192AC4321BE49C091EE1BCF24963B54B143319238368EF732A1ED8410A09C"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-144/associated-guidance.png",
+      "bytes": 86194,
+      "sha256": "EB56112D7DC29BB8BE4218C909DC6076276945A85AD198AFD9C209AA9A03FCCD"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-144/memos.json",
+      "bytes": 198,
+      "sha256": "56470B27ACA9C6E7B2A7C98B3C8E350A78E6678E95CF84735547BD45C3E0B508"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-144/project_spaces.json",
+      "bytes": 345,
+      "sha256": "29A4B94DBB3E1418E24E3353C840AA87FDFA62DF6C372FED24B684D83B226BE8"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-144/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-96/associated-guidance.png",
+      "bytes": 45142,
+      "sha256": "FA62772CA53C2A357DC2D403E9B68663A99443C696F7E07C833D49B5336E13DE"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-96/memos.json",
+      "bytes": 198,
+      "sha256": "84941EA1309048834A90A185B52ADC013B6D229F9BF0199FF5E4E67D37883E19"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-96/project_spaces.json",
+      "bytes": 345,
+      "sha256": "76ADD32263D5AF2CED88A276FA91036A5DCA628A6FD867339805B185AFF831E2"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run01/project-window-9588-378127828/guidance-96/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-144/associated-guidance.png",
+      "bytes": 86420,
+      "sha256": "5313D25E092198E876D959785A2BBD9C162F642E30CAE449747D4F85DD322C63"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-144/memos.json",
+      "bytes": 198,
+      "sha256": "FBBB978CBBA3DEDEFB97E2CE339DD3D2A6FD02887A51C2815BA4C79B07494D75"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-144/project_spaces.json",
+      "bytes": 345,
+      "sha256": "2B26DBD28663458C217D16401EF685E36035349747B74F56EC9325EC140BC7D1"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-144/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-96/associated-guidance.png",
+      "bytes": 45099,
+      "sha256": "F3427CADE7C2862832CE28E9B4892A6BF796D46D6A960BA4D2C0A10884DCDEB4"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-96/memos.json",
+      "bytes": 198,
+      "sha256": "27E30AF4B033F761E2FA399533B9A92F54BA2CAAA42C001F25A8C196DAF3394D"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-96/project_spaces.json",
+      "bytes": 345,
+      "sha256": "0733D878C3E8AC1D3DB170FDA01E7CC207CA25F9CF243B478836D0B520E41742"
+    },
+    {
+      "path": "output/validation/project-space-guidance-20261005/targeted-run02/project-window-30008-378405218/guidance-96/reminders.json",
+      "bytes": 14,
+      "sha256": "50208D78350A7A160DEC59A82DF1499B6CA7DA33E54C5EB11C97E342118E68BB"
+    }
+  ]
+}

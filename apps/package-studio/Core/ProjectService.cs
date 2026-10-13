@@ -45,6 +45,16 @@ public sealed partial class ProjectService
         return MatchVersion(source).Value;
     }
 
+    internal string GetNextVersion(string version)
+    {
+        if (ValidateVersion(version) is { } error) throw new ArgumentException(error, nameof(version));
+        Version current = Version.Parse(version);
+        if (current.Build < ushort.MaxValue) return $"{current.Major}.{current.Minor}.{current.Build + 1}";
+        if (current.Minor < ushort.MaxValue) return $"{current.Major}.{current.Minor + 1}.0";
+        if (current.Major < ushort.MaxValue) return $"{current.Major + 1}.0.0";
+        throw new InvalidOperationException("当前版本已达到可发布版本上限，不能继续递增。");
+    }
+
     public string ReadBaseVersion(string manifestPath)
     {
         FileSafety.AssertNoReparsePoints(manifestPath);

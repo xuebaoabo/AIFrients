@@ -22,8 +22,14 @@ CharacterTuningConfig CharacterTuningConfig::Defaults() noexcept
     return {};
 }
 
+bool CharacterTuningConfig::IsPresentationStyleValid(std::wstring_view value) noexcept
+{
+    return value == L"configured" || value == L"quiet" || value == L"daily" || value == L"lively";
+}
+
 void CharacterTuningConfig::Validate() noexcept
 {
+    if (!IsPresentationStyleValid(presentationStyle)) presentationStyle = L"configured";
     floatingScale = ValidatedValue(floatingScale, MinimumFloatingScale,
         MaximumFloatingScale, DefaultFloatingScale);
     if (!IsKnownCharacterAppearance(appearanceId))

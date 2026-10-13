@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "directions": 8,
+  "loop_frames": 256,
+  "leg_transition_frames": 192,
+  "rendering": "see native Direct2D test log; this script verifies exported pixels and kinematic metadata",
+  "records": [
+    {
+      "direction": "front",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 0.0
+    },
+    {
+      "direction": "front_left",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 1.0382490115012082e-05
+    },
+    {
+      "direction": "left",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 0.0
+    },
+    {
+      "direction": "back_left",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 1.0382490115012082e-05
+    },
+    {
+      "direction": "back",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 0.0
+    },
+    {
+      "direction": "back_right",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 1.0382490115012082e-05
+    },
+    {
+      "direction": "right",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 0.0
+    },
+    {
+      "direction": "front_right",
+      "unique_loop_frames": 32,
+      "duration_ms": 1280,
+      "upper_body_unchanged": true,
+      "clipped_feet": false,
+      "max_kinematic_plant_error_px": 1.0382490115012082e-05
+    }
+  ]
+}

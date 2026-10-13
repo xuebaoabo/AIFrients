@@ -2,6 +2,8 @@
 
 #include "character/CharacterAppearanceCatalog.h"
 #include "character/CharacterExpression.h"
+#include "character/ChibiEmotionComposition.h"
+#include "character/ChibiPixelSceneCatalog.h"
 #include "character/DesktopLifeCatalog.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/DisplayMonitorInfo.h"
@@ -86,13 +88,15 @@ public:
     Form(const MemoryJson::Value* values, const ControlCenterTuningContext& context)
         : values_(values), context_(context) {}
 
-    void Group(std::string_view id, std::wstring_view title, std::wstring_view description = {})
+    void Group(std::string_view id, std::wstring_view title, std::wstring_view description = {},
+        bool liveApply = true)
     {
         if (hasGroup_) json_ += "]},";
         json_ += "{\"id\":" + Quoted(id) + ",\"title\":" + Quoted(title)
             + ",\"description\":" + Quoted(description) + ",\"fields\":[";
         hasGroup_ = true;
         firstField_ = true;
+        groupLiveApply_ = liveApply;
     }
 
     template<typename T>
@@ -231,6 +235,29 @@ public:
             + ",\"nextOptionsOffset\":" + (nextOffset < options.size() ? std::to_string(nextOffset) : "null") + '}';
     }
 
+    void Time(std::string_view key, std::wstring_view label, int& target, bool enabled)
+    {
+        if (const auto* value = Read(key))
+        {
+            const auto text = ReadText(*value);
+            if (text.size() != 5 || text[2] != L':'
+                || text[0] < L'0' || text[0] > L'9' || text[1] < L'0' || text[1] > L'9'
+                || text[3] < L'0' || text[3] > L'9' || text[4] < L'0' || text[4] > L'9')
+                throw std::invalid_argument("请按 HH:mm 填写时刻，例如 09:00。");
+            const int hours = (text[0] - L'0') * 10 + text[1] - L'0';
+            const int minutes = (text[3] - L'0') * 10 + text[4] - L'0';
+            if (hours > 23 || minutes > 59)
+                throw std::invalid_argument("时刻必须在 00:00 至 23:59 之间。");
+            target = hours * 60 + minutes;
+        }
+        const int hours = target / 60;
+        const int minutes = target % 60;
+        const auto text = (hours < 10 ? L"0" : L"") + std::to_wstring(hours)
+            + L":" + (minutes < 10 ? L"0" : L"") + std::to_wstring(minutes);
+        Field(key, label, "text", Quoted(text), true, enabled, L"使用本机时间，格式为 HH:mm。");
+        json_ += ",\"maxLength\":5}";
+    }
+
     void ReadOnly(std::string_view key, std::wstring_view label, std::wstring_view text,
         std::wstring_view description = {})
     {
@@ -270,12 +297,14 @@ private:
     void Field(std::string_view key, std::wstring_view label, std::string_view kind,
         const std::string& value, bool live, bool enabled, std::wstring_view description)
     {
+        if (context_.isolatedCharacterOnly && !(key.starts_with("character.") || key.starts_with("motion.")
+            || key.starts_with("life.") || key.starts_with("roam.") || key.starts_with("companionRoutine."))) enabled = false;
         if (!firstField_) json_ += ',';
         firstField_ = false;
         json_ += "{\"key\":" + Quoted(key) + ",\"label\":" + Quoted(label)
             + ",\"kind\":" + Quoted(kind) + ",\"value\":" + value
             + ",\"description\":" + Quoted(description)
-            + ",\"liveApply\":" + (live ? "true" : "false")
+            + ",\"liveApply\":" + (live && groupLiveApply_ ? "true" : "false")
             + ",\"enabled\":" + (enabled ? "true" : "false");
     }
 
@@ -285,6 +314,7 @@ private:
     std::string json_;
     bool hasGroup_ = false;
     bool firstField_ = true;
+    bool groupLiveApply_ = true;
 };
 
 void DialogueFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
@@ -329,6 +359,28 @@ void DialogueFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCen
 
 void CharacterFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context)
 {
+    auto& routine = config.companionRoutine;
+    form.Group("companionRoutine", L"状态与定时陪伴",
+        L"按每天的时刻切换工作、学习和休息，或循环专注与休息。手动切换状态会暂停定时，可随时恢复。设置在保存后生效。", false);
+    form.Choice("companionRoutine.mode", L"定时方式", routine.mode,
+        {{L"off", L"关闭定时"}, {L"daily", L"每日时间表"}, {L"cycle", L"专注与休息轮换"}});
+    form.Time("companionRoutine.workStart", L"工作开始", routine.workStartMinutes, true);
+    form.Time("companionRoutine.studyStart", L"学习开始", routine.studyStartMinutes, true);
+    form.Time("companionRoutine.restStart", L"休息开始", routine.restStartMinutes, true);
+    form.Choice("companionRoutine.focusState", L"专注状态", routine.focusState,
+        {{L"work", L"工作时间"}, {L"study", L"学习时间"}});
+    form.Numeric("companionRoutine.focusMinutes", L"专注时长（分钟）", routine.focusMinutes,
+        1, CompanionRoutineRuntimeConfig::MaximumFocusMinutes, 1);
+    form.Numeric("companionRoutine.restMinutes", L"休息时长（分钟）", routine.restMinutes,
+        1, CompanionRoutineRuntimeConfig::MaximumRestMinutes, 1);
+    const auto* stateLabel = context.currentCompanionState == "work" ? L"工作时间"
+        : context.currentCompanionState == "study" ? L"学习时间"
+        : context.currentCompanionState == "rest" ? L"休息时间" : L"日常陪伴";
+    const std::wstring routineStatus = std::wstring(stateLabel) + (routine.mode == L"off"
+        ? L" · 定时已关闭" : context.companionSchedulePaused ? L" · 定时已暂停" : L" · 定时运行中");
+    form.ReadOnly("companionRoutine.status", L"当前陪伴状态", routineStatus,
+        context.companionShortcutDiagnostic);
+
     form.Group("desktopLife", L"桌面生活",
         L"选择书桌陪伴、沙发互动或近景问候。选择后实时生效，保存后下次启动沿用；当前画面可做的动作会亮起。");
     form.Choice("desktop.sceneId", L"桌面场景", config.desktop.sceneId,
@@ -351,20 +403,32 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCe
     form.ReadOnly("desktop.lifeStatus", L"当前状态", context.desktopLifeStatus.empty()
         ? L"选择视频场景后，可打开桌面互动。" : context.desktopLifeStatus);
 
-    form.Group("appearance", L"外观与表情", L"用于悬浮角色和静态桌面；桌面生活视频使用独立素材。奶油针织、温暖冬装和圣诞心意提供完整表情，像素外观各提供 11 种表情和八方向行走。修改实时生效，保存后下次启动沿用。");
+    form.Group("appearance", L"外观与表情", L"用于悬浮角色和静态桌面；桌面生活视频使用独立素材。像素外观各提供 11 种表情；Q版精致像素还提供六种透明场景动作，其余像素外观提供八方向行走。修改实时生效，保存后下次启动沿用。");
     Options appearances;
     for (const auto& appearance : GetCharacterAppearances())
         appearances.emplace_back(appearance.id, appearance.label);
     form.Choice("character.appearanceId", L"角色外观", config.character.appearanceId, std::move(appearances));
     const bool isWalkTrial = config.character.appearanceId == L"walk_3d_trial_v1";
     const bool isPngWalk = HasDirectionalPngWalking(config.character.appearanceId);
+    const bool calibratedWalk = isWalkTrial || IsChibiPixelSceneAppearance(config.character.appearanceId);
     const bool isPixel = IsPixelAppearance(config.character.appearanceId);
     form.Boolean("character.posesEnabled", L"互动表情反馈", config.character.posesEnabled,
         HasExpandedCharacterExpressions(config.character.appearanceId), L"欢迎、休息和互动请求显示相应表情；聊天回复的表情不受此开关影响。");
     form.Boolean("character.effectsEnabled", L"启用情绪特效", config.character.effectsEnabled,
-        !isPixel, isPixel ? L"当前像素外观通过角色表情传达情绪。" : L"显示爱心、闪光等短暂的情绪点缀。");
+        !isPixel || config.character.appearanceId == L"cream_knit_chibi_pixel_v1",
+        config.character.appearanceId == L"cream_knit_chibi_pixel_v1"
+            ? L"组合心情复用基础表情与独立符号；关闭或隐藏符号后，部分组合会显示相同脸部图。"
+            : isPixel ? L"当前像素外观通过角色表情传达情绪。" : L"显示爱心、闪光等短暂的情绪点缀。");
     form.Boolean("character.ambientMotionEnabled", L"启用轻量动态", config.character.ambientMotionEnabled,
         true, L"呼吸起伏和轻微摇摆，具体强度可在生命动画中调整。");
+
+    if (IsChibiPixelSceneAppearance(config.character.appearanceId) || isPngWalk || isWalkTrial)
+    {
+        form.Group("characterScene", L"陪伴场景",
+            IsChibiPixelSceneAppearance(config.character.appearanceId)
+                ? L"Q 版已有同款八方向步行、起步和收步。自动陪伴会在安静站立与瞎溜达之间轮换，移动速度随像素步幅匹配。旧场景仍为手动预览，不加入自动轮换。"
+                : L"自动陪伴在安静站立与瞎溜达之间轮换：进入、停留、退出，再休息一会。瞎溜达复用当前外观的八方向行走；聊天或操作角色时让出控制。用于悬浮角色。");
+    }
 
     if (isWalkTrial)
     {
@@ -422,23 +486,25 @@ void CharacterFields(Form& form, AIFriendsRuntimeConfig& config, const ControlCe
     form.Numeric("life.idleMaxIntervalSeconds", L"最长待机间隔（秒）", life.idleMaxIntervalSeconds,
         CharacterLifeRuntimeConfig::MinimumIdleIntervalSeconds, CharacterLifeRuntimeConfig::MaximumIdleIntervalSeconds, 0.1, 1, true, {}, false, true);
 
-    form.Group("roam", L"漫游", isWalkTrial
+    form.Group("roam", L"漫游", calibratedWalk
         ? L"三维行走试验使用资源自带的周期和步幅，以下通用参数在该外观下不生效。原有数值保留，切换回其他外观后仍可使用。"
         : isPngWalk
             ? L"当前外观按素材播放落脚节奏，通用帧时长保留但不生效。可调整窗口漫游速度，最小速度不能大于最大速度。"
             : L"调整行走节奏与漫游速度。最小速度不能大于最大速度。");
-    const auto* roamDescription = isWalkTrial ? L"当前试验外观不使用此值。" : L"";
+    const auto* roamDescription = calibratedWalk ? L"当前外观按实际像素步幅匹配速度，不使用此值。" : L"";
     form.Numeric("roam.walkFrameDurationMs", L"行走帧时长（毫秒）", config.roam.walkFrameDurationMs,
         1, std::numeric_limits<int>::max(), 1, 1, !isWalkTrial && !isPngWalk,
         isPngWalk ? L"当前外观使用素材的落脚节奏；此数值保留供其他外观使用。" : roamDescription);
     form.Numeric("roam.speedMinDipPerSecond", L"最小漫游速度（DIP/秒）", config.roam.speedMinDipPerSecond,
-        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1, 1, !isWalkTrial, roamDescription);
+        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1, 1, !calibratedWalk, roamDescription);
     form.Numeric("roam.speedMaxDipPerSecond", L"最大漫游速度（DIP/秒）", config.roam.speedMaxDipPerSecond,
-        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1, 1, !isWalkTrial, roamDescription);
+        std::numeric_limits<float>::denorm_min(), std::numeric_limits<double>::infinity(), 0.1, 1, !calibratedWalk, roamDescription);
 
     auto loop = [&](std::string_view id, std::wstring_view title, LoopMotionRuntimeConfig& motion)
     {
-        form.Group(id, title);
+        form.Group(id, title, id == "idle"
+            ? L"启用轻量动态后，悬浮小棉也会按水平、垂直幅度和周期轻轻移动；不改变保存的位置，行走和互动期间让出控制。"
+            : L"");
         const std::string key = "motion." + std::string(id) + '.';
         form.Numeric(key + "horizontalAmplitudeRatio", L"水平幅度（%）", motion.horizontalAmplitudeRatio,
             LoopMotionRuntimeConfig::MinimumHorizontalAmplitudeRatio * 100, LoopMotionRuntimeConfig::MaximumHorizontalAmplitudeRatio * 100, 0.001, 100);
@@ -571,6 +637,9 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
     auto add = [&](std::string_view id, std::wstring_view label, bool enabled = true,
         bool confirm = false, std::string_view category = {})
     {
+        if (context.isolatedCharacterOnly && (page != "character" || id.starts_with("desktop.")
+            || (id.starts_with("animation:") && !id.starts_with("animation:walk_")
+                && id != "animation:auto_scenes" && id != "animation:scene_wander" && id != "animation:stop"))) enabled = false;
         if (json.size() > 1) json += ',';
         json += "{\"id\":" + Quoted(id) + ",\"label\":" + Quoted(label)
             + ",\"category\":" + Quoted(category)
@@ -590,6 +659,11 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
     }
     if (page == "character")
     {
+        add("companion:study", L"学习时间", true, false, "companionState");
+        add("companion:work", L"工作时间", true, false, "companionState");
+        add("companion:rest", L"休息时间", true, false, "companionState");
+        add("companion:normal", L"日常陪伴", true, false, "companionState");
+        add("companion:resume_schedule", L"恢复定时陪伴", config.companionRoutine.mode != L"off", false, "companionState");
         const bool desktopLifeEnabled = config.desktop.IsVideoScene();
         const std::wstring_view actionScene = desktopLifeEnabled
             ? std::wstring_view(config.desktop.sceneId)
@@ -616,10 +690,28 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
         for (const auto& expression : CharacterExpressions)
         {
             if (IsPixelAppearance(config.character.appearanceId)
+                && config.character.appearanceId != L"cream_knit_chibi_pixel_v1"
                 && expression.expression > CharacterExpression::Curious) continue;
             if (!HasExpandedCharacterExpressions(config.character.appearanceId)
                 && expression.expression > CharacterExpression::Surprised) continue;
-            add(expression.id, expression.label, true, false, "expression");
+            add(expression.id, config.character.appearanceId == L"cream_knit_chibi_pixel_v1"
+                ? ChibiEmotionChoiceLabel(expression) : std::wstring(expression.label), true, false, "expression");
+        }
+        if (IsChibiPixelSceneAppearance(config.character.appearanceId)
+            || HasDirectionalPngWalking(config.character.appearanceId)
+            || config.character.appearanceId == L"walk_3d_trial_v1")
+        {
+            const bool sceneActionsEnabled = config.display.mode != DisplayMode::Desktop
+                || !config.desktop.IsVideoScene();
+            const bool floating = config.display.mode != DisplayMode::Desktop;
+            add("animation:auto_scenes", L"自动陪伴", floating, false, "characterScene");
+            add("animation:scene_wander", L"瞎溜达", floating
+                && (HasDirectionalPngWalking(config.character.appearanceId)
+                    || config.character.appearanceId == L"walk_3d_trial_v1"), false, "characterScene");
+            if (IsChibiPixelSceneAppearance(config.character.appearanceId))
+                for (const auto& scene : ChibiPixelScenes)
+                    add(scene.action, scene.label, sceneActionsEnabled, false, "characterScene");
+            add("animation:stop", L"结束场景，恢复陪伴", true, false, "characterScene");
         }
         if (config.character.appearanceId == L"cream_knit_v1")
         {
@@ -668,6 +760,20 @@ std::string Actions(std::string_view page, const AIFriendsRuntimeConfig& config,
             add("animation:walk_front_left", L"↙ 左前方");
             add("animation:stop", L"停止步态预览");
         }
+        if (config.character.appearanceId == L"cream_knit_chibi_pixel_v1")
+        {
+            add("emotion.open", L"情绪组合面板", config.display.mode != DisplayMode::Desktop, false, "effect");
+            add("emotion.auto", L"符号 · 随表情", true, false, "effect");
+            add("emotion.hide", L"符号 · 隐藏", true, false, "effect");
+            add("emotion.blush", L"符号 · 脸红", true, false, "effect");
+            add("emotion.sweat", L"符号 · 汗滴", true, false, "effect");
+            add("emotion.hearts", L"符号 · 爱心", true, false, "effect");
+            add("emotion.anger", L"符号 · 生气", true, false, "effect");
+            add("emotion.sleep", L"符号 · 困意", true, false, "effect");
+            add("emotion.sparkle", L"符号 · 闪光", true, false, "effect");
+            add("emotion.thought", L"符号 · 思考", true, false, "effect");
+            add("emotion.tears", L"符号 · 泪花", true, false, "effect");
+        }
         if (!IsPixelAppearance(config.character.appearanceId))
         {
             add("effect.blush", L"特效 · 脸红");
@@ -691,7 +797,13 @@ std::string ControlCenterTuning::Serialize(std::string_view page,
     auto copy = config;
     const auto groups = Fields(page, copy, context, nullptr);
     const auto* title = page == "ai" ? L"AI" : page == "voice" ? L"声音" : L"角色";
-    std::wstring status = page == "character" ? std::wstring{} : context.modelError;
+    std::wstring status = page == "character" ? context.companionShortcutDiagnostic : context.modelError;
+    if (page == "character" && config.character.appearanceId == L"cream_knit_chibi_pixel_v1"
+        && !context.chibiEmotionStatus.empty())
+    {
+        if (!status.empty()) status += L" · ";
+        status += context.chibiEmotionStatus;
+    }
     bool loading = page != "character" && context.modelsLoading;
     if (page == "voice")
     {
@@ -739,8 +851,24 @@ void ControlCenterTuning::ApplyValues(std::string_view page, const MemoryJson::V
         || candidate.roam.speedMaxDipPerSecond <= 0
         || candidate.roam.speedMinDipPerSecond > candidate.roam.speedMaxDipPerSecond))
         throw std::invalid_argument("漫游速度必须大于零，且最小速度不能大于最大速度。");
+    if (page == "character" && !candidate.companionRoutine.HasDistinctDailyStarts())
+        throw std::invalid_argument("工作、学习和休息的开始时刻不能相同。");
     candidate.Validate();
     config = std::move(candidate);
+}
+
+void ControlCenterTuning::ApplyCompanionRoutineValues(const MemoryJson::Value& values,
+    CompanionRoutineRuntimeConfig& config)
+{
+    if (values.type != MemoryJson::ValueType::Object || values.memberNames.size() > 7)
+        throw std::invalid_argument("定时陪伴设置格式不正确。");
+    for (const auto& key : values.memberNames)
+        if (!key.starts_with("companionRoutine."))
+            throw std::invalid_argument("定时陪伴设置包含不支持的参数。");
+    AIFriendsRuntimeConfig candidate;
+    candidate.companionRoutine = config;
+    ApplyValues("character", values, candidate, {});
+    config = std::move(candidate.companionRoutine);
 }
 
 void ControlCenterTuning::RestoreVoiceBaseline(VoiceRuntimeConfig& voice) noexcept

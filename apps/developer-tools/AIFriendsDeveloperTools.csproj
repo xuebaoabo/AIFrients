@@ -1,0 +1,88 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AIFriendsDeveloperTools</AssemblyName>
+    <RootNamespace>AIFriendsControlCenter</RootNamespace>
+    <Product>AI Friends Next Developer Tools</Product>
+    <Title>AI Friends Developer Tools</Title>
+    <Description>Standalone developer tuning and diagnostics for AI Friends Next</Description>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseAppHost>true</UseAppHost>
+    <SelfContained Condition="'$(Configuration)' == 'Debug'">false</SelfContained>
+    <SelfContained Condition="'$(Configuration)' != 'Debug'">true</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishAot>false</PublishAot>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\build\managed\developer-tools\</BaseOutputPath>
+    <OutputPath Condition="'$(Configuration)' == 'Debug'">$(MSBuildThisFileDirectory)..\..\build\bin\Debug\developer-tools\</OutputPath>
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\build\bin\$(Configuration)\developer-tools\</PublishDir>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <!-- Compile the shared contract and developer pages into this executable;
+         the user settings assembly is neither referenced nor distributed here. -->
+    <Compile Include="..\control-center\App.xaml.cs" Link="App.xaml.cs" />
+    <Compile Include="..\control-center\AdaptiveLayout.cs" Link="AdaptiveLayout.cs" />
+    <Compile Include="..\control-center\CollectionUpdates.cs" Link="CollectionUpdates.cs" />
+    <Compile Include="..\control-center\ControlCenterActivation.cs" Link="ControlCenterActivation.cs" />
+    <Compile Include="..\control-center\ControlCenterClient.cs" Link="ControlCenterClient.cs" />
+    <Compile Include="..\control-center\SettingsSession.cs" Link="SettingsSession.cs" />
+    <Compile Include="..\control-center\GeneralViewModel.cs" Link="GeneralViewModel.cs" />
+    <Compile Include="..\control-center\ManagementViewModel.cs" Link="ManagementViewModel.cs" />
+    <Compile Include="..\control-center\TuningSnapshot.cs" Link="TuningSnapshot.cs" />
+    <Compile Include="..\control-center\TuningViewModel*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="..\control-center\TuningPage.xaml.cs" Link="TuningPage.xaml.cs" />
+    <Compile Include="..\control-center\VoiceMixerPage.xaml.cs" Link="VoiceMixerPage.xaml.cs" />
+    <Compile Include="..\control-center\PixelWardrobeView.xaml.cs" Link="PixelWardrobeView.xaml.cs" />
+    <Compile Include="..\control-center\PixelWardrobeCatalog.cs" Link="PixelWardrobeCatalog.cs" />
+    <Compile Include="..\control-center\PixelWardrobeSprite.cs" Link="PixelWardrobeSprite.cs" />
+    <Compile Include="..\control-center\UsagePage.xaml.cs" Link="UsagePage.xaml.cs" />
+    <Compile Include="..\control-center\UsageViewModel.cs" Link="UsageViewModel.cs" />
+    <Compile Include="..\control-center\DiagnosticsPage.xaml.cs" Link="DiagnosticsPage.xaml.cs" />
+    <Compile Include="..\control-center\DiagnosticsViewModel.cs" Link="DiagnosticsViewModel.cs" />
+    <Page Include="..\control-center\TuningPage.xaml" Link="TuningPage.xaml" />
+    <Page Include="..\control-center\VoiceMixerPage.xaml" Link="VoiceMixerPage.xaml" />
+    <Page Include="..\control-center\PixelWardrobeView.xaml" Link="PixelWardrobeView.xaml" />
+    <Page Include="..\control-center\UsagePage.xaml" Link="UsagePage.xaml" />
+    <Page Include="..\control-center\DiagnosticsPage.xaml" Link="DiagnosticsPage.xaml" />
+    <Page Include="..\control-center\Resources\AIFriendsTheme.xaml" Link="Resources\AIFriendsTheme.xaml" />
+    <Resource Include="..\..\assets\ui\character_pack_v03\*.png">
+      <Link>Resources\CharacterPack\%(Filename)%(Extension)</Link>
+    </Resource>
+    <Resource Include="..\..\assets\ui\voice-presets\*.png">
+      <Link>Resources\VoicePresets\%(Filename)%(Extension)</Link>
+    </Resource>
+  </ItemGroup>
+
+  <!-- CMake's PROJECT_VERSION is the only product version source. -->
+  <PropertyGroup>
+    <_AIFriendsTopLevelCMakePath>$(MSBuildThisFileDirectory)..\..\CMakeLists.txt</_AIFriendsTopLevelCMakePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(AIFriendsProductVersion)' == '' and Exists('$(_AIFriendsTopLevelCMakePath)')">
+    <_AIFriendsCMakeProjectDeclaration>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_AIFriendsTopLevelCMakePath)')), '(?m)^[ \t]*project\s*\(\s*AIFriendsNext\s+VERSION\s+[0-9]+\.[0-9]+\.[0-9]+\s+LANGUAGES\s+CXX\s*\)').Value)</_AIFriendsCMakeProjectDeclaration>
+    <AIFriendsProductVersion>$([System.Text.RegularExpressions.Regex]::Match('$(_AIFriendsCMakeProjectDeclaration)', '[0-9]+\.[0-9]+\.[0-9]+').Value)</AIFriendsProductVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(AIFriendsProductVersion)' != ''">
+    <Version>$(AIFriendsProductVersion)</Version>
+    <AssemblyVersion>$(AIFriendsProductVersion).0</AssemblyVersion>
+    <FileVersion>$(AIFriendsProductVersion).0</FileVersion>
+    <InformationalVersion>$(AIFriendsProductVersion)</InformationalVersion>
+  </PropertyGroup>
+  <Target Name="RequireProductVersion" BeforeTargets="PrepareForBuild;Publish"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(AIFriendsProductVersion)' == ''"
+           Text="Cannot resolve the product version from '$(_AIFriendsTopLevelCMakePath)'. Expected project(AIFriendsNext VERSION major.minor.patch LANGUAGES CXX), or pass AIFriendsProductVersion from CMake." />
+  </Target>
+</Project>

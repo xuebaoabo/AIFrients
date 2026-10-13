@@ -1,0 +1,62 @@
+<UserControl x:Class="AIFriendsControlCenter.ConsumerAiPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" Foreground="{DynamicResource XiaomianRefresh.TextPrimaryBrush}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="CredentialTemplate">
+            <StackPanel IsEnabled="{Binding IsEnabled}">
+                <TextBlock Text="DeepSeek API Key" Margin="0,12,0,6" />
+                <PasswordBox MinHeight="38" Padding="10,8" MaxLength="4096" PasswordChanged="OnSecretChanged"
+                             Loaded="OnSecretLoaded" Unloaded="OnSecretUnloaded" AutomationProperties.Name="DeepSeek API Key" />
+                <TextBlock Text="{Binding SecretHint}" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Margin="{StaticResource PagePadding}" MaxWidth="780" HorizontalAlignment="Stretch">
+            <TextBlock Text="对话与陪伴" Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="选择舒服的相处节奏，其他交给小棉。" Style="{StaticResource SubtitleTextStyle}" Margin="0,5,0,20" />
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="你希望小棉多主动？" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock Text="三种方案都已安排好问候频率和夜间免打扰。保存后生效。" Style="{StaticResource SubtitleTextStyle}" Margin="0,7,0,18" />
+                    <ListBox SelectedValuePath="Tag" SelectedValue="{Binding General.ProactiveLevel, Mode=TwoWay}"
+                             Style="{StaticResource ChoiceListStyle}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="陪伴方案">
+                        <ListBoxItem Tag="quiet"><StackPanel Width="130" Margin="4,5"><TextBlock Text="安静陪伴" FontWeight="SemiBold" /><TextBlock Text="偶尔问候，多些独处" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" /></StackPanel></ListBoxItem>
+                        <ListBoxItem Tag="normal"><StackPanel Width="130" Margin="4,5"><TextBlock Text="自然相伴" FontWeight="SemiBold" /><TextBlock Text="适时关心，刚刚好" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" /></StackPanel></ListBoxItem>
+                        <ListBoxItem Tag="active"><StackPanel Width="130" Margin="4,5"><TextBlock Text="活泼陪伴" FontWeight="SemiBold" /><TextBlock Text="更常主动找你聊聊" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" /></StackPanel></ListBoxItem>
+                    </ListBox>
+                    <TextBlock Text="当前沿用已配置的陪伴方案。选择上方任一方案即可替换。" Margin="0,12,0,0">
+                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding General.ProactiveLevel}" Value="custom"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <Button Content="暂时不想被打扰 →" Tag="privacy" Click="OnOpenPage" Style="{StaticResource LinkButtonStyle}" HorizontalAlignment="Left" Margin="0,18,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="对话连接" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock Text="沿用已配置的对话服务，日常聊天无需调整模型。" Style="{StaticResource SubtitleTextStyle}" Margin="0,7,0,14" />
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource StatusBadgeStyle}" Tag="{Binding ServiceSeverity}"><TextBlock Text="{Binding ServiceBadge}" Style="{StaticResource StatusBadgeTextStyle}" /></Border>
+                        <TextBlock Text="{Binding ServiceName}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </DockPanel>
+                    <Expander Header="连接与密钥" Margin="0,16,0,0">
+                        <StackPanel Margin="0,12,0,0" IsEnabled="{Binding CanEdit}">
+                            <ListBox SelectedValuePath="Tag" SelectedValue="{Binding General.AiMode, Mode=TwoWay}" Style="{StaticResource ChoiceListStyle}" AutomationProperties.Name="对话连接方式">
+                                <ListBoxItem Tag="local" Content="本机对话" />
+                                <ListBoxItem Tag="byok" Content="DeepSeek 云端对话" />
+                            </ListBox>
+                            <TextBlock Text="本机对话使用已安装的本地服务。云端对话需填写自己的密钥，由服务商按用量计费。" Style="{StaticResource CaptionTextStyle}" Margin="0,10,0,0" />
+                            <StackPanel>
+                                <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding General.AiMode}" Value="byok"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                                <ContentControl Content="{Binding Ai.ConsumerCredentialField}" ContentTemplate="{StaticResource CredentialTemplate}" />
+                                <Button Content="移除已保存的密钥" Click="OnClearKey" Style="{StaticResource LinkButtonStyle}" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="{Binding Ai.HasCredential, Converter={StaticResource BooleanVisibilityConverter}}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource XiaomianRefresh.WarningBrush}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding HasFailure, Converter={StaticResource BooleanVisibilityConverter}}" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

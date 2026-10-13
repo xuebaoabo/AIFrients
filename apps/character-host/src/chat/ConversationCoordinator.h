@@ -26,7 +26,9 @@ class ConversationCoordinator final
 {
 public:
     using AssistantReplyCompletedCallback = std::function<void(std::wstring_view)>;
+    using AssistantReplyFailedCallback = std::function<void()>;
     using CompanionBoundaryCallback = std::function<void(const CompanionBoundaryOperation&)>;
+    using ReminderOperationCallback = std::function<void(const ReminderOperationResult&)>;
 
     static constexpr UINT CompletionMessage = WM_APP + 0x120;
 
@@ -38,11 +40,13 @@ public:
     ConversationCoordinator(const ConversationCoordinator&) = delete;
     ConversationCoordinator& operator=(const ConversationCoordinator&) = delete;
 
-    void Start(DWORD uiThreadId);
+    void Start(DWORD uiThreadId, bool trackSystemPresence = true);
     void Shutdown() noexcept;
     void SetAssistantReplyCompletedCallback(
         AssistantReplyCompletedCallback callback) noexcept;
+    void SetAssistantReplyFailedCallback(AssistantReplyFailedCallback callback) noexcept;
     void SetCompanionBoundaryCallback(CompanionBoundaryCallback callback) noexcept;
+    void SetReminderOperationCallback(ReminderOperationCallback callback) noexcept;
     void SetHistoryPath(std::filesystem::path path);
     void SetLongTermMemoryPath(std::filesystem::path path);
     void SetReminderPath(std::filesystem::path path);
@@ -78,6 +82,9 @@ public:
     [[nodiscard]] bool MarkReminderDelivered(std::uint64_t id) noexcept;
     [[nodiscard]] ReminderService& GetReminderService() noexcept { return *reminderService_; }
     [[nodiscard]] bool RecordLocalAssistantMessage(std::wstring text) noexcept;
+    // Records the visible receipt; the return value reports history persistence,
+    // independently of the tool outcome. Character feedback remains with the caller.
+    [[nodiscard]] bool RecordLocalExchange(std::wstring user, std::wstring assistant) noexcept;
     [[nodiscard]] bool RecordProactiveAssistantMessage(std::wstring text) noexcept;
     [[nodiscard]] bool ClearConversationHistory() noexcept;
     [[nodiscard]] bool ClearLongTermMemory() noexcept;
@@ -102,6 +109,9 @@ private:
     DWORD uiThreadId_ = 0;
     bool isSending_ = false;
     bool started_ = false;
+    bool trackSystemPresence_ = false;
     AssistantReplyCompletedCallback assistantReplyCompletedCallback_;
+    AssistantReplyFailedCallback assistantReplyFailedCallback_;
     CompanionBoundaryCallback companionBoundaryCallback_;
+    ReminderOperationCallback reminderOperationCallback_;
 };

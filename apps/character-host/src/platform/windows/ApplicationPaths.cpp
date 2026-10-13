@@ -2,7 +2,9 @@
 
 #include <Windows.h>
 
+#include <fstream>
 #include <stdexcept>
+#include <string>
 #include <system_error>
 #include <vector>
 
@@ -18,6 +20,38 @@ bool IsRegularFile(const std::filesystem::path& path) noexcept
 {
     std::error_code error;
     return std::filesystem::is_regular_file(path, error) && !error;
+}
+
+std::filesystem::path ReadDevelopmentTtsPython(
+    const std::filesystem::path& installRoot)
+{
+    const auto configPath = installRoot / L"tts-python.development.txt";
+    std::error_code error;
+    const auto size = std::filesystem::file_size(configPath, error);
+    if (error || size == 0 || size > 32768)
+    {
+        return {};
+    }
+
+    std::ifstream input(configPath, std::ios::binary);
+    std::string line;
+    if (!std::getline(input, line))
+    {
+        return {};
+    }
+    if (line.starts_with("\xEF\xBB\xBF"))
+    {
+        line.erase(0, 3);
+    }
+    if (!line.empty() && line.back() == '\r')
+    {
+        line.pop_back();
+    }
+
+    const std::filesystem::path candidate(
+        std::u8string(line.begin(), line.end()));
+    return candidate.is_absolute() && IsRegularFile(candidate)
+        ? candidate : std::filesystem::path{};
 }
 }
 
@@ -115,7 +149,7 @@ std::filesystem::path ResolveTtsPythonExecutable(
             return paths.packagedPythonExecutable;
         }
 
-        return {};
+        return ReadDevelopmentTtsPython(paths.installRoot);
     }
     catch (...)
     {
@@ -167,6 +201,29 @@ TtsRuntimePathCheck CheckTtsRuntimePaths(
     return check;
 }
 
+TtsRuntimePathCheck CheckTtsInstallationPaths(
+    const ApplicationPaths& paths,
+    const std::filesystem::path& environmentPythonOverride,
+    const std::filesystem::path& benchmarkDirectory,
+    const std::filesystem::path& voiceWav,
+    bool voiceWavRequired) noexcept
+{
+    TtsRuntimePathCheck check;
+    check.pythonExecutable = ResolveTtsPythonExecutable(
+        paths, environmentPythonOverride);
+    if (check.pythonExecutable.empty())
+        check.status = TtsRuntimePathStatus::PythonUnavailable;
+    else if (!IsDirectory(paths.ttsWorkerDirectory))
+        check.status = TtsRuntimePathStatus::WorkerDirectoryUnavailable;
+    else if (!IsRegularFile(paths.ttsWorkerScriptPath))
+        check.status = TtsRuntimePathStatus::WorkerScriptUnavailable;
+    else if (!IsDirectory(benchmarkDirectory))
+        check.status = TtsRuntimePathStatus::BenchmarkDirectoryUnavailable;
+    else if (voiceWavRequired && !IsRegularFile(voiceWav))
+        check.status = TtsRuntimePathStatus::VoiceWavUnavailable;
+    return check;
+}
+
 const wchar_t* GetTtsRuntimePathDiagnostic(
     TtsRuntimePathStatus status) noexcept
 {
@@ -188,4 +245,46 @@ const wchar_t* GetTtsRuntimePathDiagnostic(
         return L"TTS voice reference WAV is unavailable.";
     }
     return L"TTS runtime paths are unavailable.";
+}
+
+const wchar_t* GetTtsRuntimePathUserMessage(
+    TtsRuntimePathStatus status) noexcept
+{
+    switch (status)
+    {
+    case TtsRuntimePathStatus::Available:
+        return L"本地语音运行文件路径可访问；仍需检查并加载所选模型，完成真实试听后才能确认声音可用。";
+    case TtsRuntimePathStatus::PythonUnavailable:
+        return L"本地语音运行环境不可用。请修复安装以补齐私有 Python；如已指定其他环境，请检查其路径。文字聊天和本地工具仍可使用。";
+    case TtsRuntimePathStatus::WorkerDirectoryUnavailable:
+    case TtsRuntimePathStatus::WorkerScriptUnavailable:
+        return L"本地语音服务文件缺失。请修复安装，补齐语音服务文件；文字聊天和本地工具仍可使用。";
+    case TtsRuntimePathStatus::ModelDirectoryUnavailable:
+        return L"未找到本地语音模型。请重新选择或重新定位完整模型文件夹，再检查加载和真实试听；文字聊天和本地工具仍可使用。";
+    case TtsRuntimePathStatus::BenchmarkDirectoryUnavailable:
+        return L"本地语音辅助资源不可用。请修复安装，补齐语音辅助资源；文字聊天和本地工具仍可使用。";
+    case TtsRuntimePathStatus::VoiceWavUnavailable:
+        return L"小棉参考声线文件不可用。请修复安装，补齐小棉参考音频；文字聊天和本地工具仍可使用。";
+    }
+    return L"本地语音暂时不可用。请重试，或查看运行诊断；文字聊天和本地工具仍可使用。";
+}
+
+const wchar_t* DescribeTtsRuntimeDiagnostic(
+    std::wstring_view diagnostic) noexcept
+{
+    constexpr TtsRuntimePathStatus knownStatuses[]{
+        TtsRuntimePathStatus::Available,
+        TtsRuntimePathStatus::PythonUnavailable,
+        TtsRuntimePathStatus::WorkerDirectoryUnavailable,
+        TtsRuntimePathStatus::WorkerScriptUnavailable,
+        TtsRuntimePathStatus::ModelDirectoryUnavailable,
+        TtsRuntimePathStatus::BenchmarkDirectoryUnavailable,
+        TtsRuntimePathStatus::VoiceWavUnavailable,
+    };
+    for (const auto status : knownStatuses)
+    {
+        if (diagnostic == GetTtsRuntimePathDiagnostic(status))
+            return GetTtsRuntimePathUserMessage(status);
+    }
+    return L"本地语音暂时不可用。请重试，或查看运行诊断；文字聊天和本地工具仍可使用。";
 }

@@ -1,7 +1,7 @@
 <UserControl x:Class="AIFriendsControlCenter.DataPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:AIFriendsControlCenter" Loaded="OnLoaded">
+             xmlns:local="clr-namespace:AIFriendsControlCenter" Loaded="OnLoaded" Foreground="{DynamicResource XiaomianRefresh.TextPrimaryBrush}">
     <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
         <StackPanel Style="{StaticResource PageContentStyle}">
             <TextBlock Text="数据与备份" Style="{StaticResource PageTitleTextStyle}" />
@@ -29,7 +29,7 @@
                         </ItemsControl>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource CardStyle}" Background="{DynamicResource AccentSoftBrush}">
+                <Border Style="{StaticResource CardStyle}" Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}">
                     <StackPanel>
                         <TextBlock Text="留一份备份" Style="{StaticResource SectionTitleTextStyle}" />
                         <TextBlock Text="选择保存位置，小棉会创建独立的导出文件夹。" Style="{StaticResource SubtitleTextStyle}" Margin="0,12,0,20" />
@@ -40,7 +40,7 @@
             </local:AdaptiveColumns>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
-                    <TextBlock Text="清理与重置" Style="{StaticResource SectionTitleTextStyle}" Foreground="{DynamicResource ErrorBrush}" />
+                    <TextBlock Text="清理与重置" Style="{StaticResource SectionTitleTextStyle}" Foreground="{DynamicResource XiaomianRefresh.ErrorBrush}" />
                     <TextBlock Text="清除操作无法撤销，建议先导出需要保留的数据。" Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,20" />
                     <local:AdaptiveColumns MinimumColumnWidth="360">
                         <StackPanel>

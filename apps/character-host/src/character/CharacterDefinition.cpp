@@ -3,6 +3,10 @@
 #include "character/CharacterWalkDirection.h"
 #include "character/CafePixelAtlasLayout.h"
 #include "character/PixelThemeAtlasLayout.h"
+#include "character/ChibiPixelSceneCatalog.h"
+#include "character/ChibiPixelSceneLayoutV2.h"
+#include "character/ChibiNativeWalking.h"
+#include "character/ChibiEmotionComposition.h"
 
 #include <algorithm>
 #include <array>
@@ -74,6 +78,22 @@ namespace
             {CharacterEffect::Sparkle, root / L"sparkle.png", x - 400.0f, y - 30.0f, 800.0f, 800.0f},
             {CharacterEffect::Thought, root / L"thought.png", x + 145.0f, y - 180.0f, 265.0f, 265.0f},
             {CharacterEffect::Tears, root / L"tears.png", x - 112.0f, y - 100.0f, 225.0f, 225.0f}
+        };
+    }
+
+    std::vector<CharacterEffectAsset> CreateChibiEffectAssets(const std::filesystem::path& root)
+    {
+        const auto symbols = root / L"effects";
+        return {
+            {CharacterEffect::Blush, symbols / L"blush.png", 381, 330, 360, 360},
+            {CharacterEffect::Sweat, symbols / L"sweat.png", 795, 315, 155, 155},
+            {CharacterEffect::Hearts, symbols / L"hearts.png", 50, 325, 260, 260},
+            {CharacterEffect::Anger, symbols / L"anger.png", 730, 160, 175, 175},
+            {CharacterEffect::Sleep, symbols / L"sleep.png", 815, 130, 230, 230},
+            // Keep the strongest sparkle beside the hair instead of across the nose and mouth.
+            {CharacterEffect::Sparkle, symbols / L"sparkle.png", 100, 140, 260, 260},
+            {CharacterEffect::Thought, symbols / L"thought.png", 820, 195, 260, 260},
+            {CharacterEffect::Tears, symbols / L"tears.png", 381, 325, 360, 360}
         };
     }
 
@@ -252,17 +272,71 @@ CharacterDefinition CharacterDefinition::CreateXiaomian(
         }
         AddExpandedExpressionAssets(expressions);
         const bool detailed = appearanceId.ends_with(L"_detailed_v1");
+        const bool creamChibi = appearanceId == L"cream_knit_chibi_pixel_v1";
+        if (creamChibi)
+        {
+            for (auto& asset : expressions)
+            {
+                const auto base = GetChibiEmotionComposition(asset.expression).base;
+                const auto info = std::find_if(CharacterExpressions.begin(), CharacterExpressions.end(),
+                    [base](const auto& candidate) { return candidate.expression == base; });
+                asset.relativePath = root / (std::string(info->id) + ".png");
+            }
+        }
         CharacterDefinition definition(
             "xiaomian", CharacterExpression::Idle, 344, 416,
-            CharacterImageGeometry{1024, 1536, 512.0f, 1480.0f},
-            detailed
+            creamChibi
+                ? CharacterImageGeometry{1122, 1402, 561.0f, 1366.0f}
+                : CharacterImageGeometry{1024, 1536, 512.0f, 1480.0f},
+            creamChibi
+                ? CharacterInteractionRegion{250.0f / 1122, 100.0f / 1402, 855.0f / 1122, 640.0f / 1402}
+                : detailed
                 ? CharacterInteractionRegion{340.0f / 1024, 160.0f / 1536, 680.0f / 1024, 455.0f / 1536}
                 : CharacterInteractionRegion{295.0f / 1024, 240.0f / 1536, 735.0f / 1024, 620.0f / 1536},
             std::move(expressions), {});
         definition.appearanceId_ = appearanceId;
         definition.imageInterpolation_ = CharacterImageInterpolation::NearestNeighbor;
         definition.walkTimingPolicy_ = CharacterWalkTimingPolicy::AuthoredFrameDurations;
-        if (includeDirectionalWalking)
+        if (creamChibi)
+        {
+            definition.effectAssets_ = CreateChibiEffectAssets(root);
+            std::vector<CharacterAnimationFrame> blinkFrames{{std::nullopt, std::chrono::milliseconds(25)}};
+            const auto blinkPath = [&root](int phase)
+            {
+                auto number = std::to_wstring(phase);
+                number.insert(0, 2 - number.size(), L'0');
+                return root / L"native_blink" / (L"phase_" + number + L".png");
+            };
+            for (int phase = 1; phase <= 11; ++phase)
+                blinkFrames.push_back({blinkPath(phase), std::chrono::milliseconds(10)});
+            blinkFrames.push_back({blinkPath(12), std::chrono::milliseconds(70)});
+            for (int phase = 11; phase >= 1; --phase)
+                blinkFrames.push_back({blinkPath(phase), std::chrono::milliseconds(16)});
+            blinkFrames.push_back({std::nullopt, std::chrono::milliseconds(25)});
+            definition.animationClips_.emplace_back(CharacterAnimationKind::Blink,
+                CharacterExpression::Idle, std::move(blinkFrames));
+            const std::filesystem::path sceneRoot = L"assets/scenes/chibi_pixel_daily_v2";
+            for (const auto& scene : ChibiPixelScenes)
+            {
+                const auto layout = GetChibiPixelSceneLayoutV2(scene.id);
+                if (layout.empty()) continue;
+                std::vector<CharacterAnimationFrame> frames;
+                for (const auto& frame : layout)
+                    frames.push_back({sceneRoot / frame.atlas, std::chrono::milliseconds(frame.durationMs),
+                        frame.source, frame.destination});
+                definition.animationClips_.emplace_back(scene.kind, CharacterExpression::Idle, std::move(frames));
+            }
+        }
+        if (includeDirectionalWalking && creamChibi)
+        {
+            auto walking = CreateChibiNativeWalkingClips();
+            for (auto& clip : walking) definition.animationClips_.push_back(std::move(clip));
+            constexpr double nativeScale=11.0/3.0;
+            definition.walkingProfile_ = CharacterWalkingProfile{16*nativeScale,
+                {16*nativeScale,16*nativeScale,16*nativeScale,16*nativeScale,
+                 16*nativeScale,16*nativeScale,16*nativeScale,16*nativeScale}};
+        }
+        else if (includeDirectionalWalking && HasDirectionalPngWalking(appearanceId))
         {
             constexpr std::array durations{185, 175, 165, 185, 185, 175, 165, 185};
             for (const auto direction : CharacterWalkDirections)

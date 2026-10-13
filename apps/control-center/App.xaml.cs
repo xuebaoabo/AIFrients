@@ -15,6 +15,8 @@ public partial class App : Application
 {
     private Mutex? _instanceMutex;
     private bool _ownsMutex;
+    private Mutex? _editorMutex;
+    private bool _ownsEditorMutex;
     private Mutex? _runningMarker;
     private ControlCenterActivation? _activation;
 
@@ -32,7 +34,7 @@ public partial class App : Application
             using Process currentProcess = Process.GetCurrentProcess();
             string sessionId = currentProcess.SessionId.ToString(CultureInfo.InvariantCulture);
             string instanceKey = $"{userSid}.{sessionId}";
-            string page = "general";
+            string page = ControlCenterApplication.DefaultPage;
             for (int index = 0; index + 1 < e.Args.Length; index++)
                 if (e.Args[index] == "--page") page = ControlCenterActivation.NormalizePage(e.Args[index + 1]);
             _activation = new ControlCenterActivation(instanceKey);
@@ -42,17 +44,24 @@ public partial class App : Application
             {
                 if (!TryAcquire(maintenance))
                 {
-                    MessageBox.Show("AI Friends Next 正在安装、更新或卸载，请完成后再打开控制中心。",
-                        "AI Friends Next", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show($"AI Friends Next 正在安装、更新或卸载，请完成后再打开{ControlCenterApplication.DisplayName}。",
+                        ControlCenterApplication.DisplayName, MessageBoxButton.OK, MessageBoxImage.Information);
                     Shutdown();
                     return;
                 }
                 try
                 {
-                    _instanceMutex = new Mutex(false, $"Local\\AIFriendsNext.ControlCenter.v1.{instanceKey}");
+                    _instanceMutex = new Mutex(false, $"Local\\AIFriendsNext.{ControlCenterApplication.InstanceName}.v1.{instanceKey}");
                     _ownsMutex = TryAcquire(_instanceMutex);
                     if (_ownsMutex)
-                        _runningMarker = new Mutex(false, $"Global\\AIFriendsNext.ControlCenter.Active.{userSid}");
+                    {
+                        // Native previews and Undo share one live configuration. Two editors
+                        // must not reload or persist each other's unfinished preview transaction.
+                        _editorMutex = new Mutex(false, $"Local\\AIFriendsNext.SettingsEditor.v1.{instanceKey}");
+                        _ownsEditorMutex = TryAcquire(_editorMutex);
+                        if (_ownsEditorMutex)
+                            _runningMarker = new Mutex(false, $"Global\\AIFriendsNext.ControlCenter.Active.{userSid}");
+                    }
                 }
                 finally
                 {
@@ -67,6 +76,14 @@ public partial class App : Application
                 return;
             }
 
+            if (!_ownsEditorMutex)
+            {
+                MessageBox.Show($"另一个设置程序正在使用当前小棉配置。请先保存并关闭它，再打开{ControlCenterApplication.DisplayName}。",
+                    ControlCenterApplication.DisplayName, MessageBoxButton.OK, MessageBoxImage.Information);
+                Shutdown(2);
+                return;
+            }
+
             MainWindow = new MainWindow(new ControlCenterClient(instanceKey), page);
             MainWindow.Show();
             _activation.Start((MainWindow)MainWindow);
@@ -75,8 +92,8 @@ public partial class App : Application
         {
             Trace.TraceError("Control Center startup failed: {0}", exception.GetType().Name);
             MessageBox.Show(
-                "控制中心暂时无法打开。请关闭后重试，并确认小棉正在运行。",
-                "AI Friends Next 控制中心",
+                $"{ControlCenterApplication.DisplayName}暂时无法打开。请关闭后重试，并确认小棉正在运行。",
+                ControlCenterApplication.DisplayName,
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             Shutdown(1);
@@ -87,6 +104,8 @@ public partial class App : Application
     {
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         _activation?.Dispose();
+        if (_ownsEditorMutex) _editorMutex?.ReleaseMutex();
+        _editorMutex?.Dispose();
         if (_ownsMutex)
         {
             _instanceMutex?.ReleaseMutex();

@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:AIFriendsControlCenter"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             Background="Transparent" Focusable="True">
+             Background="Transparent" Focusable="True" Foreground="{DynamicResource XiaomianRefresh.TextPrimaryBrush}">
     <UserControl.Resources>
         <DataTemplate x:Key="PixelWardrobeTemplate">
             <ContentControl Content="{Binding Wardrobe, RelativeSource={RelativeSource AncestorType=local:TuningPage}}"
@@ -15,7 +15,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}" TickFrequency="{Binding Step}"
                             Value="{Binding SliderValue, Mode=OneWay}" ValueChanged="OnSliderValueChanged" IsSnapToTickEnabled="True" Style="{StaticResource AccentSliderStyle}"
-                            VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource AccentBrush}"
+                            VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource XiaomianRefresh.AccentBrush}"
                             Visibility="{Binding HasSlider, Converter={StaticResource BooleanVisibilityConverter}}" AutomationProperties.Name="{Binding Label}" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <TextBox Text="{Binding TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="104" MinHeight="38"
@@ -24,7 +24,7 @@
                                    Visibility="{Binding HasUnit, Converter={StaticResource BooleanVisibilityConverter}}" />
                     </StackPanel>
                 </Grid>
-                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0"
+                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource XiaomianRefresh.ErrorBrush}" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0"
                            Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
             </StackPanel>
         </DataTemplate>
@@ -32,7 +32,7 @@
             <StackPanel>
                 <TextBox Text="{Binding TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinHeight="38" MaxWidth="240" HorizontalAlignment="Right"
                          VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Label}" />
-                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0"
+                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource XiaomianRefresh.ErrorBrush}" Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0"
                            Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
             </StackPanel>
         </DataTemplate>
@@ -45,7 +45,7 @@
                 <ComboBox ItemsSource="{Binding Options}" DisplayMemberPath="Label" SelectedValuePath="Value"
                           SelectedValue="{Binding TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           MinHeight="38" MaxDropDownHeight="320" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Label}" ToolTip="{Binding SelectedItem.Label, RelativeSource={RelativeSource Self}}">
-                    <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem"><Setter Property="MaxWidth" Value="520" /><Setter Property="ToolTip" Value="{Binding Label}" /></Style></ComboBox.ItemContainerStyle>
+                    <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem" BasedOn="{StaticResource XiaomianRefresh.ComboBoxItemStyle}"><Setter Property="MaxWidth" Value="520" /><Setter Property="ToolTip" Value="{Binding Label}" /></Style></ComboBox.ItemContainerStyle>
                 </ComboBox>
                 <Button Content="加载更多选项" Click="OnLoadMoreOptionsClick" Style="{StaticResource LinkButtonStyle}" Margin="0,6,0,0"
                         Visibility="{Binding HasMoreOptions, Converter={StaticResource BooleanVisibilityConverter}}" />
@@ -85,7 +85,7 @@
             </Style.Triggers>
         </Style>
         <DataTemplate x:Key="FieldRowTemplate">
-            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,11">
+            <Border BorderBrush="{DynamicResource XiaomianRefresh.BorderBrush}" BorderThickness="0,0,0,1" Padding="0,11">
                 <local:SettingRow IsEnabled="{Binding IsEnabled}">
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding DisplayLabel}" TextWrapping="Wrap" />
@@ -137,6 +137,14 @@
                         <Button Content="停止步态预览" DataContext="{Binding DataContext.StopWalkPreviewAction, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 IsEnabled="{Binding IsEnabled}" Click="OnActionClick" Style="{StaticResource LinkButtonStyle}" HorizontalAlignment="Left" />
                     </StackPanel>
+                    <ItemsControl Margin="0,14,0,0" Visibility="{Binding HasCharacterSceneActions, Converter={StaticResource BooleanVisibilityConverter}}"
+                                  ItemsSource="{Binding DataContext.CharacterSceneActions, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate><DataTemplate>
+                            <Button Content="{Binding Label}" IsEnabled="{Binding IsEnabled}" Click="OnActionClick"
+                                    AutomationProperties.Name="{Binding Label}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
+                        </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <WrapPanel Margin="0,14,0,0" Visibility="{Binding HasVoiceActions, Converter={StaticResource BooleanVisibilityConverter}}">
                         <Button Content="选择模型文件夹" Click="OnSelectModelFolderClick" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,8" />
                         <Button Content="检查并加载" DataContext="{Binding DataContext.ApplyModelAction, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -178,15 +186,15 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Title}" ToolTip="{Binding Description}" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" MaxWidth="520">
-                <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="10,6" HorizontalAlignment="Right"
+                <Border Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}" CornerRadius="8" Padding="10,6" HorizontalAlignment="Right"
                         Margin="0,0,8,0" Visibility="{Binding IsLoadingModels, Converter={StaticResource BooleanVisibilityConverter}}">
-                    <TextBlock Text="正在更新模型" Style="{StaticResource CaptionTextStyle}" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="正在更新模型" Style="{StaticResource CaptionTextStyle}" Foreground="{DynamicResource XiaomianRefresh.AccentBrush}" />
                 </Border>
-                <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="8" Padding="10,4" HorizontalAlignment="Right"
+                <Border Background="{DynamicResource XiaomianRefresh.WarningSoftBrush}" CornerRadius="8" Padding="10,4" HorizontalAlignment="Right"
                         Visibility="{Binding NeedsAttention, Converter={StaticResource BooleanVisibilityConverter}}">
                     <DockPanel>
                         <Button Content="诊断" DockPanel.Dock="Right" Click="OnDiagnosticsClick" Style="{StaticResource LinkButtonStyle}" Margin="9,0,0,0" />
-                        <TextBlock Text="{Binding NativeStatus}" ToolTip="{Binding NativeStatus}" Foreground="{DynamicResource WarningBrush}"
+                        <TextBlock Text="{Binding NativeStatus}" ToolTip="{Binding NativeStatus}" Foreground="{DynamicResource XiaomianRefresh.WarningBrush}"
                                    TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="220" VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
@@ -222,7 +230,7 @@
                                     <Button Content="{Binding Label}" ToolTip="{Binding Description}" IsEnabled="{Binding IsEnabled}" Style="{StaticResource LinkButtonStyle}" Click="OnActionClick" Margin="0,0,14,0" />
                                 </DataTemplate></ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Button Content="恢复默认参数…" ToolTip="恢复对话、声音与角色的默认参数" Click="OnDefaultsClick" Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Button Content="恢复默认参数…" ToolTip="恢复对话、声音与角色的默认参数" Click="OnDefaultsClick" Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource XiaomianRefresh.TextSecondaryBrush}" />
                         </WrapPanel>
                         </StackPanel>
                     </ScrollViewer>

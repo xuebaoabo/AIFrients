@@ -1,0 +1,54 @@
+{
+  "scene_id": "noodles",
+  "path_base": "output/character-resources/chibi_pixel_daily_v2/source",
+  "generation": "built-in image_gen",
+  "atlases": [
+    {
+      "source": "noodles/noodles-part1-v1.png",
+      "prompt": "noodles/prompt-part1-v1.txt",
+      "grid": [
+        4,
+        4
+      ]
+    },
+    {
+      "source": "noodles/noodles-part2-v1.png",
+      "prompt": "noodles/prompt-part2-v1.txt",
+      "grid": [
+        4,
+        4
+      ]
+    },
+    {
+      "source": "noodles/noodles-part3-v1.png",
+      "prompt": "noodles/prompt-part3-v1.txt",
+      "grid": [
+        4,
+        4
+      ]
+    }
+  ],
+  "visual_continuity_review": {
+    "status": "accepted",
+    "reviewed_frame_count": 48,
+    "method": "Manual review of all original atlas cells in row-major order, with row/page/loop seam comparisons",
+    "notes": [
+      "三页连续完成提起面条、吸食至筷子空、降低空筷子回碗边；后页提示词按前页实际右下末姿写入约束。",
+      "已核对每页4→5、8→9、12→13，及全段16→17、32→33、48→1；未发现手或筷子在换行/换页时明显重回动作起点。",
+      "第二页末帧闭眼、空筷子在嘴边；第三页由该姿势开始，随后睁眼并逐渐放低；末帧接近第一页开始时碗边姿势。",
+      "头发、针织纹理、轮廓及个别表情存在轻微生成漂移，不宣称跨帧逐像素锁定。",
+      "48帧均为imagegen新绘，未使用程序补帧、复用旧8帧或修改PNG像素。"
+    ]
+  },
+  "technical_review": {
+    "canvas": [
+      1254,
+      1254
+    ],
+    "status": "passed",
+    "measured_unique_frame_count": 48,
+    "cycle_ms": 4000,
+    "geometry_warnings": [],
+    "notes": "Passed the production v2 packaging measurement after its transparent-gutter boundary selection fix; original PNG bytes unchanged."
+  }
+}

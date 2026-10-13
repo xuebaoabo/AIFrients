@@ -511,7 +511,16 @@ void InstallerApplication::PaintWindow(HDC deviceContext)
     {
         DrawLabel(dc, smallFont_, MutedTextColor, r(300, 199, 170, 22), L"当前版本");
         DrawLabel(dc, bodyFont_, TextColor, r(300, 224, 163, 25), installedVersion_.empty() ? L"已安装" : installedVersion_.c_str());
-        DrawLabel(dc, bodyFont_, AccentColor, r(485, 210, 35, 31), L"→", DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        const auto arrow = r(485, 210, 35, 31);
+        const int centerY = (arrow.top + arrow.bottom) / 2;
+        const HPEN arrowPen = CreatePen(PS_SOLID, Dip(2, layoutDpi_), AccentColor);
+        const auto previousPen = SelectObject(dc, arrowPen);
+        MoveToEx(dc, arrow.left + Dip(6, layoutDpi_), centerY, nullptr);
+        LineTo(dc, arrow.right - Dip(6, layoutDpi_), centerY);
+        MoveToEx(dc, arrow.right - Dip(13, layoutDpi_), centerY - Dip(6, layoutDpi_), nullptr);
+        LineTo(dc, arrow.right - Dip(6, layoutDpi_), centerY);
+        LineTo(dc, arrow.right - Dip(13, layoutDpi_), centerY + Dip(6, layoutDpi_));
+        SelectObject(dc, previousPen); DeleteObject(arrowPen);
         DrawLabel(dc, smallFont_, MutedTextColor, r(551, 199, 163, 22), repair_ ? L"修复至" : L"即将安装");
         DrawLabel(dc, bodyFont_, AccentColor, r(551, 224, 163, 25), targetVersion_.c_str());
     }

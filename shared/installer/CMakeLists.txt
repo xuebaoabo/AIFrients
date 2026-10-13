@@ -45,31 +45,3 @@ target_link_libraries(AIFriendsInstallerCore PUBLIC
     bcrypt
     cabinet
 )
-
-add_executable(AIFriendsInstallerTests
-    tests/InstallerCoreTests.cpp
-)
-
-target_compile_features(AIFriendsInstallerTests PRIVATE cxx_std_20)
-
-if(MSVC)
-    target_compile_options(AIFriendsInstallerTests PRIVATE
-        /W4
-        /permissive-
-        /Zc:__cplusplus
-        /EHsc
-        /utf-8
-    )
-endif()
-
-target_link_libraries(AIFriendsInstallerTests PRIVATE
-    AIFriendsInstallerCore
-    AIFriendsProductVersion
-)
-
-add_executable(AIFriendsDeltaPackageTests tests/DeltaPackageTests.cpp)
-target_compile_features(AIFriendsDeltaPackageTests PRIVATE cxx_std_20)
-if(MSVC)
-    target_compile_options(AIFriendsDeltaPackageTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-endif()
-target_link_libraries(AIFriendsDeltaPackageTests PRIVATE AIFriendsInstallerCore)

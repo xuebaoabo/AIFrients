@@ -2,19 +2,23 @@
 
 #include "character/AssistantExpressionInference.h"
 #include "character/CharacterAppearanceCatalog.h"
+#include "character/ChibiNativeWalking.h"
 #include "character/DesktopLifeRequests.h"
 #include "character/CharacterMotion.h"
 #include "chat/DialogueCredentialStore.h"
 #include "controlcenter/ControlCenterLauncher.h"
 #include "data/UserDataManager.h"
+#include "platform/windows/ProjectSpaceSourceReader.h"
 #include "diagnostics/RuntimeDiagnosticsService.h"
 #include "platform/windows/ApplicationPaths.h"
 #include "platform/windows/AutoStartup.h"
 #include "platform/windows/DesktopPresentationDebugLog.h"
 #include "platform/windows/DisplayMonitorInfo.h"
 #include "platform/windows/LocalAppDataPaths.h"
+#include "platform/windows/ProcessIsolationPolicy.h"
 #include "settings/FirstRunFlow.h"
 #include "renderer/DesktopVideoLayout.h"
+#include "renderer/IsolatedDisplayCapture.h"
 #include "tts/TtsModelRegistry.h"
 #include "tuning/RuntimeTuningStore.h"
 #include "usage/OnlineApiUsageService.h"
@@ -30,11 +34,13 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <cwctype>
 #include <filesystem>
 #include <new>
 #include <optional>
 #include <sstream>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -58,6 +64,7 @@ constexpr int PresentationToggleHotKeyId = 1;
 constexpr int ForceRestoreFloatingHotKeyId = 2;
 constexpr int ChatToggleHotKeyId = 3;
 constexpr int TuningToggleHotKeyId = 4;
+constexpr int DesktopNotesHotKeyId = 5;
 constexpr UINT PresentationToggleHotKeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 constexpr UINT ForceRestoreFloatingHotKeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 constexpr UINT DefaultChatToggleHotKeyModifiers =
@@ -69,6 +76,28 @@ constexpr UINT ForceRestoreFloatingVirtualKey = 'F';
 constexpr UINT DefaultChatToggleVirtualKey = 'X';
 constexpr UINT TuningToggleVirtualKey = 'P';
 constexpr wchar_t ChatHotKeyEnvironmentVariable[] = L"AI_FRIENDS_CHAT_HOTKEY";
+struct CompanionHotKey final
+{
+    int id;
+    UINT key;
+    std::string_view action;
+    std::wstring_view label;
+};
+constexpr std::array CompanionHotKeys{
+    CompanionHotKey{10, '1', "companion:study", L"Ctrl+Alt+1"},
+    CompanionHotKey{11, '2', "companion:work", L"Ctrl+Alt+2"},
+    CompanionHotKey{12, '3', "companion:rest", L"Ctrl+Alt+3"},
+    CompanionHotKey{13, '4', "interaction:pat", L"Ctrl+Alt+4"},
+    CompanionHotKey{14, '5', "interaction:wave", L"Ctrl+Alt+5"},
+    CompanionHotKey{15, '0', "companion:normal", L"Ctrl+Alt+0"},
+    CompanionHotKey{16, 'R', "companion:resume_schedule", L"Ctrl+Alt+R"}};
+
+int LocalMinuteOfDay() noexcept
+{
+    SYSTEMTIME local{};
+    GetLocalTime(&local);
+    return local.wHour * 60 + local.wMinute;
+}
 constexpr wchar_t FirstRunVoicePreviewText[] =
     L"你好，我是小棉。以后就在这里陪着你啦。";
 
@@ -678,6 +707,8 @@ bool IsQuietHour(const ProactiveRuntimeConfig& config) noexcept
 
 bool IsUserRecentlyPresent() noexcept
 {
+    // Private sessions use a fixed local visual state instead of system input.
+    if (aifriends::platform::IsProcessIsolated()) return true;
     LASTINPUTINFO lastInput{};
     lastInput.cbSize = sizeof(lastInput);
     if (!GetLastInputInfo(&lastInput))
@@ -690,6 +721,7 @@ bool IsUserRecentlyPresent() noexcept
 
 bool WindowsAcceptsCompanionNotifications() noexcept
 {
+    if (aifriends::platform::IsProcessIsolated()) return true;
     QUERY_USER_NOTIFICATION_STATE state = QUNS_NOT_PRESENT;
     const HRESULT result = SHQueryUserNotificationState(&state);
     return FAILED(result) || state == QUNS_ACCEPTS_NOTIFICATIONS;
@@ -744,7 +776,17 @@ CharacterApplication::CharacterApplication()
 
 CharacterApplication::~CharacterApplication()
 {
+    localPlanWindow_.Destroy();
+    localPlanService_.Stop();
+    projectSpaceWindow_.Destroy();
+    projectSpaceStore_.Stop();
+    restrictedSkillWindow_.Destroy();
+    restrictedSkillPackages_.Stop();
+    restCompanionWindow_.Destroy();
+    chibiEmotionWindow_.Destroy();
+    characterResourcesWindow_.Destroy();
     practiceWindow_.Destroy();
+    practiceReviewStore_.Stop();
     practiceSession_.Shutdown();
     characterWindow_.SetRightClickCallback({});
     characterWindow_.SetConsumeEscapeCallback({});
@@ -755,6 +797,7 @@ CharacterApplication::~CharacterApplication()
     focusWindow_.Destroy();
     reminderWindow_.Destroy();
     reminderToastWindow_.Destroy();
+    productivity_.Destroy();
     focusSession_.End();
     StopControlCenterIpc();
     if (trayIconAvailable_)
@@ -774,9 +817,11 @@ CharacterApplication::~CharacterApplication()
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
+    conversationCoordinator_.SetReminderOperationCallback({});
     conversationCoordinator_.Shutdown();
     firstRunWindow_.SetAiValidationCallback({});
     firstRunWindow_.SetCompleteCallback({});
+    firstRunWindow_.SetTextOnlyCallback({});
     firstRunWindow_.SetCancelCallback({});
     firstRunWindow_.Destroy();
     chatWindow_.SetSubmitCallback({});
@@ -787,6 +832,7 @@ CharacterApplication::~CharacterApplication()
     characterRoamController_.Reset();
     characterActionController_.Reset();
     activeRoamWalkClip_.reset();
+    characterVisualController_.ClearCompanionContinuity();
     characterRuntime_.Shutdown();
     if (characterWindow_.GetHwnd() != nullptr)
     {
@@ -804,14 +850,29 @@ CharacterApplication::~CharacterApplication()
     DesktopPresentationDebugLog::Shutdown();
 }
 
-int CharacterApplication::Run(HINSTANCE instance, int showCommand)
+int CharacterApplication::Run(HINSTANCE instance, int showCommand, const HostLaunchOptions& options,
+    const std::optional<std::filesystem::path>& ordinaryDataRoot)
 {
+    isolatedSession_ = options.IsIsolated();
+    isolatedCharacterSession_ = options.isolatedCharacterSession;
+    isolatedCompanionHub_ = options.isolatedCompanionHub;
+    floatingMenuWindow_.SetExperienceHub(isolatedCompanionHub_);
+    if (isolatedSession_ && ordinaryDataRoot)
+        throw std::invalid_argument("An isolated session cannot use the ordinary profile root.");
+    isolatedStartupCheck_ = options.isolatedStartupCheck;
+    if (isolatedSession_ != aifriends::platform::IsProcessIsolated()
+        || (isolatedStartupCheck_ && !isolatedSession_))
+        throw std::invalid_argument("Process isolation must be selected before application startup.");
+    firstRunTextOnly_ = isolatedSession_ && !isolatedCharacterSession_;
     StartupBeginResult startupBeginResult;
     RunRequiredStartupStage(
         "ApplicationPaths",
-        [this, &startupBeginResult]
+        [this, &startupBeginResult, &options, &ordinaryDataRoot]
         {
-            appDataLayout_ = GetAIFriendsAppDataLayout();
+            appDataLayout_ = isolatedSession_
+                ? CreateAIFriendsAppDataLayoutAtRoot(*options.isolatedDataRoot)
+                : ordinaryDataRoot ? CreateAIFriendsAppDataLayoutAtRoot(*ordinaryDataRoot)
+                    : GetAIFriendsAppDataLayout();
             applicationPaths_ = CreateApplicationPaths(
                 GetApplicationExecutablePath(),
                 appDataLayout_.rootDirectory);
@@ -827,6 +888,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     bool useSafeRecoverySettings = false;
     if (startupBeginResult.recoveryRequired)
     {
+        if (isolatedStartupCheck_)
+            throw std::runtime_error("The isolated profile requires recovery; startup check stopped without a dialog.");
         DesktopPresentationDebugLog::Write(L"Recovery mode offered.");
         switch (ShowStartupRecoveryPrompt())
         {
@@ -850,7 +913,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "RuntimeTuningStore::Load",
         [this, useSafeRecoverySettings]
         {
-            const UserDataOperationReport migration =
+            const UserDataOperationReport migration = isolatedSession_ ? UserDataOperationReport{} :
                 UserDataManager::MigrateLegacyData(
                     CreateAIFriendsLegacyDataLayout(
                         applicationPaths_.installRoot),
@@ -890,24 +953,39 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 RuntimeTuningStore::LoadWithStatus(
                     runtimeConfigPath_,
                     legacyCharacterConfigPath_,
-                    AIFriendsRuntimeConfig::StartupDefaults());
+                    isolatedSession_ ? AIFriendsRuntimeConfig::BuiltInDefaults()
+                        : AIFriendsRuntimeConfig::StartupDefaults());
             runtimeConfigRecoveryResult_ =
                 startupRecoveryManager_->ResolveRuntimeConfig(
                     primaryLoad,
                     useSafeRecoverySettings);
             runtimeConfig_ = runtimeConfigRecoveryResult_.config;
+            presentationStyleInitialConfigMissing_ = primaryLoad.status == RuntimeTuningLoadStatus::Missing;
+            SynchronizePresentationStyle(true);
+            CaptureCharacterResourceBase(useSafeRecoverySettings);
+            if (isolatedCharacterSession_ && primaryLoad.status == RuntimeTuningLoadStatus::Missing)
+                runtimeConfig_.character.appearanceId = L"cream_knit_chibi_pixel_v1";
+            if (isolatedSession_)
+            {
+                runtimeConfig_.display.mode = DisplayMode::Floating;
+                runtimeConfig_.desktop = DesktopRuntimeConfig{};
+                runtimeConfig_.voice = VoiceRuntimeConfig{};
+                runtimeConfig_.voice.enabled = false;
+                runtimeConfig_.voice.modelDir.clear();
+                runtimeConfig_.startup.enabled = false;
+            }
             savedVoiceModel_ = runtimeConfig_.voice.modelDir;
             runtimeConfigWritesAllowed_ =
                 runtimeConfigRecoveryResult_.persistentConfigWritesAllowed;
             autoStartupReconciliationAllowed_ =
                 runtimeConfigRecoveryResult_.autoStartupReconciliationAllowed;
-            firstRunActive_ = FirstRunFlow::ShouldShow(runtimeConfig_);
+            firstRunActive_ = !isolatedSession_ && FirstRunFlow::ShouldShow(runtimeConfig_);
             presentationController_.SetDesktopTargetMonitorDevice(
                 runtimeConfig_.desktop.targetMonitorDevice);
             presentationController_.SetFloatingAlwaysOnTop(
                 runtimeConfig_.display.floatingAlwaysOnTop);
             presentationController_.SetFloatingScale(runtimeConfig_.character.floatingScale);
-            if (!TtsModelRegistry::IsSupported(
+            if (!isolatedSession_ && !TtsModelRegistry::IsSupported(
                     CreateTtsStartOptions(runtimeConfig_.voice).modelDir))
             {
                 DesktopPresentationDebugLog::Write(
@@ -940,7 +1018,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         [this]
         {
             presentationController_.EnterInitial(characterWindow_);
-            if (firstRunActive_)
+            if (firstRunActive_ || isolatedStartupCheck_)
             {
                 characterWindow_.SetVisible(false);
             }
@@ -985,10 +1063,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             try
             {
-                auto selected = CharacterDefinition::CreateXiaomian(
-                    runtimeConfig_.character.appearanceId, false, true);
-                renderer_.LoadCharacterAssets(selected, applicationPaths_.installRoot);
-                characterDefinition_ = std::move(selected);
+                ApplyCheckedCharacterAppearance(InspectKnownCharacterResources(
+                    applicationPaths_.installRoot, runtimeConfig_.character.appearanceId));
             }
             catch (const GraphicsDeviceLostError&) { throw; }
             catch (const std::bad_alloc&) { throw; }
@@ -996,8 +1072,10 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             {
                 if (runtimeConfig_.character.appearanceId == L"chibi_v1") throw;
                 DesktopPresentationDebugLog::Write(L"Selected appearance unavailable; starting the classic appearance.");
-                renderer_.LoadCharacterAssets(characterDefinition_, applicationPaths_.installRoot);
-                runtimeConfig_.character.appearanceId = characterDefinition_.GetAppearanceId();
+                characterResourcePersisted_ = false;
+                characterResourceDiagnostic_ = L"已选形象的必要资源无法加载，本次使用经典小棉；原配置与偏好文件保留。";
+                ApplyCheckedCharacterAppearance(InspectKnownCharacterResources(
+                    applicationPaths_.installRoot, L"chibi_v1"));
             }
             renderer_.SetExpression(characterRuntime_.GetExpression());
             sceneRenderer_.LoadAssets(applicationPaths_.installRoot);
@@ -1005,6 +1083,12 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         });
     DebugExpressionChanged(characterRuntime_.GetExpression());
     rendererInitialized_ = true;
+    SynchronizeCharacterResourceState();
+    if (!characterResourceDiagnostic_.empty())
+    {
+        try { chatWindow_.AppendSystemMessage(characterResourceDiagnostic_); }
+        catch (...) { DesktopPresentationDebugLog::Write(L"Resource preference diagnostic could not be shown in chat."); }
+    }
     if (!firstRunActive_)
         characterVisualController_.TriggerPose(CharacterPose::Welcome, std::chrono::seconds(3),
             CharacterRuntime::Clock::now());
@@ -1046,6 +1130,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     characterWindow_.SetDoubleClickCallback(
         [this](POINT clientPosition)
         {
+            pendingCompanionMenuAt_.reset();
             characterInteractionController_.CancelAndRollbackLastHeadTouch();
             headTouchBlockedForPointerSequence_ = false;
             if (rendererInitialized_
@@ -1078,6 +1163,28 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     chatWindow_.SetSubmitCallback(
         [this](std::wstring message)
         {
+            if (const auto intent = ParseProductivityIntent(message, GetCurrentReminderUtcFileTime()))
+            {
+                if (conversationCoordinator_.IsSending() || productivity_.IsBusy()) return false;
+                RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+                if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return false;
+                chibiEmotionPreviewController_.Restore();
+                chibiEmotionWindow_.Hide();
+                productivity_.Open(characterWindow_.GetHwnd(), anchor, work, dpi,
+                    runtimeConfig_.display.floatingAlwaysOnTop, intent->kind, intent->action != ProductivityIntentAction::Capture);
+                const auto result = productivity_.HandleIntent(*intent);
+                if (!conversationCoordinator_.RecordLocalExchange(message, result.message))
+                    chatWindow_.AppendSystemMessage(L"事项结果以工具卡片为准；本次对话记录未能保存，重启后可能缺失。");
+                if (!result.success)
+                    HandleProductivityFeedback(intent->kind, false, result.message, false);
+                NotifyMeaningfulInteraction();
+                return true;
+            }
+            if (firstRunTextOnly_)
+            {
+                chatWindow_.AppendSystemMessage(L"当前先用便签、待办和提醒。普通对话需要完成 AI 设置；输入仍保留，下次启动可继续设置。");
+                return false;
+            }
             const auto requestedPose = CharacterVisualController::ParseInteractionRequest(message);
             const auto requestedExpression = CharacterVisualController::ParseExpressionRequest(message);
             const auto requestedDesktopAction = ParseDesktopLifeRequest(message);
@@ -1100,6 +1207,8 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                     && AllowsDesktopLifeChatAction(*requestedDesktopAction, runtimeConfig_.desktop.sceneId))
                     pendingReplyDesktopAction_ = desktopLifeController_.RequestAction(*requestedDesktopAction);
                 previewExpressionOverride_.reset();
+                chibiEmotionPreviewController_.Restore();
+                chibiEmotionWindow_.Hide();
                 NotifyMeaningfulInteraction();
                 DismissReplyBubble();
                 ttsCoordinator_.Interrupt();
@@ -1132,9 +1241,36 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                     characterVisualController_.TriggerPose(CharacterPose::Welcome, std::chrono::seconds(3),
                         CharacterRuntime::Clock::now());
                     characterWindow_.Show(showCommand);
+                    RestoreDesktopCards();
                     ShowChatComposerForInteraction();
                 }
                 return result;
+            });
+        firstRunWindow_.SetTextOnlyCallback(
+            [this, showCommand](const FirstRunDraft& draft)
+            {
+                if (!firstRunActive_ || !draft.privacyAccepted) return false;
+                try
+                {
+                    CancelVoiceModelCheck();
+                    ttsCoordinator_.Interrupt();
+                    ttsCoordinator_.SetMuted(true);
+                    firstRunTextOnly_ = true;
+                    firstRunActive_ = false;
+                    characterWindow_.Show(showCommand);
+                    RestoreDesktopCards();
+                    ShowChatComposerForInteraction();
+                    chatWindow_.AppendSystemMessage(L"先用文字和本地工具：可以输入“记一下：内容”或“十分钟后提醒我喝水”。设置尚未完成，下次启动继续；本次不启用普通聊天或自动语音。");
+                    return true;
+                }
+                catch (...)
+                {
+                    firstRunTextOnly_ = false;
+                    firstRunActive_ = true;
+                    ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
+                    ShowWindow(characterWindow_.GetHwnd(), SW_HIDE);
+                    return false;
+                }
             });
         firstRunWindow_.SetCancelCallback(
             [this]
@@ -1172,6 +1308,16 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     }
     conversationCoordinator_.SetCompanionBoundaryCallback(
         [this](const CompanionBoundaryOperation& operation) { ApplyCompanionBoundary(operation); });
+    conversationCoordinator_.SetAssistantReplyFailedCallback([this]
+    {
+        if (characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1")
+        {
+            const auto now = CharacterRuntime::Clock::now();
+            characterVisualController_.TriggerPose(CharacterPose::Offline, std::chrono::seconds(5),
+                now, false, CharacterExpression::Worried);
+            ObserveChibiEmotionFeedback(CharacterExpression::Worried, now);
+        }
+    });
     conversationCoordinator_.SetAssistantReplyCompletedCallback(
         [this](std::wstring_view completeReply)
         {
@@ -1179,6 +1325,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             const auto requestedPose = std::exchange(pendingReplyPose_, std::nullopt);
             const auto directRequestedExpression = std::exchange(pendingReplyExpression_, std::nullopt);
             const bool desktopActionRequested = std::exchange(pendingReplyDesktopAction_, false);
+            // Explicit requested expressions/poses remain previews, rather than
+            // changing the companion's own background emotion.
+            if (!requestedPose && !directRequestedExpression && !desktopActionRequested)
+                ObserveChibiEmotionFeedback(InferAssistantExpression(completeReply),
+                    CharacterRuntime::Clock::now());
             if (!presentationController_.IsDesktopActive())
             {
                 CancelFloatingRoam(true);
@@ -1232,14 +1383,162 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "ConversationCoordinator::Start",
         [this]
         {
-            conversationCoordinator_.Start(GetCurrentThreadId());
+            conversationCoordinator_.Start(GetCurrentThreadId(), !isolatedSession_);
         });
+    static_cast<void>(RunOptionalStartupStage(L"Local practice review",
+        [this]
+        {
+            practiceReviewStore_.Initialize(appDataLayout_.dataDirectory / L"practice_review.json");
+            practiceWindow_.ConfigureReviewStore(practiceReviewStore_);
+        }, [this]() noexcept
+        {
+            practiceWindow_.Destroy();
+            practiceReviewStore_.Stop();
+        }));
+    static_cast<void>(RunOptionalStartupStage(L"Productivity workspace",
+        [this]
+        {
+            productivity_.Initialize(appDataLayout_);
+            projectSpaceStore_.Initialize(appDataLayout_.dataDirectory / L"project_spaces.json");
+            projectSpaceWindow_.onReadSources = [this] { return ReadProjectSpaceSources(appDataLayout_); };
+            projectSpaceWindow_.onReadFactReview = [this](const ProjectSpaceRecord& expected)
+                -> std::optional<ProjectFactReview>
+            {
+                ProjectSpaceStore before;
+                before.Initialize(appDataLayout_.dataDirectory / L"project_spaces.json");
+                const auto* project = before.Find(expected.id);
+                if (!before.CanWrite() || !project || *project != expected) return std::nullopt;
+                std::vector<ProjectSpaceSource> sources;
+                bool readFailed = false;
+                try { sources = ReadProjectSpaceSources(appDataLayout_, expected.sources); }
+                catch (...) { readFailed = true; }
+                // The association itself is permission: recheck after reading so
+                // an external unlink cannot publish a body through the old UI.
+                ProjectSpaceStore after;
+                after.Initialize(appDataLayout_.dataDirectory / L"project_spaces.json");
+                const auto* current = after.Find(expected.id);
+                if (!after.CanWrite() || !current || *current != expected) return std::nullopt;
+                return BuildProjectFactReview(expected, sources, readFailed);
+            };
+            projectSpaceWindow_.onOpenSource = [this](const ProductivityKey& key)
+            {
+                if (!ProjectSourceSnapshotMatches(appDataLayout_, memoService_, todoService_,
+                    conversationCoordinator_.GetReminderService(), key.kind))
+                {
+                    MessageBoxW(characterWindow_.GetHwnd(),
+                        L"原记录文件已经变化或暂时无法读取。请保留当前项目编辑，重启小棉后再打开原记录。",
+                        L"来源已变化", MB_OK | MB_ICONINFORMATION);
+                    return false;
+                }
+                return OpenProductivityPanel(key, {}, std::nullopt);
+            };
+            localPlanService_.onReadContext = [this](std::wstring_view projectId)
+                -> std::optional<LocalPlanContext>
+            {
+                ProjectSpaceStore snapshot;
+                snapshot.Initialize(appDataLayout_.dataDirectory / L"project_spaces.json");
+                if (!snapshot.CanWrite()) return std::nullopt;
+                const auto* project = snapshot.Find(projectId);
+                if (!project) return std::nullopt;
+                const ProjectSpaceRecord expected = *project;
+                auto sources = ReadProjectSpaceSources(appDataLayout_, expected.sources);
+                ProjectSpaceStore after;
+                after.Initialize(appDataLayout_.dataDirectory / L"project_spaces.json");
+                const auto* current = after.Find(projectId);
+                if (!after.CanWrite() || !current || *current != expected) return std::nullopt;
+                return LocalPlanContext{expected, std::move(sources)};
+            };
+            localPlanService_.onQueryCreate = [this](ProductivityKind kind,
+                std::wstring_view operationId, std::wstring_view resultId, std::wstring_view text)
+            {
+                return productivity_.Service().QueryIdempotentCreate(kind, operationId, resultId, text);
+            };
+            localPlanService_.onCreate = [this](ProductivityKind kind,
+                std::wstring_view operationId, std::wstring_view resultId, std::wstring_view text)
+            {
+                auto result = productivity_.Service().CreateIdempotent(kind, operationId, resultId, text);
+                if (result.IsSuccess()) productivity_.Refresh();
+                return result;
+            };
+            localPlanService_.Initialize(appDataLayout_.dataDirectory / L"local_plans.json");
+            projectSpaceWindow_.onOpenLocalPlan = [this](std::wstring_view projectId)
+            {
+                RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+                if (!localPlanService_.ReadContext(projectId)
+                    || !TryGetCharacterScreenPlacement(anchor, work, dpi)) return false;
+                localPlanWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                    runtimeConfig_.display.floatingAlwaysOnTop, projectId);
+                return localPlanWindow_.IsShowingProject(projectId);
+            };
+            projectSpaceWindow_.onOpenReviewPreview = [this](const ProjectSpaceRecord& project,
+                const std::vector<ProjectSourceReference>& sources, std::wstring_view nextGoal)
+            {
+                RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+                if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return false;
+                return localPlanWindow_.ShowReviewPreview(characterWindow_.GetHwnd(), anchor, work, dpi,
+                    runtimeConfig_.display.floatingAlwaysOnTop, project, sources, nextGoal);
+            };
+            localPlanWindow_.onOpenSource = [this](const ProjectSourceReference& reference)
+            {
+                const auto sources = ReadProjectSpaceSources(appDataLayout_,
+                    std::span<const ProjectSourceReference>(&reference, 1));
+                const bool current = std::any_of(sources.begin(), sources.end(), [&](const auto& source)
+                    { return source.reference == reference; });
+                if (!current || !ProjectSourceSnapshotMatches(appDataLayout_, memoService_, todoService_,
+                    conversationCoordinator_.GetReminderService(), reference.key.kind)) return false;
+                return OpenProductivityPanel(reference.key, {}, std::nullopt);
+            };
+            localPlanWindow_.onOpenResult = [this](const ProjectSourceReference& reference)
+            {
+                const auto sources = ReadProjectSpaceSources(appDataLayout_,
+                    std::span<const ProjectSourceReference>(&reference, 1));
+                const bool current = std::any_of(sources.begin(), sources.end(), [&](const auto& source)
+                    { return source.reference == reference; });
+                if (!current || !ProjectSourceSnapshotMatches(appDataLayout_, memoService_, todoService_,
+                    conversationCoordinator_.GetReminderService(), reference.key.kind)) return false;
+                return OpenProductivityCard(reference.key)
+                    || OpenProductivityPanel(reference.key, {}, std::nullopt);
+            };
+            memoWindow_.ConfigureDraftStore(productivity_.DraftStore());
+            todoWindow_.ConfigureDraftStore(productivity_.DraftStore());
+            reminderWindow_.ConfigureDraftStore(productivity_.DraftStore());
+            memoWindow_.ConfigureAttachmentStore(productivity_.AttachmentStore());
+            todoWindow_.ConfigureAttachmentStore(productivity_.AttachmentStore());
+            reminderWindow_.ConfigureAttachmentStore(productivity_.AttachmentStore());
+            productivity_.onManage = [this](const auto& key, std::wstring_view draft, const auto& timeDraft) { return OpenProductivityPanel(key, draft, timeDraft); };
+            productivity_.onFeedback = [this](auto kind, bool completed, std::wstring_view text) { HandleProductivityFeedback(kind, completed, text); };
+            conversationCoordinator_.SetReminderOperationCallback([this](const ReminderOperationResult& result)
+            {
+                if (!result.success || (result.operation != ReminderOperation::Create && result.operation != ReminderOperation::Reschedule && result.operation != ReminderOperation::List)) return;
+                if (result.reminderId)
+                {
+                    const auto pending = conversationCoordinator_.GetReminderService().GetPendingSnapshot();
+                    if (std::none_of(pending.begin(), pending.end(), [&](const auto& item) { return item.id == *result.reminderId; })) return;
+                }
+                RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+                if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
+                productivity_.Open(characterWindow_.GetHwnd(), anchor, work, dpi, runtimeConfig_.display.floatingAlwaysOnTop,
+                    ProductivityKind::Reminder, true, false);
+                productivity_.ObserveReminder(result);
+                if (result.deterministicReply.empty()) DismissReplyBubble();
+            });
+        }, [this]() noexcept
+        {
+            projectSpaceWindow_.onOpenLocalPlan = {};
+            projectSpaceWindow_.onReadFactReview = {};
+            projectSpaceWindow_.onOpenReviewPreview = {};
+            localPlanWindow_.Destroy();
+            localPlanWindow_.onOpenSource = {};
+            localPlanWindow_.onOpenResult = {};
+            localPlanService_.Stop();
+            productivity_.Destroy();
+        }));
     proactiveCompanionService_.SetCompletionCallback(
         [this](ProactiveGenerationResult result)
         {
             HandleProactiveGenerationCompleted(std::move(result));
         });
-    proactiveCompanionAvailable_ = RunOptionalStartupStage(
+    proactiveCompanionAvailable_ = !isolatedSession_ && RunOptionalStartupStage(
         L"ProactiveCompanionService::Start",
         [this]
         {
@@ -1255,7 +1554,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             proactiveCompanionService_.Shutdown();
         });
     ResetProactiveDailyStateIfNeeded();
-    modelDiscoveryAvailable_ = RunOptionalStartupStage(
+    modelDiscoveryAvailable_ = !isolatedSession_ && RunOptionalStartupStage(
         L"RuntimeModelDiscovery::Start",
         [this]
         {
@@ -1272,6 +1571,14 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             const std::filesystem::path& effectiveModel,
             std::wstring_view diagnostic)
         {
+            if (isolatedSession_)
+            {
+                controlCenterTuningContext_.voiceStatus = TtsRuntimeStatus::NotStarted;
+                controlCenterTuningContext_.voiceDiagnostic = L"隔离体验仅启用本地文字工具；未启动语音或访问外部模型。";
+                if (firstRunActive_) firstRunWindow_.UpdateVoicePreparationState(
+                    FirstRunVoicePreparationState::Error, controlCenterTuningContext_.voiceDiagnostic);
+                return;
+            }
             controlCenterTuningContext_.voiceStatus = status;
             controlCenterTuningContext_.effectiveVoiceModel = effectiveModel;
             controlCenterTuningContext_.voiceDiagnostic = diagnostic;
@@ -1285,10 +1592,22 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                     ? L"模型加载成功；实际试听尚未确认。" : L"请检查并加载当前选择的模型，再进行试听。";
             if (firstRunActive_)
             {
-                firstRunWindow_.UpdateVoicePreparationState(
-                    status == TtsRuntimeStatus::Ready && !IsSelectedVoiceModelReady()
-                        ? FirstRunVoicePreparationState::Error : ToFirstRunVoicePreparationState(status),
-                    diagnostic);
+                auto preparation = status == TtsRuntimeStatus::Ready && !IsSelectedVoiceModelReady()
+                    ? FirstRunVoicePreparationState::Error : ToFirstRunVoicePreparationState(status);
+                std::wstring userDiagnostic = status == TtsRuntimeStatus::Error
+                    ? DescribeTtsRuntimeDiagnostic(diagnostic) : std::wstring(diagnostic);
+                if (status == TtsRuntimeStatus::NotStarted)
+                {
+                    const auto installation = CheckVoiceInstallation();
+                    if (!installation.IsAvailable())
+                    {
+                        preparation = FirstRunVoicePreparationState::Error;
+                        userDiagnostic = GetTtsRuntimePathUserMessage(installation.status);
+                    }
+                }
+                else if (status == TtsRuntimeStatus::Ready && !IsSelectedVoiceModelReady())
+                    userDiagnostic = controlCenterTuningContext_.voiceSelectionDiagnostic;
+                firstRunWindow_.UpdateVoicePreparationState(preparation, userDiagnostic);
             }
         });
     ttsCoordinator_.SetSpeechEventCallback(
@@ -1345,17 +1664,20 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     ttsCoordinator_.SetSpeechTextCallback(
         [this](std::uint64_t speechId, std::wstring_view text)
         {
+            practiceSession_.OnSpeechText(speechId, text);
             HandleSpeechReplyText(speechId, text);
         });
     ttsCoordinator_.SetVoiceTuning(runtimeConfig_.voice);
     ttsCoordinator_.SetMuted(!runtimeConfig_.voice.enabled);
-    ttsCoordinator_.Start(
-        GetCurrentThreadId(),
-        applicationPaths_,
-        CreateTtsStartOptions(runtimeConfig_.voice));
-    RefreshDialogueModels();
-    RefreshTtsModels();
-    RegisterGlobalHotKeys();
+    if (!isolatedSession_)
+    {
+        ttsCoordinator_.Start(GetCurrentThreadId(), applicationPaths_,
+            CreateTtsStartOptions(runtimeConfig_.voice));
+        RefreshDialogueModels();
+        RefreshTtsModels();
+        RegisterGlobalHotKeys();
+    }
+    if (isolatedCompanionHub_) RegisterGlobalHotKeys();
 
     std::optional<MessageLoopTimer> runtimeTickTimer;
     std::optional<MessageLoopTimer> animationTickTimer;
@@ -1396,13 +1718,19 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         {
             reminderTickTimer.reset();
         }));
-    if (!firstRunActive_)
+    if (!firstRunActive_ && !isolatedStartupCheck_)
     {
         RunRequiredStartupStage(
-            "CharacterWindow::Show",
+        "CharacterWindow::Show",
             [this, showCommand]
             {
-                characterWindow_.Show(showCommand);
+                characterWindow_.Show(isolatedCharacterSession_ ? SW_SHOWNORMAL : showCommand);
+                RestoreDesktopCards();
+                if (isolatedSession_ && !isolatedCharacterSession_)
+                {
+                    ShowChatComposerForInteraction();
+                    chatWindow_.AppendSystemMessage(L"这是项目内独立体验：便签、待办和提醒保存在独立目录；未读取原用户存档或凭据，未启用联网、语音及自启动。此会话不完成正常首次设置。");
+                }
             });
         static_cast<void>(RunOptionalStartupStage(
             L"Saved presentation initialization",
@@ -1420,7 +1748,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
             {
             }));
     }
-    trayIconAvailable_ = RunOptionalStartupStage(
+    trayIconAvailable_ = !isolatedSession_ && RunOptionalStartupStage(
         L"TrayIcon::Create",
         [this, instance]
         {
@@ -1439,6 +1767,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         "Visible startup entry",
         [this]
         {
+            if (isolatedStartupCheck_) return;
             if (firstRunActive_)
             {
                 firstRunWindow_.Show();
@@ -1466,11 +1795,54 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
 
     // Optional subsystem: startup failure is logged by the server and does not
     // affect the companion. Runtime references are collected on this UI thread.
+    if (isolatedCharacterSession_) InitializeIsolatedCharacterSettings();
     StartControlCenterIpc();
-    if (SetWindowSubclass(characterWindow_.GetHwnd(), DesktopLifeLifecycleProcedure,
+    if (isolatedCompanionHub_)
+    {
+        chatWindow_.Hide();
+        ToggleFloatingMenu();
+    }
+    else if (isolatedCharacterSession_) OpenControlCenter(L"character");
+    if (!isolatedSession_ && SetWindowSubclass(characterWindow_.GetHwnd(), DesktopLifeLifecycleProcedure,
             0xD35C, reinterpret_cast<DWORD_PTR>(this)))
         desktopLifeSessionNotifications_ = WTSRegisterSessionNotification(
             characterWindow_.GetHwnd(), NOTIFY_FOR_THIS_SESSION) != FALSE;
+
+    if (options.isolatedResourceCheck)
+    {
+        if (!isolatedSession_ || !isolatedStartupCheck_)
+            throw std::runtime_error("Resource workflow check requires a strict isolated startup check.");
+        RunIsolatedResourceCheck();
+    }
+    if (options.isolatedDisplayCheck) RunIsolatedDisplayCheck();
+    if (isolatedStartupCheck_)
+    {
+        const auto checkedStartupResources = renderer_.GetCheckedInspectionSnapshot();
+        const auto startupResourceState = ReadCharacterResourceState();
+        std::ofstream report(appDataLayout_.logsDirectory / L"isolated-startup.txt",
+            std::ios::binary | std::ios::trunc);
+        if (!report) throw std::runtime_error("Isolated startup report could not be saved.");
+        report << "mode=project-local-isolation\n"
+            << "dataRoot=" << MemoryJson::WideToUtf8(appDataLayout_.rootDirectory.wstring()) << "\n"
+            << "rendererInitialized=" << (rendererInitialized_ ? "true" : "false") << "\n"
+            << "floatingPresentation=" << (!presentationController_.IsDesktopActive() ? "true" : "false") << "\n"
+            << "ordinaryFirstRunCompleted=" << (runtimeConfig_.onboardingCompleted ? "true" : "false") << "\n"
+            << "appearanceId=" << MemoryJson::WideToUtf8(characterDefinition_.GetAppearanceId()) << "\n"
+            << "rendererCheckedAppearanceId=" << (checkedStartupResources
+                ? MemoryJson::WideToUtf8(checkedStartupResources->GetDefinition().GetAppearanceId()) : std::string{}) << "\n"
+            << "choiceStatus=" << (characterResourceChoice_.status == CharacterResourceSelection::Status::Loaded ? "Loaded"
+                : characterResourceChoice_.status == CharacterResourceSelection::Status::Missing ? "Missing"
+                : characterResourceChoice_.status == CharacterResourceSelection::Status::Invalid ? "Invalid" : "IoFailure") << "\n"
+            << "choiceMatchesBase=" << (characterResourceChoice_.matchesBase ? "true" : "false") << "\n"
+            << "choicePersisted=" << (startupResourceState.persisted ? "true" : "false") << "\n"
+            << "resourceDiagnostic=" << MemoryJson::WideToUtf8(startupResourceState.diagnostic) << "\n"
+            << "legacyMigration=disabled\ncredentialsNetworkAutostart=disabled\n"
+            << "TTSWorkerModelDiscoveryIPCGlobalHotkeysPresence=disabled\n"
+            << "realAudioHeard=unverified\nuserPASS=false\n";
+        report.flush();
+        if (!report) throw std::runtime_error("Isolated startup report flush failed.");
+        PostQuitMessage(EXIT_SUCCESS);
+    }
 
     MSG message{};
     int exitCode = EXIT_SUCCESS;
@@ -1558,11 +1930,18 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
                 continue; // Holding the tool's Esc must not repeat into host exit.
         }
         if (desktopLifeWindow_.PreTranslateMessage(message)
+            || restCompanionWindow_.PreTranslateMessage(message)
+            || chibiEmotionWindow_.PreTranslateMessage(message)
+            || characterResourcesWindow_.PreTranslateMessage(message)
+            || productivity_.PreTranslateMessage(message)
             || floatingMenuWindow_.PreTranslateMessage(message)
             || practiceWindow_.PreTranslateMessage(message)
             || memoWindow_.PreTranslateMessage(message)
             || todoWindow_.PreTranslateMessage(message)
             || focusWindow_.PreTranslateMessage(message)
+            || projectSpaceWindow_.PreTranslateMessage(message)
+            || localPlanWindow_.PreTranslateMessage(message)
+            || restrictedSkillWindow_.PreTranslateMessage(message)
             || reminderWindow_.PreTranslateMessage(message))
         {
             if (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE)
@@ -1583,7 +1962,13 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
         DispatchMessageW(&message);
     }
 
+    restrictedSkillWindow_.Destroy();
+    restrictedSkillPackages_.Stop();
+    restCompanionWindow_.Destroy();
+    chibiEmotionWindow_.Destroy();
+    characterResourcesWindow_.Destroy();
     practiceWindow_.Destroy();
+    practiceReviewStore_.Stop();
     practiceSession_.Shutdown();
     StopControlCenterIpc();
     runtimeTickTimer->Stop();
@@ -1613,9 +1998,11 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     ttsCoordinator_.Shutdown();
     conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
+    conversationCoordinator_.SetReminderOperationCallback({});
     conversationCoordinator_.Shutdown();
     firstRunWindow_.SetAiValidationCallback({});
     firstRunWindow_.SetCompleteCallback({});
+    firstRunWindow_.SetTextOnlyCallback({});
     firstRunWindow_.SetCancelCallback({});
     firstRunWindow_.SetVoicePreviewCallback({});
     firstRunWindow_.SetVoiceRetryCallback({});
@@ -1630,6 +2017,7 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     characterRoamController_.Reset();
     characterActionController_.Reset();
     activeRoamWalkClip_.reset();
+    characterVisualController_.ClearCompanionContinuity();
     characterRuntime_.Shutdown();
     UnregisterGlobalHotKeys();
     characterWindow_.SetResizeCallback({});
@@ -1656,12 +2044,17 @@ int CharacterApplication::Run(HINSTANCE instance, int showCommand)
     characterWindow_.SetConsumeEscapeCallback({});
     characterWindow_.SetCloseRequestedCallback({});
     floatingMenuWindow_.Destroy();
+    projectSpaceWindow_.Destroy();
+    localPlanWindow_.Destroy();
+    localPlanService_.Stop();
+    projectSpaceStore_.Stop();
     memoWindow_.Destroy();
     todoWindow_.Destroy();
     focusWindow_.Destroy();
     focusSession_.End();
     reminderWindow_.Destroy();
     reminderToastWindow_.Destroy();
+    productivity_.Destroy();
     characterWindow_.Destroy();
 
     if (pendingException_)
@@ -1706,6 +2099,7 @@ LRESULT CALLBACK CharacterApplication::DesktopLifeLifecycleProcedure(HWND window
 
 void CharacterApplication::StartControlCenterIpc() noexcept
 {
+    if (isolatedSession_ && !isolatedCharacterSession_) return;
     const HWND window = characterWindow_.GetHwnd();
     const auto subclassId = reinterpret_cast<UINT_PTR>(this);
     // A subclass also receives posted checks inside native modal/resize loops.
@@ -1719,8 +2113,10 @@ void CharacterApplication::StartControlCenterIpc() noexcept
     if (!controlCenterIpcServer_.Start(window, ControlCenterCollectMessage,
             [this](std::string_view method, const MemoryJson::Value& parameters)
             {
-                return HandleControlCenterCommand(method, parameters);
-            }))
+                return isolatedCharacterSession_
+                    ? HandleIsolatedCharacterSettingsCommand(method, parameters)
+                    : HandleControlCenterCommand(method, parameters);
+            }, isolatedCharacterInstanceKey_))
     {
         RemoveWindowSubclass(window, ControlCenterSubclassProcedure, subclassId);
     }
@@ -1739,6 +2135,18 @@ void CharacterApplication::StopControlCenterIpc() noexcept
 
 void CharacterApplication::OpenControlCenter(std::wstring_view page) noexcept
 {
+    if (isolatedCharacterSession_)
+    {
+        if (!ControlCenterLauncher::OpenIsolatedCharacter(applicationPaths_, appDataLayout_.rootDirectory, isolatedCharacterInstanceKey_, isolatedCompanionHub_))
+            DesktopPresentationDebugLog::Write(L"Isolated character settings launcher failed.");
+        return;
+    }
+    if (isolatedSession_)
+    {
+        ShowChatComposerForInteraction();
+        chatWindow_.AppendSystemMessage(L"隔离体验不连接正常设置中心；便签、待办和提醒可在本窗口使用。");
+        return;
+    }
     if (!ControlCenterLauncher::Open(applicationPaths_, page))
     {
         MessageBoxW(characterWindow_.GetHwnd(),
@@ -1772,9 +2180,9 @@ std::string CharacterApplication::HandleControlCenterCommand(
             throw std::invalid_argument("导出操作标识无效。");
         return diagnosticSupportBundle_.Status(id->stringValue);
     }
-    const bool canSave = runtimeConfigWritesAllowed_
+    const bool canSave = !characterResourcesWindow_.IsBusy() && !firstRunTextOnly_ && runtimeConfigWritesAllowed_
         && runtimeConfig_.schemaVersion == AIFriendsRuntimeConfig::CurrentSchemaVersion;
-    if (firstRunActive_ && !method.ends_with(".get"))
+    if ((firstRunActive_ || firstRunTextOnly_) && !method.ends_with(".get"))
         throw std::runtime_error("请先完成小棉的首次设置。");
     if (method.starts_with("boundaries."))
         return HandleCompanionBoundaryCommand(method, parameters);
@@ -1787,7 +2195,8 @@ std::string CharacterApplication::HandleControlCenterCommand(
             [this] { return ClearConversationHistory(); },
             [this] { return ClearLongTermMemory(); },
             [this] { return ResetUserData(); }};
-        const bool busy = conversationCoordinator_.IsSending()
+        const bool busy = characterResourcesWindow_.IsBusy() || localPlanWindow_.IsBusy() || localPlanService_.IsBusy()
+            || conversationCoordinator_.IsSending()
             || (proactiveCompanionAvailable_ && proactiveCompanionService_.IsGenerationInFlight());
         return controlCenterManagement_.Handle(method, parameters, runtimeConfig_,
             appDataLayout_, canSave, busy, callbacks);
@@ -1830,16 +2239,38 @@ std::string CharacterApplication::HandleControlCenterCommand(
             runtimeConfig_.desktop.IsVideoScene(),
             runtimeConfig_.desktop.videoAutoplay, runtimeConfig_.desktop.sceneId);
         controlCenterTuningContext_.desktopLifeAvailableActions = desktopLifeController_.AvailableActions();
+        UpdateCompanionRoutine(CharacterRuntime::Clock::now());
+        controlCenterTuningContext_.currentCompanionState = companionRoutineController_.StateId();
+        controlCenterTuningContext_.companionSchedulePaused = companionRoutineController_.IsPaused();
+        controlCenterTuningContext_.chibiEmotionStatus =
+            characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1"
+            ? ChibiEmotionPreviewController::DescribeSnapshot(
+                chibiEmotionPreviewController_.GetSnapshot(CharacterRuntime::Clock::now()),
+                runtimeConfig_.character.effectsEnabled) : L"";
+        controlCenterTuningContext_.companionShortcutDiagnostic.clear();
+        for (std::size_t index = 0; index < CompanionHotKeys.size(); ++index)
+        {
+            if (companionHotKeysRegistered_[index]) continue;
+            if (!controlCenterTuningContext_.companionShortcutDiagnostic.empty())
+                controlCenterTuningContext_.companionShortcutDiagnostic += L"、";
+            controlCenterTuningContext_.companionShortcutDiagnostic += CompanionHotKeys[index].label;
+        }
+        if (!controlCenterTuningContext_.companionShortcutDiagnostic.empty())
+            controlCenterTuningContext_.companionShortcutDiagnostic = L"快捷键注册失败："
+                + controlCenterTuningContext_.companionShortcutDiagnostic + L"。可从右键菜单触发，或关闭占用快捷键的程序后重启小棉。";
     };
     updateContext();
     bool resetDrafts = false;
+    std::optional<CompanionRoutineRuntimeConfig> routineToSave;
 
-    const auto applyValues = [this, &page, &parameters]
+    const auto applyValues = [this, &page, &parameters, &method, &routineToSave]
     {
         const auto* values = parameters.FindMember("values");
         if (!values) return;
         AIFriendsRuntimeConfig candidate = runtimeConfig_;
         ControlCenterTuning::ApplyValues(page, *values, candidate, controlCenterTuningContext_);
+        if (method == "tuning.save") routineToSave = candidate.companionRoutine;
+        candidate.companionRoutine = runtimeConfig_.companionRoutine;
         ApplyControlCenterTuning(page, candidate);
     };
     if (method == "tuning.preview")
@@ -1850,6 +2281,12 @@ std::string CharacterApplication::HandleControlCenterCommand(
     {
         if (!canSave) throw std::runtime_error("当前设置受到恢复保护，暂时无法保存。");
         applyValues();
+        if (const auto* routineValues = parameters.FindMember("routineValues"))
+        {
+            auto routineCandidate = routineToSave.value_or(runtimeConfig_.companionRoutine);
+            ControlCenterTuning::ApplyCompanionRoutineValues(*routineValues, routineCandidate);
+            routineToSave = std::move(routineCandidate);
+        }
         if (!runtimeConfig_.voice.modelDir.empty() && runtimeConfig_.voice.modelDir != savedVoiceModel_
             && !IsSelectedVoiceModelReady())
             throw std::runtime_error("新模型路径尚未成功加载，未保存；请在声音页检查并加载，或撤销更改。");
@@ -1872,12 +2309,16 @@ std::string CharacterApplication::HandleControlCenterCommand(
                 credentialChanged = true;
             }
         }
-        if (!SaveCharacterTuning())
+        AIFriendsRuntimeConfig candidate = runtimeConfig_;
+        if (routineToSave) candidate.companionRoutine = *routineToSave;
+        if (!SaveRuntimeConfig(candidate))
         {
             if (credentialChanged && !credentialBackup.Restore())
                 throw std::runtime_error("参数保存失败，密钥已更新但未能回退。请重试保存；当前预览仍然有效。");
             throw std::runtime_error("参数保存失败，密钥保持原值。当前预览仍然有效，请重试保存。");
         }
+        runtimeConfig_.companionRoutine = candidate.companionRoutine;
+        UpdateCompanionRoutine(CharacterRuntime::Clock::now());
         if (credentialChanged && runtimeConfig_.dialogue.provider == ChatProvider::DeepSeek)
             RefreshDialogueModels();
     }
@@ -1945,15 +2386,21 @@ std::string CharacterApplication::HandleControlCenterCommand(
         else if (page == "character")
         {
             applyValues();
-            if (action == "resume") ResumeRuntimeExpression();
+            if (action.starts_with("companion:") || action.starts_with("interaction:"))
+                HandleCompanionAction(action);
+            else if (action == "resume") ResumeRuntimeExpression();
             else if (action.starts_with("desktop."))
             {
                 if (!HandleDesktopLifeAction(action))
                     throw std::runtime_error("桌面互动暂不可用，请检查真人场景素材或选择其他动作。");
             }
             else if (const auto expression = ParseCharacterExpressionId(action))
-                HandlePreviewExpression(*expression);
+            {
+                if (!HandlePreviewExpression(*expression))
+                    throw std::runtime_error("表情暂时无法应用，请检查角色资源后重试。");
+            }
             else if (action.starts_with("pose.") || action.starts_with("effect.")
+                || action.starts_with("emotion.")
                 || action.starts_with("animation:") || action.starts_with("mouth:"))
                 HandleCharacterVisualAction(action);
             else throw std::invalid_argument("Unsupported character action.");
@@ -1967,7 +2414,7 @@ std::string CharacterApplication::HandleControlCenterCommand(
     updateContext();
     std::string result = ControlCenterTuning::Serialize(page, runtimeConfig_, controlCenterTuningContext_);
     result.pop_back();
-    result += runtimeConfigWritesAllowed_
+    result += !firstRunTextOnly_ && runtimeConfigWritesAllowed_
         && runtimeConfig_.schemaVersion == AIFriendsRuntimeConfig::CurrentSchemaVersion
         ? ",\"canSave\":true" : ",\"canSave\":false";
     if (resetDrafts) result += ",\"resetDrafts\":true";
@@ -1995,10 +2442,15 @@ void CharacterApplication::ApplyControlCenterTuning(
     }
     else if (page == "character")
     {
-        ApplyCharacterAppearance(config.character.appearanceId);
+        // A flag or motion preview must retain the current face, symbol and
+        // interaction. Resource selection still performs the full checked load.
+        if (characterDefinition_.GetAppearanceId() != config.character.appearanceId)
+            ApplyCharacterAppearance(config.character.appearanceId);
         runtimeConfig_.character.posesEnabled = config.character.posesEnabled;
         runtimeConfig_.character.effectsEnabled = config.character.effectsEnabled;
         runtimeConfig_.character.ambientMotionEnabled = config.character.ambientMotionEnabled;
+        runtimeConfig_.character.presentationStyle = config.character.presentationStyle;
+        SynchronizePresentationStyle();
         HandleTuningPlacementChanged(config.character.placement);
         HandleFloatingScaleChanged(config.character.floatingScale);
         if (runtimeConfig_.desktop.targetMonitorDevice != config.desktop.targetMonitorDevice
@@ -2008,6 +2460,8 @@ void CharacterApplication::ApplyControlCenterTuning(
         HandleMotionChanged(config.motion);
         HandleLifeChanged(config.life);
         HandleRoamChanged(config.roam);
+        runtimeConfig_.companionRoutine = config.companionRoutine;
+        UpdateCompanionRoutine(CharacterRuntime::Clock::now());
     }
 }
 
@@ -2038,6 +2492,19 @@ LRESULT CALLBACK CharacterApplication::ControlCenterSubclassProcedure(
 
 void CharacterApplication::RegisterGlobalHotKeys() noexcept
 {
+    const auto registerDesktopNotes = [this]
+    {
+        desktopNotesHotKeyRegistered_ = RegisterHotKey(nullptr, DesktopNotesHotKeyId,
+            MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'N') != FALSE;
+        if (!desktopNotesHotKeyRegistered_)
+            LogHotKeyRegistrationFailure(L"Ctrl+Alt+N", DesktopNotesHotKeyId,
+                MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'N', GetLastError());
+    };
+    if (isolatedSession_)
+    {
+        if (isolatedCompanionHub_) registerDesktopNotes();
+        return;
+    }
     SetLastError(ERROR_SUCCESS);
     presentationToggleHotKeyRegistered_ = RegisterHotKey(
         nullptr,
@@ -2137,10 +2604,37 @@ void CharacterApplication::RegisterGlobalHotKeys() noexcept
                 GetLastError());
         }
     }
+    for (std::size_t index = 0; index < CompanionHotKeys.size(); ++index)
+    {
+        const auto& binding = CompanionHotKeys[index];
+        if (chatHotKey.virtualKey == binding.key
+            && (chatHotKey.modifiers & ~MOD_NOREPEAT) == (MOD_CONTROL | MOD_ALT))
+        {
+            companionHotKeysRegistered_[index] = false;
+            LogHotKeyRegistrationFailure(binding.label.data(), binding.id,
+                MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, binding.key, ERROR_HOTKEY_ALREADY_REGISTERED);
+            continue;
+        }
+        companionHotKeysRegistered_[index] = RegisterHotKey(nullptr, binding.id,
+            MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, binding.key) != FALSE;
+        if (!companionHotKeysRegistered_[index])
+            LogHotKeyRegistrationFailure(binding.label.data(), binding.id,
+                MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, binding.key, GetLastError());
+    }
+    registerDesktopNotes();
 }
 
 void CharacterApplication::UnregisterGlobalHotKeys() noexcept
 {
+    if (desktopNotesHotKeyRegistered_)
+        static_cast<void>(UnregisterHotKey(nullptr, DesktopNotesHotKeyId));
+    desktopNotesHotKeyRegistered_ = false;
+    for (std::size_t index = 0; index < CompanionHotKeys.size(); ++index)
+    {
+        if (companionHotKeysRegistered_[index])
+            static_cast<void>(UnregisterHotKey(nullptr, CompanionHotKeys[index].id));
+        companionHotKeysRegistered_[index] = false;
+    }
     if (presentationToggleHotKeyRegistered_)
     {
         if (!UnregisterHotKey(nullptr, PresentationToggleHotKeyId))
@@ -2203,6 +2697,28 @@ void CharacterApplication::HandleGlobalHotKey(int hotKeyId) noexcept
           << std::dec;
     DesktopPresentationDebugLog::Write(event.str());
 
+    if (hotKeyId == DesktopNotesHotKeyId && desktopNotesHotKeyRegistered_)
+    {
+        ShowDesktopNotes();
+        return;
+    }
+
+    for (std::size_t index = 0; index < CompanionHotKeys.size(); ++index)
+    {
+        if (hotKeyId != CompanionHotKeys[index].id || !companionHotKeysRegistered_[index]) continue;
+        try
+        {
+            floatingMenuWindow_.Hide();
+            HandleCompanionAction(CompanionHotKeys[index].action);
+        }
+        catch (const std::exception& error)
+        {
+            ReportCompanionActionFailure(MemoryJson::Utf8ToWide(error.what()));
+        }
+        catch (...) { DesktopPresentationDebugLog::Write(L"Companion shortcut could not be applied."); }
+        return;
+    }
+
     if (hotKeyId == ChatToggleHotKeyId && chatToggleHotKeyRegistered_)
     {
         if (chatWindow_.IsVisible())
@@ -2252,6 +2768,9 @@ void CharacterApplication::HandleTrayIconCommand(
     case TrayIconCommand::Chat:
         ShowChatComposerForInteraction();
         break;
+    case TrayIconCommand::DesktopNotes:
+        ShowDesktopNotes();
+        break;
     case TrayIconCommand::Settings:
         OpenControlCenter(L"general");
         break;
@@ -2275,6 +2794,7 @@ void CharacterApplication::HandleTrayIconCommand(
 
 void CharacterApplication::ShowChatComposerForInteraction() noexcept
 {
+    CancelCompanionMoment();
     desktopClipAudioSuppressed_ = true;
     desktopLifeController_.SetAudioOptions(false, 0);
     HideFloatingTools();
@@ -2309,15 +2829,24 @@ void CharacterApplication::ShowChatComposerForInteraction() noexcept
 
 bool CharacterApplication::FloatingToolsVisible() const noexcept
 {
-    return floatingMenuWindow_.IsVisible() || memoWindow_.IsVisible() || todoWindow_.IsVisible()
-        || practiceWindow_.IsVisible()
-        || focusWindow_.IsVisible() || reminderWindow_.IsVisible() || reminderToastWindow_.IsVisible();
+    return restCompanionWindow_.IsVisible() || characterResourcesWindow_.IsVisible() || chibiEmotionWindow_.IsVisible() || floatingMenuWindow_.IsVisible() || memoWindow_.IsVisible() || todoWindow_.IsVisible()
+        || practiceWindow_.IsVisible() || projectSpaceWindow_.IsVisible() || localPlanWindow_.IsVisible()
+        || restrictedSkillWindow_.IsVisible()
+        || focusWindow_.IsVisible() || reminderWindow_.IsVisible() || reminderToastWindow_.IsVisible() || productivity_.IsVisible();
 }
 
 void CharacterApplication::HideFloatingTools() noexcept
 {
+    pendingCompanionMenuAt_.reset();
+    CancelRestCompanion();
+    chibiEmotionWindow_.Hide();
+    productivity_.HideCompanion();
+    characterResourcesWindow_.Hide();
     practiceWindow_.Hide(); // Hidden practice pauses; its draft/context remain in memory.
     floatingMenuWindow_.Hide();
+    projectSpaceWindow_.Hide();
+    localPlanWindow_.Hide();
+    restrictedSkillWindow_.Hide();
     memoWindow_.Hide(); // In-process draft stays in the single editor instance.
     todoWindow_.Hide(); // Its independent draft is retained as well.
     focusWindow_.Hide(); // The countdown continues while its bar is hidden.
@@ -2327,6 +2856,28 @@ void CharacterApplication::HideFloatingTools() noexcept
 
 bool CharacterApplication::ConsumeFloatingToolEscape() noexcept
 {
+    if (pendingCompanionMenuAt_)
+    {
+        pendingCompanionMenuAt_.reset();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
+    if (characterResourcesWindow_.IsVisible())
+    {
+        if (!characterResourcesWindow_.IsBusy()) characterResourcesWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
+    if (chibiEmotionWindow_.IsVisible())
+    {
+        chibiEmotionWindow_.Hide();
+        floatingToolEscapePendingRelease_ = true;
+        return true;
+    }
+    if (restrictedSkillWindow_.IsVisible()) { restrictedSkillWindow_.Hide(); floatingToolEscapePendingRelease_ = true; return true; }
+    if (localPlanWindow_.IsVisible()) { localPlanWindow_.Hide(); floatingToolEscapePendingRelease_ = true; return true; }
+    if (productivity_.IsVisible()) { productivity_.HideCompanion(); floatingToolEscapePendingRelease_ = true; return true; }
+    if (projectSpaceWindow_.IsVisible()) { projectSpaceWindow_.Hide(); floatingToolEscapePendingRelease_ = true; return true; }
     if (practiceWindow_.IsVisible())
     {
         practiceWindow_.Hide();
@@ -2369,27 +2920,74 @@ bool CharacterApplication::ConsumeFloatingToolEscape() noexcept
 
 bool CharacterApplication::ConfirmFloatingToolExit() noexcept
 {
-    if (memoWindow_.IsBusy() || todoWindow_.IsBusy()) return false;
-    if (!practiceWindow_.ConfirmExit()) return false;
-    focusWindow_.Hide(); // Do not end the session if a notebook cancels exit.
-    reminderWindow_.Hide();
-    reminderToastWindow_.Hide();
-    // Prompt one notebook at a time. Cancel/save failure leaves that page open;
-    // the other page retains its own in-process draft until the next attempt.
-    todoWindow_.Hide();
-    if (!memoWindow_.ConfirmExit()) return false;
-    memoWindow_.Hide();
-    return todoWindow_.ConfirmExit();
+    if (exitConfirmationInProgress_) return false;
+    exitConfirmationInProgress_ = true;
+    struct ExitConfirmationScope final
+    {
+        bool& active;
+        ~ExitConfirmationScope() { active = false; }
+    } resetConfirmation{exitConfirmationInProgress_};
+    try
+    {
+        if (characterResourcesWindow_.IsBusy() || memoWindow_.IsBusy() || todoWindow_.IsBusy() || reminderWindow_.IsBusy() || productivity_.IsBusy() || projectSpaceWindow_.IsBusy() || practiceWindow_.IsBusy()
+            || localPlanWindow_.IsBusy() || localPlanService_.IsBusy()) return false;
+        if (!chatWindow_.ConfirmExit()) return false;
+        const auto confirmedChatRevision = chatWindow_.DraftRevision();
+        if (!productivity_.ConfirmExit()) return false;
+        if (!characterResourcesWindow_.ConfirmExit()) return false;
+        characterResourcesWindow_.Hide();
+        if (!practiceWindow_.ConfirmExit()) return false;
+        practiceWindow_.Hide(); // Keep confirmed drafts while later tool dialogs pump messages.
+        if (!projectSpaceWindow_.ConfirmExit()) return false;
+        if (!localPlanWindow_.ConfirmExit()) return false;
+        if (!reminderWindow_.ConfirmExit()) return false;
+        focusWindow_.Hide(); // Do not end the session if a notebook cancels exit.
+        reminderWindow_.Hide();
+        reminderToastWindow_.Hide();
+        // Prompt one notebook at a time. Cancel/save failure leaves that page open;
+        // the other page retains its own in-process draft until the next attempt.
+        todoWindow_.Hide();
+        if (!memoWindow_.ConfirmExit()) return false;
+        memoWindow_.Hide();
+        if (!todoWindow_.ConfirmExit()) return false;
+        // Another panel's confirmation pumps messages. A newly edited chat draft
+        // needs fresh consent; permission never clears the input in advance.
+        if (confirmedChatRevision != chatWindow_.DraftRevision() && !chatWindow_.ConfirmExit()) return false;
+        if (!projectSpaceWindow_.ConfirmExit()) return false;
+        if (!localPlanWindow_.ConfirmExit()) return false;
+        if (!characterResourcesWindow_.ConfirmExit()) return false;
+        return productivity_.FlushDrafts() && memoWindow_.FlushDraft()
+            && todoWindow_.FlushDraft() && reminderWindow_.FlushDraft();
+    }
+    catch (...)
+    {
+        MessageBoxW(characterWindow_.GetHwnd(), L"退出确认暂时未完成，请检查当前窗口后再试。",
+            L"退出小棉", MB_OK | MB_ICONWARNING);
+        return false;
+    }
 }
 
 void CharacterApplication::SynchronizeFloatingTools() noexcept
 {
     if (presentationController_.IsDesktopActive()) HideFloatingTools();
+    chibiEmotionWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    chibiEmotionWindow_.SetEffectsEnabled(runtimeConfig_.character.effectsEnabled);
+    chibiEmotionWindow_.ClampToWorkArea();
+    characterResourcesWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    characterResourcesWindow_.ClampToWorkArea();
     practiceWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     practiceWindow_.ClampToWorkArea();
     floatingMenuWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    projectSpaceWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    projectSpaceWindow_.ClampToWorkArea();
+    localPlanWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    localPlanWindow_.ClampToWorkArea();
+    restrictedSkillWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    restrictedSkillWindow_.ClampToWorkArea();
     memoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     todoWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    restCompanionWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
+    restCompanionWindow_.ClampToWorkArea();
     focusWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     reminderWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
     reminderToastWindow_.SetTopmost(runtimeConfig_.display.floatingAlwaysOnTop);
@@ -2399,13 +2997,16 @@ void CharacterApplication::SynchronizeFloatingTools() noexcept
     focusWindow_.ClampToWorkArea();
     reminderWindow_.ClampToWorkArea();
     reminderToastWindow_.ClampToWorkArea();
+    productivity_.Synchronize(runtimeConfig_.display.floatingAlwaysOnTop);
 }
 
 void CharacterApplication::ToggleFloatingMenu() noexcept
 {
+    pendingCompanionMenuAt_.reset();
     if (firstRunActive_ || memoService_.IsStopped() || todoService_.IsStopped()
-        || memoWindow_.IsBusy() || todoWindow_.IsBusy()
-        || !rendererInitialized_ || presentationTransitionInProgress_
+        || memoWindow_.IsBusy() || todoWindow_.IsBusy() || reminderWindow_.IsBusy() || productivity_.IsBusy() || projectSpaceWindow_.IsBusy()
+        || localPlanWindow_.IsBusy() || localPlanService_.IsBusy() || characterResourcesWindow_.IsBusy()
+        || presentationTransitionInProgress_
         || presentationController_.IsDesktopActive()) return;
     if (floatingMenuWindow_.IsVisible()) { floatingMenuWindow_.Hide(); return; }
     try
@@ -2416,6 +3017,17 @@ void CharacterApplication::ToggleFloatingMenu() noexcept
         UINT dpi = USER_DEFAULT_SCREEN_DPI;
         if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
         floatingMenuWindow_.onAction = [this](FloatingMenuAction action) { OpenFloatingTool(action); };
+        const bool wanderSupported = std::all_of(CharacterWalkDirections.begin(), CharacterWalkDirections.end(),
+            [this](CharacterWalkDirection direction) { return IsWalkDirectionAvailable(direction); });
+        floatingMenuWindow_.SetInteractionAvailability(
+            IsChibiPixelSceneAppearance(characterDefinition_.GetAppearanceId()), wanderSupported,
+            runtimeConfig_.companionRoutine.mode != L"off",
+            characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1");
+        UpdatePresentationStyleMenu();
+        floatingMenuWindow_.SetCompanionStatus(companionRoutineController_.StateLabel(),
+            companionRoutineController_.IsPaused());
+        UpdatePresentationStyleMenu();
+        SynchronizeCharacterResourceState();
         floatingMenuWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
             runtimeConfig_.display.floatingAlwaysOnTop);
         NotifyMeaningfulInteraction();
@@ -2428,17 +3040,997 @@ void CharacterApplication::ToggleFloatingMenu() noexcept
     }
 }
 
+void CharacterApplication::RunIsolatedResourceCheck()
+{
+    if (!isolatedSession_ || !isolatedStartupCheck_ || !aifriends::platform::IsProcessIsolated())
+        throw std::runtime_error("Resource check cannot run outside the isolated Host.");
+    const auto started = std::chrono::steady_clock::now();
+    const auto deadline = started + std::chrono::minutes(3);
+    std::size_t checks = 0;
+    const auto require = [&](bool condition, const char* message)
+    {
+        ++checks;
+        if (std::chrono::steady_clock::now() > deadline)
+            throw std::runtime_error("Isolated resource check exceeded its bounded deadline.");
+        if (!condition) throw std::runtime_error(message);
+    };
+    struct FileSnapshot final
+    {
+        bool exists = false;
+        std::string bytes;
+        BY_HANDLE_FILE_INFORMATION identity{};
+    };
+    struct OwnedFile final
+    {
+        HANDLE handle = INVALID_HANDLE_VALUE;
+        ~OwnedFile() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); }
+    };
+    const auto pinOwnedDirectory = [this](const std::filesystem::path& path)
+    {
+        if (path.parent_path().lexically_normal() != appDataLayout_.rootDirectory.lexically_normal())
+            throw std::runtime_error("Resource check directory is outside the explicit profile root.");
+        const HANDLE handle = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+            nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+        if (handle == INVALID_HANDLE_VALUE)
+            throw std::system_error(static_cast<int>(GetLastError()), std::system_category(), "Resource check directory pin failed");
+        BY_HANDLE_FILE_INFORMATION identity{};
+        if (!GetFileInformationByHandle(handle, &identity)
+            || !(identity.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            || (identity.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+        {
+            CloseHandle(handle);
+            throw std::runtime_error("Resource check directory is not an ordinary owned-profile directory.");
+        }
+        return handle;
+    };
+    OwnedFile configPin{pinOwnedDirectory(appDataLayout_.configDirectory)};
+    OwnedFile dataPin{pinOwnedDirectory(appDataLayout_.dataDirectory)};
+    OwnedFile logsPin{pinOwnedDirectory(appDataLayout_.logsDirectory)};
+    const auto readOwnedFile = [](const std::filesystem::path& path)
+    {
+        FileSnapshot result;
+        OwnedFile file{CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+            OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr)};
+        if (file.handle == INVALID_HANDLE_VALUE)
+        {
+            const DWORD error = GetLastError();
+            if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND) return result;
+            throw std::system_error(static_cast<int>(error), std::system_category(), "Resource check file read failed");
+        }
+        if (!GetFileInformationByHandle(file.handle, &result.identity)
+            || (result.identity.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY))
+            || result.identity.nNumberOfLinks != 1 || result.identity.nFileSizeHigh != 0
+            || result.identity.nFileSizeLow > 8U * 1024U * 1024U)
+            throw std::runtime_error("Resource check accepts only small ordinary owned-profile files.");
+        result.exists = true;
+        result.bytes.resize(result.identity.nFileSizeLow);
+        DWORD count = 0;
+        if (!ReadFile(file.handle, result.bytes.data(), static_cast<DWORD>(result.bytes.size()), &count, nullptr)
+            || count != result.bytes.size()) throw std::runtime_error("Resource check file read was incomplete.");
+        return result;
+    };
+    const auto createOwnedFile = [](const std::filesystem::path& path, std::string_view bytes)
+    {
+        OwnedFile file{CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
+            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr)};
+        if (file.handle == INVALID_HANDLE_VALUE)
+            throw std::system_error(static_cast<int>(GetLastError()), std::system_category(), "Resource check CreateNew failed");
+        DWORD count = 0;
+        if (!WriteFile(file.handle, bytes.data(), static_cast<DWORD>(bytes.size()), &count, nullptr)
+            || count != bytes.size() || !FlushFileBuffers(file.handle))
+            throw std::runtime_error("Resource check output could not be durably flushed.");
+    };
+    const auto sameFile = [](const FileSnapshot& first, const FileSnapshot& second)
+    {
+        return first.exists == second.exists && first.bytes == second.bytes
+            && (!first.exists || (first.identity.dwVolumeSerialNumber == second.identity.dwVolumeSerialNumber
+                && first.identity.nFileIndexHigh == second.identity.nFileIndexHigh
+                && first.identity.nFileIndexLow == second.identity.nFileIndexLow
+                && first.identity.ftLastWriteTime.dwHighDateTime == second.identity.ftLastWriteTime.dwHighDateTime
+                && first.identity.ftLastWriteTime.dwLowDateTime == second.identity.ftLastWriteTime.dwLowDateTime));
+    };
+    const auto reportPath = appDataLayout_.logsDirectory / L"isolated-resource-check.json";
+    require(!readOwnedFile(reportPath).exists, "A resource-check report already exists; use a fresh isolated fixture.");
+    require(rendererInitialized_ && renderer_.IsPresentationReady(), "Initial Host renderer is not ready.");
+    require(firstRunTextOnly_ && !modelDiscoveryAvailable_ && !proactiveCompanionAvailable_,
+        "The offline resource check enabled an online or model-discovery subsystem.");
+    require(characterResourceBase_.trusted, "The initial configuration base is not trusted.");
+    require(!IsWindowVisible(characterWindow_.GetHwnd()), "The isolated Host must remain hidden.");
+    const auto originalConfig = readOwnedFile(runtimeConfigPath_);
+    const auto businessPath = appDataLayout_.dataDirectory / L"resource-check-business.txt";
+    constexpr std::string_view businessBytes = "xiaomian-owned-resource-check-business-v1\n";
+    const auto previousBusiness = readOwnedFile(businessPath);
+    require(!previousBusiness.exists || previousBusiness.bytes == businessBytes,
+        "An existing resource-check sentinel is not the owned fixed fixture.");
+    if (!previousBusiness.exists) createOwnedFile(businessPath, businessBytes);
+    const auto business = readOwnedFile(businessPath);
+    require(business.exists && business.bytes == businessBytes, "The business sentinel was not preserved.");
+    std::string steps = "[";
+    const auto record = [&](std::string_view label)
+    {
+        if (steps.size() > 1) steps += ',';
+        const auto state = ReadCharacterResourceState();
+        steps += "{\"step\":"; MemoryJson::AppendEscapedString(steps, label);
+        steps += ",\"appearanceId\":"; MemoryJson::AppendEscapedString(steps, state.appearanceId);
+        steps += ",\"revision\":" + std::to_string(state.revision)
+            + ",\"persisted\":" + (state.persisted ? "true" : "false")
+            + ",\"rendererReady\":" + (renderer_.IsPresentationReady() ? "true" : "false");
+        const auto rendererSnapshot = renderer_.GetCheckedInspectionSnapshot();
+        steps += ",\"rendererCheckedAppearanceId\":";
+        MemoryJson::AppendEscapedString(steps, rendererSnapshot
+            ? std::wstring_view(rendererSnapshot->GetDefinition().GetAppearanceId()) : std::wstring_view{});
+        steps += ",\"menuEmotionsAvailable\":" + std::string(floatingMenuWindow_.AreEmotionsSupported() ? "true" : "false")
+            + ",\"menuScenesAvailable\":" + (floatingMenuWindow_.AreScenesSupported() ? "true" : "false") + "}";
+    };
+    const auto checkCurrent = [&](std::wstring_view id, bool persisted)
+    {
+        const auto state = ReadCharacterResourceState();
+        require(state.appearanceId == id && characterDefinition_.GetAppearanceId() == id
+            && runtimeConfig_.character.appearanceId == id, "Definition, runtime and actual state disagree.");
+        const auto rendererSnapshot = renderer_.GetCheckedInspectionSnapshot();
+        require(renderer_.IsPresentationReady() && characterResourceSnapshot_
+            && rendererSnapshot == characterResourceSnapshot_
+            && rendererSnapshot->GetDefinition().GetAppearanceId() == id,
+            "The checked renderer state is not ready for the actual appearance.");
+        require(state.persisted == persisted && floatingMenuWindow_.IsCharacterResourcePersisted() == persisted,
+            "Actual state and menu preference status disagree.");
+        const auto* appearance = FindCharacterAppearance(id);
+        require(appearance && floatingMenuWindow_.GetCharacterResourceStatus() == appearance->label,
+            "The menu does not show the actual appearance.");
+        require(floatingMenuWindow_.AreEmotionsSupported() == (id == L"cream_knit_chibi_pixel_v1")
+            && floatingMenuWindow_.AreScenesSupported() == IsChibiPixelSceneAppearance(id),
+            "The menu's appearance availability is stale.");
+        require(!IsWindowVisible(characterWindow_.GetHwnd()), "Resource operations made the isolated Host visible.");
+    };
+    record("startup-actual");
+    ToggleFloatingMenu();
+    require(floatingMenuWindow_.IsVisible() && floatingMenuWindow_.GetHwnd(), "The production floating menu did not open.");
+    floatingMenuWindow_.ShowTools();
+    const HWND resourceButton = GetDlgItem(floatingMenuWindow_.GetHwnd(), 101);
+    require(resourceButton && IsWindowVisible(resourceButton) && IsWindowEnabled(resourceButton),
+        "The resource entry is unavailable in the production More menu.");
+    SendMessageW(resourceButton, BM_CLICK, 0, 0);
+    require(characterResourcesWindow_.IsVisible() && static_cast<bool>(characterResourcesWindow_.onApply),
+        "The production resource menu did not open and bind the resource window.");
+    require(!floatingMenuWindow_.IsVisible(), "The menu remained open after dispatching its resource entry.");
+    record("more-menu-resource-page");
+    auto q = InspectKnownCharacterResources(applicationPaths_.installRoot, L"cream_knit_chibi_pixel_v1");
+    require(q && q->CanApply() && RevalidateCharacterResourceInspection(*q), "The fixed Q resources cannot be checked and applied.");
+    auto expected = ReadCharacterResourceState();
+    auto applied = characterResourcesWindow_.onApply(q, expected, false);
+    require(applied.applied && applied.persisted && applied.current.appearanceId == L"cream_knit_chibi_pixel_v1",
+        "The actual App resource callback did not apply and save Q.");
+    checkCurrent(L"cream_knit_chibi_pixel_v1", true);
+    record("apply-q");
+    const auto qChoice = readOwnedFile(characterResourceChoicePath_);
+    expected = ReadCharacterResourceState();
+    applied = characterResourcesWindow_.onApply(q, expected, false);
+    require(applied.applied && applied.persisted && applied.current.revision == expected.revision
+        && applied.current.rawToken == expected.rawToken, "A repeated Q application changed the preference revision.");
+    require(sameFile(qChoice, readOwnedFile(characterResourceChoicePath_)),
+        "A repeated Q application changed choice bytes, identity or modification time.");
+    checkCurrent(L"cream_knit_chibi_pixel_v1", true);
+    record("repeat-q-noop-choice");
+    auto classic = InspectKnownCharacterResources(applicationPaths_.installRoot, L"chibi_v1");
+    require(classic && classic->CanApply() && RevalidateCharacterResourceInspection(*classic), "Classic resources cannot be checked.");
+    expected = ReadCharacterResourceState();
+    applied = characterResourcesWindow_.onApply(classic, expected, true);
+    require(applied.applied && applied.persisted && applied.current.appearanceId == L"chibi_v1",
+        "The actual narrow restore callback did not apply and save classic.");
+    checkCurrent(L"chibi_v1", true);
+    record("restore-classic-narrow-choice");
+    expected = ReadCharacterResourceState();
+    applied = characterResourcesWindow_.onApply(q, expected, false);
+    require(applied.applied && applied.persisted && applied.current.appearanceId == L"cream_knit_chibi_pixel_v1",
+        "The final Q preference was not durably saved for cold startup.");
+    checkCurrent(L"cream_knit_chibi_pixel_v1", true);
+    record("save-q-for-cold-startup");
+    const auto beforeClose = ReadCharacterResourceState();
+    const auto beforeCloseChoice = readOwnedFile(characterResourceChoicePath_);
+    require(characterResourcesWindow_.ConfirmExit(), "The resource window cannot confirm exit.");
+    characterResourcesWindow_.Hide();
+    const auto afterClose = ReadCharacterResourceState();
+    require(!characterResourcesWindow_.IsVisible() && beforeClose.appearanceId == afterClose.appearanceId
+        && beforeClose.revision == afterClose.revision && beforeClose.rawToken == afterClose.rawToken
+        && beforeClose.persisted == afterClose.persisted, "Closing the resource page changed the actual state.");
+    require(sameFile(beforeCloseChoice, readOwnedFile(characterResourceChoicePath_)), "Closing the resource page changed the preference.");
+    require(sameFile(originalConfig, readOwnedFile(runtimeConfigPath_)), "The complete runtime configuration changed during the resource workflow.");
+    require(sameFile(business, readOwnedFile(businessPath)), "The resource workflow changed the owned business sentinel.");
+    record("close-preserves-live-choice-config-business");
+    steps += ']';
+    const auto final = ReadCharacterResourceState();
+    std::string report = "{\"mode\":\"program-driven-same-host-private-profile\",\"userPASS\":false,"
+        "\"realUserKeyboardMouse\":false,\"desktopCompositionVisualAcceptance\":false,\"actualChecks\":"
+        + std::to_string(checks) + ",\"elapsedMilliseconds\":"
+        + std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count())
+        + ",\"steps\":" + steps + ",\"appearanceId\":";
+    MemoryJson::AppendEscapedString(report, final.appearanceId);
+    report += ",\"revision\":" + std::to_string(final.revision)
+        + ",\"persisted\":" + (final.persisted ? "true" : "false")
+        + ",\"completeConfigBytesAndIdentityUnchanged\":true,\"ownedBusinessSentinelUnchanged\":true,"
+          "\"coldStartupStillRequiresSeparateRun\":true}\n";
+    createOwnedFile(reportPath, report);
+}
+
+void CharacterApplication::RunIsolatedDisplayCheck()
+{
+    if (!isolatedSession_ || !isolatedStartupCheck_ || !aifriends::platform::IsProcessIsolated())
+        throw std::runtime_error("Display check requires the explicit isolated Host.");
+    const auto started = CharacterRuntime::Clock::now();
+    const auto deadline = started + std::chrono::seconds(120);
+    std::size_t checks = 0;
+    auto require = [&](bool ok, const char* message)
+    {
+        ++checks;
+        if (!ok)
+        {
+            const auto path = appDataLayout_.logsDirectory / L"isolated-display-failure.txt";
+            const HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (file != INVALID_HANDLE_VALUE)
+            {
+                const std::string text = "actualChecks=" + std::to_string(checks) + "\n" + message + "\n";
+                DWORD count = 0; WriteFile(file, text.data(), static_cast<DWORD>(text.size()), &count, nullptr);
+                CloseHandle(file);
+            }
+            throw std::runtime_error(message);
+        }
+        if (CharacterRuntime::Clock::now() > deadline) throw std::runtime_error("Display check exceeded its deadline.");
+    };
+    const auto logs = appDataLayout_.logsDirectory;
+    const HANDLE pin = CreateFileW(logs.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+        nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    struct Close final { HANDLE handle; ~Close() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); } } close{pin};
+    BY_HANDLE_FILE_INFORMATION identity{};
+    require(pin != INVALID_HANDLE_VALUE && GetFileInformationByHandle(pin, &identity)
+        && (identity.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+        && !(identity.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT), "Display log directory is not an owned ordinary directory.");
+    // The fresh private profile has no accepted onboarding. Permit only this
+    // bounded character exercise; restore the gate on every exit. No wizard,
+    // model, credential, audio or ordinary settings state is accepted here.
+    struct RestoreGate final { bool& active; bool original; ~RestoreGate() { active = original; } } gate{firstRunActive_, firstRunActive_};
+    firstRunActive_ = false;
+    chatWindow_.Hide();
+    characterRuntime_.Tick(CharacterRuntime::Clock::now());
+    try
+    {
+    auto createText = [&](const wchar_t* name, std::string_view text)
+    {
+        const HANDLE file = CreateFileW((logs / name).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+        Close owned{file}; DWORD count = 0;
+        require(file != INVALID_HANDLE_VALUE && WriteFile(file, text.data(), static_cast<DWORD>(text.size()), &count, nullptr)
+            && count == text.size() && FlushFileBuffers(file), "Display report CreateNew failed.");
+    };
+    auto pumpUntil = [&](CharacterRuntime::Clock::time_point until)
+    {
+        while (CharacterRuntime::Clock::now() < until)
+        {
+            if (CharacterRuntime::Clock::now() > deadline) throw std::runtime_error("Display check wait exceeded its deadline.");
+            MSG message{};
+            while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
+            {
+                if (message.message == WM_QUIT) throw std::runtime_error("Isolated display window quit early.");
+                TranslateMessage(&message); DispatchMessageW(&message);
+            }
+            characterRuntime_.Tick(CharacterRuntime::Clock::now());
+            HandleAnimationTick();
+            MsgWaitForMultipleObjects(0, nullptr, FALSE, 20, QS_ALLINPUT);
+        }
+    };
+    auto settings = [&](std::string_view values)
+    {
+        auto candidate = runtimeConfig_;
+        ControlCenterTuning::ApplyValues("character", MemoryJson::Parse(values), candidate, controlCenterTuningContext_);
+        ApplyControlCenterTuning("character", candidate);
+        require(!presentationController_.IsDesktopActive(), "Display check left floating presentation.");
+    };
+    struct Visibility final
+    {
+        CharacterWindow& window;
+        ~Visibility() { window.SetVisible(false); }
+    } visibility{characterWindow_};
+    require(!IsWindowVisible(characterWindow_.GetHwnd()), "Display check must start with its own hidden window.");
+    ApplyCharacterAppearance(L"cream_knit_chibi_pixel_v1");
+    ResumeRuntimeExpression();
+    settings(R"({"character.ambientMotionEnabled":false,"character.effectsEnabled":true,"life.enabled":false})");
+    require(!chibiEmotionWindow_.GetCheckedResources(), "Settings check must not depend on opening the emotion panel.");
+    characterWindow_.SetVisible(true);
+    require(IsWindowVisible(characterWindow_.GetHwnd()) != FALSE && renderer_.IsPresentationReady(), "Actual floating Host did not become visible.");
+    const RECT resting = characterWindow_.GetWindowRectangle();
+    createText(L"character-settings.json", ControlCenterTuning::Serialize("character", runtimeConfig_, controlCenterTuningContext_));
+    std::string steps = "[";
+    auto capture = [&](std::string_view name, bool save = true)
+    {
+        // Suppress a random blink only for adjacent frame comparison. The real
+        // renderer, expression selection, timers and resource assets still run.
+        characterBlinkAnimator_ = CharacterBlinkAnimator{};
+        auto frame = IsolatedDisplayCapture::Read(renderer_, [&] { RenderCurrentPresentation(); });
+        require(frame.width && frame.height && !frame.pixels.empty(), "Actual Host render was empty.");
+        if (save)
+        {
+            const auto filename = MemoryJson::Utf8ToWide(std::string(name) + ".png");
+            IsolatedDisplayCapture::SavePng(frame, logs / filename);
+            if (steps.size() > 1) steps += ',';
+            steps += "{\"stage\":"; MemoryJson::AppendEscapedString(steps, name);
+            steps += ",\"width\":" + std::to_string(frame.width) + ",\"height\":" + std::to_string(frame.height) + "}";
+        }
+        return frame;
+    };
+    auto unchangedRoot = [&]
+    {
+        const auto now = characterWindow_.GetWindowRectangle();
+        return EqualRect(&resting, &now) != FALSE;
+    };
+    static_cast<void>(HandlePreviewExpression(CharacterExpression::Idle));
+    const auto baseline = capture("01-static-before");
+    settings(R"({"character.ambientMotionEnabled":true,"motion.idle.horizontalAmplitudeRatio":"3","motion.idle.verticalAmplitudeRatio":"1","motion.idle.scaleAmplitude":"0","motion.idle.periodSeconds":"4"})");
+    auto phase = [&](double seconds)
+    {
+        const auto now = CharacterRuntime::Clock::now();
+        const auto elapsed = std::chrono::duration<double>(characterRuntime_.GetActivityElapsed(now)).count();
+        double delay = std::fmod(seconds - std::fmod(elapsed, 4.0) + 4.0, 4.0);
+        pumpUntil(now + std::chrono::duration_cast<CharacterRuntime::Clock::duration>(std::chrono::duration<double>(delay)));
+    };
+    phase(1.0); const auto right = capture("02-float-right");
+    auto sample = ResolveBaseMotionForPresentation(characterRuntime_.GetActivityState(),
+        characterRuntime_.GetActivityElapsed(CharacterRuntime::Clock::now()), false, false);
+    require(sample.horizontalOffsetRatio > 0.02f, "Floating settings did not produce rightward motion.");
+    phase(2.0); const auto up = capture("03-float-up");
+    sample = ResolveBaseMotionForPresentation(characterRuntime_.GetActivityState(),
+        characterRuntime_.GetActivityElapsed(CharacterRuntime::Clock::now()), false, false);
+    require(sample.verticalOffsetRatio < -0.018f, "Floating settings did not produce upward motion.");
+    phase(3.0); const auto left = capture("04-float-left");
+    sample = ResolveBaseMotionForPresentation(characterRuntime_.GetActivityState(),
+        characterRuntime_.GetActivityElapsed(CharacterRuntime::Clock::now()), false, false);
+    require(sample.horizontalOffsetRatio < -0.02f, "Floating settings did not produce leftward motion.");
+    require(baseline.pixels != right.pixels && right.pixels != up.pixels && up.pixels != left.pixels,
+        "Actual floating pixels did not change across loop stages.");
+    require(unchangedRoot(), "Ambient motion moved the saved floating window root.");
+    settings(R"({"character.ambientMotionEnabled":false})");
+    const auto stopped = capture("05-motion-off-restored");
+    require(stopped.pixels == baseline.pixels && unchangedRoot(), "Disabling ambient motion did not restore resting pixels and position.");
+
+    for (const auto& expression : CharacterExpressions)
+    {
+        static_cast<void>(HandlePreviewExpression(expression.expression));
+        const auto selected = chibiEmotionPreviewController_.Sample(CharacterRuntime::Clock::now());
+        require(selected && selected->expression == expression.expression && selected->held && !selected->effectOverride,
+            "Settings expression failed to apply an automatic held composition without the panel.");
+        static_cast<void>(capture("catalog-expression", false));
+    }
+    static_cast<void>(HandlePreviewExpression(CharacterExpression::Happy));
+    const auto happy = capture("06-happy-auto-symbol");
+    settings(R"({"character.effectsEnabled":false})");
+    const auto hidden = capture("07-happy-symbol-off");
+    const auto selectionOff = chibiEmotionPreviewController_.Sample(CharacterRuntime::Clock::now());
+    require(selectionOff && selectionOff->expression == CharacterExpression::Happy && happy.pixels != hidden.pixels,
+        "Turning symbols off changed the face selection or failed to hide actual pixels.");
+    settings(R"({"character.effectsEnabled":true})");
+    const auto visible = capture("08-happy-symbol-restored");
+    require(visible.pixels == happy.pixels, "Turning symbols on failed to restore the current composition.");
+    for (const auto* effect : {"blush", "sweat", "hearts", "anger", "sleep", "sparkle", "thought", "tears"})
+    {
+        HandleCharacterVisualAction(std::string("emotion.") + effect);
+        const auto selected = chibiEmotionPreviewController_.Sample(CharacterRuntime::Clock::now());
+        require(selected && selected->expression == CharacterExpression::Happy && selected->effectOverride
+            && *selected->effectOverride != CharacterEffect::None, "Settings symbol failed to retain the face and hold an explicit effect.");
+        const auto frame = capture("catalog-symbol", false);
+        require(frame.pixels != hidden.pixels, "A supported symbol had no rendered pixels.");
+    }
+    static_cast<void>(capture("09-happy-custom-tears"));
+    static_cast<void>(HandlePreviewExpression(CharacterExpression::Sad));
+    const auto sad = chibiEmotionPreviewController_.Sample(CharacterRuntime::Clock::now());
+    require(sad && sad->expression == CharacterExpression::Sad && sad->effectOverride == CharacterEffect::Tears,
+        "Switching expression failed to retain the manually selected symbol.");
+    HandleCharacterVisualAction("emotion.auto");
+    const auto autoSad = chibiEmotionPreviewController_.Sample(CharacterRuntime::Clock::now());
+    require(autoSad && autoSad->expression == CharacterExpression::Sad && !autoSad->effectOverride,
+        "Automatic pairing failed to clear the manually selected symbol.");
+    static_cast<void>(capture("10-sad-auto-symbol"));
+    ResumeRuntimeExpression();
+    require(!chibiEmotionPreviewController_.IsActive(CharacterRuntime::Clock::now()), "Restore left a held composition active.");
+    const auto restored = capture("11-automatic-restored");
+    require(restored.pixels == baseline.pixels, "Restore failed to render the actual underlying idle state.");
+    require(ApplyChibiEmotionPreview(CharacterExpression::Happy, std::nullopt, false,
+        renderer_.GetCheckedInspectionSnapshot()), "Timed preview did not start through production validation.");
+    pumpUntil(CharacterRuntime::Clock::now() + std::chrono::milliseconds(8100));
+    require(!chibiEmotionPreviewController_.IsActive(CharacterRuntime::Clock::now()), "Timed preview did not expire after eight seconds.");
+    const auto expired = capture("12-timed-preview-expired");
+    require(expired.pixels == baseline.pixels, "Timed preview failed to restore actual pixels.");
+    require(characterRuntime_.GetActivityState() == CharacterActivityState::Idle
+        && !characterVisualController_.IsSpeaking() && !chatWindow_.IsVisible(),
+        "Owned interaction fixture still has active chat or non-idle runtime state.");
+    HandleCompanionAction("interaction:pat");
+    require(characterInteractionController_.IsActive(CharacterRuntime::Clock::now()), "Head touch did not activate the existing interaction controller.");
+    static_cast<void>(capture("13-head-touch"));
+    pumpUntil(CharacterRuntime::Clock::now() + std::chrono::milliseconds(3200));
+    require(!characterInteractionController_.IsActive(CharacterRuntime::Clock::now()), "Head touch failed to finish.");
+    const auto afterPat = capture("14-interaction-restored");
+    require(afterPat.pixels == baseline.pixels && unchangedRoot(), "Head touch failed to restore the floating character.");
+    HandleCharacterVisualAction("animation:scene_wander");
+    pumpUntil(CharacterRuntime::Clock::now() + std::chrono::milliseconds(2600));
+    static_cast<void>(capture("15-existing-walk"));
+    const auto walking = characterWindow_.GetWindowRectangle();
+    require(!EqualRect(&resting, &walking), "Existing eight-direction wander did not move the actual Host window.");
+    HandleCharacterVisualAction("animation:stop");
+    require(!characterAutoSceneController_.IsEnabled() && !characterRoamController_.IsMoving(), "Stop did not cancel the automatic wander.");
+    characterWindow_.SetWindowPosition(nullptr, resting, SWP_NOACTIVATE | SWP_NOZORDER);
+    ResumeRuntimeExpression();
+    static_cast<void>(capture("16-walk-stopped"));
+    require(unchangedRoot() && !chibiEmotionWindow_.GetCheckedResources(), "Display recovery changed root or opened the prerequisite panel.");
+    settings(R"({"character.ambientMotionEnabled":true,"motion.idle.horizontalAmplitudeRatio":"5","motion.idle.verticalAmplitudeRatio":"2.5","motion.idle.scaleAmplitude":"5"})");
+    phase(1.0); const auto maximumRight = capture("17-maximum-motion-right");
+    phase(2.0); const auto maximumUp = capture("18-maximum-motion-up");
+    auto insideSidesAndTop = [](const IsolatedDisplayCapture::Frame& frame)
+    {
+        for (UINT x = 0; x < frame.width; ++x)
+            if (frame.pixels[x * 4 + 3] >= 128) return false;
+        for (UINT y = 0; y < frame.height; ++y)
+            if (frame.pixels[(static_cast<std::size_t>(y) * frame.width) * 4 + 3] >= 128
+                || frame.pixels[(static_cast<std::size_t>(y) * frame.width + frame.width - 1) * 4 + 3] >= 128) return false;
+        return true;
+    };
+    require(insideSidesAndTop(maximumRight) && insideSidesAndTop(maximumUp),
+        "Maximum motion settings cropped opaque character pixels at the top or sides.");
+    settings(R"({"character.ambientMotionEnabled":false})");
+    const auto finalRest = capture("19-maximum-motion-off");
+    require(finalRest.pixels == baseline.pixels && unchangedRoot(), "Maximum settings failed to restore the original resting frame.");
+    steps += ']';
+    std::string report = "{\"mode\":\"actual-isolated-host-own-composition-surface\",\"userPASS\":false,\"realUserKeyboardMouse\":false,"
+        "\"systemDesktopScreenshot\":false,\"privateCharacterOnboardingGateFixture\":true,\"expressionCases\":28,\"symbolCases\":8,\"actualChecks\":" + std::to_string(checks + 1)
+        + ",\"elapsedMilliseconds\":" + std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(CharacterRuntime::Clock::now() - started).count())
+        + ",\"stages\":" + steps + "}\n";
+    createText(L"isolated-display.json", report);
+    }
+    catch (const std::exception& exception)
+    {
+        const HANDLE file = CreateFileW((logs / L"isolated-display-exception.txt").c_str(),
+            GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (file != INVALID_HANDLE_VALUE)
+        {
+            const std::string message = "actualChecks=" + std::to_string(checks) + "\n" + exception.what() + "\n";
+            DWORD count = 0; WriteFile(file, message.data(), static_cast<DWORD>(message.size()), &count, nullptr); CloseHandle(file);
+        }
+        throw;
+    }
+}
+
+void CharacterApplication::CaptureCharacterResourceBase(bool userRequestedSafeSettings)
+{
+    const auto status = runtimeConfigRecoveryResult_.originalStatus;
+    const auto action = runtimeConfigRecoveryResult_.action;
+    bool trusted = !userRequestedSafeSettings
+        && !(status == RuntimeTuningLoadStatus::Migrated && !runtimeConfigRecoveryResult_.sourceFileExisted)
+        && (status == RuntimeTuningLoadStatus::Missing || status == RuntimeTuningLoadStatus::Loaded
+            || status == RuntimeTuningLoadStatus::Migrated)
+        && (action == RuntimeConfigRecoveryAction::UsePrimary
+            || action == RuntimeConfigRecoveryAction::UseFreshDefaults);
+    if (trusted && status == RuntimeTuningLoadStatus::Missing)
+    {
+        // A new profile needs the ordinary parent identity before binding a
+        // missing config. This creates only root/config, never its config file.
+        const auto expectedDirectory = (appDataLayout_.rootDirectory / L"config").lexically_normal();
+        if (appDataLayout_.configDirectory.lexically_normal() != expectedDirectory)
+            trusted = false;
+        else
+        {
+            DWORD attributes = GetFileAttributesW(expectedDirectory.c_str());
+            if (attributes == INVALID_FILE_ATTRIBUTES)
+            {
+                const DWORD error = GetLastError();
+                if ((error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+                    || (!CreateDirectoryW(expectedDirectory.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS))
+                    trusted = false;
+                attributes = GetFileAttributesW(expectedDirectory.c_str());
+            }
+            if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY)
+                || (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) trusted = false;
+        }
+    }
+    characterResourceChoicePath_ = appDataLayout_.dataDirectory / L"character_appearance.json";
+    // This captures the safely loaded configuration, never the subsequently applied ID.
+    characterResourceBase_ = CharacterResourceSelection::CaptureBase(
+        runtimeConfigPath_, runtimeConfig_.character.appearanceId, trusted);
+    characterResourceChoice_ = CharacterResourceSelection::Load(
+        characterResourceChoicePath_, characterResourceBase_);
+    characterResourceWritesEnabled_ = true;
+    characterResourcePersisted_ = false;
+    characterResourceDiagnostic_ = characterResourceBase_.diagnostic;
+    if (!characterResourceBase_.trusted)
+    {
+        characterResourceDiagnostic_ = L"当前配置基底未经安全确认；已保留形象偏好，本次只使用安全加载的配置，资源应用不能保存。";
+        return;
+    }
+    if (characterResourceChoice_.status == CharacterResourceSelection::Status::Loaded)
+    {
+        if (!characterResourceChoice_.matchesBase)
+            characterResourceDiagnostic_ = L"形象偏好属于另一个配置来源，本次未自动应用；原偏好文件保留。";
+        else if (!IsKnownCharacterAppearance(characterResourceChoice_.appearanceId))
+            characterResourceDiagnostic_ = L"形象偏好中的形象不受当前版本支持，本次未自动应用；原偏好文件保留。";
+        else
+        {
+            runtimeConfig_.character.appearanceId = characterResourceChoice_.appearanceId;
+            characterResourcePersisted_ = true;
+            characterResourceDiagnostic_.clear();
+        }
+    }
+    else if (characterResourceChoice_.status != CharacterResourceSelection::Status::Missing)
+    {
+        characterResourceDiagnostic_ = characterResourceChoice_.diagnostic;
+        if (characterResourceDiagnostic_.empty())
+            characterResourceDiagnostic_ = L"形象偏好无法安全读取，本次未自动应用；原文件保留。";
+    }
+}
+
+CharacterResourcesAppliedState CharacterApplication::ReadCharacterResourceState() const
+{
+    CharacterResourcesAppliedState state{characterDefinition_.GetAppearanceId(), characterResourceChoice_.revision,
+        characterResourceChoice_.rawToken, characterResourcePersisted_, characterResourceDiagnostic_};
+    // Validate the original baseline without adopting an external configuration
+    // or preference as a new confirmation/save baseline.
+    const auto freshBase = CharacterResourceSelection::CaptureBase(characterResourceBase_.configurationPath,
+        characterResourceBase_.appearanceId, characterResourceBase_.trusted);
+    if (characterResourceBase_.trusted
+        && (!freshBase.trusted || freshBase.sourceToken != characterResourceBase_.sourceToken))
+    {
+        state.persisted = false;
+        state.diagnostic = L"原配置已变化或无法安全核实；当前形象仅在本次运行中生效。请先重新加载配置，再检查并确认形象偏好。";
+    }
+    else if (state.persisted)
+    {
+        const auto freshChoice = CharacterResourceSelection::Load(characterResourceChoicePath_, characterResourceBase_);
+        if (freshChoice.status != CharacterResourceSelection::Status::Loaded || !freshChoice.matchesBase
+            || freshChoice.rawToken != characterResourceChoice_.rawToken
+            || freshChoice.revision != characterResourceChoice_.revision
+            || freshChoice.appearanceId != state.appearanceId)
+        {
+            state.persisted = false;
+            state.diagnostic = L"保存的形象偏好已变化、被删除或无法读取；当前形象仍保留。请重新打开资源页，检查后再次确认。";
+        }
+    }
+    return state;
+}
+
+void CharacterApplication::SynchronizeCharacterResourceState() noexcept
+{
+    const bool wanderSupported = rendererInitialized_ && std::all_of(
+        CharacterWalkDirections.begin(), CharacterWalkDirections.end(),
+        [this](CharacterWalkDirection direction) { return IsWalkDirectionAvailable(direction); });
+    floatingMenuWindow_.SetInteractionAvailability(rendererInitialized_
+        && IsChibiPixelSceneAppearance(characterDefinition_.GetAppearanceId()), wanderSupported,
+        runtimeConfig_.companionRoutine.mode != L"off", rendererInitialized_
+        && characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1");
+    const auto* appearance = FindCharacterAppearance(characterDefinition_.GetAppearanceId());
+    const auto label = appearance ? appearance->label : std::wstring_view(characterDefinition_.GetAppearanceId());
+    try
+    {
+        const auto state = ReadCharacterResourceState();
+        floatingMenuWindow_.SetCharacterResourceStatus(label, state.persisted);
+        characterResourcesWindow_.SetAppliedState(state);
+    }
+    catch (...)
+    {
+        floatingMenuWindow_.SetCharacterResourceStatus(label, false);
+        DesktopPresentationDebugLog::Write(L"Resource state display could not be refreshed.");
+    }
+}
+
+bool CharacterApplication::OpenCharacterResourcesWindow() noexcept
+{
+    if (firstRunActive_ || exitConfirmationInProgress_ || presentationTransitionInProgress_
+        || characterResourcesWindow_.IsBusy() || memoWindow_.IsBusy() || todoWindow_.IsBusy()
+        || productivity_.IsBusy() || practiceWindow_.IsBusy() || projectSpaceWindow_.IsBusy()
+        || localPlanWindow_.IsBusy() || localPlanService_.IsBusy() || reminderWindow_.IsBusy()
+        || !characterResourceWritesEnabled_) return false;
+    try
+    {
+        RECT anchor{}, work{};
+        UINT dpi = USER_DEFAULT_SCREEN_DPI;
+        if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return false;
+        // Opening establishes a fresh expected preference snapshot. Read callbacks
+        // and confirmation dialogs never silently replace this baseline.
+        characterResourceChoice_ = CharacterResourceSelection::Load(
+            characterResourceChoicePath_, characterResourceBase_);
+        const auto freshBase = CharacterResourceSelection::CaptureBase(characterResourceBase_.configurationPath,
+            characterResourceBase_.appearanceId, characterResourceBase_.trusted);
+        characterResourcePersisted_ = characterResourceBase_.trusted
+            && freshBase.trusted && freshBase.sourceToken == characterResourceBase_.sourceToken
+            && characterResourceChoice_.status == CharacterResourceSelection::Status::Loaded
+            && characterResourceChoice_.matchesBase
+            && characterResourceChoice_.appearanceId == characterDefinition_.GetAppearanceId();
+        if (characterResourceChoice_.status == CharacterResourceSelection::Status::Invalid
+            || characterResourceChoice_.status == CharacterResourceSelection::Status::IoFailure)
+            characterResourceDiagnostic_ = characterResourceChoice_.diagnostic;
+        else if (characterResourceChoice_.status == CharacterResourceSelection::Status::Loaded
+            && !characterResourcePersisted_)
+            characterResourceDiagnostic_ = L"当前形象与保存偏好或配置来源不同；检查后显式应用才会保存新偏好。";
+        HideFloatingTools();
+        characterResourcesWindow_.onReadAppliedState = [this]
+        {
+            const auto state = ReadCharacterResourceState();
+            const auto* appearance = FindCharacterAppearance(state.appearanceId);
+            floatingMenuWindow_.SetCharacterResourceStatus(appearance ? appearance->label
+                : std::wstring_view(state.appearanceId), state.persisted);
+            return state;
+        };
+        characterResourcesWindow_.onApply = [this](
+            std::shared_ptr<const CharacterResourceInspectionSnapshot> snapshot,
+            const CharacterResourcesAppliedState& expected, bool restoreDefault)
+        {
+            return ApplyCharacterResourceSnapshot(std::move(snapshot), expected, restoreDefault);
+        };
+        SynchronizeCharacterResourceState();
+        const bool shown = characterResourcesWindow_.Show(characterWindow_.GetHwnd(), anchor,
+            work, dpi, runtimeConfig_.display.floatingAlwaysOnTop, applicationPaths_.installRoot);
+        if (shown) NotifyMeaningfulInteraction();
+        return shown;
+    }
+    catch (...)
+    {
+        characterResourcesWindow_.Hide();
+        MessageBoxW(characterWindow_.GetHwnd(), L"形象资源窗口暂时无法打开，请稍后重试。",
+            L"小棉", MB_OK | MB_ICONWARNING);
+        return false;
+    }
+}
+
+CharacterResourcesApplyResult CharacterApplication::ApplyCharacterResourceSnapshot(
+    std::shared_ptr<const CharacterResourceInspectionSnapshot> snapshot,
+    const CharacterResourcesAppliedState& expected, bool restoreDefault) noexcept
+{
+    CharacterResourcesApplyResult result;
+    try
+    {
+        result.current = ReadCharacterResourceState();
+        if (!characterResourceWritesEnabled_ || exitConfirmationInProgress_
+            || presentationTransitionInProgress_ || !rendererInitialized_
+            || memoWindow_.IsBusy() || todoWindow_.IsBusy() || reminderWindow_.IsBusy()
+            || productivity_.IsBusy() || practiceWindow_.IsBusy() || projectSpaceWindow_.IsBusy()
+            || localPlanWindow_.IsBusy() || localPlanService_.IsBusy())
+        {
+            result.error = L"当前不能应用形象资源，请等待操作完成。";
+            return result;
+        }
+        if (expected.appearanceId != result.current.appearanceId
+            || expected.revision != result.current.revision || expected.rawToken != result.current.rawToken)
+        {
+            result.error = L"当前形象或偏好已变化，请重新检查并确认。";
+            return result;
+        }
+        if (!snapshot || !snapshot->CanApply()
+            || !IsKnownCharacterAppearance(snapshot->GetDefinition().GetAppearanceId())
+            || (restoreDefault && snapshot->GetDefinition().GetAppearanceId() != L"chibi_v1")
+            || snapshot->GetAssetRoot() != applicationPaths_.installRoot.lexically_normal()
+            || snapshot->GetOptions() != CharacterResourceInspectionOptions{})
+        {
+            result.error = L"候选资源不是当前安装目录中的可应用检查结果。";
+            return result;
+        }
+        if (!RevalidateCharacterResourceInspection(*snapshot))
+        {
+            result.error = L"资源已变化，请重新检查后再应用。";
+            return result;
+        }
+        // The renderer loads only the immutable checked image bytes. Even the
+        // same appearance goes through revalidation and transactional loading.
+        const bool optionalFallbacks = !snapshot->IsComplete();
+        ApplyCheckedCharacterAppearance(std::move(snapshot));
+        result.applied = true;
+        characterResourcePersisted_ = false;
+        characterResourceDiagnostic_ = L"当前形象已应用，偏好尚未保存。";
+        const auto saved = CharacterResourceSelection::Save(characterResourceChoicePath_,
+            characterResourceBase_, characterResourceChoice_, characterDefinition_.GetAppearanceId(), restoreDefault);
+        if (saved.saved)
+        {
+            characterResourceChoice_ = saved.snapshot;
+            characterResourcePersisted_ = true;
+            characterResourceDiagnostic_ = saved.diagnostic;
+            if (characterResourceDiagnostic_.empty()) characterResourceDiagnostic_ = L"当前形象已应用，偏好已保存。";
+        }
+        else
+        {
+            characterResourceDiagnostic_ += L" " + saved.diagnostic;
+            // Do not adopt a conflicting writer's returned snapshot as permission
+            // for an automatic retry. Reopening is an explicit new baseline.
+            result.error = characterResourceDiagnostic_;
+        }
+        if (optionalFallbacks)
+            characterResourceDiagnostic_ += L" 部分可选资源使用回退，可在资源窗口查看缺失原因。";
+        SynchronizeCharacterResourceState();
+        RenderCurrentPresentation();
+        result.current = ReadCharacterResourceState();
+        result.persisted = result.current.persisted;
+        if (result.applied && !result.persisted && result.error.empty()) result.error = result.current.diagnostic;
+    }
+    catch (const std::exception& error)
+    {
+        try
+        {
+            result.current = ReadCharacterResourceState();
+            result.persisted = result.current.persisted;
+            result.error = L"形象资源操作未完整完成：" + MemoryJson::Utf8ToWide(error.what());
+        }
+        catch (...) { }
+        SynchronizeCharacterResourceState();
+    }
+    catch (...)
+    {
+        try { result.current = ReadCharacterResourceState(); result.persisted = result.current.persisted;
+            result.error = L"形象资源操作未完整完成，请检查当前状态。"; }
+        catch (...) { }
+        SynchronizeCharacterResourceState();
+    }
+    return result;
+}
+
+bool CharacterApplication::OpenChibiEmotionWindow() noexcept
+{
+    if (!rendererInitialized_ || firstRunActive_ || presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive()
+        || characterDefinition_.GetAppearanceId() != L"cream_knit_chibi_pixel_v1") return false;
+    try
+    {
+        RECT anchor{}, work{};
+        UINT dpi = USER_DEFAULT_SCREEN_DPI;
+        if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return false;
+        HideFloatingTools();
+        CancelFloatingRoam(true);
+        chibiEmotionWindow_.onApply = [this](CharacterExpression expression,
+            std::optional<CharacterEffect> effect, bool hold)
+        {
+            return ApplyChibiEmotionPreview(expression, effect, hold,
+                chibiEmotionWindow_.GetCheckedResources());
+        };
+        chibiEmotionWindow_.onRestore = [this] { ResumeRuntimeExpression(); };
+        chibiEmotionWindow_.SetEffectsEnabled(runtimeConfig_.character.effectsEnabled);
+        chibiEmotionWindow_.SetCheckedResources(renderer_.GetCheckedInspectionSnapshot());
+        SynchronizeChibiEmotionState(CharacterRuntime::Clock::now());
+        chibiEmotionWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+            runtimeConfig_.display.floatingAlwaysOnTop,
+            applicationPaths_.assetsDirectory / L"characters" / L"xiaomian" / L"cream_knit_chibi_pixel_v1");
+        NotifyMeaningfulInteraction();
+        return true;
+    }
+    catch (...)
+    {
+        chibiEmotionWindow_.Hide();
+        ReportCompanionActionFailure(L"情绪组合暂时无法打开，请稍后重试。");
+        return false;
+    }
+}
+
+bool CharacterApplication::ApplyChibiEmotionPreview(CharacterExpression expression,
+    std::optional<CharacterEffect> effectOverride, bool hold,
+    std::shared_ptr<const CharacterResourceInspectionSnapshot> previewResources) noexcept
+{
+    if (!rendererInitialized_
+        || characterDefinition_.GetAppearanceId() != L"cream_knit_chibi_pixel_v1") return false;
+    try
+    {
+        const auto loadedResources = renderer_.GetCheckedInspectionSnapshot();
+        if (!loadedResources || !previewResources
+            || loadedResources->GetToken() != previewResources->GetToken()
+            || !previewResources->CanApply()
+            || !RevalidateCharacterResourceInspection(*previewResources))
+        {
+            ReportCompanionActionFailure(L"当前形象资源已变化或不可用，请检查资源后重新打开设置或表情面板。");
+            return false;
+        }
+        const auto selectedEffect = effectOverride.value_or(GetChibiEmotionComposition(expression).effect);
+        const bool expressionAvailable = std::any_of(previewResources->GetMappings().begin(),
+            previewResources->GetMappings().end(), [expression](const auto& mapping)
+            {
+                return mapping.kind == CharacterResourceMappingKind::Expression
+                    && mapping.expression == expression && IsUsableCharacterResourceState(mapping.state);
+            });
+        if (!expressionAvailable) return false;
+        if (runtimeConfig_.character.effectsEnabled && selectedEffect != CharacterEffect::None
+            && !renderer_.IsEffectAvailable(selectedEffect))
+        {
+            ReportCompanionActionFailure(L"这个情绪符号暂时不可用，请检查安装资源。");
+            return false;
+        }
+        const auto now = CharacterRuntime::Clock::now();
+        if (!chibiEmotionPreviewController_.Apply(expression, effectOverride, hold, now)) return false;
+        characterAutoSceneController_.Stop();
+        characterAssetAnimator_.StopPreview();
+        CancelFloatingRoam(true);
+        characterInteractionController_.Cancel();
+        characterVisualController_.ClearTransient();
+        previewExpressionOverride_.reset();
+        NotifyMeaningfulInteraction();
+        SynchronizeChibiEmotionState(now);
+        RenderCurrentPresentation(now);
+        return true;
+    }
+    catch (...)
+    {
+        chibiEmotionPreviewController_.Restore();
+        SynchronizeChibiEmotionState(CharacterRuntime::Clock::now());
+        HandleCallbackFailure();
+        return false;
+    }
+}
+
+void CharacterApplication::SynchronizeChibiEmotionState(CharacterRuntime::Clock::time_point now) noexcept
+{
+    chibiEmotionWindow_.SetEffectsEnabled(runtimeConfig_.character.effectsEnabled);
+    chibiEmotionWindow_.SetAppliedState(chibiEmotionPreviewController_.GetSnapshot(now));
+}
+
 void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
 {
+    if (exitConfirmationInProgress_ || characterResourcesWindow_.IsBusy()) return;
+    if (action == FloatingMenuAction::RestrictedSkillPackages)
+    {
+        try
+        {
+            RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+            if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
+            floatingMenuWindow_.Hide(); CancelFloatingRoam(true);
+            restrictedSkillWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop, applicationPaths_.assetsDirectory / L"skill-packages",
+                appDataLayout_.dataDirectory / L"restricted_skill_packages.json");
+            NotifyMeaningfulInteraction();
+        }
+        catch (...) { DesktopPresentationDebugLog::Write(L"Restricted skill package page could not open."); }
+        return;
+    }
+    if (action == FloatingMenuAction::AbilityReference)
+    {
+        RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+        if (TryGetCharacterScreenPlacement(anchor, work, dpi))
+        {
+            HideFloatingTools();
+            if (practiceWindow_.ShowAbilityReference(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop))
+            { floatingMenuWindow_.Hide(); NotifyMeaningfulInteraction(); }
+        }
+        return;
+    }
+    if (action == FloatingMenuAction::StyleSaveDefault) { SavePresentationStyleDefault(); return; }
+    if (action == FloatingMenuAction::StyleRestoreSaved) { RestoreSavedPresentationStyle(); return; }
+    if (action == FloatingMenuAction::StyleOnlyThisSession)
+    {
+        presentationStyleOnlyThisSession_ = true;
+        presentationStyleNotice_ = L"仅本次应用；已存默认不变。";
+        UpdatePresentationStyleMenu(); return;
+    }
+    if (action == FloatingMenuAction::StyleQuiet || action == FloatingMenuAction::StyleDaily
+        || action == FloatingMenuAction::StyleLively || action == FloatingMenuAction::StyleConfigured)
+    {
+        SelectPresentationStyle(action == FloatingMenuAction::StyleQuiet ? CharacterPresentationStyle::Quiet
+            : action == FloatingMenuAction::StyleDaily ? CharacterPresentationStyle::Daily
+            : action == FloatingMenuAction::StyleLively ? CharacterPresentationStyle::Lively : CharacterPresentationStyle::Configured);
+        return;
+    }
+    if (isolatedCompanionHub_ && action == FloatingMenuAction::EndIsolatedExperience)
+    {
+        PostQuitMessage(0);
+        return;
+    }
+    if (action == FloatingMenuAction::EndCompanionInteraction)
+    {
+        restrictedSkillWindow_.RevokeAll();
+        StopFocusRestFlow();
+        CancelRestCompanion();
+        CancelCompanionMoment();
+        characterInteractionController_.Cancel();
+        characterVisualController_.ClearTransient();
+        characterAutoSceneController_.Stop();
+        characterAssetAnimator_.StopPreview();
+        CancelFloatingRoam(true);
+        RenderCurrentPresentation();
+        return;
+    }
+    if (action == FloatingMenuAction::RestrictedSkillPackages)
+    {
+        try
+        {
+            RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+            if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
+            floatingMenuWindow_.Hide(); CancelFloatingRoam(true);
+            restrictedSkillWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop, applicationPaths_.assetsDirectory / L"skill-packages",
+                appDataLayout_.dataDirectory / L"restricted_skill_packages.json");
+            NotifyMeaningfulInteraction();
+        }
+        catch (...) { DesktopPresentationDebugLog::Write(L"Restricted skill package page could not open."); }
+        return;
+    }
+    if (action == FloatingMenuAction::CharacterResources)
+    {
+        static_cast<void>(OpenCharacterResourcesWindow());
+        return;
+    }
+    if (firstRunTextOnly_ && action == FloatingMenuAction::Practice)
+    {
+        RECT anchor{}, work{};
+        UINT dpi = USER_DEFAULT_SCREEN_DPI;
+        if (TryGetCharacterScreenPlacement(anchor, work, dpi))
+        {
+            HideFloatingTools();
+            if (practiceWindow_.ShowLocalReview(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop))
+            {
+                floatingMenuWindow_.Hide();
+                NotifyMeaningfulInteraction();
+                return;
+            }
+        }
+        ShowChatComposerForInteraction();
+        chatWindow_.AppendSystemMessage(L"本地文字复习暂时无法打开。实时外语练习需要先完成 AI 和声音设置；下次启动可继续设置。当前可以使用便签、待办和提醒。");
+        return;
+    }
+    if (action == FloatingMenuAction::RestCompanion) { static_cast<void>(OpenRestCompanionWindow()); return; }
+    if (action == FloatingMenuAction::Emotions) { static_cast<void>(OpenChibiEmotionWindow()); return; }
+    std::string_view companionAction;
+    switch (action)
+    {
+    case FloatingMenuAction::Pat: companionAction = "interaction:pat"; break;
+    case FloatingMenuAction::Wave: companionAction = "interaction:wave"; break;
+    case FloatingMenuAction::Encourage: companionAction = "interaction:encourage"; break;
+    case FloatingMenuAction::Comfort: companionAction = "interaction:comfort"; break;
+    case FloatingMenuAction::Goodnight: companionAction = "interaction:goodnight"; break;
+    case FloatingMenuAction::CancelMoment: companionAction = "interaction:cancel_moment"; break;
+    case FloatingMenuAction::StudyTime: companionAction = "companion:study"; break;
+    case FloatingMenuAction::WorkTime: companionAction = "companion:work"; break;
+    case FloatingMenuAction::RestTime: companionAction = "companion:rest"; break;
+    case FloatingMenuAction::ResumeNormal: companionAction = "companion:normal"; break;
+    case FloatingMenuAction::ResumeSchedule: companionAction = "companion:resume_schedule"; break;
+    default: break;
+    }
+    std::string_view sceneAction;
+    switch (action)
+    {
+    case FloatingMenuAction::Wander: sceneAction = "animation:scene_wander"; break;
+    case FloatingMenuAction::SceneReading: sceneAction = "animation:scene_reading"; break;
+    case FloatingMenuAction::SceneTea: sceneAction = "animation:scene_tea"; break;
+    case FloatingMenuAction::SceneRest: sceneAction = "animation:scene_rest"; break;
+    case FloatingMenuAction::SceneDance: sceneAction = "animation:scene_dance"; break;
+    case FloatingMenuAction::SceneFan: sceneAction = "animation:scene_fan"; break;
+    case FloatingMenuAction::SceneNoodles: sceneAction = "animation:scene_noodles"; break;
+    case FloatingMenuAction::StopScene: sceneAction = "animation:stop"; break;
+    default: break;
+    }
+    if (!companionAction.empty() || !sceneAction.empty())
+    {
+        floatingMenuWindow_.Hide();
+        try
+        {
+            if (!companionAction.empty()) HandleCompanionAction(companionAction);
+            else { HandleCharacterVisualAction(sceneAction); NotifyMeaningfulInteraction(); }
+        }
+        catch (const std::exception& error) { ReportCompanionActionFailure(MemoryJson::Utf8ToWide(error.what())); }
+        catch (...) { DesktopPresentationDebugLog::Write(L"Companion menu action could not be applied."); }
+        return;
+    }
+    if (action == FloatingMenuAction::ScheduleSettings) action = FloatingMenuAction::CharacterSettings;
+    const bool productivityAction = action == FloatingMenuAction::Daily || action == FloatingMenuAction::Memo || action == FloatingMenuAction::Todo || action == FloatingMenuAction::Reminder
+        || action == FloatingMenuAction::MemoNote || action == FloatingMenuAction::TodoNote || action == FloatingMenuAction::ReminderNote
+        || action == FloatingMenuAction::MemoPanel || action == FloatingMenuAction::TodoPanel || action == FloatingMenuAction::ReminderPanel || action == FloatingMenuAction::ProjectSpace;
     if (memoService_.IsStopped() || todoService_.IsStopped() || memoWindow_.IsBusy()
-        || todoWindow_.IsBusy() || presentationTransitionInProgress_
-        || presentationController_.IsDesktopActive()) return;
+        || todoWindow_.IsBusy() || reminderWindow_.IsBusy() || productivity_.IsBusy() || projectSpaceWindow_.IsBusy()
+        || localPlanWindow_.IsBusy() || localPlanService_.IsBusy() || practiceWindow_.IsBusy() || presentationTransitionInProgress_
+        || (presentationController_.IsDesktopActive() && !productivityAction)) return;
+    if (action == FloatingMenuAction::Daily)
+    {
+        floatingMenuWindow_.ShowDailyNotes();
+        return;
+    }
+    if(action==FloatingMenuAction::MemoNote||action==FloatingMenuAction::TodoNote||action==FloatingMenuAction::ReminderNote)
+    {
+        ShowDesktopNotes(action==FloatingMenuAction::MemoNote?ProductivityKind::Memo:action==FloatingMenuAction::TodoNote?ProductivityKind::Todo:ProductivityKind::Reminder);
+        return;
+    }
     if (action == FloatingMenuAction::Tools)
     {
         floatingMenuWindow_.ShowTools();
         return;
     }
     floatingMenuWindow_.Hide();
+    if (action != FloatingMenuAction::ProjectSpace) projectSpaceWindow_.Hide();
+    localPlanWindow_.Hide();
+    restrictedSkillWindow_.Hide();
     if (action != FloatingMenuAction::Practice) practiceWindow_.Hide();
     if (action == FloatingMenuAction::GeneralSettings
         || action == FloatingMenuAction::CharacterSettings
@@ -2472,14 +4064,81 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
         RECT anchor{}, work{};
         UINT dpi = USER_DEFAULT_SCREEN_DPI;
         if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
-        if (action != FloatingMenuAction::Reminder) reminderWindow_.Hide();
+        if (action == FloatingMenuAction::ProjectSpace)
+        {
+            productivity_.HideCompanion();
+            memoWindow_.Hide(); todoWindow_.Hide(); reminderWindow_.Hide(); focusWindow_.Hide(); chatWindow_.Hide();
+            projectSpaceWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
+                runtimeConfig_.display.floatingAlwaysOnTop);
+            NotifyMeaningfulInteraction();
+            return;
+        }
+        if (action == FloatingMenuAction::Memo || action == FloatingMenuAction::Todo || action == FloatingMenuAction::Reminder)
+        {
+            const auto kind = action == FloatingMenuAction::Memo ? ProductivityKind::Memo
+                : action == FloatingMenuAction::Todo ? ProductivityKind::Todo : ProductivityKind::Reminder;
+            memoWindow_.Hide(); todoWindow_.Hide(); reminderWindow_.Hide(); focusWindow_.Hide(); chatWindow_.Hide();
+            productivity_.Open(characterWindow_.GetHwnd(), anchor, work, dpi, runtimeConfig_.display.floatingAlwaysOnTop, kind, kind == ProductivityKind::Todo);
+            characterVisualController_.TriggerPose(kind == ProductivityKind::Memo ? CharacterPose::Note : kind == ProductivityKind::Todo ? CharacterPose::Point : CharacterPose::Remind,
+                std::chrono::seconds(4), CharacterRuntime::Clock::now());
+            NotifyMeaningfulInteraction(); return;
+        }
+        if (action != FloatingMenuAction::ReminderPanel) reminderWindow_.Hide();
+        const auto createReminder = [this](std::wstring_view text)
+        {
+            RECT reminderAnchor{}, reminderWork{}; UINT reminderDpi = USER_DEFAULT_SCREEN_DPI;
+            if (!TryGetCharacterScreenPlacement(reminderAnchor, reminderWork, reminderDpi)) return false;
+            productivity_.Restore(characterWindow_.GetHwnd(), reminderAnchor, reminderWork, reminderDpi,
+                runtimeConfig_.display.floatingAlwaysOnTop);
+            if (!productivity_.RequestReminder(text)) return false;
+            memoWindow_.Hide(); todoWindow_.Hide(); focusWindow_.Hide();
+            return true;
+        };
+        memoWindow_.onCreateReminder = createReminder;
+        todoWindow_.onCreateReminder = createReminder;
+        memoWindow_.onPinToDesktop = [this](auto id) { return productivity_.Pin({ProductivityKind::Memo, std::wstring(id)}); };
+        todoWindow_.onPinToDesktop = [this](auto id) { return productivity_.Pin({ProductivityKind::Todo, std::wstring(id)}); };
+        reminderWindow_.onPinToDesktop = [this](auto id) { return productivity_.Pin({ProductivityKind::Reminder, std::to_wstring(id)}); };
+        memoWindow_.onShowCard = [this](auto id) { return OpenProductivityCard({ProductivityKind::Memo, std::wstring(id)}); };
+        todoWindow_.onShowCard = [this](auto id) { return OpenProductivityCard({ProductivityKind::Todo, std::wstring(id)}); };
+        reminderWindow_.onShowCard = [this](auto id) { return OpenProductivityCard({ProductivityKind::Reminder, std::to_wstring(id)}); };
         if (action == FloatingMenuAction::Practice)
         {
+            practiceWindow_.onGetVoiceSelectionState = [this]
+            {
+                const bool unavailable = !modelDiscoveryAvailable_ || runtimeConfig_.voice.modelDir.empty();
+                const bool selectionPending = !voiceModelChecking_ && !unavailable && ttsCoordinator_.IsReady()
+                    && !IsSelectedVoiceModelReady();
+                std::wstring diagnostic;
+                if (voiceModelChecking_) diagnostic = controlCenterTuningContext_.voiceSelectionDiagnostic;
+                else if (!modelDiscoveryAvailable_) diagnostic = L"语音模型检查服务暂不可用，请稍后重试。";
+                else if (runtimeConfig_.voice.modelDir.empty())
+                    diagnostic = L"尚未选择语音模型，请到声音设置选择完整的模型文件夹。";
+                else if (voiceModelSelectionFailed_)
+                {
+                    diagnostic = L"所选语音模型检查或加载失败，请检查声音设置后重试。";
+                    if (!controlCenterTuningContext_.voiceSelectionDiagnostic.empty())
+                        diagnostic += L"\r\n最近模型选择反馈：" + controlCenterTuningContext_.voiceSelectionDiagnostic;
+                    if (!controlCenterTuningContext_.voiceDiagnostic.empty())
+                        diagnostic += L"\r\n最近声音反馈：" + controlCenterTuningContext_.voiceDiagnostic;
+                }
+                else if (selectionPending)
+                    diagnostic = L"所选模型尚未加载，声音引擎仍在使用先前模型。请到声音设置检查，再点击启动语音。";
+                else diagnostic = controlCenterTuningContext_.voiceSelectionDiagnostic;
+                return PracticeVoiceSelectionState{voiceModelChecking_, voiceModelSelectionFailed_ || unavailable || selectionPending,
+                    std::move(diagnostic)};
+            };
+            practiceWindow_.onStartVoice = [this]
+                { return !voiceModelChecking_ && (IsSelectedVoiceModelReady() || ApplyVoiceModel()); };
+            practiceWindow_.onOpenVoiceSettings = [this]
+            {
+                OpenControlCenter(L"voice");
+            };
             practiceWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
                 runtimeConfig_.display.floatingAlwaysOnTop, conversationCoordinator_.GetRequestOptions());
             memoWindow_.Hide(); todoWindow_.Hide(); focusWindow_.Hide();
         }
-        else if (action == FloatingMenuAction::Reminder)
+        else if (action == FloatingMenuAction::ReminderPanel)
         {
             reminderWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
                 runtimeConfig_.display.floatingAlwaysOnTop);
@@ -2489,6 +4148,7 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
         }
         else if (action == FloatingMenuAction::Focus)
         {
+            if (focusRestFlowController_.IsActive()) restCompanionWindow_.Hide();
             focusWindow_.onSessionChanged = [this](bool completed) noexcept
             {
                 HandleFocusSessionChanged(completed);
@@ -2498,7 +4158,7 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
             memoWindow_.Hide();
             todoWindow_.Hide();
         }
-        else if (action == FloatingMenuAction::Todo)
+        else if (action == FloatingMenuAction::TodoPanel)
         {
             todoService_.Initialize(appDataLayout_.todosPath);
             todoWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
@@ -2524,7 +4184,8 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
     }
     catch (...)
     {
-        MessageBoxW(characterWindow_.GetHwnd(), action == FloatingMenuAction::Practice
+        MessageBoxW(characterWindow_.GetHwnd(), action == FloatingMenuAction::ProjectSpace
+            ? L"项目空间暂时无法打开。已有项目文件与当前编辑保留，请稍后重试。" : action == FloatingMenuAction::Practice
             ? L"外语练习暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Focus
             ? L"专注条暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Reminder
             ? L"提醒页暂时无法打开，请稍后重试。" : action == FloatingMenuAction::Todo
@@ -2533,8 +4194,79 @@ void CharacterApplication::OpenFloatingTool(FloatingMenuAction action) noexcept
     }
 }
 
+void CharacterApplication::RestoreDesktopCards()
+{
+    RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+    if (TryGetCharacterScreenPlacement(anchor, work, dpi)) productivity_.Restore(characterWindow_.GetHwnd(), anchor, work, dpi, runtimeConfig_.display.floatingAlwaysOnTop);
+}
+
+void CharacterApplication::ShowDesktopNotes(std::optional<ProductivityKind> kind) noexcept
+{
+    if (firstRunActive_ || !rendererInitialized_ || presentationTransitionInProgress_) return;
+    try
+    {
+        if (productivity_.IsBusy()) return;
+        RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+        if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return;
+        const bool opened=kind?productivity_.OpenNote(characterWindow_.GetHwnd(),anchor,work,dpi,runtimeConfig_.display.floatingAlwaysOnTop,*kind)
+            :productivity_.OpenDaily(characterWindow_.GetHwnd(),anchor,work,dpi,runtimeConfig_.display.floatingAlwaysOnTop);
+        if (!opened)
+            DesktopPresentationDebugLog::Write(L"Desktop note layout could not be saved; existing records retained.");
+        memoWindow_.Hide(); todoWindow_.Hide(); reminderWindow_.Hide(); focusWindow_.Hide(); chatWindow_.Hide();
+        productivity_.HideCompanion();
+        floatingMenuWindow_.Hide();
+        NotifyMeaningfulInteraction();
+    }
+    catch (...) { DesktopPresentationDebugLog::Write(L"Desktop notes could not be shown; existing records retained."); }
+}
+
+bool CharacterApplication::OpenProductivityPanel(const ProductivityKey& key, std::wstring_view draft,
+    const std::optional<ReminderEditorDraft>& timeDraft)
+{
+    if (key.kind == ProductivityKind::Reminder && timeDraft && !reminderWindow_.CanAcceptEditorDraft()) return false;
+    OpenFloatingTool(key.kind == ProductivityKind::Memo ? FloatingMenuAction::MemoPanel : key.kind == ProductivityKind::Todo ? FloatingMenuAction::TodoPanel : FloatingMenuAction::ReminderPanel);
+    if (key.kind == ProductivityKind::Memo) return memoWindow_.IsVisible() && memoWindow_.OpenRecord(key.id, draft);
+    if (key.kind == ProductivityKind::Todo) return todoWindow_.IsVisible() && todoWindow_.OpenRecord(key.id, draft);
+    return reminderWindow_.IsVisible() && reminderWindow_.OpenRecord(key.id.empty() ? 0 : std::stoull(key.id), draft, timeDraft);
+}
+
+bool CharacterApplication::OpenProductivityCard(const ProductivityKey& key)
+{
+    if (firstRunActive_ || !rendererInitialized_ || presentationTransitionInProgress_
+        || presentationController_.IsDesktopActive()) return false;
+    RECT anchor{}, work{}; UINT dpi = USER_DEFAULT_SCREEN_DPI;
+    if (!TryGetCharacterScreenPlacement(anchor, work, dpi)) return false;
+    productivity_.Restore(characterWindow_.GetHwnd(), anchor, work, dpi,
+        runtimeConfig_.display.floatingAlwaysOnTop);
+    if (!productivity_.OpenRecord(key)) return false;
+    CancelFloatingRoam(true);
+    characterRoamController_.ScheduleNextAutoRoam(CharacterRuntime::Clock::now());
+    floatingMenuWindow_.Hide(); focusWindow_.Hide();
+    return true;
+}
+
+void CharacterApplication::HandleProductivityFeedback(ProductivityKind kind, bool completed, std::wstring_view text, bool success)
+{
+    NotifyMeaningfulInteraction();
+    CancelFloatingRoam(true); characterRoamController_.ScheduleNextAutoRoam(CharacterRuntime::Clock::now());
+    const bool composedEmotions = characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1";
+    const auto expression = !success ? CharacterExpression::Worried : completed
+        ? (composedEmotions ? CharacterExpression::Proud : CharacterExpression::Happy) : CharacterExpression::Smile;
+    characterRuntime_.OnAssistantReplyCompleted(expression);
+    ObserveChibiEmotionFeedback(expression, CharacterRuntime::Clock::now());
+    characterVisualController_.TriggerPose(!success ? CharacterPose::Offline : completed ? CharacterPose::Success : kind == ProductivityKind::Memo ? CharacterPose::Note : kind == ProductivityKind::Todo ? CharacterPose::Ok : CharacterPose::Remind,
+        std::chrono::seconds(4), CharacterRuntime::Clock::now(), false,
+        !success ? std::optional{CharacterExpression::Worried} : completed && composedEmotions ? std::optional{CharacterExpression::Proud} : std::nullopt);
+    // The card supplies the visible reply. Speaking uses the same voice settings
+    // as an ordinary response, without adding a competing reply bubble.
+    static_cast<void>(SpeakWithExpression(text, expression));
+}
+
 void CharacterApplication::HandleFocusSessionChanged(bool completed) noexcept
 {
+    if (focusSession_.State() == FocusSessionState::Running)
+        CancelRestCompanion(!focusRestFlowController_.IsActive());
+    focusRestFlowController_.Observe();
     // A temporary eligibility gate, separate from the user's persisted quiet
     // hours / Companion Pause / roam settings. Manual chat and reminders keep
     // their existing paths; starting a timer never interrupts current speech.
@@ -2543,6 +4275,20 @@ void CharacterApplication::HandleFocusSessionChanged(bool completed) noexcept
     CancelFloatingRoam(true);
     characterRoamController_.ScheduleNextAutoRoam(CharacterRuntime::Clock::now());
     if (completed && trayIconAvailable_) trayIcon_.NotifyFocusCompleted();
+    if (completed && characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1")
+    {
+        const auto now = CharacterRuntime::Clock::now();
+        characterVisualController_.TriggerPose(CharacterPose::Success, std::chrono::seconds(6),
+            now, false, CharacterExpression::Proud);
+        ObserveChibiEmotionFeedback(CharacterExpression::Proud, now);
+    }
+}
+
+void CharacterApplication::ObserveChibiEmotionFeedback(CharacterExpression expression,
+    CharacterRuntime::Clock::time_point now) noexcept
+{
+    if (characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1")
+        static_cast<void>(characterVisualController_.ObserveCompanionFeedback(expression, now));
 }
 
 bool CharacterApplication::TryGetCharacterScreenPlacement(
@@ -2659,6 +4405,7 @@ bool CharacterApplication::ApplyDisplayMode(
     bool forceFloating,
     bool notifyInteraction) noexcept
 {
+    if (isolatedSession_ && mode == DisplayMode::Desktop) return false;
     if (mode == DisplayMode::Desktop) HideFloatingTools();
     const bool desktopActive = presentationController_.IsDesktopActive();
     if ((mode == DisplayMode::Desktop && desktopActive)
@@ -2710,6 +4457,7 @@ void CharacterApplication::SynchronizeDisplayModeFromPresentation(
 bool CharacterApplication::SaveRuntimeConfig(
     const AIFriendsRuntimeConfig& config) noexcept
 {
+    if (firstRunTextOnly_ || characterResourcesWindow_.IsBusy()) return false;
     if (!runtimeConfigWritesAllowed_)
     {
         DesktopPresentationDebugLog::Write(
@@ -2723,12 +4471,13 @@ bool CharacterApplication::SaveRuntimeConfig(
         return false;
     }
     const bool saved = RuntimeTuningStore::Save(runtimeConfigPath_, config);
-    if (saved) savedVoiceModel_ = config.voice.modelDir;
+    if (saved) { savedVoiceModel_ = config.voice.modelDir; presentationStyleInitialConfigMissing_ = false; }
     return saved;
 }
 
 void CharacterApplication::ReconcileAutoStartup() noexcept
 {
+    if (isolatedSession_) return;
     if (!autoStartupReconciliationAllowed_)
     {
         DesktopPresentationDebugLog::Write(
@@ -2948,7 +4697,7 @@ void CharacterApplication::HandleDebugExpressionRequest(
 
 void CharacterApplication::HandleUserMessageStarted() noexcept
 {
-    characterAssetAnimator_.StopPreview();
+    characterAssetAnimator_.StopTransientPreview();
     if (!rendererInitialized_)
     {
         return;
@@ -2984,6 +4733,142 @@ void CharacterApplication::HandleAssistantReplyCompleted(
     }
 }
 
+bool CharacterApplication::IsCompanionFocused() const noexcept
+{
+    return companionRoutineController_.IsFocused();
+}
+
+void CharacterApplication::ReportCompanionActionFailure(std::wstring_view message) noexcept
+{
+    DesktopPresentationDebugLog::Write(message);
+    if (IsReplyPresentationVisible() || characterVisualController_.IsSpeaking()
+        || chatWindow_.IsVisible() || conversationCoordinator_.IsSending())
+        trayIcon_.NotifyCompanionActionUnavailable(message);
+    else
+        ShowReplyText(message);
+}
+
+void CharacterApplication::UpdateCompanionRoutine(CharacterRuntime::Clock::time_point now)
+{
+    if (firstRunActive_ || desktopLifeSessionLocked_ || desktopLifeSystemSuspended_) return;
+    const bool initial = !companionRoutineConfigured_;
+    const bool configChanged = initial
+        || companionRoutineController_.Config() != runtimeConfig_.companionRoutine;
+    const bool configured = companionRoutineController_.Configure(
+        runtimeConfig_.companionRoutine, LocalMinuteOfDay(), now);
+    companionRoutineConfigured_ = true;
+    const bool changed = companionRoutineController_.Update(LocalMinuteOfDay(), now);
+    if (configChanged || configured || changed)
+        ApplyCompanionRoutineState(!initial, configChanged && !initial);
+}
+
+void CharacterApplication::ApplyCompanionRoutineState(bool announce, bool manual)
+{
+    const auto now = CharacterRuntime::Clock::now();
+    CancelFloatingRoam(true);
+    characterAutoSceneController_.Stop();
+    if (manual)
+    {
+        CancelRestCompanion();
+        CancelCompanionMoment();
+        chibiEmotionPreviewController_.Restore();
+        chibiEmotionWindow_.Hide();
+        characterInteractionController_.Cancel();
+        characterAssetAnimator_.StopPreview();
+        previewExpressionOverride_.reset();
+        if (!characterVisualController_.IsSpeaking()
+            && characterRuntime_.GetActivityState() == CharacterActivityState::Idle)
+            characterVisualController_.ClearTransient();
+    }
+    characterRoamController_.ScheduleNextAutoRoam(now);
+    returnProactiveOpportunity_.reset();
+    floatingMenuWindow_.SetCompanionStatus(companionRoutineController_.StateLabel(),
+        companionRoutineController_.IsPaused());
+    if (announce && !IsReplyPresentationVisible() && !FloatingToolsVisible()
+        && !chatWindow_.IsVisible() && !characterVisualController_.IsSpeaking()
+        && !characterInteractionController_.IsActive(now)
+        && !characterVisualController_.IsPosePreviewActive(now)
+        && characterRuntime_.GetActivityState() == CharacterActivityState::Idle)
+    {
+        std::wstring text(companionRoutineController_.StateLabel());
+        text += IsCompanionFocused() ? L"，我会安静陪着你。"
+            : companionRoutineController_.CurrentState() == CompanionRoutineState::Rest
+            ? L"，放松一下吧。" : L"，继续陪着你。";
+        ShowReplyText(text);
+    }
+}
+
+void CharacterApplication::HandleCompanionAction(std::string_view action)
+{
+    if (action == "interaction:cancel_moment")
+    {
+        CancelCompanionMoment();
+        if (rendererInitialized_) RenderCurrentPresentation();
+        return;
+    }
+    if (!rendererInitialized_ || firstRunActive_ || presentationTransitionInProgress_)
+        throw std::runtime_error("小棉正在准备，请稍后重试。");
+    if (memoWindow_.IsBusy() || todoWindow_.IsBusy() || reminderWindow_.IsBusy() || productivity_.IsBusy() || projectSpaceWindow_.IsBusy())
+        throw std::runtime_error("请先完成当前操作，再切换小棉的状态。");
+    const auto now = CharacterRuntime::Clock::now();
+    UpdateCompanionRoutine(now);
+    if (CompanionMomentController::Find(action)) StartCompanionMoment(action);
+    else if (action == "companion:resume_schedule")
+    {
+        if (runtimeConfig_.companionRoutine.mode == L"off")
+            throw std::runtime_error("请先在外观与场景的「状态与定时」中设置定时方式。");
+        static_cast<void>(companionRoutineController_.Resume(LocalMinuteOfDay(), now));
+        ApplyCompanionRoutineState(true, true);
+    }
+    else if (action.starts_with("companion:"))
+    {
+        const auto state = action == "companion:study" ? CompanionRoutineState::Study
+            : action == "companion:work" ? CompanionRoutineState::Work
+            : action == "companion:rest" ? CompanionRoutineState::Rest
+            : CompanionRoutineState::Accompany;
+        if (action != "companion:study" && action != "companion:work"
+            && action != "companion:rest" && action != "companion:normal")
+            throw std::invalid_argument("Unsupported companion state.");
+        static_cast<void>(companionRoutineController_.SetManualState(state, now));
+        ApplyCompanionRoutineState(true, true);
+    }
+    else if (action == "interaction:pat" || action == "interaction:wave")
+    {
+        if (presentationController_.IsDesktopActive())
+            throw std::runtime_error("摸头和打招呼用于悬浮小棉，请先切换到悬浮模式。");
+        if (characterRuntime_.GetActivityState() != CharacterActivityState::Idle
+            || characterVisualController_.IsSpeaking() || chatWindow_.IsVisible())
+            throw std::runtime_error("小棉正在聊天，稍等一会儿再互动吧。");
+        CancelRestCompanion();
+        CancelCompanionMoment();
+        CancelFloatingRoam(true);
+        characterAutoSceneController_.Stop();
+        characterAssetAnimator_.StopPreview();
+        previewExpressionOverride_.reset();
+        characterVisualController_.ClearTransient();
+        chibiEmotionPreviewController_.Restore();
+        chibiEmotionWindow_.Hide();
+        if (action == "interaction:pat")
+        {
+            characterInteractionController_.BeginHeadTouch(now);
+            characterVisualController_.TriggerEffect(CharacterEffect::Hearts, std::chrono::seconds(2), now);
+        }
+        else
+        {
+            characterInteractionController_.Cancel();
+            characterRuntime_.OnAssistantReplyCompleted(CharacterExpression::Smile);
+            if (renderer_.IsPoseAvailable(CharacterPose::Welcome))
+                characterVisualController_.TriggerPose(CharacterPose::Welcome, std::chrono::seconds(3), now);
+            else
+                characterVisualController_.TriggerEffect(CharacterEffect::Sparkle, std::chrono::seconds(2), now);
+        }
+        characterRoamController_.ScheduleNextAutoRoam(now);
+    }
+    else throw std::invalid_argument("Unsupported companion action.");
+    NotifyMeaningfulInteraction();
+    RenderCurrentPresentation(now);
+}
+
 void CharacterApplication::HandleRuntimeTick() noexcept
 {
     if (!rendererInitialized_)
@@ -2994,10 +4879,20 @@ void CharacterApplication::HandleRuntimeTick() noexcept
     try
     {
         const auto now = CharacterRuntime::Clock::now();
+        if (pendingCompanionMenuAt_ && now >= *pendingCompanionMenuAt_)
+        {
+            pendingCompanionMenuAt_.reset();
+            // Use the existing tick and respect the Windows double-click interval.
+            // A double-click still opens chat without a menu taking its focus.
+            if (GetForegroundWindow() == characterWindow_.GetHwnd()) ToggleFloatingMenu();
+        }
+        UpdateCompanionRoutine(now);
         conversationCoordinator_.ProcessPendingCompletion();
         practiceSession_.Tick();
         practiceWindow_.Refresh();
         characterRuntime_.Tick(now);
+        SynchronizeChibiEmotionState(now);
+        productivity_.Tick();
         if (now >= nextReturnOpportunityCheck_)
         {
             nextReturnOpportunityCheck_ =
@@ -3025,6 +4920,8 @@ void CharacterApplication::HandleAnimationTick() noexcept
         const bool isDesktopActive = presentationController_.IsDesktopActive();
         const CharacterActivityState activityState =
             characterRuntime_.GetActivityState();
+        UpdateRestCompanion(now);
+        UpdateCompanionMoment(now);
         UpdateInteractionLifecycle(isDesktopActive, activityState, now);
         UpdateFloatingRootLifecycle(
             isDesktopActive,
@@ -3042,15 +4939,34 @@ void CharacterApplication::HandleAnimationTick() noexcept
 
 void CharacterApplication::ApplyCharacterAppearance(std::wstring_view appearanceId)
 {
-    if (appearanceId == characterDefinition_.GetAppearanceId())
-    {
-        runtimeConfig_.character.appearanceId = appearanceId;
-        return;
-    }
-    auto candidate = CharacterDefinition::CreateXiaomian(appearanceId, false, true);
-    // Loading is transactional: a missing default image leaves the current theme intact.
-    if (rendererInitialized_)
-        renderer_.LoadCharacterAssets(candidate, applicationPaths_.installRoot);
+    if (characterResourcesWindow_.IsBusy())
+        throw std::runtime_error("Finish the resource operation before changing character settings.");
+    ApplyCheckedCharacterAppearance(InspectKnownCharacterResources(
+        applicationPaths_.installRoot, appearanceId));
+    characterResourcePersisted_ = characterResourceBase_.trusted
+        && characterResourceChoice_.status == CharacterResourceSelection::Status::Loaded
+        && characterResourceChoice_.matchesBase
+        && characterResourceChoice_.appearanceId == characterDefinition_.GetAppearanceId();
+    if (!characterResourcePersisted_)
+        characterResourceDiagnostic_ = L"当前形象来自设置操作，独立资源偏好尚未保存。";
+    SynchronizeCharacterResourceState();
+}
+
+void CharacterApplication::ApplyCheckedCharacterAppearance(
+    std::shared_ptr<const CharacterResourceInspectionSnapshot> snapshot)
+{
+    if (!snapshot || !snapshot->CanApply() || !RevalidateCharacterResourceInspection(*snapshot))
+        throw std::runtime_error("Character resources are unavailable or changed after inspection.");
+    // Allocate the app state before committing the renderer. The subsequent
+    // moves keep definition/runtime/menu consistent with its committed bytes.
+    auto candidate = snapshot->GetDefinition();
+    std::wstring appearanceId = candidate.GetAppearanceId();
+    renderer_.LoadCharacterAssetsChecked(snapshot);
+    CancelRestCompanion();
+    CancelCompanionMoment();
+    characterDefinition_ = std::move(candidate);
+    runtimeConfig_.character.appearanceId = std::move(appearanceId);
+    characterResourceSnapshot_ = std::move(snapshot);
     CancelFloatingRoam(true);
     characterActionController_.Reset();
     activeRoamWalkClip_.reset();
@@ -3058,21 +4974,71 @@ void CharacterApplication::ApplyCharacterAppearance(std::wstring_view appearance
     characterBlinkAnimator_ = CharacterBlinkAnimator{};
     characterLifeAnimator_.Reset();
     characterVisualController_.ClearTransient();
+    characterVisualController_.ClearCompanionContinuity();
     previewExpressionOverride_.reset();
+    chibiEmotionPreviewController_.Restore();
+    chibiEmotionWindow_.Hide();
     characterAssetAnimator_.Reset();
-    characterDefinition_ = std::move(candidate);
-    runtimeConfig_.character.appearanceId = characterDefinition_.GetAppearanceId();
-    if (rendererInitialized_)
-        renderer_.SetExpression(characterRuntime_.GetExpression());
+    characterAutoSceneController_.Stop();
 }
 
 void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
 {
+    CancelRestCompanion();
+    CancelCompanionMoment();
     if (!rendererInitialized_) throw std::runtime_error("角色正在准备，请稍后重试。");
     const auto now = CharacterRuntime::Clock::now();
+    if (action.starts_with("emotion."))
+    {
+        if (characterDefinition_.GetAppearanceId() != L"cream_knit_chibi_pixel_v1")
+            throw std::invalid_argument("Emotion compositions require the Q appearance.");
+        if (action == "emotion.open")
+        {
+            if (!OpenChibiEmotionWindow())
+                throw std::runtime_error("情绪组合面板暂时无法打开，请先切换到悬浮角色后重试。");
+            return;
+        }
+        const auto current = chibiEmotionPreviewController_.Sample(now);
+        std::optional<CharacterEffect> effect;
+        if (action == "emotion.hide") effect = CharacterEffect::None;
+        else if (action != "emotion.auto")
+        {
+            effect = CharacterVisualController::ParseEffectAction(
+                std::string("effect.") + std::string(action.substr(8)));
+            if (!effect) throw std::invalid_argument("Unknown emotion symbol.");
+        }
+        if (!ApplyChibiEmotionPreview(current ? current->expression
+            : previewExpressionOverride_.value_or(characterRuntime_.GetExpression()), effect, true,
+            renderer_.GetCheckedInspectionSnapshot()))
+            throw std::runtime_error("情绪符号暂时无法应用，请检查角色资源后重试。");
+        return;
+    }
     if (action == "animation:stop")
     {
+        static_cast<void>(companionRoutineController_.SetManualState(CompanionRoutineState::Accompany, now));
+        ApplyCompanionRoutineState(false, true);
         ResumeRuntimeExpression();
+        return;
+    }
+    if (action == "animation:auto_scenes" || action == "animation:scene_wander")
+    {
+        if (presentationController_.IsDesktopActive())
+            throw std::runtime_error("自动场景与瞎溜达用于悬浮角色，请先切换到悬浮模式。");
+        const bool wander = action == "animation:scene_wander";
+        const bool allDirections = std::all_of(CharacterWalkDirections.begin(), CharacterWalkDirections.end(),
+            [this](CharacterWalkDirection direction)
+            {
+                return IsWalkDirectionAvailable(direction);
+            });
+        if (wander && !allDirections)
+            throw std::runtime_error("当前外观尚无完整八方向步行素材。瞎溜达需要同一外观的八个方向。");
+        static_cast<void>(companionRoutineController_.SetManualState(CompanionRoutineState::Accompany, now));
+        ResumeRuntimeExpression();
+        CancelFloatingRoam(true);
+        characterInteractionController_.Cancel();
+        characterAutoSceneController_.Start(now,
+            wander ? CharacterAutoScene::Wander : CharacterAutoScene::Quiet);
+        RenderCurrentPresentation(now);
         return;
     }
     const auto animation = CharacterAssetAnimator::ParseAnimation(action);
@@ -3080,13 +5046,20 @@ void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
     if (animation || mouth)
     {
         const auto kind = animation.value_or(CharacterAnimationKind::Speaking);
+        if (IsChibiPixelSceneAnimation(kind) && presentationController_.IsDesktopActive()
+            && runtimeConfig_.desktop.IsVideoScene())
+            throw std::runtime_error("请先切换到悬浮角色或静态陪伴，再开始 Q 版场景动作。");
         if (!renderer_.IsAnimationClipAvailable(kind, CharacterExpression::Idle))
             throw std::runtime_error("当前外观没有完整的这组动画，请检查该外观的图片资源。");
+        static_cast<void>(companionRoutineController_.SetManualState(CompanionRoutineState::Accompany, now));
+        characterAutoSceneController_.Stop();
         CancelFloatingRoam(true);
         characterInteractionController_.Cancel();
         characterVisualController_.ClearTransient();
         previewExpressionOverride_.reset();
         characterAssetAnimator_.StartPreview(kind, now, mouth);
+        chibiEmotionPreviewController_.Restore();
+        chibiEmotionWindow_.Hide();
         RenderCurrentPresentation(now);
         return;
     }
@@ -3100,6 +5073,8 @@ void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
         characterAssetAnimator_.StopPreview();
         previewExpressionOverride_.reset();
         characterVisualController_.TriggerPose(*pose, std::chrono::seconds(5), now, true);
+        chibiEmotionPreviewController_.Restore();
+        chibiEmotionWindow_.Hide();
     }
     else if (const auto effect = CharacterVisualController::ParseEffectAction(action))
     {
@@ -3119,6 +5094,7 @@ void CharacterApplication::HandleCharacterVisualAction(std::string_view action)
 std::uint64_t CharacterApplication::SpeakWithExpression(std::wstring_view text,
     std::optional<CharacterExpression> expression) noexcept
 {
+    if (firstRunTextOnly_) return 0;
     desktopClipAudioSuppressed_ = true;
     desktopLifeController_.SetAudioOptions(false, 0);
     practiceSession_.BeforeOtherSpeech();
@@ -3227,6 +5203,7 @@ void CharacterApplication::NotifyReplyBubbleShown() noexcept
 
 void CharacterApplication::DismissReplyBubble() noexcept
 {
+    CancelCompanionMoment(false);
     desktopClipCaptionVisible_ = false;
     speechBubbleRequestId_ = 0;
     speechBubbleFullText_.clear();
@@ -3246,6 +5223,8 @@ bool CharacterApplication::IsReplyPresentationVisible() const noexcept
 
 void CharacterApplication::ShowReplyText(std::wstring_view text, bool autoHide, bool assistantSpeaker) noexcept
 {
+    CancelRestCompanion();
+    CancelCompanionMoment(false);
     desktopClipCaptionVisible_ = false;
     if (firstRunActive_ || desktopLifeSessionLocked_ || desktopLifeSystemSuspended_) return;
     try
@@ -3277,7 +5256,8 @@ void CharacterApplication::HideReplyTextAfter(unsigned int delayMs) noexcept
 void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression expression)
 {
     const auto now = CharacterRuntime::Clock::now();
-    characterVisualController_.OnExpression(expression, now);
+    characterVisualController_.OnExpression(expression, now,
+        characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1");
     if (characterRuntime_.GetActivityState() == CharacterActivityState::Idle)
     {
         pendingReplyPose_.reset();
@@ -3286,6 +5266,7 @@ void CharacterApplication::HandleRuntimeExpressionChanged(CharacterExpression ex
     }
     if (characterRuntime_.GetActivityState() != CharacterActivityState::Idle)
     {
+        CancelCompanionMoment();
         characterInteractionController_.Cancel();
     }
 
@@ -3831,7 +5812,7 @@ void CharacterApplication::HandleReturnProactiveTick() noexcept
 
 void CharacterApplication::HandleProactiveTick() noexcept
 {
-    if (!proactiveCompanionAvailable_ || firstRunActive_)
+    if (!proactiveCompanionAvailable_ || firstRunActive_ || firstRunTextOnly_)
     {
         return;
     }
@@ -3860,7 +5841,7 @@ bool CharacterApplication::TryQueueProactiveGeneration(
     ProactiveTriggerType triggerType,
     std::optional<std::uint64_t> approximateAwayDurationMinutes) noexcept
 {
-    if (!proactiveCompanionAvailable_)
+    if (!proactiveCompanionAvailable_ || firstRunTextOnly_)
     {
         return false;
     }
@@ -3946,8 +5927,11 @@ void CharacterApplication::HandleProactiveGenerationCompleted(
         const auto speechId = runtimeConfig_.proactive.voiceEnabled
             ? SpeakWithExpression(*result.text) : 0;
         PresentReplyBubble(*result.text, speechId,
-            [this, text = *result.text, triggerType = result.triggerType]
+            [this, text = *result.text, triggerType = result.triggerType, expression]
             {
+                // Only an accepted shown message seeds continuity. A generated
+                // reply that was suppressed or could not show must not do so.
+                ObserveChibiEmotionFeedback(expression, CharacterRuntime::Clock::now());
                 LocalProductEvents::Instance().Record(ProductEventKind::ProactiveShown,
                     triggerType == ProactiveTriggerType::Idle ? ProductEventSource::ProactiveIdle : ProductEventSource::ProactiveReturn,
                     ProductEventAction::Shown);
@@ -4027,7 +6011,12 @@ void CharacterApplication::HandleReminderTick() noexcept
 
     try
     {
-        const std::wstring& deliveryText = reminder->text;
+        std::wstring deliveryText = reminder->text;
+        const auto now = GetCurrentReminderUtcFileTime();
+        if (now > reminder->dueAtFileTime && now - reminder->dueAtFileTime > 5 * 600000000ULL)
+        {
+            deliveryText = L"补提醒：" + deliveryText;
+        }
         const CharacterExpression expression =
             InferAssistantExpression(deliveryText);
         characterRuntime_.OnAssistantReplyCompleted(expression);
@@ -4049,6 +6038,15 @@ void CharacterApplication::HandleReminderTick() noexcept
                 anchor.right += MulDiv(12, dpi, USER_DEFAULT_SCREEN_DPI);
                 anchor.bottom = page.top + (page.bottom - page.top) * 65 / 100;
             }
+            reminderToastWindow_.onSnooze = [this](std::wstring_view text)
+            {
+                const auto result = conversationCoordinator_.GetReminderService().CreateDirect(text,
+                    GetCurrentReminderUtcFileTime() + 10 * 600000000ULL);
+                if (!result.success) return false;
+                LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
+                    ProductEventSource::Reminder, ProductEventAction::Rescheduled);
+                reminderWindow_.Refresh(); return true;
+            };
             reminderToastWindow_.Show(characterWindow_.GetHwnd(), anchor, work, dpi,
                 runtimeConfig_.display.floatingAlwaysOnTop, *reminder);
             if (!conversationCoordinator_.MarkReminderDelivered(reminder->id))
@@ -4058,7 +6056,9 @@ void CharacterApplication::HandleReminderTick() noexcept
             }
             NotifyMeaningfulInteraction();
             characterVisualController_.TriggerPose(CharacterPose::Remind,
-                std::chrono::seconds(5), CharacterRuntime::Clock::now());
+                std::chrono::seconds(5), CharacterRuntime::Clock::now(), false,
+                characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1"
+                    ? std::optional{CharacterExpression::Surprised} : std::nullopt);
             static_cast<void>(conversationCoordinator_.RecordLocalAssistantMessage(deliveryText));
             reminderWindow_.Refresh();
             if (runtimeConfig_.reminder.voiceEnabled) static_cast<void>(SpeakWithExpression(deliveryText));
@@ -4075,7 +6075,9 @@ void CharacterApplication::HandleReminderTick() noexcept
                     return;
                 }
                 characterVisualController_.TriggerPose(CharacterPose::Remind,
-                    std::chrono::seconds(5), CharacterRuntime::Clock::now());
+                    std::chrono::seconds(5), CharacterRuntime::Clock::now(), false,
+                    characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1"
+                        ? std::optional{CharacterExpression::Surprised} : std::nullopt);
                 static_cast<void>(conversationCoordinator_.RecordLocalAssistantMessage(text));
             });
     }
@@ -4093,12 +6095,13 @@ bool CharacterApplication::IsProactiveEligible(
     if (rejection) *rejection = ProductEventReason::None;
     const auto reject = [rejection](ProductEventReason reason)
     { if (rejection) *rejection = reason; return false; };
+    if (firstRunTextOnly_) return reject(ProductEventReason::Disabled);
     // Shared by Idle, Return Greeting and the final generation display check.
     // Expiry is inactive naturally; no timer or periodic writes are needed.
-    if (focusSession_.IsActive()
+    if (focusSession_.IsActive() || IsCompanionFocused()
         || proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime())
     {
-        return reject(focusSession_.IsActive() ? ProductEventReason::FocusActive : ProductEventReason::CompanionPaused);
+        return reject(focusSession_.IsActive() || IsCompanionFocused() ? ProductEventReason::FocusActive : ProductEventReason::CompanionPaused);
     }
     if (!proactiveCompanionAvailable_)
     {
@@ -4203,6 +6206,7 @@ void CharacterApplication::HandleVoiceChanged(
 
 void CharacterApplication::RefreshDialogueModels() noexcept
 {
+    if (isolatedSession_) return;
     if (!modelDiscoveryAvailable_)
     {
         return;
@@ -4236,6 +6240,7 @@ void CharacterApplication::RefreshDialogueModels() noexcept
 
 void CharacterApplication::RefreshTtsModels() noexcept
 {
+    if (isolatedSession_) return;
     if (!modelDiscoveryAvailable_)
     {
         return;
@@ -4254,10 +6259,44 @@ void CharacterApplication::RefreshTtsModels() noexcept
         });
 }
 
+TtsRuntimePathCheck CharacterApplication::CheckVoiceInstallation() const
+{
+    std::filesystem::path configuredPython;
+    const DWORD required = GetEnvironmentVariableW(L"AI_FRIENDS_TTS_PYTHON", nullptr, 0);
+    if (required != 0)
+    {
+        std::wstring value(required, L'\0');
+        const DWORD written = GetEnvironmentVariableW(L"AI_FRIENDS_TTS_PYTHON", value.data(), required);
+        if (written == 0 || written >= required)
+            throw std::runtime_error("Could not read the selected TTS runtime override.");
+        value.resize(written);
+        configuredPython = value;
+    }
+    const auto options = CreateTtsStartOptions(runtimeConfig_.voice);
+    const auto referenceWav = firstRunActive_
+        ? ResolveInstallRelativePath(applicationPaths_.installRoot, runtimeConfig_.voice.voiceProfile.referenceWav)
+        : options.voiceWav;
+    return CheckTtsInstallationPaths(applicationPaths_, configuredPython, options.benchmarkDir,
+        referenceWav, firstRunActive_
+            || TtsModelRegistry::GetModelKind(options.modelDir) == TtsModelKind::BaseVoiceClone);
+}
+
 bool CharacterApplication::ApplyVoiceModel() noexcept
 {
+    if (firstRunTextOnly_) return false;
     try
     {
+        const auto installation = CheckVoiceInstallation();
+        if (!installation.IsAvailable())
+        {
+            controlCenterTuningContext_.voiceDiagnostic = GetTtsRuntimePathUserMessage(installation.status);
+            controlCenterTuningContext_.voiceSelectionDiagnostic = controlCenterTuningContext_.voiceDiagnostic;
+            firstRunModelValidated_ = false;
+            if (firstRunActive_)
+                firstRunWindow_.UpdateVoicePreparationState(FirstRunVoicePreparationState::Error,
+                    controlCenterTuningContext_.voiceDiagnostic);
+            return false;
+        }
         if (!modelDiscoveryAvailable_ || voiceModelChecking_
             || ttsCoordinator_.GetRuntimeStatus() == TtsRuntimeStatus::Loading
             || runtimeConfig_.voice.modelDir.empty())
@@ -4322,7 +6361,7 @@ bool CharacterApplication::ApplyVoiceModel() noexcept
 
 bool CharacterApplication::IsSelectedVoiceModelReady() const noexcept
 {
-    return (!firstRunActive_ || firstRunModelValidated_)
+    return !firstRunTextOnly_ && (!firstRunActive_ || firstRunModelValidated_)
         && !voiceModelChecking_ && !voiceModelSelectionFailed_ && ttsCoordinator_.IsReady()
         && !runtimeConfig_.voice.modelDir.empty()
         && ResolveInstallRelativePath(applicationPaths_.installRoot, runtimeConfig_.voice.modelDir).lexically_normal()
@@ -4342,16 +6381,27 @@ void CharacterApplication::CancelVoiceModelCheck() noexcept
     voiceModelChecking_ = false;
 }
 
-void CharacterApplication::HandlePreviewExpression(
+bool CharacterApplication::HandlePreviewExpression(
     CharacterExpression expression) noexcept
 {
     if (!rendererInitialized_)
     {
-        return;
+        return false;
     }
 
+    CancelRestCompanion();
+    CancelCompanionMoment();
+    if (characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1")
+    {
+        const auto current = chibiEmotionPreviewController_.Sample(CharacterRuntime::Clock::now());
+        return ApplyChibiEmotionPreview(expression,
+            current ? current->effectOverride : std::nullopt, true,
+            renderer_.GetCheckedInspectionSnapshot());
+    }
     try
     {
+        companionRoutineController_.Pause(CharacterRuntime::Clock::now());
+        characterAutoSceneController_.Stop();
         characterAssetAnimator_.StopPreview();
         CancelFloatingRoam(true);
         characterInteractionController_.Cancel();
@@ -4362,15 +6412,23 @@ void CharacterApplication::HandlePreviewExpression(
         DesktopPresentationDebugLog::Write(
             std::wstring(L"Character Tuning preview override: ")
             + GetExpressionName(expression) + L".");
+        return true;
     }
     catch (...)
     {
         HandleCallbackFailure();
+        return false;
     }
 }
 
 void CharacterApplication::ResumeRuntimeExpression() noexcept
 {
+    CancelRestCompanion();
+    CancelCompanionMoment();
+    chibiEmotionPreviewController_.Restore();
+    SynchronizeChibiEmotionState(CharacterRuntime::Clock::now());
+    if (characterAutoSceneController_.IsEnabled()) CancelFloatingRoam(true);
+    characterAutoSceneController_.Stop();
     characterAssetAnimator_.StopPreview();
     characterVisualController_.ClearTransient();
     if (!rendererInitialized_)
@@ -4422,6 +6480,12 @@ bool CharacterApplication::OpenUserDataFolder() noexcept
 UserDataOperationReport CharacterApplication::ExportUserData(
     const std::filesystem::path& exportDirectory) noexcept
 {
+    if (characterResourcesWindow_.IsBusy() || localPlanWindow_.IsBusy() || localPlanService_.IsBusy() || practiceWindow_.IsBusy())
+    {
+        UserDataOperationReport report;
+        report.failedFileCount = 1;
+        return report;
+    }
     return UserDataManager::ExportToDirectory(
         appDataLayout_, exportDirectory);
 }
@@ -4462,7 +6526,8 @@ bool CharacterApplication::ClearLongTermMemory() noexcept
 std::optional<UserDataOperationReport>
 CharacterApplication::ResetUserData() noexcept
 {
-    if (memoWindow_.IsBusy() || todoWindow_.IsBusy() || conversationCoordinator_.IsSending()
+    if (characterResourcesWindow_.IsBusy() || memoWindow_.IsBusy() || todoWindow_.IsBusy() || reminderWindow_.IsBusy() || productivity_.IsBusy() || projectSpaceWindow_.IsBusy() || practiceWindow_.IsBusy()
+        || localPlanWindow_.IsBusy() || localPlanService_.IsBusy() || conversationCoordinator_.IsSending()
         || practiceSession_.HasPendingRequest()
         || (proactiveCompanionAvailable_
             && proactiveCompanionService_.IsGenerationInFlight()))
@@ -4472,16 +6537,32 @@ CharacterApplication::ResetUserData() noexcept
 
     // The response is delivered before quitting. Position/presentation messages
     // in that short interval must not recreate the configuration just removed.
+    practiceWindow_.DiscardForReset();
+    characterResourceWritesEnabled_ = false;
+    characterResourcesWindow_.onReadAppliedState = {};
+    characterResourcesWindow_.onApply = {};
+    characterResourcesWindow_.Destroy();
     practiceWindow_.Destroy();
+    practiceReviewStore_.Stop();
     practiceSession_.Shutdown();
     practiceSession_.SetDraft({});
     floatingMenuWindow_.Hide();
+    productivity_.DiscardDraftsForReset();
+    projectSpaceWindow_.DiscardForReset();
+    projectSpaceWindow_.onReadFactReview = {};
+    projectSpaceWindow_.onOpenReviewPreview = {};
+    localPlanWindow_.DiscardForReset();
+    localPlanWindow_.onOpenSource = {};
+    localPlanWindow_.onOpenResult = {};
+    localPlanService_.Stop();
+    projectSpaceStore_.Stop();
     memoWindow_.DiscardForReset();
     todoWindow_.DiscardForReset();
     focusWindow_.Destroy();
     reminderWindow_.Destroy();
     reminderToastWindow_.Destroy();
     focusSession_.End();
+    productivity_.Destroy();
     runtimeConfigWritesAllowed_ = false;
     autoStartupReconciliationAllowed_ = false;
     ++interactionEpoch_;
@@ -4490,6 +6571,7 @@ CharacterApplication::ResetUserData() noexcept
     proactiveCompanionAvailable_ = false;
     conversationCoordinator_.SetCompanionBoundaryCallback({});
     conversationCoordinator_.SetAssistantReplyCompletedCallback({});
+    conversationCoordinator_.SetReminderOperationCallback({});
     conversationCoordinator_.Shutdown();
     try
     {
@@ -4525,6 +6607,7 @@ CharacterApplication::ResetUserData() noexcept
 bool CharacterApplication::SaveConsumerSettings(
     const ConsumerSettings& settings) noexcept
 {
+    if (firstRunTextOnly_) return false;
     try
     {
         if (!runtimeConfigWritesAllowed_)
@@ -4614,6 +6697,7 @@ bool CharacterApplication::SaveCharacterTuning() noexcept
 
 void CharacterApplication::ReloadCharacterTuning() noexcept
 {
+    if (characterResourcesWindow_.IsBusy()) return;
     CancelVoiceModelCheck();
     const ProactiveRuntimeConfig previousProactive = runtimeConfig_.proactive;
     const RuntimeTuningLoadResult primaryLoad =
@@ -4624,7 +6708,12 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
     runtimeConfigRecoveryResult_ =
         startupRecoveryManager_->ResolveRuntimeConfig(primaryLoad, false);
     runtimeConfig_ = runtimeConfigRecoveryResult_.config;
-    try { ApplyCharacterAppearance(runtimeConfig_.character.appearanceId); }
+    SynchronizePresentationStyle();
+    try
+    {
+        CaptureCharacterResourceBase(false); // Explicit configuration reload establishes a new safely loaded base.
+        ApplyCharacterAppearance(runtimeConfig_.character.appearanceId);
+    }
     catch (...)
     {
         runtimeConfig_.character.appearanceId = characterDefinition_.GetAppearanceId();
@@ -4633,6 +6722,8 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
     characterVisualController_.ClearTransient();
     previewExpressionOverride_.reset();
     savedVoiceModel_ = runtimeConfig_.voice.modelDir;
+    chibiEmotionPreviewController_.Restore();
+    chibiEmotionWindow_.Hide();
     voiceModelSelectionFailed_ = false;
     runtimeConfigWritesAllowed_ =
         runtimeConfigRecoveryResult_.persistentConfigWritesAllowed;
@@ -4679,13 +6770,16 @@ void CharacterApplication::ReloadCharacterTuning() noexcept
 
 void CharacterApplication::ResetCharacterTuning() noexcept
 {
+    if (characterResourcesWindow_.IsBusy()) return;
     CancelVoiceModelCheck();
     const bool previousOnboardingCompleted =
         runtimeConfig_.onboardingCompleted;
     const ProactiveRuntimeConfig previousProactive = runtimeConfig_.proactive;
     const DisplayRuntimeConfig previousDisplay = runtimeConfig_.display;
     const StartupRuntimeConfig previousStartup = runtimeConfig_.startup;
+    const CompanionRoutineRuntimeConfig previousRoutine = runtimeConfig_.companionRoutine;
     runtimeConfig_ = AIFriendsRuntimeConfig::BuiltInDefaults();
+    SynchronizePresentationStyle();
     try { ApplyCharacterAppearance(runtimeConfig_.character.appearanceId); }
     catch (...)
     {
@@ -4695,10 +6789,13 @@ void CharacterApplication::ResetCharacterTuning() noexcept
     characterVisualController_.ClearTransient();
     previewExpressionOverride_.reset();
     runtimeConfig_.onboardingCompleted = previousOnboardingCompleted;
+    chibiEmotionPreviewController_.Restore();
+    chibiEmotionWindow_.Hide();
     const ProactiveRuntimeConfig defaultProactive = runtimeConfig_.proactive;
     runtimeConfig_.proactive = previousProactive;
     runtimeConfig_.display = previousDisplay;
     runtimeConfig_.startup = previousStartup;
+    runtimeConfig_.companionRoutine = previousRoutine;
     HandleProactiveChanged(defaultProactive);
     presentationController_.SetFloatingScale(runtimeConfig_.character.floatingScale);
     presentationController_.SetDesktopTargetMonitorDevice(
@@ -4806,6 +6903,9 @@ void CharacterApplication::HandleFloatingWindowPositionChanged() noexcept
 
 void CharacterApplication::HandleManualMoveDragStarted() noexcept
 {
+    pendingCompanionMenuAt_.reset();
+    CancelRestCompanion();
+    CancelCompanionMoment();
     floatingMenuWindow_.Hide();
     if (presentationTransitionInProgress_
         || presentationController_.IsDesktopActive())
@@ -4831,6 +6931,14 @@ void CharacterApplication::HandlePointerSequenceCompleted(
 {
     const bool blockedByAction = headTouchBlockedForPointerSequence_;
     headTouchBlockedForPointerSequence_ = false;
+    if (!windowMoved && rendererInitialized_ && !presentationTransitionInProgress_
+        && !presentationController_.IsDesktopActive()
+        && renderer_.IsPointInCharacterBounds(pressedClientPosition)
+        && renderer_.IsPointInCharacterBounds(releasedClientPosition))
+    {
+        pendingCompanionMenuAt_ = CharacterRuntime::Clock::now()
+            + std::chrono::milliseconds(GetDoubleClickTime());
+    }
     if (windowMoved
         || blockedByAction
         || !rendererInitialized_
@@ -4861,7 +6969,11 @@ void CharacterApplication::HandlePointerSequenceCompleted(
         CharacterRuntime::Clock::now();
     CancelFloatingRoam(true);
     characterRoamController_.CancelAutoRoamSchedule();
+    CancelRestCompanion();
+    CancelCompanionMoment();
     characterInteractionController_.BeginHeadTouch(now);
+    chibiEmotionPreviewController_.Restore();
+    chibiEmotionWindow_.Hide();
     LocalProductEvents::Instance().Record(ProductEventKind::MeaningfulInteraction,
         ProductEventSource::Character, ProductEventAction::Accepted);
     NotifyMeaningfulInteraction();
@@ -4903,6 +7015,7 @@ void CharacterApplication::HandleDisplayChanged() noexcept
 
 bool CharacterApplication::BeginPresentationTransition() noexcept
 {
+    pendingCompanionMenuAt_.reset();
     if (presentationTransitionInProgress_)
     {
         DesktopPresentationDebugLog::Write(
@@ -4910,6 +7023,8 @@ bool CharacterApplication::BeginPresentationTransition() noexcept
         return false;
     }
 
+    CancelRestCompanion();
+    CancelCompanionMoment();
     characterRoamController_.Reset();
     characterActionController_.Reset();
     characterInteractionController_.Reset();
@@ -5046,17 +7161,18 @@ void CharacterApplication::RenderCurrentPresentationCore(
     const bool isDesktopActive = presentationController_.IsDesktopActive();
     UpdateInteractionLifecycle(isDesktopActive, activityState, now);
     UpdateFloatingRootLifecycle(isDesktopActive, activityState, now);
-    const CharacterMotionTransform baseMotionTransform =
+    const auto stylePolicy = CurrentPresentationStylePolicy(now);
+    const CharacterMotionTransform baseMotionTransform = stylePolicy.ApplyAmbient(
         ResolveBaseMotionForPresentation(
             activityState,
             activityElapsed,
-            isDesktopActive);
-    const CharacterMotionTransform lifeMotionTransform =
+            isDesktopActive, characterInteractionController_.IsActive(now)));
+    const CharacterMotionTransform lifeMotionTransform = stylePolicy.ApplyAmbient(
         ResolveLifeMotionForPresentation(
             now,
             activityState,
             activityElapsed,
-            isDesktopActive);
+            isDesktopActive));
     const std::optional<CharacterInteractionSample> interactionSample =
         characterInteractionController_.Sample(now);
     const CharacterMotionTransform interactionMotionTransform =
@@ -5064,7 +7180,9 @@ void CharacterApplication::RenderCurrentPresentationCore(
             ? interactionSample->motionTransform
             : CharacterMotionTransform{};
     auto visualState = SampleCharacterVisualState(now);
-    const CharacterExpression runtimeVisualExpression = previewExpressionOverride_.value_or(
+    const CharacterExpression runtimeVisualExpression = restCompanionController_.IsActive() && restCompanionController_.Sample(now).characterFollowing
+        ? visualState.expressionOverride.value_or(characterRuntime_.GetExpression()) : companionMomentController_.Sample(now)
+        ? companionMomentController_.Sample(now)->expression : previewExpressionOverride_.value_or(
         visualState.expressionOverride.value_or(
             HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId())
                 ? characterSpeechExpression_.Resolve(characterRuntime_.GetExpression())
@@ -5079,7 +7197,12 @@ void CharacterApplication::RenderCurrentPresentationCore(
             visualState.pose,
             interactionSample.has_value()
                 ? interactionSample->expressionOverride
-                : std::nullopt);
+                : std::nullopt,
+            visualState.effect != CharacterEffect::None);
+    // Lingering emotion is a quiet face, without replaying its short feedback
+    // sticker for minutes. Explicit/manual effects retain their original route.
+    if (visualSelection.emotionContinuity)
+        visualState.compositionEffectOverride = CharacterEffect::None;
     // The imported assets are complete character images, not face overlays.
     // Do not let the static Speaking/Welcome pose cover a selected frame.
     if (visualSelection.clip != nullptr) visualState.pose = CharacterPose::None;
@@ -5090,7 +7213,8 @@ void CharacterApplication::RenderCurrentPresentationCore(
         if (!renderer_.SetAnimationFrame(
                 visualSelection.clip->GetKind(),
                 visualSelection.clip->GetBaseExpression(),
-                visualSelection.frameIndex))
+                visualSelection.frameIndex, visualSelection.sceneOpacity,
+                visualSelection.sceneEyesOnly))
         {
             renderer_.ClearAnimationFrame();
         }
@@ -5099,7 +7223,11 @@ void CharacterApplication::RenderCurrentPresentationCore(
     {
         renderer_.ClearAnimationFrame();
     }
-    const CharacterMotionTransform motionTransform = CharacterMotion::Sanitize({
+    const bool sceneAnimation = visualSelection.clip != nullptr
+        && IsChibiPixelSceneAnimation(visualSelection.clip->GetKind());
+    // Scene frames include furniture. Keep their shared canvas still instead of
+    // applying the ordinary character's breathing, sway, or reaction transform.
+    const CharacterMotionTransform motionTransform = sceneAnimation ? CharacterMotionTransform{} : CharacterMotion::Sanitize({
         baseMotionTransform.horizontalOffsetRatio
             + lifeMotionTransform.horizontalOffsetRatio
             + interactionMotionTransform.horizontalOffsetRatio,
@@ -5109,6 +7237,7 @@ void CharacterApplication::RenderCurrentPresentationCore(
         baseMotionTransform.scaleMultiplier
             * lifeMotionTransform.scaleMultiplier
             * interactionMotionTransform.scaleMultiplier});
+    lastRenderedMotion_ = motionTransform;
     const bool controllerModeIsDesktop =
         presentationController_.GetMode() == CharacterPresentationMode::Desktop;
     if (controllerModeIsDesktop != isDesktopActive)
@@ -5136,12 +7265,67 @@ CharacterVisualState CharacterApplication::SampleCharacterVisualState(
     inputs.activity = characterRuntime_.GetActivityState();
     inputs.composerVisible = chatWindow_.IsVisible();
     inputs.modelLoading = ttsCoordinator_.GetRuntimeStatus() == TtsRuntimeStatus::Loading;
-    inputs.resting = quietRest && now - lastMeaningfulInteraction_ >= std::chrono::minutes(5)
+    inputs.resting = !IsCompanionFocused() && quietRest && now - lastMeaningfulInteraction_ >= std::chrono::minutes(5)
         && !IsReplyPresentationVisible();
     inputs.posesEnabled = runtimeConfig_.character.posesEnabled && !previewExpressionOverride_;
     inputs.effectsEnabled = runtimeConfig_.character.effectsEnabled;
     inputs.expressionFirst = HasExpandedCharacterExpressions(characterDefinition_.GetAppearanceId());
-    return characterVisualController_.Sample(now, inputs);
+    inputs.composedEmotions = characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1";
+    inputs.focusRunning = focusSession_.State() == FocusSessionState::Running;
+    inputs.focusPaused = focusSession_.State() == FocusSessionState::Paused;
+    auto state = characterVisualController_.Sample(now, inputs);
+    if (inputs.composedEmotions)
+    {
+        if (const auto selection = chibiEmotionPreviewController_.Sample(now))
+        {
+            state.pose = CharacterPose::None;
+            state.expressionOverride = selection->expression;
+            state.effect = CharacterEffect::None;
+            state.compositionEffectOverride = selection->effectOverride;
+            state.effectOpacity = inputs.effectsEnabled ? 1.0f : 0.0f;
+            state.effectOffsetY = 0.0f;
+            state.effectScale = 1.0f;
+        }
+    }
+    if (const auto rest = restCompanionController_.Sample(now); restCompanionController_.IsActive() && rest.characterFollowing)
+    {
+        const auto& phase = RestCompanionController::Phases[rest.phase];
+        const bool paused = rest.state == RestCompanionController::State::Paused;
+        state.pose = CharacterPose::None;
+        state.expressionOverride = paused ? CharacterExpression::Relieved : phase.expression;
+        const auto effect = paused ? CharacterEffect::None : phase.effect;
+        state.effect = inputs.composedEmotions ? CharacterEffect::None : effect;
+        state.compositionEffectOverride = inputs.composedEmotions ? std::optional(effect) : std::nullopt;
+        state.effectOpacity = inputs.effectsEnabled ? 1.0f : 0.0f;
+        state.effectOffsetY = 0.0f; state.effectScale = 1.0f;
+    }
+    if (const auto* moment = companionMomentController_.Sample(now))
+    {
+        state.pose = CharacterPose::None;
+        state.expressionOverride = moment->expression;
+        state.effect = inputs.composedEmotions ? CharacterEffect::None : moment->effect;
+        state.compositionEffectOverride = inputs.composedEmotions ? std::optional(moment->effect) : std::nullopt;
+        state.effectOpacity = inputs.effectsEnabled ? 1.0f : 0.0f;
+        state.effectOffsetY = 0.0f;
+        state.effectScale = 1.0f;
+    }
+    if (inputs.activity == CharacterActivityState::Idle && !inputs.composerVisible
+        && !inputs.modelLoading && !characterVisualController_.IsSpeaking()
+        && !characterInteractionController_.IsActive(now)
+        && !characterAssetAnimator_.IsPreviewActive() && !previewExpressionOverride_
+        && state.pose == CharacterPose::None && !state.expressionOverride)
+    {
+        const auto routineState = companionRoutineController_.CurrentState();
+        const auto pose = routineState == CompanionRoutineState::Study ? CharacterPose::Read
+            : routineState == CompanionRoutineState::Work ? CharacterPose::Note
+            : routineState == CompanionRoutineState::Rest ? CharacterPose::Drink : CharacterPose::None;
+        if (inputs.posesEnabled && pose != CharacterPose::None && renderer_.IsPoseAvailable(pose))
+            state.pose = pose;
+        else if (routineState == CompanionRoutineState::Rest)
+            state.expressionOverride = CharacterExpression::Smile;
+    }
+    CurrentPresentationStylePolicy(now).ApplySymbols(state);
+    return state;
 }
 
 CharacterApplication::CharacterVisualFrameSelection
@@ -5152,14 +7336,16 @@ CharacterApplication::ResolveCharacterVisual(
     bool isDesktopActive,
     CharacterExpression runtimeVisualExpression,
     CharacterPose visiblePose,
-    std::optional<CharacterExpression> interactionExpressionOverride) noexcept
+    std::optional<CharacterExpression> interactionExpressionOverride,
+    bool visualEffectActive) noexcept
 {
     UpdateFloatingActionPolicy(isDesktopActive, activityState);
 
     if (const auto preview = characterAssetAnimator_.SamplePreview(characterDefinition_, now);
         preview && renderer_.IsAnimationClipAvailable(preview->clip->GetKind(), CharacterExpression::Idle))
     {
-        return {CharacterExpression::Idle, preview->clip, preview->index};
+        return {CharacterExpression::Idle, preview->clip, preview->index,
+            preview->sceneOpacity, preview->sceneEyesOnly};
     }
     const bool speaking = characterVisualController_.IsSpeaking()
         && !characterVisualController_.IsPosePreviewActive(now)
@@ -5201,9 +7387,45 @@ CharacterApplication::ResolveCharacterVisual(
         }
     }
 
-    const CharacterExpression resolvedExpression = actionFrame.has_value() || previewExpressionOverride_.has_value()
+    CharacterExpression resolvedExpression = actionFrame.has_value() || previewExpressionOverride_.has_value()
+        || chibiEmotionPreviewController_.IsActive(now)
         ? runtimeVisualExpression
         : interactionExpressionOverride.value_or(runtimeVisualExpression);
+    bool emotionContinuity = false;
+    CharacterVisualController::ContinuityInputs continuity;
+    continuity.activity = activityState;
+    continuity.runtimeExpression = runtimeVisualExpression;
+    continuity.composedAppearance = characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1";
+    continuity.posesEnabled = runtimeConfig_.character.posesEnabled;
+    continuity.desktop = isDesktopActive;
+    continuity.manualOverride = previewExpressionOverride_.has_value()
+        || chibiEmotionPreviewController_.IsActive(now);
+    continuity.speaking = characterVisualController_.IsSpeaking();
+    continuity.composerVisible = chatWindow_.IsVisible();
+    continuity.modelLoading = ttsCoordinator_.GetRuntimeStatus() == TtsRuntimeStatus::Loading;
+    continuity.focusActive = focusSession_.IsActive();
+    // Keep the existing quiet-rest rule, including presence and Companion Pause.
+    const bool quietRest = IsQuietHour(runtimeConfig_.proactive)
+        || proactiveState_.companionPauseUntilFileTime > GetCurrentUtcFileTime()
+        || !IsUserRecentlyPresent();
+    continuity.resting = !IsCompanionFocused() && quietRest
+        && now - lastMeaningfulInteraction_ >= std::chrono::minutes(5)
+        && !IsReplyPresentationVisible();
+    continuity.routineActive = companionRoutineController_.CurrentState() != CompanionRoutineState::Accompany;
+    continuity.actionActive = actionFrame.has_value() || characterActionController_.HasActiveAction();
+    continuity.roaming = characterRoamController_.IsMoving() || preparedNativeWalk_.has_value()
+        || pendingNativeWalkStop_ != nullptr;
+    continuity.assetPreviewActive = characterAssetAnimator_.IsPreviewActive();
+    continuity.interactionActive = interactionExpressionOverride.has_value()
+        || characterInteractionController_.IsActive(now);
+    continuity.visualOverride = visiblePose != CharacterPose::None || visualEffectActive;
+    // Apply after validating the original action's runtime base. The ordinary
+    // Sample/roam eligibility expressionOverride chain never contains this mood.
+    if (const auto lingering = characterVisualController_.ResolveCompanionContinuity(now, continuity))
+    {
+        resolvedExpression = *lingering;
+        emotionContinuity = true;
+    }
 
     const CharacterAnimationClip* const blinkClip =
         characterDefinition_.FindAnimationClip(
@@ -5240,20 +7462,20 @@ CharacterApplication::ResolveCharacterVisual(
     if (interactionExpressionOverride.has_value()
         || !blinkClipStartedAt.has_value())
     {
-        return CharacterVisualFrameSelection{resolvedExpression, nullptr, 0};
+        return CharacterVisualFrameSelection{resolvedExpression, nullptr, 0, 1.0f, false, emotionContinuity};
     }
 
     const std::optional<std::size_t> blinkFrameIndex = blinkClip->GetFrameIndex(
         now - *blinkClipStartedAt);
     if (!blinkFrameIndex.has_value())
     {
-        return CharacterVisualFrameSelection{resolvedExpression, nullptr, 0};
+        return CharacterVisualFrameSelection{resolvedExpression, nullptr, 0, 1.0f, false, emotionContinuity};
     }
 
     return CharacterVisualFrameSelection{
         resolvedExpression,
         blinkClip,
-        *blinkFrameIndex};
+        *blinkFrameIndex, 1.0f, false, emotionContinuity};
 }
 
 void CharacterApplication::UpdateInteractionLifecycle(
@@ -5346,8 +7568,7 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
     const bool walkAvailable = std::any_of(CharacterWalkDirections.begin(), CharacterWalkDirections.end(),
         [this](CharacterWalkDirection direction)
         {
-            return renderer_.IsAnimationClipAvailable(
-                GetCharacterWalkAnimationKind(direction), CharacterExpression::Idle);
+            return IsWalkDirectionAvailable(direction);
         });
     const CharacterExpression visualExpression =
         previewExpressionOverride_.value_or(characterRuntime_.GetExpression());
@@ -5362,10 +7583,90 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
     const bool interactionSuppressesRoam =
         characterInteractionController_.IsActive(now);
     const bool uiSuppressesRoam = IsReplyPresentationVisible()
+        || IsCompanionFocused()
         || FloatingToolsVisible()
         || focusSession_.IsActive()
         || chatWindow_.IsVisible() || characterVisualController_.IsSpeaking()
         || characterAssetAnimator_.IsPreviewActive();
+
+    const bool completeDirectionalWalk = std::all_of(CharacterWalkDirections.begin(), CharacterWalkDirections.end(),
+        [this](CharacterWalkDirection direction)
+        {
+            return IsWalkDirectionAvailable(direction);
+        });
+    characterAutoSceneController_.Tick(now,
+        semanticRoamAllowed && !interactionSuppressesRoam && !uiSuppressesRoam,
+        characterRoamController_.IsMoving() || preparedNativeWalk_.has_value()
+            || pendingNativeWalkStop_ != nullptr
+            || (characterDefinition_.GetAppearanceId() == L"cream_knit_chibi_pixel_v1"
+                && characterActionController_.HasActiveAction()), completeDirectionalWalk);
+
+    if (preparedNativeWalk_)
+    {
+        if (!semanticRoamAllowed || interactionSuppressesRoam || uiSuppressesRoam
+            || !characterAutoSceneController_.AllowsNewRoam() || !activeRoamWalkClip_)
+        {
+            CancelFloatingRoam(true);
+            characterRoamController_.ScheduleNextAutoRoam(now);
+            return;
+        }
+        if (now < preparedNativeWalk_->readyAt) return;
+        const auto prepared = *preparedNativeWalk_;
+        RECT bounds{};
+        try { bounds = characterWindow_.GetWindowRectangle(); }
+        catch (...)
+        {
+            CancelFloatingRoam(false);
+            characterRoamController_.ScheduleNextAutoRoam(now);
+            return;
+        }
+        preparedNativeWalk_.reset();
+        if (bounds.left != prepared.start.xPx || bounds.top != prepared.start.yPx
+            || bounds.right-bounds.left != prepared.size.widthPx
+            || bounds.bottom-bounds.top != prepared.size.heightPx)
+        {
+            CancelFloatingRoam(true);
+            characterRoamController_.ScheduleNextAutoRoam(now);
+            return;
+        }
+        if (!characterRoamController_.BeginMove(prepared.start,prepared.target,prepared.size,
+                prepared.workArea,prepared.pixelsPerSecond,now)
+            || !characterActionController_.StartAnimationAction(*activeRoamWalkClip_,CharacterAnimationPlayback::Loop,now))
+        {
+            CancelFloatingRoam(true);
+            characterRoamController_.ScheduleNextAutoRoam(now);
+        }
+        else
+        {
+            nativeWalkLoopStartedAt_ = now;
+        }
+        return;
+    }
+    if (activeRoamWalkClip_ && characterAutoSceneController_.ShouldFinishWalkingCycle())
+        QueueNativeWalkStop(now);
+    if (pendingNativeWalkStop_)
+    {
+        if (!semanticRoamAllowed || interactionSuppressesRoam || uiSuppressesRoam || !activeRoamWalkClip_)
+        {
+            CancelFloatingRoam(true);
+            characterRoamController_.ScheduleNextAutoRoam(now);
+            return;
+        }
+        const auto frame = characterActionController_.ResolveCurrentFrame(now);
+        if (!frame || frame->clip != &*activeRoamWalkClip_)
+        {
+            CancelFloatingRoam(true);
+            return;
+        }
+        if (pendingNativeWalkStopAt_ && now >= *pendingNativeWalkStopAt_)
+        {
+            const auto* stop = pendingNativeWalkStop_;
+            CancelFloatingRoam(true);
+            static_cast<void>(characterActionController_.StartAnimationAction(*stop,CharacterAnimationPlayback::Once,now));
+            characterRoamController_.ScheduleNextAutoRoam(now);
+        }
+        return;
+    }
 
     if (characterRoamController_.IsMoving())
     {
@@ -5374,6 +7675,17 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
                 activeRoamWalkClip_->GetKind(),
                 activeRoamWalkClip_->GetBaseExpression())
             && characterActionController_.IsPlaying(*activeRoamWalkClip_);
+        if (matchingWalkPlaying && characterAutoSceneController_.ShouldFinishWalkingCycle())
+        {
+            const auto frame = characterActionController_.ResolveCurrentFrame(now);
+            if (frame && characterAutoSceneController_.ShouldStopAfterWalkFrame(
+                    frame->frameIndex, activeRoamWalkClip_->GetFrames().size()))
+            {
+                CancelFloatingRoam(true);
+                characterRoamController_.CancelAutoRoamSchedule();
+                return;
+            }
+        }
         if (!walkAvailable
             || !semanticRoamAllowed
             || interactionSuppressesRoam
@@ -5407,6 +7719,12 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
         characterRoamController_.CancelAutoRoamSchedule();
         return;
     }
+    if (!CurrentPresentationStylePolicy(now).allowAutomaticRoam
+        || !characterAutoSceneController_.AllowsNewRoam())
+    {
+        characterRoamController_.CancelAutoRoamSchedule();
+        return;
+    }
     if (interactionSuppressesRoam)
     {
         return;
@@ -5425,6 +7743,9 @@ void CharacterApplication::UpdateAutomaticFloatingRoam(
     }
     if (!characterRoamController_.HasScheduledAutoRoam())
     {
+        if (characterAutoSceneController_.IsEnabled()
+            && characterAutoSceneController_.AllowsNewRoam()
+            && TryStartAutomaticFloatingRoam(now)) return;
         characterRoamController_.ScheduleNextAutoRoam(now);
         return;
     }
@@ -5486,8 +7807,13 @@ void CharacterApplication::ApplyFloatingRootMovement(
 
     if (sample->completed)
     {
-        characterActionController_.Cancel();
-        activeRoamWalkClip_.reset();
+        QueueNativeWalkStop(now);
+        if (!pendingNativeWalkStop_)
+        {
+            characterActionController_.Cancel();
+            activeRoamWalkClip_.reset();
+            nativeWalkLoopStartedAt_.reset();
+        }
         SynchronizeFloatingRootPosition(true);
         characterRoamController_.ScheduleNextAutoRoam(now);
     }
@@ -5495,6 +7821,10 @@ void CharacterApplication::ApplyFloatingRootMovement(
 
 void CharacterApplication::CancelFloatingRoam(bool capturePlacement) noexcept
 {
+    preparedNativeWalk_.reset();
+    pendingNativeWalkStop_ = nullptr;
+    pendingNativeWalkStopAt_.reset();
+    nativeWalkLoopStartedAt_.reset();
     characterRoamController_.Cancel();
     characterActionController_.Cancel();
     activeRoamWalkClip_.reset();
@@ -5533,10 +7863,45 @@ void CharacterApplication::SynchronizeFloatingRootPosition(
     }
 }
 
+bool CharacterApplication::IsWalkDirectionAvailable(CharacterWalkDirection direction) const noexcept
+{
+    if (!renderer_.IsAnimationClipAvailable(GetCharacterWalkAnimationKind(direction),CharacterExpression::Idle)) return false;
+    const auto* enter=characterDefinition_.FindAnimationClip(GetCharacterWalkStartKind(direction),CharacterExpression::Idle);
+    const auto* exit=characterDefinition_.FindAnimationClip(GetCharacterWalkStopKind(direction),CharacterExpression::Idle);
+    if (!enter && !exit) return true;
+    return enter && exit
+        && renderer_.IsAnimationClipAvailable(enter->GetKind(),CharacterExpression::Idle)
+        && renderer_.IsAnimationClipAvailable(exit->GetKind(),CharacterExpression::Idle);
+}
+
+const CharacterAnimationClip* CharacterApplication::FindWalkStopClip(CharacterAnimationKind walkKind) const noexcept
+{
+    for (const auto direction : CharacterWalkDirections)
+    {
+        if (GetCharacterWalkAnimationKind(direction) != walkKind) continue;
+        const auto* clip=characterDefinition_.FindAnimationClip(GetCharacterWalkStopKind(direction),CharacterExpression::Idle);
+        return clip && renderer_.IsAnimationClipAvailable(clip->GetKind(),CharacterExpression::Idle) ? clip : nullptr;
+    }
+    return nullptr;
+}
+
+void CharacterApplication::QueueNativeWalkStop(CharacterRuntime::Clock::time_point now) noexcept
+{
+    if (pendingNativeWalkStop_ || !activeRoamWalkClip_ || !nativeWalkLoopStartedAt_) return;
+    const auto* stop = FindWalkStopClip(activeRoamWalkClip_->GetKind());
+    if (!stop) return;
+    const auto delay = GetChibiWalkStopDelay(*activeRoamWalkClip_, now - *nativeWalkLoopStartedAt_);
+    if (!delay) return;
+    pendingNativeWalkStop_ = stop;
+    pendingNativeWalkStopAt_ = now + *delay;
+}
+
 bool CharacterApplication::TryStartAutomaticFloatingRoam(
     CharacterRuntime::Clock::time_point now) noexcept
 {
-    if (presentationTransitionInProgress_
+    if (!CurrentPresentationStylePolicy(now).allowAutomaticRoam
+        || !characterAutoSceneController_.AllowsNewRoam()
+        || presentationTransitionInProgress_
         || presentationController_.IsDesktopActive()
         || characterRuntime_.GetActivityState() != CharacterActivityState::Idle
         || characterInteractionController_.IsActive(now)
@@ -5548,7 +7913,7 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
         || IsReplyPresentationVisible()
         || chatWindow_.IsVisible()
         || FloatingToolsVisible()
-        || focusSession_.IsActive())
+        || focusSession_.IsActive() || IsCompanionFocused())
     {
         return false;
     }
@@ -5583,8 +7948,7 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
         std::size_t directionCount = 0;
         for (const auto direction : CharacterWalkDirections)
         {
-            if (renderer_.IsAnimationClipAvailable(
-                    GetCharacterWalkAnimationKind(direction), CharacterExpression::Idle))
+            if (IsWalkDirectionAvailable(direction))
                 availableDirections[directionCount++] = direction;
         }
         const std::optional<CharacterAutoRoamPlan> plan =
@@ -5625,13 +7989,43 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
         if (walkingProfile)
         {
             const auto calibratedSpeed = walkingProfile->CalculatePixelsPerSecond(
-                renderer_.GetFloatingImageScale(), activeRoamWalkClip_->GetTotalDuration());
+                renderer_.GetFloatingImageScale(), activeRoamWalkClip_->GetTotalDuration(), plan->direction);
             if (!calibratedSpeed)
             {
                 activeRoamWalkClip_.reset();
                 return false;
             }
             pixelsPerSecond = *calibratedSpeed;
+        }
+
+        if (const auto* entry=characterDefinition_.FindAnimationClip(
+                GetCharacterWalkStartKind(plan->direction),CharacterExpression::Idle))
+        {
+            if (!renderer_.IsAnimationClipAvailable(entry->GetKind(),CharacterExpression::Idle))
+            {
+                activeRoamWalkClip_.reset();
+                return false;
+            }
+            auto target = plan->targetPosition;
+            if (walkingProfile)
+            {
+                const double dx = target.xPx-startPosition.xPx;
+                const double dy = target.yPx-startPosition.yPx;
+                const double distance = std::hypot(dx,dy);
+                const double stride = walkingProfile->GetSourceStridePixels(plan->direction)*renderer_.GetFloatingImageScale();
+                const double cycles = std::floor(distance/stride);
+                if (cycles < 1.0)
+                {
+                    activeRoamWalkClip_.reset();
+                    return false;
+                }
+                const double ratio = cycles*stride/distance;
+                target = {startPosition.xPx+dx*ratio,startPosition.yPx+dy*ratio};
+            }
+            preparedNativeWalk_ = PreparedNativeWalk{startPosition,target,windowSize,
+                workArea,pixelsPerSecond,now+entry->GetTotalDuration()};
+            static_cast<void>(characterActionController_.StartAnimationAction(*entry,CharacterAnimationPlayback::Once,now));
+            return true;
         }
 
         if (!characterRoamController_.BeginMove(
@@ -5670,9 +8064,15 @@ bool CharacterApplication::TryStartAutomaticFloatingRoam(
 CharacterMotionTransform CharacterApplication::ResolveBaseMotionForPresentation(
     CharacterActivityState activityState,
     CharacterRuntime::Clock::duration activityElapsed,
-    bool isDesktopActive) const noexcept
+    bool isDesktopActive, bool interactionActive) const noexcept
 {
-    if (!isDesktopActive && activityState == CharacterActivityState::Idle)
+    // The settings page already exposes this loop. In Floating, let it move the
+    // complete artwork gently, while actual walking and interactions own motion.
+    if (!isDesktopActive && activityState == CharacterActivityState::Idle
+        && (!runtimeConfig_.character.ambientMotionEnabled || interactionActive
+            || characterRoamController_.IsMoving() || preparedNativeWalk_
+            || pendingNativeWalkStop_ || characterActionController_.HasActiveAction()
+            || characterAssetAnimator_.IsPreviewActive()))
     {
         return {};
     }
@@ -5740,9 +8140,13 @@ void CharacterApplication::RecreateRendererResources(
             characterWindow_.GetHwnd(),
             static_cast<unsigned int>(clientSize.cx),
             static_cast<unsigned int>(clientSize.cy));
-        renderer_.LoadCharacterAssets(
-            characterDefinition_,
-            applicationPaths_.installRoot);
+        auto recoveredResources = InspectKnownCharacterResources(
+            applicationPaths_.installRoot, characterDefinition_.GetAppearanceId());
+        if (!recoveredResources || !recoveredResources->CanApply()
+            || !RevalidateCharacterResourceInspection(*recoveredResources))
+            throw std::runtime_error("Current character resources failed fresh renderer recovery inspection.");
+        renderer_.LoadCharacterAssetsChecked(recoveredResources);
+        characterResourceSnapshot_ = std::move(recoveredResources);
         renderer_.SetExpression(
             previewExpressionOverride_.value_or(characterRuntime_.GetExpression()));
         sceneRenderer_.LoadAssets(applicationPaths_.installRoot);
@@ -5750,6 +8154,7 @@ void CharacterApplication::RecreateRendererResources(
         RenderCurrentPresentationCore(now);
         rendererInitialized_ = true;
         rendererRecoveryInProgress_ = false;
+        SynchronizeCharacterResourceState();
         DesktopPresentationDebugLog::Write(
             L"Graphics renderer resources rebuilt and committed successfully.");
     }

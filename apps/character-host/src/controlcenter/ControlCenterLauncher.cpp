@@ -13,7 +13,7 @@ bool ControlCenterLauncher::Open(const ApplicationPaths& paths, std::wstring_vie
     {
         if (page != L"general" && page != L"ai" && page != L"voice"
             && page != L"character" && page != L"data" && page != L"usage"
-            && page != L"privacy" && page != L"diagnostics") return false;
+            && page != L"privacy") return false;
         if (paths.installRoot.empty() || !paths.installRoot.is_absolute())
         {
             DesktopPresentationDebugLog::WriteWin32Failure(
@@ -57,8 +57,8 @@ bool ControlCenterLauncher::Open(const ApplicationPaths& paths, std::wstring_vie
 
 bool ControlCenterLauncher::IsVisible() noexcept
 {
-    // Preserve the return-greeting suppression while the management window is
-    // open without retaining an HWND or a second native settings window.
+    // Suppress return greetings while either separate settings application is
+    // open, without giving the product an entry point into developer tools.
     bool visible = false;
     EnumWindows([](HWND window, LPARAM parameter) -> BOOL
     {
@@ -74,7 +74,8 @@ bool ControlCenterLauncher::IsVisible() noexcept
         CloseHandle(process);
         if (!queried) return TRUE;
         const wchar_t* filename = wcsrchr(path, L'\\');
-        if (filename && _wcsicmp(filename + 1, L"AIFriendsControlCenter.exe") == 0)
+        if (filename && (_wcsicmp(filename + 1, L"AIFriendsControlCenter.exe") == 0
+            || _wcsicmp(filename + 1, L"AIFriendsDeveloperTools.exe") == 0))
         {
             *reinterpret_cast<bool*>(parameter) = true;
             return FALSE;
@@ -82,4 +83,27 @@ bool ControlCenterLauncher::IsVisible() noexcept
         return TRUE;
     }, reinterpret_cast<LPARAM>(&visible));
     return visible;
+}
+
+// This separate executable never enters the ordinary user/session startup guard.
+bool ControlCenterLauncher::OpenIsolatedCharacter(const ApplicationPaths& paths,
+    const std::filesystem::path& dataRoot, std::wstring_view instanceKey, bool companionHub) noexcept
+{
+    try
+    {
+        if (!paths.installRoot.is_absolute() || !dataRoot.is_absolute()
+            || instanceKey.size() != 42 || !instanceKey.starts_with(L"character-")
+            || instanceKey.substr(10).find_first_not_of(L"0123456789abcdef") != std::wstring_view::npos) return false;
+        const auto directory = paths.installRoot / L"isolated-control-center";
+        const auto executable = directory / (companionHub ? L"AIFriendsIsolatedCompanionPreferencesSettings.exe" : L"AIFriendsIsolatedCharacterSettings.exe");
+        std::wstring command = L"\"" + executable.wstring() + L"\" --instance " + std::wstring(instanceKey)
+            + L" --data-root \"" + dataRoot.wstring() + L"\" --page character";
+        STARTUPINFOW startup{sizeof(STARTUPINFOW)};
+        startup.dwFlags = STARTF_USESHOWWINDOW; startup.wShowWindow = SW_SHOWNORMAL;
+        PROCESS_INFORMATION process{};
+        if (!CreateProcessW(executable.c_str(), command.data(), nullptr, nullptr, FALSE, 0,
+            nullptr, directory.c_str(), &startup, &process)) return false;
+        CloseHandle(process.hThread); CloseHandle(process.hProcess); return true;
+    }
+    catch (...) { return false; }
 }

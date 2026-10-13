@@ -1,0 +1,3175 @@
+{
+  "atlases": [
+    {
+      "size": [
+        1254,
+        1254
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "byte_count": 2031774,
+      "measured_unique_frame_count": 16,
+      "visual_continuity_review": {
+        "status": "not_measured_by_pixel_checks"
+      },
+      "sha256": "ae6216b3bd05598fc0721cc14fe2d243bcaeb4ac5d7bb29b2f0de9e75172142f",
+      "pixel_sha256": "b2bc413dcfc3c95ec9ae1d5e5e66776a07f29833a00ddab2390b4ea2813549e1",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "transparent_pixels": 703094,
+      "low_alpha_pixels_1_to_3": 63465,
+      "low_alpha_pixels_1_to_31": 83203,
+      "visible_pixels": 786219,
+      "row_boundaries": [
+        0,
+        314,
+        627,
+        938,
+        1254
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ]
+      ],
+      "nominal_cell_size": [
+        313.5,
+        313.5
+      ],
+      "frames": [
+        {
+          "atlas_frame_index": 0,
+          "source_rect": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            8,
+            279,
+            294
+          ],
+          "visible_pixels": 48402,
+          "trimmed_pixel_size": [
+            253,
+            286
+          ],
+          "trimmed_pixel_sha256": "155ea15ab391ef64f17fd089c6b0304cbee0970f7ca3f9084e0d4c2602df3d73",
+          "minimum_visible_margin_px": 8
+        },
+        {
+          "atlas_frame_index": 1,
+          "source_rect": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            8,
+            278,
+            294
+          ],
+          "visible_pixels": 48537,
+          "trimmed_pixel_size": [
+            254,
+            286
+          ],
+          "trimmed_pixel_sha256": "0ab7cb202876760f06c1848d75bb1b1c90e17d9a9a42c2d547119af01eca43ca",
+          "minimum_visible_margin_px": 8
+        },
+        {
+          "atlas_frame_index": 2,
+          "source_rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            8,
+            277,
+            294
+          ],
+          "visible_pixels": 48781,
+          "trimmed_pixel_size": [
+            254,
+            286
+          ],
+          "trimmed_pixel_sha256": "029c2d3866f9c99697e04ef70d4210d632920b568ec0e8ef14f705b9ac0a23a3",
+          "minimum_visible_margin_px": 8
+        },
+        {
+          "atlas_frame_index": 3,
+          "source_rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            8,
+            276,
+            294
+          ],
+          "visible_pixels": 48900,
+          "trimmed_pixel_size": [
+            253,
+            286
+          ],
+          "trimmed_pixel_sha256": "f13cfa5ee10157abcf6d959656360b938617ce10ab20174065046687f6692de6",
+          "minimum_visible_margin_px": 8
+        },
+        {
+          "atlas_frame_index": 4,
+          "source_rect": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            5,
+            280,
+            293
+          ],
+          "visible_pixels": 49080,
+          "trimmed_pixel_size": [
+            254,
+            288
+          ],
+          "trimmed_pixel_sha256": "cbf4a67e596c933cf600520464871f72517dfc2be2f79dbec389e6a9bf1ec6de",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 5,
+          "source_rect": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            25,
+            4,
+            279,
+            293
+          ],
+          "visible_pixels": 49003,
+          "trimmed_pixel_size": [
+            254,
+            289
+          ],
+          "trimmed_pixel_sha256": "759aed8f107c2176aec124d1b8e83af4381794cd1a1f279fef1a469c762d47a7",
+          "minimum_visible_margin_px": 4
+        },
+        {
+          "atlas_frame_index": 6,
+          "source_rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            4,
+            277,
+            293
+          ],
+          "visible_pixels": 49147,
+          "trimmed_pixel_size": [
+            253,
+            289
+          ],
+          "trimmed_pixel_sha256": "1eb2327e50f605c440001c2cc21eaced6d5991f2169022558a5815358499b71a",
+          "minimum_visible_margin_px": 4
+        },
+        {
+          "atlas_frame_index": 7,
+          "source_rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            4,
+            277,
+            293
+          ],
+          "visible_pixels": 49234,
+          "trimmed_pixel_size": [
+            254,
+            289
+          ],
+          "trimmed_pixel_sha256": "4eaa000b76d731a3668841379f2f7306705eef8296d9ae65e8ca07e1fb61d9cd",
+          "minimum_visible_margin_px": 4
+        },
+        {
+          "atlas_frame_index": 8,
+          "source_rect": [
+            0,
+            627,
+            314,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            7,
+            279,
+            293
+          ],
+          "visible_pixels": 48730,
+          "trimmed_pixel_size": [
+            253,
+            286
+          ],
+          "trimmed_pixel_sha256": "5db717543560c95a3ee66061833efd5847ebd435acc29bea66246d13f8ec3a6a",
+          "minimum_visible_margin_px": 7
+        },
+        {
+          "atlas_frame_index": 9,
+          "source_rect": [
+            314,
+            627,
+            313,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            5,
+            279,
+            293
+          ],
+          "visible_pixels": 48986,
+          "trimmed_pixel_size": [
+            255,
+            288
+          ],
+          "trimmed_pixel_sha256": "94c1bc738f3e0f60f72cd376848e22eca119fa29e14cf8c5516a21e91e70ee84",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 10,
+          "source_rect": [
+            627,
+            627,
+            313,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            5,
+            278,
+            293
+          ],
+          "visible_pixels": 49238,
+          "trimmed_pixel_size": [
+            254,
+            288
+          ],
+          "trimmed_pixel_sha256": "c46f0ac954c3d4d81703b7f8af22815f375f37e8b8de4a4aad327251bb430484",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 11,
+          "source_rect": [
+            940,
+            627,
+            314,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            7,
+            277,
+            293
+          ],
+          "visible_pixels": 49028,
+          "trimmed_pixel_size": [
+            254,
+            286
+          ],
+          "trimmed_pixel_sha256": "7b13cadc6db6b0391503dbbf3d348ae91ef385698e076599ad43c6507f5cd8ea",
+          "minimum_visible_margin_px": 7
+        },
+        {
+          "atlas_frame_index": 12,
+          "source_rect": [
+            0,
+            938,
+            314,
+            316
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            2,
+            281,
+            294
+          ],
+          "visible_pixels": 49687,
+          "trimmed_pixel_size": [
+            255,
+            292
+          ],
+          "trimmed_pixel_sha256": "be0e00c82a60b4faaa83336e67f68d87a6751e83c14b2fdfab75e70937ee99ad",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 13,
+          "source_rect": [
+            314,
+            938,
+            313,
+            316
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            2,
+            280,
+            294
+          ],
+          "visible_pixels": 49746,
+          "trimmed_pixel_size": [
+            256,
+            292
+          ],
+          "trimmed_pixel_sha256": "e3846f3e27f5540b4070f9b340b6c699750583b446fbd39373ad7f2d512359f7",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 14,
+          "source_rect": [
+            627,
+            938,
+            313,
+            316
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            3,
+            279,
+            294
+          ],
+          "visible_pixels": 49814,
+          "trimmed_pixel_size": [
+            255,
+            291
+          ],
+          "trimmed_pixel_sha256": "449d21fbf9ff0ee3bcc7600f7f97eb9b4768ddd2724828b5efad48e816d9c73b",
+          "minimum_visible_margin_px": 3
+        },
+        {
+          "atlas_frame_index": 15,
+          "source_rect": [
+            940,
+            938,
+            314,
+            316
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            3,
+            278,
+            294
+          ],
+          "visible_pixels": 49906,
+          "trimmed_pixel_size": [
+            255,
+            291
+          ],
+          "trimmed_pixel_sha256": "09a71844d812a16b52d5edf3819e3113e666bb75efd05540c4ac735ff54c8a53",
+          "minimum_visible_margin_px": 3
+        }
+      ],
+      "file": "noodles_01.png"
+    },
+    {
+      "size": [
+        1254,
+        1254
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "byte_count": 2000832,
+      "measured_unique_frame_count": 16,
+      "visual_continuity_review": {
+        "status": "not_measured_by_pixel_checks"
+      },
+      "sha256": "659a116c1f281cc70d1f80a37024fca5a43a32bc85c360ce8f36f0a1ab3ee81b",
+      "pixel_sha256": "1159cb088e60a75e84f893fcd31b89a45a31c12674cb148dd36f5ad08379f50b",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "transparent_pixels": 690288,
+      "low_alpha_pixels_1_to_3": 60214,
+      "low_alpha_pixels_1_to_31": 80065,
+      "visible_pixels": 802163,
+      "row_boundaries": [
+        0,
+        314,
+        627,
+        939,
+        1254
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ]
+      ],
+      "nominal_cell_size": [
+        313.5,
+        313.5
+      ],
+      "frames": [
+        {
+          "atlas_frame_index": 0,
+          "source_rect": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            5,
+            280,
+            296
+          ],
+          "visible_pixels": 49871,
+          "trimmed_pixel_size": [
+            257,
+            291
+          ],
+          "trimmed_pixel_sha256": "bddf0c18fd333a485777a0ff0b6c6d69476ee66d89f77c145516f5ae658e0a95",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 1,
+          "source_rect": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            5,
+            280,
+            296
+          ],
+          "visible_pixels": 49904,
+          "trimmed_pixel_size": [
+            257,
+            291
+          ],
+          "trimmed_pixel_sha256": "feab23e3037f128160e9f758d9576417e834c0fa70da5cf3d6987ef6cee670cd",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 2,
+          "source_rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            5,
+            281,
+            296
+          ],
+          "visible_pixels": 49872,
+          "trimmed_pixel_size": [
+            258,
+            291
+          ],
+          "trimmed_pixel_sha256": "a0315dc213aae2aad8853e55f6bd618b274d2c96d639ad96c762c8ac3394fa46",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 3,
+          "source_rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            5,
+            282,
+            296
+          ],
+          "visible_pixels": 50013,
+          "trimmed_pixel_size": [
+            258,
+            291
+          ],
+          "trimmed_pixel_sha256": "3f9c5642ae9be7eb9d320040a3af5e778a136674a777e13e48f1c44581858898",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 4,
+          "source_rect": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            3,
+            281,
+            296
+          ],
+          "visible_pixels": 50014,
+          "trimmed_pixel_size": [
+            258,
+            293
+          ],
+          "trimmed_pixel_sha256": "8b04c0c1839fd98136e9749a697830e153b77a33e72fa7bf247b34749071a992",
+          "minimum_visible_margin_px": 3
+        },
+        {
+          "atlas_frame_index": 5,
+          "source_rect": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            22,
+            3,
+            280,
+            296
+          ],
+          "visible_pixels": 49994,
+          "trimmed_pixel_size": [
+            258,
+            293
+          ],
+          "trimmed_pixel_sha256": "55f29add2b083f7bae9f7796f46c28e8b6bb110801f3ae21cda7c1c9bc9602fc",
+          "minimum_visible_margin_px": 3
+        },
+        {
+          "atlas_frame_index": 6,
+          "source_rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            3,
+            281,
+            296
+          ],
+          "visible_pixels": 50045,
+          "trimmed_pixel_size": [
+            258,
+            293
+          ],
+          "trimmed_pixel_sha256": "9087f42813d29667b449f036244d926444e44962044381c7d445bbfc227482ff",
+          "minimum_visible_margin_px": 3
+        },
+        {
+          "atlas_frame_index": 7,
+          "source_rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            3,
+            282,
+            296
+          ],
+          "visible_pixels": 50103,
+          "trimmed_pixel_size": [
+            258,
+            293
+          ],
+          "trimmed_pixel_sha256": "fee5298c740e35d5ab9d9833212e5e3d082c5d70e358dc48e9e2e20cec80a2cf",
+          "minimum_visible_margin_px": 3
+        },
+        {
+          "atlas_frame_index": 8,
+          "source_rect": [
+            0,
+            627,
+            314,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            4,
+            280,
+            296
+          ],
+          "visible_pixels": 50273,
+          "trimmed_pixel_size": [
+            257,
+            292
+          ],
+          "trimmed_pixel_sha256": "6d71d548b08c697f55a81e6c61c2ccf1e00f439cc6e8d092f8fde7fc9583541b",
+          "minimum_visible_margin_px": 4
+        },
+        {
+          "atlas_frame_index": 9,
+          "source_rect": [
+            314,
+            627,
+            313,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            22,
+            4,
+            280,
+            296
+          ],
+          "visible_pixels": 50301,
+          "trimmed_pixel_size": [
+            258,
+            292
+          ],
+          "trimmed_pixel_sha256": "ad31b2b480f3aad50ab7f7556294b6d4e53d7aeb7794911979e13b853e12d194",
+          "minimum_visible_margin_px": 4
+        },
+        {
+          "atlas_frame_index": 10,
+          "source_rect": [
+            627,
+            627,
+            313,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            5,
+            281,
+            296
+          ],
+          "visible_pixels": 50169,
+          "trimmed_pixel_size": [
+            258,
+            291
+          ],
+          "trimmed_pixel_sha256": "4adfda2777eab2d501071ceccffffab707681decaf1f7699711a944c3bae7b49",
+          "minimum_visible_margin_px": 5
+        },
+        {
+          "atlas_frame_index": 11,
+          "source_rect": [
+            940,
+            627,
+            314,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            3,
+            282,
+            296
+          ],
+          "visible_pixels": 50295,
+          "trimmed_pixel_size": [
+            258,
+            293
+          ],
+          "trimmed_pixel_sha256": "a2cfd573d09d35a1caa1149c6c171ede41b0694eedd199dc41e0fb665e0d9d65",
+          "minimum_visible_margin_px": 3
+        },
+        {
+          "atlas_frame_index": 12,
+          "source_rect": [
+            0,
+            939,
+            314,
+            315
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            2,
+            280,
+            296
+          ],
+          "visible_pixels": 50274,
+          "trimmed_pixel_size": [
+            257,
+            294
+          ],
+          "trimmed_pixel_sha256": "9afb9719a99943167c44f9d8482314c8664fd33c437d3a412761659a4e959514",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 13,
+          "source_rect": [
+            314,
+            939,
+            313,
+            315
+          ],
+          "visible_bounds_in_cell": [
+            22,
+            2,
+            280,
+            296
+          ],
+          "visible_pixels": 50351,
+          "trimmed_pixel_size": [
+            258,
+            294
+          ],
+          "trimmed_pixel_sha256": "e087d5945326c5b250efd6aa5704d01967ef60f05ce601de74b78f6523760b5a",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 14,
+          "source_rect": [
+            627,
+            939,
+            313,
+            315
+          ],
+          "visible_bounds_in_cell": [
+            23,
+            3,
+            281,
+            296
+          ],
+          "visible_pixels": 50360,
+          "trimmed_pixel_size": [
+            258,
+            293
+          ],
+          "trimmed_pixel_sha256": "d787fd57996b3b066f8236d1a0cd5ae7fa6aee6f7d3bdc7e9d47b45ffa46396a",
+          "minimum_visible_margin_px": 3
+        },
+        {
+          "atlas_frame_index": 15,
+          "source_rect": [
+            940,
+            939,
+            314,
+            315
+          ],
+          "visible_bounds_in_cell": [
+            24,
+            3,
+            282,
+            296
+          ],
+          "visible_pixels": 50324,
+          "trimmed_pixel_size": [
+            258,
+            293
+          ],
+          "trimmed_pixel_sha256": "84fbc275a2eb8ae72a3200c943e5320be1c5a5ebdc854cd762185e66da91f903",
+          "minimum_visible_margin_px": 3
+        }
+      ],
+      "file": "noodles_02.png"
+    },
+    {
+      "size": [
+        1254,
+        1254
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "byte_count": 2102758,
+      "measured_unique_frame_count": 16,
+      "visual_continuity_review": {
+        "status": "not_measured_by_pixel_checks"
+      },
+      "sha256": "ae180092e80ff7ed980a21721c11f8f754e0c0c98946192e1a4a59248a856328",
+      "pixel_sha256": "424083d48150e250aa0dafdfac2de293fd85481667d40da60299a55961134148",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "transparent_pixels": 657885,
+      "low_alpha_pixels_1_to_3": 49532,
+      "low_alpha_pixels_1_to_31": 68541,
+      "visible_pixels": 846090,
+      "row_boundaries": [
+        0,
+        312,
+        626,
+        937,
+        1254
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ],
+        [
+          0,
+          314,
+          627,
+          940,
+          1254
+        ]
+      ],
+      "nominal_cell_size": [
+        313.5,
+        313.5
+      ],
+      "frames": [
+        {
+          "atlas_frame_index": 0,
+          "source_rect": [
+            0,
+            0,
+            314,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            285,
+            296
+          ],
+          "visible_pixels": 52470,
+          "trimmed_pixel_size": [
+            267,
+            294
+          ],
+          "trimmed_pixel_sha256": "6a3122c8659e1291a3abf07b82dd089992d544c5b61d76542d433807cf2f9724",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 1,
+          "source_rect": [
+            314,
+            0,
+            313,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            17,
+            2,
+            285,
+            296
+          ],
+          "visible_pixels": 52634,
+          "trimmed_pixel_size": [
+            268,
+            294
+          ],
+          "trimmed_pixel_sha256": "f24b80c951237137defdfc7e2381cf38f193e1fc0942d16b665036dadd541ce4",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 2,
+          "source_rect": [
+            627,
+            0,
+            313,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            285,
+            296
+          ],
+          "visible_pixels": 52721,
+          "trimmed_pixel_size": [
+            267,
+            294
+          ],
+          "trimmed_pixel_sha256": "c4dbb6528a84c474abb61fb942758b2f9f60af3da442b1e3370f1bb0ebf25397",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 3,
+          "source_rect": [
+            940,
+            0,
+            314,
+            312
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            285,
+            296
+          ],
+          "visible_pixels": 52633,
+          "trimmed_pixel_size": [
+            267,
+            294
+          ],
+          "trimmed_pixel_sha256": "1362af6e589670864a327e0890797817989efc00265da913a2a141cb9dc91e33",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 4,
+          "source_rect": [
+            0,
+            312,
+            314,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            286,
+            298
+          ],
+          "visible_pixels": 52945,
+          "trimmed_pixel_size": [
+            268,
+            296
+          ],
+          "trimmed_pixel_sha256": "2bf2a6d097daec165324b2b924d18b21f5c258f08ddfd5899711b1f6fb1880e2",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 5,
+          "source_rect": [
+            314,
+            312,
+            313,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            17,
+            2,
+            285,
+            298
+          ],
+          "visible_pixels": 52926,
+          "trimmed_pixel_size": [
+            268,
+            296
+          ],
+          "trimmed_pixel_sha256": "863ca82ef62d57645fa73349ba3fb7e7f26d6832172f494812c19f4526f8af52",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 6,
+          "source_rect": [
+            627,
+            312,
+            313,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            286,
+            298
+          ],
+          "visible_pixels": 53027,
+          "trimmed_pixel_size": [
+            268,
+            296
+          ],
+          "trimmed_pixel_sha256": "947f6cb32c07fad783a0b7f0b38e4e061aebae91c4545f7dc6cb0c0b6e6d8412",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 7,
+          "source_rect": [
+            940,
+            312,
+            314,
+            314
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            285,
+            298
+          ],
+          "visible_pixels": 52763,
+          "trimmed_pixel_size": [
+            267,
+            296
+          ],
+          "trimmed_pixel_sha256": "3a6961d44fc198f577decf8c1a097de520185576909093ffc13c069a993d5ab5",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 8,
+          "source_rect": [
+            0,
+            626,
+            314,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            286,
+            297
+          ],
+          "visible_pixels": 52874,
+          "trimmed_pixel_size": [
+            268,
+            295
+          ],
+          "trimmed_pixel_sha256": "2566d283a18c173e0ffc2df1ed14517e189a41b7b1783d71092a07a31ba7e345",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 9,
+          "source_rect": [
+            314,
+            626,
+            313,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            17,
+            2,
+            285,
+            297
+          ],
+          "visible_pixels": 52903,
+          "trimmed_pixel_size": [
+            268,
+            295
+          ],
+          "trimmed_pixel_sha256": "f9c5d285629153445151bf64ada24c0ebbb9e3616f716c2cf83b0c8fe1dae16f",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 10,
+          "source_rect": [
+            627,
+            626,
+            313,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            286,
+            297
+          ],
+          "visible_pixels": 52908,
+          "trimmed_pixel_size": [
+            268,
+            295
+          ],
+          "trimmed_pixel_sha256": "d7095aeb35879097bd665d4d85f9704c7cf4070eba59f3e07c798424ff0de80b",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 11,
+          "source_rect": [
+            940,
+            626,
+            314,
+            311
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            286,
+            297
+          ],
+          "visible_pixels": 52916,
+          "trimmed_pixel_size": [
+            268,
+            295
+          ],
+          "trimmed_pixel_sha256": "16dbdcaad684287a50cafbc285d386291fabe050c5ba90734a08241b695cd520",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 12,
+          "source_rect": [
+            0,
+            937,
+            314,
+            317
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            286,
+            298
+          ],
+          "visible_pixels": 53125,
+          "trimmed_pixel_size": [
+            268,
+            296
+          ],
+          "trimmed_pixel_sha256": "56dffebdab940ad55a34f3bc35075a9dc3c2dd29c2d45037f7ea434e0c45bbd5",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 13,
+          "source_rect": [
+            314,
+            937,
+            313,
+            317
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            285,
+            298
+          ],
+          "visible_pixels": 53045,
+          "trimmed_pixel_size": [
+            267,
+            296
+          ],
+          "trimmed_pixel_sha256": "9c9e88e56d58344f9fad7091ea8178212e0ab421933370d571c7153918db3d4c",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 14,
+          "source_rect": [
+            627,
+            937,
+            313,
+            317
+          ],
+          "visible_bounds_in_cell": [
+            18,
+            2,
+            286,
+            298
+          ],
+          "visible_pixels": 53131,
+          "trimmed_pixel_size": [
+            268,
+            296
+          ],
+          "trimmed_pixel_sha256": "eeb1b8f18209f70a391381901f5d2888fd2ee9b720cdab21adf4eb6b3b40ad09",
+          "minimum_visible_margin_px": 2
+        },
+        {
+          "atlas_frame_index": 15,
+          "source_rect": [
+            940,
+            937,
+            314,
+            317
+          ],
+          "visible_bounds_in_cell": [
+            19,
+            2,
+            286,
+            298
+          ],
+          "visible_pixels": 53069,
+          "trimmed_pixel_size": [
+            267,
+            296
+          ],
+          "trimmed_pixel_sha256": "c0dc10516d629c852a7542c9fbb528f3729511ee1ed0db546adc94d8b094b37e",
+          "minimum_visible_margin_px": 2
+        }
+      ],
+      "file": "noodles_03.png"
+    }
+  ],
+  "clip": {
+    "id": "noodles",
+    "fps": 12,
+    "frame_count": 48,
+    "cycle_ms": 4000,
+    "measured_unique_frame_count": 48,
+    "loop": true,
+    "uniform_scale": 3.5338582677165356,
+    "nominal_cell_size": [
+      313.5,
+      313.5
+    ],
+    "virtual_cell_envelope": [
+      -0.5,
+      -3.5,
+      314.5,
+      317.5
+    ],
+    "scene_viewport": [
+      0,
+      244,
+      1122,
+      1122
+    ],
+    "frames": [
+      {
+        "atlas_frame_index": 0,
+        "source_rect": [
+          0,
+          0,
+          314,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          26,
+          8,
+          279,
+          294
+        ],
+        "visible_pixels": 48402,
+        "trimmed_pixel_size": [
+          253,
+          286
+        ],
+        "trimmed_pixel_sha256": "155ea15ab391ef64f17fd089c6b0304cbee0970f7ca3f9084e0d4c2602df3d73",
+        "minimum_visible_margin_px": 8,
+        "index": 0,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1109.631496,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          98.948,
+          284.639,
+          993.014,
+          1295.323
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 1,
+        "source_rect": [
+          314,
+          0,
+          313,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          8,
+          278,
+          294
+        ],
+        "visible_pixels": 48537,
+        "trimmed_pixel_size": [
+          254,
+          286
+        ],
+        "trimmed_pixel_sha256": "0ab7cb202876760f06c1848d75bb1b1c90e17d9a9a42c2d547119af01eca43ca",
+        "minimum_visible_margin_px": 8,
+        "index": 1,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          8.834646,
+          256.368504,
+          1106.097638,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          93.647,
+          284.639,
+          991.247,
+          1295.323
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 2,
+        "source_rect": [
+          627,
+          0,
+          313,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          8,
+          277,
+          294
+        ],
+        "visible_pixels": 48781,
+        "trimmed_pixel_size": [
+          254,
+          286
+        ],
+        "trimmed_pixel_sha256": "029c2d3866f9c99697e04ef70d4210d632920b568ec0e8ef14f705b9ac0a23a3",
+        "minimum_visible_margin_px": 8,
+        "index": 2,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1106.097638,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          284.639,
+          985.946,
+          1295.323
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 3,
+        "source_rect": [
+          940,
+          0,
+          314,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          8,
+          276,
+          294
+        ],
+        "visible_pixels": 48900,
+        "trimmed_pixel_size": [
+          253,
+          286
+        ],
+        "trimmed_pixel_sha256": "f13cfa5ee10157abcf6d959656360b938617ce10ab20174065046687f6692de6",
+        "minimum_visible_margin_px": 8,
+        "index": 3,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          5.300787,
+          256.368504,
+          1109.631496,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          86.58,
+          284.639,
+          980.646,
+          1295.323
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 4,
+        "source_rect": [
+          0,
+          314,
+          314,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          26,
+          5,
+          280,
+          293
+        ],
+        "visible_pixels": 49080,
+        "trimmed_pixel_size": [
+          254,
+          288
+        ],
+        "trimmed_pixel_sha256": "cbf4a67e596c933cf600520464871f72517dfc2be2f79dbec389e6a9bf1ec6de",
+        "minimum_visible_margin_px": 5,
+        "index": 4,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          258.135433,
+          1109.631496,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          98.948,
+          275.805,
+          996.548,
+          1293.556
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 5,
+        "source_rect": [
+          314,
+          314,
+          313,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          25,
+          4,
+          279,
+          293
+        ],
+        "visible_pixels": 49003,
+        "trimmed_pixel_size": [
+          254,
+          289
+        ],
+        "trimmed_pixel_sha256": "759aed8f107c2176aec124d1b8e83af4381794cd1a1f279fef1a469c762d47a7",
+        "minimum_visible_margin_px": 4,
+        "index": 5,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          8.834646,
+          258.135433,
+          1106.097638,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          97.181,
+          272.271,
+          994.781,
+          1293.556
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 6,
+        "source_rect": [
+          627,
+          314,
+          313,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          4,
+          277,
+          293
+        ],
+        "visible_pixels": 49147,
+        "trimmed_pixel_size": [
+          253,
+          289
+        ],
+        "trimmed_pixel_sha256": "1eb2327e50f605c440001c2cc21eaced6d5991f2169022558a5815358499b71a",
+        "minimum_visible_margin_px": 4,
+        "index": 6,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          258.135433,
+          1106.097638,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          91.88,
+          272.271,
+          985.946,
+          1293.556
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 7,
+        "source_rect": [
+          940,
+          314,
+          314,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          4,
+          277,
+          293
+        ],
+        "visible_pixels": 49234,
+        "trimmed_pixel_size": [
+          254,
+          289
+        ],
+        "trimmed_pixel_sha256": "4eaa000b76d731a3668841379f2f7306705eef8296d9ae65e8ca07e1fb61d9cd",
+        "minimum_visible_margin_px": 4,
+        "index": 7,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          5.300787,
+          258.135433,
+          1109.631496,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          86.58,
+          272.271,
+          984.18,
+          1293.556
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 8,
+        "source_rect": [
+          0,
+          627,
+          314,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          26,
+          7,
+          279,
+          293
+        ],
+        "visible_pixels": 48730,
+        "trimmed_pixel_size": [
+          253,
+          286
+        ],
+        "trimmed_pixel_sha256": "5db717543560c95a3ee66061833efd5847ebd435acc29bea66246d13f8ec3a6a",
+        "minimum_visible_margin_px": 7,
+        "index": 8,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1109.631496,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          98.948,
+          281.106,
+          993.014,
+          1291.789
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 9,
+        "source_rect": [
+          314,
+          627,
+          313,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          5,
+          279,
+          293
+        ],
+        "visible_pixels": 48986,
+        "trimmed_pixel_size": [
+          255,
+          288
+        ],
+        "trimmed_pixel_sha256": "94c1bc738f3e0f60f72cd376848e22eca119fa29e14cf8c5516a21e91e70ee84",
+        "minimum_visible_margin_px": 5,
+        "index": 9,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          8.834646,
+          256.368504,
+          1106.097638,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          93.647,
+          274.038,
+          994.781,
+          1291.789
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 10,
+        "source_rect": [
+          627,
+          627,
+          313,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          5,
+          278,
+          293
+        ],
+        "visible_pixels": 49238,
+        "trimmed_pixel_size": [
+          254,
+          288
+        ],
+        "trimmed_pixel_sha256": "c46f0ac954c3d4d81703b7f8af22815f375f37e8b8de4a4aad327251bb430484",
+        "minimum_visible_margin_px": 5,
+        "index": 10,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1106.097638,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          91.88,
+          274.038,
+          989.48,
+          1291.789
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 11,
+        "source_rect": [
+          940,
+          627,
+          314,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          7,
+          277,
+          293
+        ],
+        "visible_pixels": 49028,
+        "trimmed_pixel_size": [
+          254,
+          286
+        ],
+        "trimmed_pixel_sha256": "7b13cadc6db6b0391503dbbf3d348ae91ef385698e076599ad43c6507f5cd8ea",
+        "minimum_visible_margin_px": 7,
+        "index": 11,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          5.300787,
+          256.368504,
+          1109.631496,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          86.58,
+          281.106,
+          984.18,
+          1291.789
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 12,
+        "source_rect": [
+          0,
+          938,
+          314,
+          316
+        ],
+        "visible_bounds_in_cell": [
+          26,
+          2,
+          281,
+          294
+        ],
+        "visible_pixels": 49687,
+        "trimmed_pixel_size": [
+          255,
+          292
+        ],
+        "trimmed_pixel_sha256": "be0e00c82a60b4faaa83336e67f68d87a6751e83c14b2fdfab75e70937ee99ad",
+        "minimum_visible_margin_px": 2,
+        "index": 12,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          247.533858,
+          1109.631496,
+          1116.699213
+        ],
+        "visible_bounds_on_canvas": [
+          98.948,
+          254.602,
+          1000.082,
+          1286.488
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 13,
+        "source_rect": [
+          314,
+          938,
+          313,
+          316
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          2,
+          280,
+          294
+        ],
+        "visible_pixels": 49746,
+        "trimmed_pixel_size": [
+          256,
+          292
+        ],
+        "trimmed_pixel_sha256": "e3846f3e27f5540b4070f9b340b6c699750583b446fbd39373ad7f2d512359f7",
+        "minimum_visible_margin_px": 2,
+        "index": 13,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          8.834646,
+          247.533858,
+          1106.097638,
+          1116.699213
+        ],
+        "visible_bounds_on_canvas": [
+          93.647,
+          254.602,
+          998.315,
+          1286.488
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 14,
+        "source_rect": [
+          627,
+          938,
+          313,
+          316
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          3,
+          279,
+          294
+        ],
+        "visible_pixels": 49814,
+        "trimmed_pixel_size": [
+          255,
+          291
+        ],
+        "trimmed_pixel_sha256": "449d21fbf9ff0ee3bcc7600f7f97eb9b4768ddd2724828b5efad48e816d9c73b",
+        "minimum_visible_margin_px": 3,
+        "index": 14,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          7.067717,
+          247.533858,
+          1106.097638,
+          1116.699213
+        ],
+        "visible_bounds_on_canvas": [
+          91.88,
+          258.135,
+          993.014,
+          1286.488
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 15,
+        "source_rect": [
+          940,
+          938,
+          314,
+          316
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          3,
+          278,
+          294
+        ],
+        "visible_pixels": 49906,
+        "trimmed_pixel_size": [
+          255,
+          291
+        ],
+        "trimmed_pixel_sha256": "09a71844d812a16b52d5edf3819e3113e666bb75efd05540c4ac735ff54c8a53",
+        "minimum_visible_margin_px": 3,
+        "index": 15,
+        "atlas_index": 0,
+        "atlas": "noodles_01.png",
+        "destination_rect": [
+          5.300787,
+          247.533858,
+          1109.631496,
+          1116.699213
+        ],
+        "visible_bounds_on_canvas": [
+          86.58,
+          258.135,
+          987.713,
+          1286.488
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 0,
+        "source_rect": [
+          0,
+          0,
+          314,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          5,
+          280,
+          296
+        ],
+        "visible_pixels": 49871,
+        "trimmed_pixel_size": [
+          257,
+          291
+        ],
+        "trimmed_pixel_sha256": "bddf0c18fd333a485777a0ff0b6c6d69476ee66d89f77c145516f5ae658e0a95",
+        "minimum_visible_margin_px": 5,
+        "index": 16,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1109.631496,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          274.038,
+          996.548,
+          1302.391
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 1,
+        "source_rect": [
+          314,
+          0,
+          313,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          5,
+          280,
+          296
+        ],
+        "visible_pixels": 49904,
+        "trimmed_pixel_size": [
+          257,
+          291
+        ],
+        "trimmed_pixel_sha256": "feab23e3037f128160e9f758d9576417e834c0fa70da5cf3d6987ef6cee670cd",
+        "minimum_visible_margin_px": 5,
+        "index": 17,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          8.834646,
+          256.368504,
+          1106.097638,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          90.113,
+          274.038,
+          998.315,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 2,
+        "source_rect": [
+          627,
+          0,
+          313,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          5,
+          281,
+          296
+        ],
+        "visible_pixels": 49872,
+        "trimmed_pixel_size": [
+          258,
+          291
+        ],
+        "trimmed_pixel_sha256": "a0315dc213aae2aad8853e55f6bd618b274d2c96d639ad96c762c8ac3394fa46",
+        "minimum_visible_margin_px": 5,
+        "index": 18,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1106.097638,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          274.038,
+          1000.082,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 3,
+        "source_rect": [
+          940,
+          0,
+          314,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          5,
+          282,
+          296
+        ],
+        "visible_pixels": 50013,
+        "trimmed_pixel_size": [
+          258,
+          291
+        ],
+        "trimmed_pixel_sha256": "3f9c5642ae9be7eb9d320040a3af5e778a136674a777e13e48f1c44581858898",
+        "minimum_visible_margin_px": 5,
+        "index": 19,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          5.300787,
+          256.368504,
+          1109.631496,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          90.113,
+          274.038,
+          1001.849,
+          1302.391
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 4,
+        "source_rect": [
+          0,
+          314,
+          314,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          3,
+          281,
+          296
+        ],
+        "visible_pixels": 50014,
+        "trimmed_pixel_size": [
+          258,
+          293
+        ],
+        "trimmed_pixel_sha256": "8b04c0c1839fd98136e9749a697830e153b77a33e72fa7bf247b34749071a992",
+        "minimum_visible_margin_px": 3,
+        "index": 20,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          258.135433,
+          1109.631496,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          268.737,
+          1000.082,
+          1304.157
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 5,
+        "source_rect": [
+          314,
+          314,
+          313,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          22,
+          3,
+          280,
+          296
+        ],
+        "visible_pixels": 49994,
+        "trimmed_pixel_size": [
+          258,
+          293
+        ],
+        "trimmed_pixel_sha256": "55f29add2b083f7bae9f7796f46c28e8b6bb110801f3ae21cda7c1c9bc9602fc",
+        "minimum_visible_margin_px": 3,
+        "index": 21,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          8.834646,
+          258.135433,
+          1106.097638,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          86.58,
+          268.737,
+          998.315,
+          1304.157
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 6,
+        "source_rect": [
+          627,
+          314,
+          313,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          3,
+          281,
+          296
+        ],
+        "visible_pixels": 50045,
+        "trimmed_pixel_size": [
+          258,
+          293
+        ],
+        "trimmed_pixel_sha256": "9087f42813d29667b449f036244d926444e44962044381c7d445bbfc227482ff",
+        "minimum_visible_margin_px": 3,
+        "index": 22,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          258.135433,
+          1106.097638,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          268.737,
+          1000.082,
+          1304.157
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 7,
+        "source_rect": [
+          940,
+          314,
+          314,
+          313
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          3,
+          282,
+          296
+        ],
+        "visible_pixels": 50103,
+        "trimmed_pixel_size": [
+          258,
+          293
+        ],
+        "trimmed_pixel_sha256": "fee5298c740e35d5ab9d9833212e5e3d082c5d70e358dc48e9e2e20cec80a2cf",
+        "minimum_visible_margin_px": 3,
+        "index": 23,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          5.300787,
+          258.135433,
+          1109.631496,
+          1106.097638
+        ],
+        "visible_bounds_on_canvas": [
+          90.113,
+          268.737,
+          1001.849,
+          1304.157
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 8,
+        "source_rect": [
+          0,
+          627,
+          314,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          4,
+          280,
+          296
+        ],
+        "visible_pixels": 50273,
+        "trimmed_pixel_size": [
+          257,
+          292
+        ],
+        "trimmed_pixel_sha256": "6d71d548b08c697f55a81e6c61c2ccf1e00f439cc6e8d092f8fde7fc9583541b",
+        "minimum_visible_margin_px": 4,
+        "index": 24,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1109.631496,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          270.504,
+          996.548,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 9,
+        "source_rect": [
+          314,
+          627,
+          313,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          22,
+          4,
+          280,
+          296
+        ],
+        "visible_pixels": 50301,
+        "trimmed_pixel_size": [
+          258,
+          292
+        ],
+        "trimmed_pixel_sha256": "ad31b2b480f3aad50ab7f7556294b6d4e53d7aeb7794911979e13b853e12d194",
+        "minimum_visible_margin_px": 4,
+        "index": 25,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          8.834646,
+          256.368504,
+          1106.097638,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          86.58,
+          270.504,
+          998.315,
+          1302.391
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 10,
+        "source_rect": [
+          627,
+          627,
+          313,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          5,
+          281,
+          296
+        ],
+        "visible_pixels": 50169,
+        "trimmed_pixel_size": [
+          258,
+          291
+        ],
+        "trimmed_pixel_sha256": "4adfda2777eab2d501071ceccffffab707681decaf1f7699711a944c3bae7b49",
+        "minimum_visible_margin_px": 5,
+        "index": 26,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1106.097638,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          274.038,
+          1000.082,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 11,
+        "source_rect": [
+          940,
+          627,
+          314,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          3,
+          282,
+          296
+        ],
+        "visible_pixels": 50295,
+        "trimmed_pixel_size": [
+          258,
+          293
+        ],
+        "trimmed_pixel_sha256": "a2cfd573d09d35a1caa1149c6c171ede41b0694eedd199dc41e0fb665e0d9d65",
+        "minimum_visible_margin_px": 3,
+        "index": 27,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          5.300787,
+          256.368504,
+          1109.631496,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          90.113,
+          266.97,
+          1001.849,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 12,
+        "source_rect": [
+          0,
+          939,
+          314,
+          315
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          2,
+          280,
+          296
+        ],
+        "visible_pixels": 50274,
+        "trimmed_pixel_size": [
+          257,
+          294
+        ],
+        "trimmed_pixel_sha256": "9afb9719a99943167c44f9d8482314c8664fd33c437d3a412761659a4e959514",
+        "minimum_visible_margin_px": 2,
+        "index": 28,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          251.067717,
+          1109.631496,
+          1113.165354
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          258.135,
+          996.548,
+          1297.09
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 13,
+        "source_rect": [
+          314,
+          939,
+          313,
+          315
+        ],
+        "visible_bounds_in_cell": [
+          22,
+          2,
+          280,
+          296
+        ],
+        "visible_pixels": 50351,
+        "trimmed_pixel_size": [
+          258,
+          294
+        ],
+        "trimmed_pixel_sha256": "e087d5945326c5b250efd6aa5704d01967ef60f05ce601de74b78f6523760b5a",
+        "minimum_visible_margin_px": 2,
+        "index": 29,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          8.834646,
+          251.067717,
+          1106.097638,
+          1113.165354
+        ],
+        "visible_bounds_on_canvas": [
+          86.58,
+          258.135,
+          998.315,
+          1297.09
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 14,
+        "source_rect": [
+          627,
+          939,
+          313,
+          315
+        ],
+        "visible_bounds_in_cell": [
+          23,
+          3,
+          281,
+          296
+        ],
+        "visible_pixels": 50360,
+        "trimmed_pixel_size": [
+          258,
+          293
+        ],
+        "trimmed_pixel_sha256": "d787fd57996b3b066f8236d1a0cd5ae7fa6aee6f7d3bdc7e9d47b45ffa46396a",
+        "minimum_visible_margin_px": 3,
+        "index": 30,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          7.067717,
+          251.067717,
+          1106.097638,
+          1113.165354
+        ],
+        "visible_bounds_on_canvas": [
+          88.346,
+          261.669,
+          1000.082,
+          1297.09
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 15,
+        "source_rect": [
+          940,
+          939,
+          314,
+          315
+        ],
+        "visible_bounds_in_cell": [
+          24,
+          3,
+          282,
+          296
+        ],
+        "visible_pixels": 50324,
+        "trimmed_pixel_size": [
+          258,
+          293
+        ],
+        "trimmed_pixel_sha256": "84fbc275a2eb8ae72a3200c943e5320be1c5a5ebdc854cd762185e66da91f903",
+        "minimum_visible_margin_px": 3,
+        "index": 31,
+        "atlas_index": 1,
+        "atlas": "noodles_02.png",
+        "destination_rect": [
+          5.300787,
+          251.067717,
+          1109.631496,
+          1113.165354
+        ],
+        "visible_bounds_on_canvas": [
+          90.113,
+          261.669,
+          1001.849,
+          1297.09
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 0,
+        "source_rect": [
+          0,
+          0,
+          314,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          285,
+          296
+        ],
+        "visible_pixels": 52470,
+        "trimmed_pixel_size": [
+          267,
+          294
+        ],
+        "trimmed_pixel_sha256": "6a3122c8659e1291a3abf07b82dd089992d544c5b61d76542d433807cf2f9724",
+        "minimum_visible_margin_px": 2,
+        "index": 32,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1109.631496,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          263.436,
+          1014.217,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 1,
+        "source_rect": [
+          314,
+          0,
+          313,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          17,
+          2,
+          285,
+          296
+        ],
+        "visible_pixels": 52634,
+        "trimmed_pixel_size": [
+          268,
+          294
+        ],
+        "trimmed_pixel_sha256": "f24b80c951237137defdfc7e2381cf38f193e1fc0942d16b665036dadd541ce4",
+        "minimum_visible_margin_px": 2,
+        "index": 33,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          8.834646,
+          256.368504,
+          1106.097638,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          68.91,
+          263.436,
+          1015.984,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 2,
+        "source_rect": [
+          627,
+          0,
+          313,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          285,
+          296
+        ],
+        "visible_pixels": 52721,
+        "trimmed_pixel_size": [
+          267,
+          294
+        ],
+        "trimmed_pixel_sha256": "c4dbb6528a84c474abb61fb942758b2f9f60af3da442b1e3370f1bb0ebf25397",
+        "minimum_visible_margin_px": 2,
+        "index": 34,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          256.368504,
+          1106.097638,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          263.436,
+          1014.217,
+          1302.391
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 3,
+        "source_rect": [
+          940,
+          0,
+          314,
+          312
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          285,
+          296
+        ],
+        "visible_pixels": 52633,
+        "trimmed_pixel_size": [
+          267,
+          294
+        ],
+        "trimmed_pixel_sha256": "1362af6e589670864a327e0890797817989efc00265da913a2a141cb9dc91e33",
+        "minimum_visible_margin_px": 2,
+        "index": 35,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          5.300787,
+          256.368504,
+          1109.631496,
+          1102.56378
+        ],
+        "visible_bounds_on_canvas": [
+          68.91,
+          263.436,
+          1012.45,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 4,
+        "source_rect": [
+          0,
+          312,
+          314,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          286,
+          298
+        ],
+        "visible_pixels": 52945,
+        "trimmed_pixel_size": [
+          268,
+          296
+        ],
+        "trimmed_pixel_sha256": "2bf2a6d097daec165324b2b924d18b21f5c258f08ddfd5899711b1f6fb1880e2",
+        "minimum_visible_margin_px": 2,
+        "index": 36,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          251.067717,
+          1109.631496,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          258.135,
+          1017.751,
+          1304.157
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 5,
+        "source_rect": [
+          314,
+          312,
+          313,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          17,
+          2,
+          285,
+          298
+        ],
+        "visible_pixels": 52926,
+        "trimmed_pixel_size": [
+          268,
+          296
+        ],
+        "trimmed_pixel_sha256": "863ca82ef62d57645fa73349ba3fb7e7f26d6832172f494812c19f4526f8af52",
+        "minimum_visible_margin_px": 2,
+        "index": 37,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          8.834646,
+          251.067717,
+          1106.097638,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          68.91,
+          258.135,
+          1015.984,
+          1304.157
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 6,
+        "source_rect": [
+          627,
+          312,
+          313,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          286,
+          298
+        ],
+        "visible_pixels": 53027,
+        "trimmed_pixel_size": [
+          268,
+          296
+        ],
+        "trimmed_pixel_sha256": "947f6cb32c07fad783a0b7f0b38e4e061aebae91c4545f7dc6cb0c0b6e6d8412",
+        "minimum_visible_margin_px": 2,
+        "index": 38,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          251.067717,
+          1106.097638,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          258.135,
+          1017.751,
+          1304.157
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 7,
+        "source_rect": [
+          940,
+          312,
+          314,
+          314
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          285,
+          298
+        ],
+        "visible_pixels": 52763,
+        "trimmed_pixel_size": [
+          267,
+          296
+        ],
+        "trimmed_pixel_sha256": "3a6961d44fc198f577decf8c1a097de520185576909093ffc13c069a993d5ab5",
+        "minimum_visible_margin_px": 2,
+        "index": 39,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          5.300787,
+          251.067717,
+          1109.631496,
+          1109.631496
+        ],
+        "visible_bounds_on_canvas": [
+          68.91,
+          258.135,
+          1012.45,
+          1304.157
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 8,
+        "source_rect": [
+          0,
+          626,
+          314,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          286,
+          297
+        ],
+        "visible_pixels": 52874,
+        "trimmed_pixel_size": [
+          268,
+          295
+        ],
+        "trimmed_pixel_sha256": "2566d283a18c173e0ffc2df1ed14517e189a41b7b1783d71092a07a31ba7e345",
+        "minimum_visible_margin_px": 2,
+        "index": 40,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          252.834646,
+          1109.631496,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          259.902,
+          1017.751,
+          1302.391
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 9,
+        "source_rect": [
+          314,
+          626,
+          313,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          17,
+          2,
+          285,
+          297
+        ],
+        "visible_pixels": 52903,
+        "trimmed_pixel_size": [
+          268,
+          295
+        ],
+        "trimmed_pixel_sha256": "f9c5d285629153445151bf64ada24c0ebbb9e3616f716c2cf83b0c8fe1dae16f",
+        "minimum_visible_margin_px": 2,
+        "index": 41,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          8.834646,
+          252.834646,
+          1106.097638,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          68.91,
+          259.902,
+          1015.984,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 10,
+        "source_rect": [
+          627,
+          626,
+          313,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          286,
+          297
+        ],
+        "visible_pixels": 52908,
+        "trimmed_pixel_size": [
+          268,
+          295
+        ],
+        "trimmed_pixel_sha256": "d7095aeb35879097bd665d4d85f9704c7cf4070eba59f3e07c798424ff0de80b",
+        "minimum_visible_margin_px": 2,
+        "index": 42,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          252.834646,
+          1106.097638,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          259.902,
+          1017.751,
+          1302.391
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 11,
+        "source_rect": [
+          940,
+          626,
+          314,
+          311
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          286,
+          297
+        ],
+        "visible_pixels": 52916,
+        "trimmed_pixel_size": [
+          268,
+          295
+        ],
+        "trimmed_pixel_sha256": "16dbdcaad684287a50cafbc285d386291fabe050c5ba90734a08241b695cd520",
+        "minimum_visible_margin_px": 2,
+        "index": 43,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          5.300787,
+          252.834646,
+          1109.631496,
+          1099.029921
+        ],
+        "visible_bounds_on_canvas": [
+          68.91,
+          259.902,
+          1015.984,
+          1302.391
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 12,
+        "source_rect": [
+          0,
+          937,
+          314,
+          317
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          286,
+          298
+        ],
+        "visible_pixels": 53125,
+        "trimmed_pixel_size": [
+          268,
+          296
+        ],
+        "trimmed_pixel_sha256": "56dffebdab940ad55a34f3bc35075a9dc3c2dd29c2d45037f7ea434e0c45bbd5",
+        "minimum_visible_margin_px": 2,
+        "index": 44,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          244.0,
+          1109.631496,
+          1120.233071
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          251.068,
+          1017.751,
+          1297.09
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 13,
+        "source_rect": [
+          314,
+          937,
+          313,
+          317
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          285,
+          298
+        ],
+        "visible_pixels": 53045,
+        "trimmed_pixel_size": [
+          267,
+          296
+        ],
+        "trimmed_pixel_sha256": "9c9e88e56d58344f9fad7091ea8178212e0ab421933370d571c7153918db3d4c",
+        "minimum_visible_margin_px": 2,
+        "index": 45,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          8.834646,
+          244.0,
+          1106.097638,
+          1120.233071
+        ],
+        "visible_bounds_on_canvas": [
+          72.444,
+          251.068,
+          1015.984,
+          1297.09
+        ],
+        "duration_ms": 83
+      },
+      {
+        "atlas_frame_index": 14,
+        "source_rect": [
+          627,
+          937,
+          313,
+          317
+        ],
+        "visible_bounds_in_cell": [
+          18,
+          2,
+          286,
+          298
+        ],
+        "visible_pixels": 53131,
+        "trimmed_pixel_size": [
+          268,
+          296
+        ],
+        "trimmed_pixel_sha256": "eeb1b8f18209f70a391381901f5d2888fd2ee9b720cdab21adf4eb6b3b40ad09",
+        "minimum_visible_margin_px": 2,
+        "index": 46,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          7.067717,
+          244.0,
+          1106.097638,
+          1120.233071
+        ],
+        "visible_bounds_on_canvas": [
+          70.677,
+          251.068,
+          1017.751,
+          1297.09
+        ],
+        "duration_ms": 84
+      },
+      {
+        "atlas_frame_index": 15,
+        "source_rect": [
+          940,
+          937,
+          314,
+          317
+        ],
+        "visible_bounds_in_cell": [
+          19,
+          2,
+          286,
+          298
+        ],
+        "visible_pixels": 53069,
+        "trimmed_pixel_size": [
+          267,
+          296
+        ],
+        "trimmed_pixel_sha256": "c0dc10516d629c852a7542c9fbb528f3729511ee1ed0db546adc94d8b094b37e",
+        "minimum_visible_margin_px": 2,
+        "index": 47,
+        "atlas_index": 2,
+        "atlas": "noodles_03.png",
+        "destination_rect": [
+          5.300787,
+          244.0,
+          1109.631496,
+          1120.233071
+        ],
+        "visible_bounds_on_canvas": [
+          72.444,
+          251.068,
+          1015.984,
+          1297.09
+        ],
+        "duration_ms": 83
+      }
+    ],
+    "atlas_boundaries_and_loop": [
+      {
+        "from_frame": 15,
+        "to_frame": 16,
+        "visible_bounds_delta_on_canvas": [
+          1.766,
+          15.903,
+          8.835,
+          15.903
+        ],
+        "maximum_absolute_edge_delta": 15.903
+      },
+      {
+        "from_frame": 31,
+        "to_frame": 32,
+        "visible_bounds_delta_on_canvas": [
+          -19.436,
+          1.767,
+          12.368,
+          5.301
+        ],
+        "maximum_absolute_edge_delta": 19.436
+      },
+      {
+        "from_frame": 47,
+        "to_frame": 0,
+        "visible_bounds_delta_on_canvas": [
+          26.504,
+          33.571,
+          -22.97,
+          -1.767
+        ],
+        "maximum_absolute_edge_delta": 33.571
+      }
+    ],
+    "geometry_warnings": [],
+    "visible_bounds_range_on_canvas": [
+      [
+        68.91,
+        98.948
+      ],
+      [
+        251.068,
+        284.639
+      ],
+      [
+        980.646,
+        1017.751
+      ],
+      [
+        1286.488,
+        1304.157
+      ]
+    ]
+  }
+}

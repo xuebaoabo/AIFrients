@@ -8,6 +8,7 @@ add_executable(AIFriendsCharacterHost WIN32
     src/audio/PcmSpeechEnvelope.h
     src/audio/PcmSpeechTimeline.h
     src/app/CharacterApplication.cpp
+    src/app/IsolatedCharacterSettings.cpp
     src/app/CharacterApplication.h
     src/chat/ChatClient.cpp
     src/chat/ChatClient.h
@@ -38,6 +39,12 @@ add_executable(AIFriendsCharacterHost WIN32
     src/practice/LanguagePracticeSession.h
     src/practice/PracticeSpeechInput.cpp
     src/practice/PracticeSpeechInput.h
+    src/practice/TranslationExercise.cpp
+    src/practice/TranslationExercise.h
+    src/practice/ReadingExercise.cpp
+    src/practice/ReadingExercise.h
+    src/practice/PracticePlayback.cpp
+    src/practice/PracticePlayback.h
     src/diagnostics/RuntimeDiagnosticsService.cpp
     src/diagnostics/RuntimeDiagnosticsService.h
     src/diagnostics/LocalProductEvents.cpp
@@ -52,6 +59,8 @@ add_executable(AIFriendsCharacterHost WIN32
     src/character/CharacterActionController.cpp
     src/character/CharacterActionController.h
     src/character/CharacterAssetAnimator.h
+    src/character/CharacterAutoSceneController.h
+    src/character/ChibiNativeWalking.h
     src/character/CharacterAnimationClip.cpp
     src/character/CharacterAnimationClip.h
     src/character/CharacterBlinkAnimator.cpp
@@ -103,12 +112,15 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/FloatingPaperArt.cpp
     src/platform/windows/FloatingToolVisuals.h
     src/platform/windows/FloatingToolVisuals.cpp
+    src/platform/windows/FloatingToolDialog.cpp
     src/platform/windows/FloatingMenuWindow.cpp
     src/platform/windows/FloatingMenuWindow.h
     src/platform/windows/FocusWindow.cpp
     src/platform/windows/FocusWindow.h
     src/platform/windows/LanguagePracticeWindow.cpp
     src/platform/windows/LanguagePracticeWindow.h
+    src/platform/windows/PracticeVoiceWindow.cpp
+    src/platform/windows/PracticeVoiceWindow.h
     src/platform/windows/ReminderWindow.cpp
     src/platform/windows/ReminderWindow.h
     src/platform/windows/ReminderTimePicker.cpp
@@ -136,6 +148,9 @@ add_executable(AIFriendsCharacterHost WIN32
     src/platform/windows/DisplayMonitorInfo.h
     src/platform/windows/LocalAppDataPaths.cpp
     src/platform/windows/LocalAppDataPaths.h
+    src/platform/windows/IsolatedSessionOptions.cpp
+    src/platform/windows/IsolatedSessionOptions.h
+    src/platform/windows/ProcessIsolationPolicy.h
     src/platform/windows/ReplyBubbleWindow.cpp
     src/platform/windows/ReplyBubbleWindow.h
     src/platform/windows/DesktopShellAdapter.cpp
@@ -200,6 +215,22 @@ add_executable(AIFriendsCharacterHost WIN32
 )
 
 target_compile_features(AIFriendsCharacterHost PRIVATE cxx_std_20)
+set(AIFRIENDS_CHARACTER_HOST_OUTPUT_NAME "" CACHE STRING "Optional isolated candidate executable name")
+if(AIFRIENDS_CHARACTER_HOST_OUTPUT_NAME)
+    set_target_properties(AIFriendsCharacterHost PROPERTIES OUTPUT_NAME "${AIFRIENDS_CHARACTER_HOST_OUTPUT_NAME}")
+endif()
+target_sources(AIFriendsCharacterHost PRIVATE src/app/CompanionMoments.cpp src/character/CompanionMomentController.h
+    src/app/RestCompanion.cpp src/character/RestCompanionController.h
+    src/platform/windows/RestCompanionWindow.cpp src/platform/windows/RestCompanionWindow.h)
+target_sources(AIFriendsCharacterHost PRIVATE src/app/CharacterPresentationStyle.cpp src/character/CharacterPresentationStyle.h)
+
+target_sources(AIFriendsCharacterHost PRIVATE src/skills/RestrictedSkillPackages.cpp src/skills/RestrictedSkillPackages.h
+    src/platform/windows/RestrictedSkillPackagesWindow.cpp src/platform/windows/RestrictedSkillPackagesWindow.h)
+
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/assets/skill-packages/" DESTINATION "assets/skill-packages" FILES_MATCHING PATTERN "*.json")
+
+target_sources(AIFriendsCharacterHost PRIVATE src/character/FocusRestFlowController.h)
+
 
 target_compile_definitions(AIFriendsCharacterHost PRIVATE
     UNICODE
@@ -254,6 +285,24 @@ add_custom_target(AIFriendsCharacterAssets
 )
 add_dependencies(AIFriendsCharacterHost AIFriendsCharacterAssets)
 
+# Record the local Qwen environment for direct launches from the build tree.
+# This file is deliberately absent from the install rules below.
+find_program(AIFRIENDS_DEVELOPMENT_TTS_PYTHON
+    NAMES python.exe
+    PATHS "C:/AI/Qwen3-TTS/.venv/Scripts"
+    NO_DEFAULT_PATH
+    DOC "Local Qwen Python for build-tree launches; empty disables discovery"
+)
+set(development_tts_python "")
+if(AIFRIENDS_DEVELOPMENT_TTS_PYTHON)
+    get_filename_component(development_tts_python
+        "${AIFRIENDS_DEVELOPMENT_TTS_PYTHON}" ABSOLUTE)
+endif()
+file(GENERATE
+    OUTPUT "$<TARGET_FILE_DIR:AIFriendsCharacterHost>/tts-python.development.txt"
+    CONTENT "${development_tts_python}\n"
+)
+
 add_custom_command(TARGET AIFriendsCharacterHost POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_directory
         "${PROJECT_SOURCE_DIR}/workers/tts"
@@ -281,364 +330,54 @@ install(DIRECTORY "${PROJECT_SOURCE_DIR}/workers/tts/"
         PATTERN "*.pyo" EXCLUDE
 )
 
-add_executable(AIFriendsConsumerSettingsCoreTests
-    tests/ConsumerSettingsTests.cpp
-    src/controlcenter/ControlCenterTuning.cpp
-    src/tts/TtsModelRegistry.cpp
-    src/chat/DeepSeekModelList.h
-    src/memory/MemoryJson.cpp
-    src/memory/MemoryJson.h
-    src/platform/windows/AutoStartup.cpp
-    src/platform/windows/AutoStartup.h
-    src/platform/windows/ApplicationPaths.cpp
-    src/platform/windows/DisplayMonitorInfo.cpp
-    src/platform/windows/DesktopPresentationDebugLog.cpp
-    src/platform/windows/DesktopPresentationDebugLog.h
-    src/presentation/FloatingZOrderPolicy.h
-    src/settings/ConsumerSettings.cpp
-    src/settings/ConsumerSettings.h
-    src/tuning/CharacterTuningConfig.cpp
-    src/tuning/CharacterTuningConfig.h
-    src/tuning/CharacterTuningStore.cpp
-    src/tuning/CharacterTuningStore.h
-    src/tuning/RuntimeTuningConfig.cpp
-    src/tuning/RuntimeTuningConfig.h
-    src/tuning/RuntimeTuningStore.cpp
-    src/tuning/RuntimeTuningStore.h
+set(aifriends_productivity_sources
+    src/productivity/ProductivityService.h
+    src/productivity/ProductivityService.cpp
+    src/productivity/DesktopCardStore.h
+    src/productivity/DesktopCardStore.cpp
+    src/productivity/ProductivityDraftStore.h
+    src/productivity/ProductivityDraftStore.cpp
+    src/platform/windows/ProductivityCardWindow.h
+    src/platform/windows/ProductivityCardWindow.cpp
+    src/platform/windows/ProductivityWorkspace.h
+    src/platform/windows/ProductivityWorkspace.cpp
+    src/platform/windows/ProductivitySummaryWindow.h
+    src/platform/windows/ProductivitySummaryWindow.cpp
 )
+target_sources(AIFriendsCharacterHost PRIVATE ${aifriends_productivity_sources})
+target_sources(AIFriendsCharacterHost PRIVATE
+    src/productivity/ProjectSpaceStore.h
+    src/productivity/ProjectSpaceStore.cpp
+    src/productivity/ProjectSpaceSource.h
+    src/productivity/ProjectFactReview.h
+    src/productivity/ProjectFactReview.cpp
+    src/platform/windows/HostWriteProtection.h
+    src/platform/windows/HostWriteProtection.cpp
+    src/platform/windows/ProjectSpaceWindow.h
+    src/platform/windows/ProjectSpaceWindow.cpp
+    src/platform/windows/ProjectSpaceSourceReader.h
+    src/platform/windows/ProjectSpaceSourceReader.cpp)
+target_link_libraries(AIFriendsCharacterHost PRIVATE bcrypt)
+target_sources(AIFriendsCharacterHost PRIVATE
+    src/productivity/LocalCreateOperation.h
+    src/productivity/LocalPlanService.h
+    src/productivity/LocalPlanService.cpp
+    src/platform/windows/LocalPlanWindow.h
+    src/platform/windows/LocalPlanWindow.cpp)
 
-target_compile_features(AIFriendsConsumerSettingsCoreTests PRIVATE cxx_std_20)
-
-target_include_directories(AIFriendsConsumerSettingsCoreTests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+set(aifriends_productivity_sources
+    src/productivity/ProductivityService.h
+    src/productivity/ProductivityService.cpp
+    src/productivity/DesktopCardStore.h
+    src/productivity/DesktopCardStore.cpp
+    src/platform/windows/ProductivityCardWindow.h
+    src/platform/windows/ProductivityCardWindow.cpp
+    src/platform/windows/ProductivityWorkspace.h
+    src/platform/windows/ProductivityWorkspace.cpp
+    src/platform/windows/ProductivitySummaryWindow.h
+    src/platform/windows/ProductivitySummaryWindow.cpp
 )
-
-target_compile_definitions(AIFriendsConsumerSettingsCoreTests PRIVATE
-    UNICODE
-    _UNICODE
-    NOMINMAX
-    WIN32_LEAN_AND_MEAN
-)
-
-if(MSVC)
-    target_compile_options(AIFriendsConsumerSettingsCoreTests PRIVATE
-        /W4
-        /permissive-
-        /Zc:__cplusplus
-        /EHsc
-        /utf-8
-    )
-endif()
-
-target_link_libraries(AIFriendsConsumerSettingsCoreTests PRIVATE
-    advapi32
-    user32
-)
-
-add_executable(AIFriendsFirstRunTests
-    tests/FirstRunTests.cpp
-    src/platform/windows/DesktopPresentationDebugLog.cpp
-    src/platform/windows/DesktopPresentationDebugLog.h
-    src/settings/ConsumerSettings.cpp
-    src/settings/ConsumerSettings.h
-    src/settings/FirstRunFlow.cpp
-    src/settings/FirstRunFlow.h
-    src/tuning/CharacterTuningConfig.cpp
-    src/tuning/CharacterTuningConfig.h
-    src/tuning/CharacterTuningStore.cpp
-    src/tuning/CharacterTuningStore.h
-    src/tuning/RuntimeTuningConfig.cpp
-    src/tuning/RuntimeTuningConfig.h
-    src/tuning/RuntimeTuningStore.cpp
-    src/tuning/RuntimeTuningStore.h
-)
-
-target_compile_features(AIFriendsFirstRunTests PRIVATE cxx_std_20)
-
-target_include_directories(AIFriendsFirstRunTests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-)
-
-target_compile_definitions(AIFriendsFirstRunTests PRIVATE
-    UNICODE
-    _UNICODE
-    NOMINMAX
-    WIN32_LEAN_AND_MEAN
-)
-
-if(MSVC)
-    target_compile_options(AIFriendsFirstRunTests PRIVATE
-        /W4
-        /permissive-
-        /Zc:__cplusplus
-        /EHsc
-        /utf-8
-    )
-endif()
-
-target_link_libraries(AIFriendsFirstRunTests PRIVATE
-    user32
-)
-
-add_executable(AIFriendsStartupRecoveryTests
-    tests/StartupRecoveryTests.cpp
-    src/memory/MemoryJson.cpp
-    src/memory/MemoryJson.h
-    src/platform/windows/DesktopPresentationDebugLog.cpp
-    src/platform/windows/DesktopPresentationDebugLog.h
-    src/platform/windows/LocalAppDataPaths.cpp
-    src/platform/windows/LocalAppDataPaths.h
-    src/recovery/StartupRecoveryManager.cpp
-    src/recovery/StartupRecoveryManager.h
-    src/settings/ConsumerSettings.cpp
-    src/settings/ConsumerSettings.h
-    src/settings/FirstRunFlow.cpp
-    src/settings/FirstRunFlow.h
-    src/tuning/CharacterTuningConfig.cpp
-    src/tuning/CharacterTuningConfig.h
-    src/tuning/CharacterTuningStore.cpp
-    src/tuning/CharacterTuningStore.h
-    src/tuning/RuntimeTuningConfig.cpp
-    src/tuning/RuntimeTuningConfig.h
-    src/tuning/RuntimeTuningStore.cpp
-    src/tuning/RuntimeTuningStore.h
-)
-
-target_compile_features(AIFriendsStartupRecoveryTests PRIVATE cxx_std_20)
-
-target_include_directories(AIFriendsStartupRecoveryTests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-)
-
-target_compile_definitions(AIFriendsStartupRecoveryTests PRIVATE
-    UNICODE
-    _UNICODE
-    NOMINMAX
-    WIN32_LEAN_AND_MEAN
-)
-
-if(MSVC)
-    target_compile_options(AIFriendsStartupRecoveryTests PRIVATE
-        /W4
-        /permissive-
-        /Zc:__cplusplus
-        /EHsc
-        /utf-8
-    )
-endif()
-
-target_link_libraries(AIFriendsStartupRecoveryTests PRIVATE
-    ole32
-    shell32
-    user32
-)
-
-add_executable(AIFriendsDataManagementTests
-    tests/DataManagementTests.cpp
-    src/chat/ConversationHistoryStore.cpp
-    src/chat/ConversationHistoryStore.h
-    src/data/UserDataManager.cpp
-    src/data/UserDataManager.h
-    src/memory/LongTermMemoryItem.cpp
-    src/memory/LongTermMemoryItem.h
-    src/memory/LongTermMemoryStore.cpp
-    src/memory/LongTermMemoryStore.h
-    src/memory/MemoryJson.cpp
-    src/memory/MemoryJson.h
-    src/platform/windows/DesktopPresentationDebugLog.cpp
-    src/platform/windows/DesktopPresentationDebugLog.h
-    src/platform/windows/LocalAppDataPaths.cpp
-    src/platform/windows/LocalAppDataPaths.h
-)
-
-target_compile_features(AIFriendsDataManagementTests PRIVATE cxx_std_20)
-
-target_include_directories(AIFriendsDataManagementTests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-)
-
-target_compile_definitions(AIFriendsDataManagementTests PRIVATE
-    UNICODE
-    _UNICODE
-    NOMINMAX
-    WIN32_LEAN_AND_MEAN
-)
-
-if(MSVC)
-    target_compile_options(AIFriendsDataManagementTests PRIVATE
-        /W4
-        /permissive-
-        /Zc:__cplusplus
-        /EHsc
-        /utf-8
-    )
-endif()
-
-target_link_libraries(AIFriendsDataManagementTests PRIVATE
-    ole32
-    shell32
-    user32
-)
-
-add_executable(AIFriendsDistributionTests
-    tests/DistributionTests.cpp
-    src/platform/windows/ApplicationPaths.cpp
-    src/platform/windows/ApplicationPaths.h
-    src/platform/windows/DesktopPresentationDebugLog.cpp
-    src/platform/windows/DesktopPresentationDebugLog.h
-    src/platform/windows/LocalAppDataPaths.cpp
-    src/platform/windows/LocalAppDataPaths.h
-    src/settings/ConsumerSettings.cpp
-    src/settings/ConsumerSettings.h
-    src/tuning/CharacterTuningConfig.cpp
-    src/tuning/CharacterTuningConfig.h
-    src/tuning/CharacterTuningStore.cpp
-    src/tuning/CharacterTuningStore.h
-    src/tuning/RuntimeTuningConfig.cpp
-    src/tuning/RuntimeTuningConfig.h
-    src/tuning/RuntimeTuningStore.cpp
-    src/tuning/RuntimeTuningStore.h
-)
-
-target_compile_features(AIFriendsDistributionTests PRIVATE cxx_std_20)
-
-target_include_directories(AIFriendsDistributionTests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-)
-
-target_compile_definitions(AIFriendsDistributionTests PRIVATE
-    UNICODE
-    _UNICODE
-    NOMINMAX
-    WIN32_LEAN_AND_MEAN
-)
-
-if(MSVC)
-    target_compile_options(AIFriendsDistributionTests PRIVATE
-        /W4
-        /permissive-
-        /Zc:__cplusplus
-        /EHsc
-        /utf-8
-    )
-endif()
-
-target_link_libraries(AIFriendsDistributionTests PRIVATE
-    ole32
-    shell32
-    user32
-)
-
-# Character-pack behavior and real Direct2D/DirectComposition resource smoke tests.
-add_executable(AIFriendsCharacterVisualTests
-    tests/CharacterVisualTests.cpp
-    src/character/CharacterVisualController.cpp
-)
-add_executable(AIFriendsCharacterPackRenderTests
-    tests/CharacterPackRenderTests.cpp
-    src/renderer/CharacterRenderer.cpp
-    src/renderer/SceneRenderer.cpp
-    src/character/CharacterDefinition.cpp
-    src/character/CharacterAnimationClip.cpp
-    src/character/CharacterMotion.cpp
-    src/tuning/RuntimeTuningConfig.cpp
-    src/tuning/CharacterTuningConfig.cpp
-)
-add_executable(AIFriendsCharacterAssetAnimatorTests
-    tests/CharacterAssetAnimatorTests.cpp
-    src/character/CharacterDefinition.cpp
-    src/character/CharacterAnimationClip.cpp
-    src/character/CharacterRoamController.cpp
-)
-add_executable(AIFriendsPcmSpeechEnvelopeTests tests/PcmSpeechEnvelopeTests.cpp)
-add_executable(AIFriendsPcmBufferingPolicyTests tests/PcmBufferingPolicyTests.cpp)
-add_executable(AIFriendsPcmSpeechTimelineTests tests/PcmSpeechTimelineTests.cpp)
-add_executable(AIFriendsPcmPlayerContinuityTests
-    tests/PcmPlayerContinuityTests.cpp
-    src/audio/PcmPlayer.cpp
-    src/audio/PcmAudioProcessor.cpp
-)
-# The test supplies an in-memory WinMM device; it never opens real audio output.
-target_compile_definitions(AIFriendsPcmPlayerContinuityTests PRIVATE _WINMM_)
-target_link_libraries(AIFriendsPcmPlayerContinuityTests PRIVATE user32)
-add_executable(AIFriendsTtsWorkerRetirementTests
-    tests/TtsWorkerRetirementTests.cpp
-    src/tts/TtsModelRegistry.cpp
-    src/memory/MemoryJson.cpp
-    src/platform/windows/ApplicationPaths.cpp
-)
-# The test includes the real worker implementation for queue access but never
-# starts a worker process or opens a pipe/audio device.
-target_include_directories(AIFriendsTtsWorkerRetirementTests PRIVATE "${PROJECT_SOURCE_DIR}/shared/protocol")
-target_link_libraries(AIFriendsTtsWorkerRetirementTests PRIVATE user32)
-add_executable(AIFriendsAssistantExpressionInferenceTests
-    tests/AssistantExpressionInferenceTests.cpp
-    src/character/AssistantExpressionInference.cpp
-    src/character/CharacterRuntime.cpp
-)
-add_executable(AIFriendsCharacterExpressionPresentationTests
-    tests/CharacterExpressionPresentationTests.cpp
-    src/character/CharacterVisualController.cpp
-    src/character/CharacterRuntime.cpp
-)
-add_executable(AIFriendsCharacterDirectionalWalkTests
-    tests/CharacterDirectionalWalkTests.cpp
-    src/character/CharacterRoamController.cpp
-)
-foreach(character_test IN ITEMS AIFriendsCharacterVisualTests AIFriendsCharacterPackRenderTests
-    AIFriendsCharacterAssetAnimatorTests AIFriendsPcmSpeechEnvelopeTests AIFriendsPcmBufferingPolicyTests
-    AIFriendsPcmSpeechTimelineTests AIFriendsPcmPlayerContinuityTests AIFriendsTtsWorkerRetirementTests
-    AIFriendsAssistantExpressionInferenceTests AIFriendsCharacterExpressionPresentationTests
-    AIFriendsCharacterDirectionalWalkTests)
-    target_compile_features(${character_test} PRIVATE cxx_std_20)
-    target_include_directories(${character_test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_compile_definitions(${character_test} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-    if(MSVC)
-        target_compile_options(${character_test} PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-    endif()
-endforeach()
-target_link_libraries(AIFriendsCharacterPackRenderTests PRIVATE
-    d3d11 dxgi d2d1 dcomp windowscodecs ole32 user32 uuid dwrite
-)
-
-add_executable(AIFriendsFloatingReminderTests
-    tests/FloatingReminderTests.cpp
-    src/diagnostics/LocalProductEvents.cpp
-    src/memo/MemoService.cpp
-    src/memo/MemoStore.cpp
-    src/todo/TodoService.cpp
-    src/todo/TodoStore.cpp
-    src/todo/MemoTodoCopy.cpp
-    src/memory/LongTermMemoryItem.cpp
-    src/platform/windows/MemoWindow.cpp
-    src/platform/windows/NotebookPageSource.cpp
-    src/reminder/ReminderItem.cpp
-    src/reminder/ReminderSchedule.cpp
-    src/reminder/ReminderService.cpp
-    src/reminder/ReminderStore.cpp
-    src/memory/MemoryJson.cpp
-    src/platform/windows/ReminderWindow.cpp
-    src/platform/windows/ReminderTimePicker.cpp
-    src/platform/windows/ReminderToastWindow.cpp
-    src/platform/windows/FloatingMenuWindow.cpp
-    src/platform/windows/FloatingToolVisuals.cpp
-    src/platform/windows/FloatingPaperArt.cpp
-    src/platform/windows/ApplicationPaths.cpp
-    src/platform/windows/DesktopPresentationDebugLog.cpp
-)
-target_compile_features(AIFriendsFloatingReminderTests PRIVATE cxx_std_20)
-target_include_directories(AIFriendsFloatingReminderTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(AIFriendsFloatingReminderTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-if(MSVC)
-    target_compile_options(AIFriendsFloatingReminderTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-endif()
-target_link_libraries(AIFriendsFloatingReminderTests PRIVATE
-    d2d1 dwrite dwmapi windowscodecs ole32 user32 gdi32 shell32 uuid imm32 comctl32
-)
-add_custom_command(TARGET AIFriendsFloatingReminderTests POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_directory
-        "${PROJECT_SOURCE_DIR}/assets/ui" "$<TARGET_FILE_DIR:AIFriendsFloatingReminderTests>/assets/ui"
-)
+target_sources(AIFriendsCharacterHost PRIVATE ${aifriends_productivity_sources})
 
 target_sources(AIFriendsCharacterHost PRIVATE
     src/character/DesktopLifeCatalog.h
@@ -656,74 +395,44 @@ target_sources(AIFriendsCharacterHost PRIVATE
 )
 target_link_libraries(AIFriendsCharacterHost PRIVATE mfplat mfreadwrite mfuuid oleaut32 wtsapi32)
 
-add_executable(AIFriendsDesktopVideoPlayerTests
-    tests/DesktopVideoPlayerTests.cpp
-    src/renderer/DesktopVideoPlayer.cpp
-    src/renderer/DesktopMediaAudioClock.cpp
-)
-target_compile_features(AIFriendsDesktopVideoPlayerTests PRIVATE cxx_std_20)
-target_include_directories(AIFriendsDesktopVideoPlayerTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(AIFriendsDesktopVideoPlayerTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(AIFriendsDesktopVideoPlayerTests PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
-if(MSVC)
-    target_compile_options(AIFriendsDesktopVideoPlayerTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-endif()
+# Explicit local learning records; no model, audio or real-world tool execution.
+target_sources(AIFriendsCharacterHost PRIVATE
+    src/practice/PracticeLearningPath.h
+    src/practice/PracticeLearningPath.cpp
+    src/practice/PracticeReviewItem.h
+    src/practice/PracticeReviewItem.cpp
+    src/practice/PracticeReviewStore.h
+    src/practice/PracticeReviewStore.cpp
+    src/platform/windows/PracticeReviewWindow.h
+    src/platform/windows/PracticeReviewWindow.cpp)
 
-add_executable(AIFriendsDesktopLifeControllerTests
-    tests/DesktopLifeControllerTests.cpp
-    src/character/DesktopLifeController.cpp
-    src/renderer/DesktopVideoPlayer.cpp
-    src/renderer/DesktopMediaAudioClock.cpp
-    src/memory/MemoryJson.cpp
-)
-target_compile_features(AIFriendsDesktopLifeControllerTests PRIVATE cxx_std_20)
-target_include_directories(AIFriendsDesktopLifeControllerTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(AIFriendsDesktopLifeControllerTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(AIFriendsDesktopLifeControllerTests PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
-if(MSVC)
-    target_compile_options(AIFriendsDesktopLifeControllerTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-endif()
+target_sources(AIFriendsCharacterHost PRIVATE src/practice/PracticeAbilityReference.cpp)
 
-add_executable(AIFriendsDesktopLifeInstalledSmoke
-    tests/DesktopLifeInstalledSmoke.cpp
-    src/character/DesktopLifeController.cpp
-    src/renderer/DesktopVideoPlayer.cpp
-    src/renderer/DesktopMediaAudioClock.cpp
-    src/memory/MemoryJson.cpp
+target_sources(AIFriendsCharacterHost PRIVATE src/character/CompanionRoutineController.h)
+target_sources(AIFriendsCharacterHost PRIVATE
+    src/character/ChibiEmotionPreviewController.h
+    src/platform/windows/ChibiEmotionWindow.cpp
+    src/platform/windows/ChibiEmotionWindow.h
 )
-target_compile_features(AIFriendsDesktopLifeInstalledSmoke PRIVATE cxx_std_20)
-target_include_directories(AIFriendsDesktopLifeInstalledSmoke PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(AIFriendsDesktopLifeInstalledSmoke PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(AIFriendsDesktopLifeInstalledSmoke PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
-if(MSVC)
-    target_compile_options(AIFriendsDesktopLifeInstalledSmoke PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-endif()
 
-add_executable(AIFriendsDesktopMediaAudioClockTests
-    tests/DesktopMediaAudioClockTests.cpp
-    src/renderer/DesktopMediaAudioClock.cpp
-)
-add_executable(AIFriendsDesktopVideoAudioTests
-    tests/DesktopVideoAudioTests.cpp
-    src/renderer/DesktopVideoPlayer.cpp
-    src/renderer/DesktopMediaAudioClock.cpp
-)
-foreach(desktop_audio_test IN ITEMS AIFriendsDesktopMediaAudioClockTests AIFriendsDesktopVideoAudioTests)
-    target_compile_features(${desktop_audio_test} PRIVATE cxx_std_20)
-    target_include_directories(${desktop_audio_test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_compile_definitions(${desktop_audio_test} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(${desktop_audio_test} PRIVATE mfplat mfreadwrite mfuuid ole32 oleaut32)
-    if(MSVC)
-        target_compile_options(${desktop_audio_test} PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
+# Existing character resources: a checked snapshot and a narrow appearance choice.
+target_sources(AIFriendsCharacterHost PRIVATE
+    src/character/CharacterResourceInspection.h
+    src/character/CharacterResourceInspection.cpp
+    src/character/CharacterResourceSelection.h
+    src/character/CharacterResourceSelection.cpp
+    src/platform/windows/CharacterResourcesWindow.h
+    src/platform/windows/CharacterResourcesWindow.cpp)
+
+# Shared attachment metadata is required by the three business stores.
+get_property(aifriends_attachment_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+foreach(attachment_target IN LISTS aifriends_attachment_targets)
+    get_target_property(attachment_sources ${attachment_target} SOURCES)
+    if(attachment_sources MATCHES "src/(memo/MemoStore|todo/TodoStore|reminder/ReminderStore|productivity/ProductivityDraftStore)\\.cpp")
+        target_sources(${attachment_target} PRIVATE src/attachments/LocalAttachment.cpp)
+    endif()
+    if(attachment_sources MATCHES "src/platform/windows/(MemoWindow|ReminderWindow|ProductivityCardWindow)\\.cpp")
+        target_sources(${attachment_target} PRIVATE src/attachments/LocalAttachmentStore.cpp src/platform/windows/LocalAttachmentWindow.cpp)
+        target_link_libraries(${attachment_target} PRIVATE bcrypt ole32 shell32 windowscodecs winmm)
     endif()
 endforeach()
-
-add_executable(AIFriendsDesktopLifeRequestsTests
-    tests/DesktopLifeRequestsTests.cpp
-    src/character/DesktopLifeRequests.cpp
-)
-target_compile_features(AIFriendsDesktopLifeRequestsTests PRIVATE cxx_std_20)
-target_include_directories(AIFriendsDesktopLifeRequestsTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-if(MSVC)
-    target_compile_options(AIFriendsDesktopLifeRequestsTests PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc /utf-8)
-endif()

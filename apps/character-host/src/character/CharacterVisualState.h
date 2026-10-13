@@ -44,4 +44,6 @@ struct CharacterVisualState final
     float effectOffsetY = 0.0f;
     float effectScale = 1.0f;
     std::optional<CharacterExpression> expressionOverride;
+    // Q composition only: nullopt follows the expression, None hides its symbol.
+    std::optional<CharacterEffect> compositionEffectOverride;
 };

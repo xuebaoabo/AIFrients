@@ -1,5 +1,6 @@
 #pragma once
 
+#include "attachments/LocalAttachment.h"
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -10,6 +11,7 @@ struct MemoItem final
     std::wstring text;
     std::string createdAtUtc;
     std::string updatedAtUtc;
+    std::vector<LocalAttachment> attachments;
 };
 
 inline constexpr std::size_t MaximumMemoCharacters = 2000;

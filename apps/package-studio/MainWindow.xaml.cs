@@ -6,17 +6,20 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using AIFriendsPackageStudio.Core;
 using Microsoft.Win32;
 
 namespace AIFriendsPackageStudio;
 
+/// <summary>按选择、版本、内容、确认和领取五个步骤引导制作安装包。</summary>
 public partial class MainWindow : Window
 {
     private readonly ProjectService _projects = new();
     private readonly PreflightService _preflight = new();
     private readonly PackagingService _packaging = new();
+    private readonly PayloadDiscoveryService _payloadDiscovery = new();
     private readonly SettingsStore _settings = new();
     private readonly DispatcherTimer _elapsedTimer;
     private readonly Stopwatch _elapsed = new();
@@ -30,9 +33,13 @@ public partial class MainWindow : Window
     private string? _artifactDirectory;
     private string? _completeLogPath;
     private string? _lastSourceVersion;
-    private PreflightCheck? _buildPreflightError;
-    private bool _buildPreflightPassed;
+    private int _missingPayloadInputCount;
+    private bool _hasPreparedPayload;
+    private bool _packageCompleted;
+    private WizardStep _wizardStep;
+    private WizardStep _recoveryStep = WizardStep.Confirm;
 
+    /// <summary>加载发布配置并发现可用语音来源；自检模式不保存配置或启动构建。</summary>
     public MainWindow(string? projectPath = null, bool selfTest = false)
     {
         _selfTest = selfTest;
@@ -57,9 +64,11 @@ public partial class MainWindow : Window
         ApplySettings(settings);
         _initializing = false;
         ResolveProject(refreshVersion: true, replaceOutput: false);
+        DiscoverPayloadInputs(writeLog: false);
         RefreshPackageKind();
         UpdateButtons();
-        AppendLog("欢迎使用 AI Friends 打包工坊。选择项目后，先检查环境再开始打包。");
+        SetWizardStep(WizardStep.Delivery);
+        AppendLog("欢迎使用 AI Friends 打包工坊。按步骤选择交付、设置版本、准备内容，确认后即可生成。");
         if (loadWarning is not null) AppendLog(loadWarning);
     }
 
@@ -98,6 +107,8 @@ public partial class MainWindow : Window
     {
         if (_initializing || _busy) return;
         InvalidateChecks();
+        WizardIssue.Visibility = Visibility.Collapsed;
+        UpdatePayloadHint(ReadSettings());
         UpdateButtons();
     }
 
@@ -111,7 +122,9 @@ public partial class MainWindow : Window
         string selected = ProjectPathBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(selected))
         {
+            _lastSourceVersion = null;
             SourceVersionBadge.Text = "未选择项目";
+            SelectedProjectLabel.Text = "先选择要制作安装包的 AI Friends 项目";
             ProjectHint.Text = "请选择包含 CMakeLists.txt 的 AI Friends 源代码目录。";
             return;
         }
@@ -133,13 +146,16 @@ public partial class MainWindow : Window
             _lastSourceVersion = version;
             SourceVersionBadge.Text = $"源码 v{version}";
             ProjectHint.Text = "项目已识别。安装器、应用和控制中心使用同一产品版本。";
+            SelectedProjectLabel.Text = "已找到 AI Friends 项目";
             ProjectHint.Foreground = (Brush)FindResource("MutedBrush");
+            if (changed) DiscoverPayloadInputs(writeLog: false);
         }
         catch (Exception exception)
         {
             _lastSourceVersion = null;
             SourceVersionBadge.Text = "项目待确认";
             ProjectHint.Text = exception.Message;
+            SelectedProjectLabel.Text = "先选择要制作安装包的 AI Friends 项目";
             ProjectHint.Foreground = Brushes.Sienna;
         }
         finally
@@ -159,15 +175,14 @@ public partial class MainWindow : Window
 
     private void InvalidateChecks()
     {
-        _buildPreflightError = null;
-        _buildPreflightPassed = false;
+        _packageCompleted = false;
         ChecksList.ItemsSource = null;
         CheckSummary.Text = "配置有变化 · 请重新检查";
         CheckEmptyHint.Text = "配置已更新。重新检查后，这里会显示当前配置的依赖状态与准备方法。";
         CheckEmptyHint.Visibility = Visibility.Visible;
         ResultCard.Visibility = Visibility.Collapsed;
         StageTitle.Text = "配置已更新";
-        StageDescription.Text = "请重新检查环境，确认当前配置可以开始构建。";
+        StageDescription.Text = "生成前会重新检查本次选择。";
         TaskStateBadge.Text = "待检查";
         TaskProgress.Value = 0;
         ProgressLabel.Text = "等待重新检查";
@@ -208,6 +223,116 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnDiscoverPayload(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        ResolveProject(refreshVersion: false, replaceOutput: false);
+        DiscoverPayloadInputs(writeLog: true);
+        InvalidateChecks();
+        UpdateButtons();
+        SaveSettings(ReadSettings());
+    }
+
+    private void OnShowPayload(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        SetWizardStep(WizardStep.Content);
+        PayloadExpander.IsExpanded = true;
+        PayloadExpander.BringIntoView();
+    }
+
+    private void DiscoverPayloadInputs(bool writeLog)
+    {
+        PackageSettings current = ReadSettings();
+        PackageSettings discovered = _payloadDiscovery.Discover(current);
+        bool wasInitializing = _initializing;
+        _initializing = true;
+        try
+        {
+            PythonPathBox.Text = discovered.PythonRoot;
+            PackagesPathBox.Text = discovered.SitePackages;
+            BenchmarkPathBox.Text = discovered.BenchmarkDirectory;
+            VoicePathBox.Text = discovered.VoiceWav;
+            BenchmarkLicenseBox.Text = discovered.BenchmarkLicensePath;
+            VoiceLicenseBox.Text = discovered.VoiceLicensePath;
+        }
+        finally { _initializing = wasInitializing; }
+        UpdatePayloadHint(discovered);
+        if (writeLog) AppendLog(PayloadHint.Text);
+    }
+
+    private void UpdatePayloadHint(PackageSettings settings)
+    {
+        bool hasPreparedPayload = false;
+        if (!string.IsNullOrWhiteSpace(settings.ProjectRoot))
+        {
+            try { PreflightService.ValidatePreparedPayload(settings.ProjectRoot); hasPreparedPayload = true; }
+            catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException or KeyNotFoundException or FormatException or ArgumentException)
+            {
+                // An incomplete payload is displayed as needing preparation; the preflight
+                // report supplies its precise error when the user starts the task.
+            }
+        }
+        _hasPreparedPayload = hasPreparedPayload;
+        SourceMaterialsPanel.Visibility = hasPreparedPayload ? Visibility.Collapsed : Visibility.Visible;
+        if (hasPreparedPayload)
+        {
+            _missingPayloadInputCount = 0;
+            PayloadSummary.Text = "声音内容已准备好";
+            PayloadStatusButton.Content = "语音载荷已就绪 · 查看来源";
+            PayloadHint.Text = "本次会沿用已准备的声音内容，可以直接进入下一步。只有声音依赖变化时才需要重新准备。";
+            return;
+        }
+        IReadOnlyList<string> missingInputs = PayloadDiscoveryService.DescribeMissingInputs(settings);
+        _missingPayloadInputCount = missingInputs.Count;
+        PayloadSummary.Text = missingInputs.Count == 0 ? "声音来源已齐全" : $"还需要补齐 {missingInputs.Count} 项内容";
+        PayloadStatusButton.Content = missingInputs.Count == 0 ? "语音来源已填写 · 查看来源" : $"首次准备还差 {missingInputs.Count} 项 · 点击填写";
+        PayloadHint.Text = missingInputs.Count == 0
+            ? "已有内容已自动识别。确认生成后，我们会准备声音文件，再继续制作安装包。"
+            : "已自动识别本机已有内容。还需提供：" + string.Join("、", missingInputs) + "。补齐后进入下一步。";
+    }
+
+    private void RefreshArtifactPreview()
+    {
+        string version = VersionBox.Text.Trim();
+        if (_projects.ValidateVersion(version) is not null)
+        {
+            ArtifactPreview.Text = "填写有效的产品版本后显示文件名";
+            ManifestPreview.Text = "";
+            return;
+        }
+        string fileName = $"AIFriendsNext-Setup-{version}.exe";
+        if (UpdateOption.IsChecked == true)
+        {
+            try { fileName = $"AIFriendsNext-Update-{_projects.ReadBaseVersion(BaselinePathBox.Text.Trim())}-to-{version}.exe"; }
+            catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+            {
+                ArtifactPreview.Text = "选择上一版本的发布清单后显示更新包文件名";
+                ManifestPreview.Text = $"AIFriendsNext-Release-{version}.aifrelease";
+                return;
+            }
+        }
+        ArtifactPreview.Text = fileName;
+        ManifestPreview.Text = $"AIFriendsNext-Release-{version}.aifrelease";
+    }
+
+    private void OnNextVersion(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        try
+        {
+            string current = VersionBox.Text.Trim();
+            if (_lastSourceVersion is not null && Version.Parse(_lastSourceVersion) > Version.Parse(current)) current = _lastSourceVersion;
+            if (UpdateOption.IsChecked == true && !string.IsNullOrWhiteSpace(BaselinePathBox.Text))
+            {
+                string baseline = _projects.ReadBaseVersion(BaselinePathBox.Text.Trim());
+                if (Version.Parse(baseline) > Version.Parse(current)) current = baseline;
+            }
+            VersionBox.Text = _projects.GetNextVersion(current);
+        }
+        catch (Exception exception) { AppendLog("版本号未能递增：" + exception.Message); }
+    }
+
     private void UpdateButtons()
     {
         if (_initializing) return;
@@ -215,36 +340,169 @@ public partial class MainWindow : Window
         string? issue = GetBuildInputIssue();
         CheckButton.IsEnabled = !_busy;
         PrepareButton.IsEnabled = !_busy && hasProject;
-        BuildButton.IsEnabled = !_busy && issue is null && _buildPreflightError is null;
+        BuildButton.IsEnabled = !_busy && issue is null;
+        BuildButton.Content = UpdateOption.IsChecked == true ? "确认生成更新包" : "确认生成安装包";
+        BuildButton.Visibility = _wizardStep == WizardStep.Confirm && !_busy ? Visibility.Visible : Visibility.Collapsed;
+        NextVersionButton.IsEnabled = !_busy && _projects.ValidateVersion(VersionBox.Text.Trim()) is null;
+        RefreshArtifactPreview();
+        RefreshReview();
+        WizardBackButton.Visibility = _wizardStep == WizardStep.Delivery || (_wizardStep == WizardStep.Result && !_packageCompleted) ? Visibility.Collapsed : Visibility.Visible;
+        WizardBackButton.IsEnabled = !_busy;
+        WizardBackButton.Content = _wizardStep == WizardStep.Result ? "再制作一份" : "上一步";
+        WizardNextButton.Visibility = _wizardStep == WizardStep.Confirm || _busy ? Visibility.Collapsed : Visibility.Visible;
+        WizardNextButton.IsEnabled = !_busy;
+        WizardNextButton.Content = _wizardStep switch
+        {
+            WizardStep.Delivery => "下一步：设置版本",
+            WizardStep.Version => "下一步：准备内容",
+            WizardStep.Content => "下一步：确认生成",
+            WizardStep.Result when _packageCompleted => "打开安装包位置",
+            WizardStep.Result => "返回并调整",
+            _ => "下一步"
+        };
         CancelButton.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = _busy && _cancellation?.IsCancellationRequested != true;
         ConfigurationPanel.IsEnabled = !_busy;
         PayloadPanel.IsEnabled = !_busy;
-        if (!_busy)
+        if (_busy)
         {
-            if (_buildPreflightError is not null)
-            {
-                ActionHint.Text = _buildPreflightError.Name == "已准备的语音载荷"
-                    ? "先准备语音依赖，再开始打包。"
-                    : $"请先处理“{_buildPreflightError.Name}”，再重新检查。";
-                ActionSubHint.Text = "当前环境检查未通过，补齐后点击“检查环境”解锁打包。";
-            }
-            else
-            {
-                ActionHint.Text = issue ?? (_buildPreflightPassed
-                    ? "环境检查已通过，可以开始打包。"
-                    : "发布配置已填写，建议先检查环境。");
-                ActionSubHint.Text = issue is null
-                    ? "打包前会再次检查环境，完成后自动生成发布清单。"
-                    : "“检查环境”始终可用，可查看缺失项与准备方法。";
-            }
+            ActionHint.Text = _cancellation?.IsCancellationRequested == true ? "正在停止，请稍候…" : "正在处理本次选择，请稍候。";
+            ActionSubHint.Text = "完成后会显示可以交付的文件。";
+            return;
         }
-        else
+        ActionHint.Text = _wizardStep switch
         {
-            ActionHint.Text = _cancellation?.IsCancellationRequested == true ? "正在停止任务，请稍候…" : "任务进行中，发布配置已锁定。";
-            ActionSubHint.Text = "可查看实时日志；取消时会停止本次构建进程。";
+            WizardStep.Delivery => "先选择这次要交付的文件。",
+            WizardStep.Version => "设置新版本和保存位置。",
+            WizardStep.Content => _missingPayloadInputCount > 0 ? "补齐本页提示的内容后继续。" : "内容已就绪，可以继续。",
+            WizardStep.Confirm => "确认后开始制作。",
+            WizardStep.Result when _packageCompleted => "安装包已完成，可以交付给使用者。",
+            _ => "可以返回修改，然后重新生成。"
+        };
+        ActionSubHint.Text = _wizardStep == WizardStep.Confirm ? "会自动完成准备、编译、检查和打包。" : "每一步只需要处理当前页面的内容。";
+    }
+
+    #region 制作向导
+
+    private void SetWizardStep(WizardStep step)
+    {
+        _wizardStep = step;
+        FrameworkElement[] pageArray = [PageDelivery, PageVersion, PageContent, PageBuild, PageResult];
+        TextBlock[] labelArray = [StepDeliveryLabel, StepVersionLabel, StepContentLabel, StepBuildLabel, StepResultLabel];
+        string[] titleArray = ["选择交付", "设置版本", "准备内容", "确认生成", "领取安装包"];
+        for (int index = 0; index < pageArray.Length; index++)
+        {
+            pageArray[index].Visibility = index == (int)step ? Visibility.Visible : Visibility.Collapsed;
+            labelArray[index].Text = (index < (int)step ? "✓" : (index + 1).ToString()) + "  " + titleArray[index];
+            labelArray[index].Foreground = (Brush)FindResource(index <= (int)step ? "AccentBrush" : "MutedBrush");
+            labelArray[index].FontWeight = index == (int)step ? FontWeights.SemiBold : FontWeights.Normal;
+        }
+        (WizardStepTitle.Text, WizardStepDescription.Text) = step switch
+        {
+            WizardStep.Delivery => ("这次想交付什么？", "选择首次安装用的完整包，或已安装用户使用的更新包。"),
+            WizardStep.Version => ("设置这次发布的版本", "确认版本编号，并选择安装包保存的位置。"),
+            WizardStep.Content => ("准备要带上的内容", "已有内容会自动识别，只需补齐本页提示的材料。"),
+            WizardStep.Confirm => ("确认后就可以生成了", "核对本次选择。点击确认后，剩下的步骤会自动完成。"),
+            _ => ("领取本次安装包", "制作进度和最终交付文件会显示在这里。")
+        };
+        WizardIssue.Visibility = Visibility.Collapsed;
+        WorkspaceScroll.ScrollToTop();
+        UpdateButtons();
+    }
+
+    private void OnWizardBack(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _wizardStep == WizardStep.Delivery) return;
+        if (_wizardStep == WizardStep.Result)
+        {
+            _packageCompleted = false;
+            SetWizardStep(WizardStep.Delivery);
+            return;
+        }
+        SetWizardStep((WizardStep)((int)_wizardStep - 1));
+    }
+
+    private void OnWizardNext(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        if (_wizardStep == WizardStep.Result)
+        {
+            if (_packageCompleted)
+            {
+                OnOpenOutput(sender, e);
+                return;
+            }
+            _packageCompleted = false;
+            SetWizardStep(_recoveryStep);
+            return;
+        }
+        if (_wizardStep == WizardStep.Confirm) return;
+        if (_wizardStep == WizardStep.Delivery) ResolveProject(refreshVersion: false, replaceOutput: false);
+        if (_wizardStep == WizardStep.Content) DiscoverPayloadInputs(writeLog: false);
+        string? issue = GetWizardStepIssue(_wizardStep);
+        if (issue is not null)
+        {
+            ShowWizardIssue(issue);
+            if (_wizardStep == WizardStep.Delivery && _lastSourceVersion is null) ProjectOptionsExpander.IsExpanded = true;
+            if (_wizardStep == WizardStep.Content && PayloadDiscoveryService.DescribeMissingInputs(ReadSettings()).Any(name => name is not "算法许可/来源文件" and not "参考音频与文本许可/来源文件"))
+                PayloadExpander.IsExpanded = true;
+            return;
+        }
+        SetWizardStep((WizardStep)((int)_wizardStep + 1));
+    }
+
+    private string? GetWizardStepIssue(WizardStep step)
+    {
+        try
+        {
+            if (step == WizardStep.Delivery)
+            {
+                if (_lastSourceVersion is null || _projects.FindProjectRoot(ProjectPathBox.Text.Trim()) is null)
+                    return "请选择包含 AI Friends 源代码的项目目录。";
+                if (UpdateOption.IsChecked == true)
+                {
+                    if (string.IsNullOrWhiteSpace(BaselinePathBox.Text)) return "请先选择上一次发布保存的清单文件。";
+                    _ = _projects.ReadBaseVersion(BaselinePathBox.Text.Trim());
+                }
+            }
+            if (step == WizardStep.Version)
+            {
+                if (_projects.ValidateVersion(VersionBox.Text.Trim()) is { } error) return error;
+                if (string.IsNullOrWhiteSpace(OutputPathBox.Text) || !Path.IsPathFullyQualified(OutputPathBox.Text.Trim()))
+                    return "请选择一个完整的安装包保存位置。";
+                if (UpdateOption.IsChecked == true && Version.Parse(VersionBox.Text.Trim()) <= Version.Parse(_projects.ReadBaseVersion(BaselinePathBox.Text.Trim())))
+                    return "更新包的版本需要高于上一次发布的版本，可以点击“使用下一个版本”。";
+            }
+            if (step == WizardStep.Content && !_hasPreparedPayload)
+            {
+                IReadOnlyList<string> missingInputs = PayloadDiscoveryService.DescribeMissingInputs(ReadSettings());
+                if (missingInputs.Count > 0) return "还需要提供：" + string.Join("、", missingInputs) + "。已有选择会保留，补齐后再继续。";
+            }
+            return null;
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        {
+            return exception.Message;
         }
     }
+
+    private void ShowWizardIssue(string message)
+    {
+        WizardIssue.Text = message;
+        WizardIssue.Visibility = Visibility.Visible;
+    }
+
+    private void RefreshReview()
+    {
+        ReviewPackageLabel.Text = UpdateOption.IsChecked == true ? "更新包 · 面向已安装上一版本的用户" : "完整安装包 · 用于首次安装和修复";
+        ReviewVersionLabel.Text = "v" + VersionBox.Text.Trim();
+        ReviewOutputLabel.Text = OutputPathBox.Text.Trim();
+        ReviewContentLabel.Text = _hasPreparedPayload ? "沿用已准备的声音与角色内容" : "生成时自动准备声音内容，并加入角色资源";
+    }
+
+    private enum WizardStep { Delivery, Version, Content, Confirm, Result }
+
+    #endregion
 
     private string? GetBuildInputIssue()
     {
@@ -276,6 +534,8 @@ public partial class MainWindow : Window
         if (_busy) return;
         PayloadExpander.IsExpanded = true;
         ResolveProject(refreshVersion: true, replaceOutput: false);
+        DiscoverPayloadInputs(writeLog: false);
+        SourceMaterialsPanel.Visibility = Visibility.Visible;
         PackageSettings settings = ReadSettings();
         await RunOperationAsync("正在检查语音依赖源", "确认 Python、语音算法、参考音频与许可证。", async token =>
         {
@@ -301,21 +561,28 @@ public partial class MainWindow : Window
 
     private async void OnBuildPackage(object sender, RoutedEventArgs e)
     {
-        if (_busy) return;
+        if (_busy || _selfTest || _wizardStep != WizardStep.Confirm) return;
         ResolveProject(refreshVersion: true, replaceOutput: false);
-        if (GetBuildInputIssue() is not null || _buildPreflightError is not null) { UpdateButtons(); return; }
+        DiscoverPayloadInputs(writeLog: false);
+        if (GetBuildInputIssue() is { } inputIssue) { ShowWizardIssue(inputIssue); UpdateButtons(); return; }
         PackageSettings settings = ReadSettings();
-        await RunOperationAsync("正在检查发布环境", "确认配置后开始编译。完成时间取决于代码改动和语音载荷大小。", async token =>
+        _recoveryStep = WizardStep.Confirm;
+        _packageCompleted = false;
+        SetWizardStep(WizardStep.Result);
+        await RunOperationAsync("正在准备本次安装包", "我们会检查本次选择，然后自动完成准备、制作和校验。首次制作可能需要更久。", async token =>
         {
-            PreflightReport report = await _preflight.CheckAsync(settings, preparingPayload: false, token);
-            ShowChecks(report);
-            if (!report.CanProceed)
-            {
-                FinishStatus("打包前还需要准备", DescribeFirstCheckError(report), "需要处理", false);
-                return;
-            }
             SaveSettings(settings);
-            BuildResult result = await _packaging.BuildAsync(settings, MakeProgressCallback(), token);
+            int operation = _operation;
+            void ShowWorkflowChecks(PreflightReport report, bool preparingPayload)
+            {
+                Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
+                {
+                    if (!_busy || operation != _operation) return;
+                    ShowChecks(report, preparingPayload);
+                    if (preparingPayload && !report.CanProceed) PayloadExpander.IsExpanded = true;
+                }));
+            }
+            BuildResult result = await _packaging.BuildWithPreparationAsync(settings, MakeProgressCallback(), ShowWorkflowChecks, token);
             RecordLogPath(result.LogPath);
             ShowResult(result);
             string title = settings.PackageKind == PackageKind.IncrementalUpdate ? "增量更新包已就绪" : "安装包已就绪";
@@ -331,6 +598,7 @@ public partial class MainWindow : Window
         _operation++;
         _cancellation = new CancellationTokenSource();
         ResultCard.Visibility = Visibility.Collapsed;
+        _artifactDirectory = null;
         _completeLogPath = null;
         LogHint.Text = "执行期间可以随时复制或保存日志。";
         LogBox.Clear();
@@ -357,7 +625,10 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            FinishStatus("这次任务未能完成", exception.Message, "需要处理", false);
+            string message = _wizardStep == WizardStep.Result
+                ? "暂时未能完成制作。点击“返回并调整”处理需要补齐的内容，具体原因可查看下方详情。"
+                : exception.Message;
+            FinishStatus("这次任务未能完成", message, "需要处理", false);
             AppendLog($"错误：{exception.Message}");
             RefreshSourceBadge();
         }
@@ -385,6 +656,7 @@ public partial class MainWindow : Window
             bool stageEvent = !string.IsNullOrWhiteSpace(buildEvent.Stage) && buildEvent.Stage != "output";
             if (stageEvent)
             {
+                if (buildEvent.Stage is "build" or "configure" or "packaging") _recoveryStep = WizardStep.Confirm;
                 (string title, string description) = DescribeStage(buildEvent.Stage);
                 StageTitle.Text = title;
                 StageDescription.Text = description;
@@ -410,10 +682,17 @@ public partial class MainWindow : Window
 
     private void ShowChecks(PreflightReport report, bool preparingPayload = false)
     {
-        if (!preparingPayload)
+        PreflightCheck? firstError = report.Checks.FirstOrDefault(check => check.Severity == CheckSeverity.Error);
+        if (firstError is not null)
         {
-            _buildPreflightError = report.Checks.FirstOrDefault(check => check.Severity == CheckSeverity.Error);
-            _buildPreflightPassed = report.CanProceed;
+            _recoveryStep = preparingPayload ? WizardStep.Content : firstError.Name switch
+            {
+                "项目目录" or "增量基线" => WizardStep.Delivery,
+                "发布版本" or "输出目录" => WizardStep.Version,
+                "已准备的语音载荷" => WizardStep.Content,
+                _ => WizardStep.Confirm
+            };
+            if (_wizardStep != WizardStep.Result) ShowWizardIssue(DescribeFirstCheckError(report, preparingPayload));
         }
         // Keep actionable items first, even when the full report extends below the viewport.
         ChecksList.ItemsSource = report.Checks.OrderByDescending(check => check.Severity == CheckSeverity.Error)
@@ -424,6 +703,9 @@ public partial class MainWindow : Window
         int warnings = report.Checks.Count(check => check.Severity == CheckSeverity.Warning);
         CheckSummary.Text = errors > 0 ? $"{errors} 项需要处理" : warnings > 0 ? $"已通过 · {warnings} 项提示" : "全部通过";
         ChecksExpander.IsExpanded = errors > 0;
+        if (report.Checks.Any(check => check.Name == "已准备的语音载荷" && check.Severity == CheckSeverity.Error))
+            PayloadExpander.IsExpanded = true;
+        if (preparingPayload && firstError is not null) SourceMaterialsPanel.Visibility = Visibility.Visible;
         foreach (PreflightCheck check in report.Checks)
             AppendLog($"[{(check.Severity == CheckSeverity.Success ? "通过" : check.Severity == CheckSeverity.Warning ? "提示" : "缺失")}] {check.Name}：{check.Message}");
     }
@@ -433,7 +715,7 @@ public partial class MainWindow : Window
         PreflightCheck? error = report.Checks.FirstOrDefault(check => check.Severity == CheckSeverity.Error);
         if (error is null) return "请检查环境列表中的提示后重试。";
         if (error.Name == "已准备的语音载荷")
-            return "语音载荷尚未准备好。展开“语音载荷准备”，填写依赖路径，再点击“准备语音依赖”。";
+            return "首次制作需要准备声音内容。返回“准备内容”补齐提示的材料，再继续生成。";
         if (preparingPayload)
             return $"首个待处理项：{error.Name}。语音准备表单已展开，请补齐对应路径；详细原因可查看环境检查与日志。";
         return $"首个待处理项：{error.Name}。请根据环境检查或日志中的说明补齐，再点击“检查环境”。";
@@ -447,17 +729,18 @@ public partial class MainWindow : Window
         TaskProgress.IsIndeterminate = false;
         TaskProgress.Value = success ? 100 : 0;
         ProgressLabel.Text = success ? "已完成" : "已停止";
+        if (_wizardStep != WizardStep.Result) ShowWizardIssue(description);
         if (badge == "需要处理") LogExpander.IsExpanded = true;
     }
 
     private static (string Title, string Description) DescribeStage(string stage) => stage.ToLowerInvariant() switch
     {
-        "preflight" => ("正在检查发布环境", "检查项目、依赖和发布配置，确保构建可以继续。"),
-        "version" => ("正在同步发布版本", "将本次产品版本同步到项目设置。"),
+        "preflight" => ("正在检查本次选择", "确认所需内容和保存位置，确保可以继续制作。"),
+        "version" => ("正在确认发布版本", "让应用和安装包使用相同的版本编号。"),
         "baseline" => ("正在读取上一版本", "对比基线清单，确定本次新增、变化和删除的文件。"),
-        "prepare" => ("正在准备语音载荷", "收集并验证后续发布需要的语音运行环境。"),
-        "configure" => ("正在配置构建", "读取项目设置，准备 Release 构建环境。"),
-        "build" => ("正在编译新版本", "编译应用、安装器和相关组件。首次编译可能需要更久。"),
+        "prepare" => ("正在准备声音内容", "整理声音所需文件，完成后会自动继续制作安装包。"),
+        "configure" => ("正在准备制作", "根据本次选择准备应用和安装包。"),
+        "build" => ("正在制作新版本", "生成应用和安装程序。首次制作可能需要更久。"),
         "tests" => ("正在运行测试", "验证核心功能与安装包逻辑，确保这次交付可靠。"),
         "staging" => ("正在收集发布文件", "整理程序、角色资源和语音载荷。"),
         "validation" => ("正在校验发布内容", "核对文件结构、依赖和包体完整性。"),
@@ -465,12 +748,12 @@ public partial class MainWindow : Window
         "python" => ("正在准备 Python 环境", "复制并检查语音运行需要的 Python 与依赖。"),
         "algorithms" => ("正在准备语音算法", "整理算法文件和相应许可证。"),
         "voice" => ("正在准备参考音频", "整理参考音频和相应许可证。"),
-        "hashing" => ("正在计算文件校验值", "为语音载荷生成可校验的文件记录。"),
-        "verify" => ("正在校验交付文件", "核对本次产物的版本、来源与 SHA-256 校验值。"),
+        "hashing" => ("正在核对声音文件", "记录并检查声音内容的完整性。"),
+        "verify" => ("正在检查交付文件", "核对版本和文件完整性。"),
         "export" => ("正在导出交付文件", "将安装包和发布清单保存到指定输出目录。"),
         "cancelled" => ("正在取消任务", "构建进程正在停止，请等待收尾完成。"),
         "failed" => ("任务遇到问题", "请根据日志检查具体原因，修正后可重新打包。"),
-        "complete" => ("正在完成最后校验", "即将返回交付结果与完整日志。"),
+        "complete" => ("当前步骤已完成", "正在完成本次制作的后续步骤。"),
         _ => (stage, "构建工具正在执行，详细输出请查看实时日志。")
     };
 
@@ -494,6 +777,7 @@ public partial class MainWindow : Window
             ? $"下次更新使用的发布清单：\n{result.ReleaseManifestPath}"
             : "请保留输出目录中的 .aifrelease 发布清单。";
         ResultCard.Visibility = Visibility.Visible;
+        _packageCompleted = true;
         AppendLog($"交付文件：{artifact.FullName}");
         if (result.ReleaseManifestPath is not null) AppendLog($"发布清单：{result.ReleaseManifestPath}");
     }
@@ -625,6 +909,7 @@ public partial class MainWindow : Window
 
     private void OnOpenOutput(object sender, RoutedEventArgs e)
     {
+        if (_selfTest) return;
         string directory = _artifactDirectory ?? OutputPathBox.Text.Trim();
         try
         {
@@ -649,16 +934,114 @@ public partial class MainWindow : Window
         _elapsedTimer.Stop();
     }
 
-    internal bool ValidateLayout()
+    internal bool ValidateLayout(string? outputDirectory = null)
     {
-        // This mode only checks WPF layout; it never invokes preparation or packaging.
-        UpdateOption.IsChecked = true;
-        PayloadExpander.IsExpanded = true;
-        ChecksExpander.IsExpanded = true;
-        LogExpander.IsExpanded = true;
-        CancelButton.Visibility = Visibility.Visible;
-        bool valid = CheckLayoutAt(1200, 850);
-        return CheckLayoutAt(960, 680) && valid;
+        // Exercise real navigation and rendering without preparation, builds or saved settings.
+        bool valid = ValidateWizardNavigation();
+        SetWizardStep(WizardStep.Delivery);
+        if (outputDirectory is not null)
+        {
+            Directory.CreateDirectory(outputDirectory);
+            CapturePreview(Path.Combine(outputDirectory, "package-studio-ready.png"));
+            File.WriteAllText(Path.Combine(outputDirectory, "ui-state.json"), System.Text.Json.JsonSerializer.Serialize(new
+            {
+                project = ProjectPathBox.Text, version = VersionBox.Text, output = OutputPathBox.Text,
+                python = PythonPathBox.Text, packages = PackagesPathBox.Text, algorithms = BenchmarkPathBox.Text,
+                voice = VoicePathBox.Text, payloadSummary = PayloadSummary.Text,
+                expectedArtifact = ArtifactPreview.Text, expectedManifest = ManifestPreview.Text,
+                missingInputs = PayloadDiscoveryService.DescribeMissingInputs(ReadSettings())
+            }, SettingsStore.JsonOptions));
+        }
+        foreach ((double width, double height, string size) in new[] { (1100d, 800d, "normal"), (900d, 680d, "compact") })
+        {
+            foreach (WizardStep step in Enum.GetValues<WizardStep>())
+            {
+                SetWizardStep(step);
+                if (step == WizardStep.Result)
+                {
+                    // Layout-only sample: no artifact is created, installed or marked as a build result.
+                    ResultName.Text = ArtifactPreview.Text;
+                    ResultDetails.Text = "领取页布局预览 · 示例文件";
+                    ResultCard.Visibility = Visibility.Visible;
+                    _packageCompleted = true;
+                    FinishStatus("安装包已就绪", "此处展示领取页布局，未执行真实打包。", "界面自检", true);
+                    UpdateButtons();
+                }
+                valid = CheckLayoutAt(width, height) && valid;
+                if (outputDirectory is not null) CapturePreview(Path.Combine(outputDirectory, $"wizard-{(int)step + 1:D2}-{size}.png"));
+            }
+        }
+        _packageCompleted = false;
+        ResultCard.Visibility = Visibility.Collapsed;
+        SetWizardStep(WizardStep.Delivery);
+        return valid;
+    }
+
+    private bool ValidateWizardNavigation()
+    {
+        PackageSettings original = ReadSettings();
+        bool valid = true;
+        try
+        {
+            InstallerOption.IsChecked = true;
+            SetWizardStep(WizardStep.Delivery);
+            OnWizardNext(this, new RoutedEventArgs());
+            valid &= _wizardStep == WizardStep.Version;
+            VersionBox.Text = "invalid-version";
+            OnWizardNext(this, new RoutedEventArgs());
+            valid &= _wizardStep == WizardStep.Version && WizardIssue.Visibility == Visibility.Visible;
+            VersionBox.Text = original.ProductVersion;
+            OnWizardNext(this, new RoutedEventArgs());
+            valid &= _wizardStep == WizardStep.Content;
+            if (!_hasPreparedPayload)
+            {
+                BenchmarkLicenseBox.Text = Path.Combine(original.ProjectRoot, "build", "package-studio", Guid.NewGuid().ToString("N") + "-missing-ui-material.txt");
+                OnWizardNext(this, new RoutedEventArgs());
+                valid &= _wizardStep == WizardStep.Content && WizardIssue.Visibility == Visibility.Visible;
+            }
+            SetWizardStep(WizardStep.Confirm);
+            _busy = true;
+            UpdateButtons();
+            OnWizardBack(this, new RoutedEventArgs());
+            valid &= _wizardStep == WizardStep.Confirm && !WizardBackButton.IsEnabled;
+            _busy = false;
+            SetWizardStep(WizardStep.Result);
+            _recoveryStep = WizardStep.Content;
+            OnWizardNext(this, new RoutedEventArgs());
+            valid &= _wizardStep == WizardStep.Content && VersionBox.Text == original.ProductVersion;
+            _packageCompleted = true;
+            SetWizardStep(WizardStep.Result);
+            valid &= (string)WizardNextButton.Content == "打开安装包位置";
+            OnWizardBack(this, new RoutedEventArgs());
+            valid &= _wizardStep == WizardStep.Delivery;
+            UpdateOption.IsChecked = true;
+            BaselinePathBox.Text = Path.Combine(original.ProjectRoot, "CMakeLists.txt");
+            OnWizardNext(this, new RoutedEventArgs());
+            valid &= _wizardStep == WizardStep.Delivery && WizardIssue.Visibility == Visibility.Visible;
+            return valid;
+        }
+        finally
+        {
+            _busy = false;
+            _initializing = true;
+            ApplySettings(original);
+            _initializing = false;
+            UpdatePayloadHint(original);
+            RefreshPackageKind();
+            SetWizardStep(WizardStep.Delivery);
+        }
+    }
+
+    private void CapturePreview(string path)
+    {
+        UpdateLayout();
+        var content = (FrameworkElement)Content;
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth), (int)Math.Ceiling(content.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(content);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        encoder.Save(output);
     }
 
     private bool CheckLayoutAt(double width, double height)
@@ -666,10 +1049,11 @@ public partial class MainWindow : Window
         Width = width;
         Height = height;
         UpdateLayout();
-        Point buttonEnd = BuildButton.TranslatePoint(new Point(BuildButton.ActualWidth, BuildButton.ActualHeight), this);
-        return ProjectPathBox.ActualWidth > 150
-            && TaskProgress.ActualWidth > 150
-            && LogBox.ActualWidth > 200
+        Button primary = _wizardStep == WizardStep.Confirm ? BuildButton : WizardNextButton;
+        Point buttonEnd = primary.TranslatePoint(new Point(primary.ActualWidth, primary.ActualHeight), this);
+        FrameworkElement[] pageArray = [PageDelivery, PageVersion, PageContent, PageBuild, PageResult];
+        return pageArray.Count(page => page.Visibility == Visibility.Visible) == 1
+            && primary.ActualWidth > 100
             && WorkspaceScroll.ViewportHeight > 300
             && buttonEnd.X <= ActualWidth
             && buttonEnd.Y <= ActualHeight;

@@ -1,0 +1,629 @@
+{
+  "schema_version": 3,
+  "appearance_id": "cream_knit_chibi_pixel_v1",
+  "theme": "cream_knit",
+  "style": "detailed_pixel_chibi",
+  "generation": "built-in image_gen",
+  "status": "expressions_and_image2_whole_body_walking",
+  "approved_master": {
+    "source": "output/character-resources/xiaomian_cream_pixel_chibi_v1/xiaomian-cream-pixel-chibi-v1.png",
+    "sha256": "2203649278148ee65ff0baca4eb00f9634d0223b848893a0ae5929af46b43ba5"
+  },
+  "canvas": [
+    1122,
+    1402
+  ],
+  "anchor": [
+    561,
+    1366
+  ],
+  "head_region": [
+    250,
+    100,
+    855,
+    640
+  ],
+  "calibration_idle_sha256": "2203649278148ee65ff0baca4eb00f9634d0223b848893a0ae5929af46b43ba5",
+  "selection_sha256": "f33589e89597a09dc820aa3d2bc5f86e5d40caabafd2d5c9ef1bb3836ea32b4a",
+  "authored_expressions": [
+    "idle",
+    "smile",
+    "happy",
+    "shy",
+    "thinking",
+    "surprised",
+    "sad",
+    "sleepy",
+    "wink",
+    "starry",
+    "curious"
+  ],
+  "directions": [
+    "front",
+    "front_left",
+    "left",
+    "back_left",
+    "back",
+    "back_right",
+    "right",
+    "front_right"
+  ],
+  "animation_frames": 256,
+  "assets": [
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 926103,
+      "visible_pixels": 618063,
+      "visible_bounds": [
+        166,
+        13,
+        956,
+        1366
+      ],
+      "nonzero_alpha_bounds": [
+        55,
+        11,
+        1074,
+        1372
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1366,
+      "visible_center_x": 561.0,
+      "sha256": "2203649278148ee65ff0baca4eb00f9634d0223b848893a0ae5929af46b43ba5",
+      "byte_count": 1194150,
+      "pixel_sha256": "ee2a33c6295206135265dc26643a4b8fb8d3b00096c5dfeb5dfec73fb6efea9d",
+      "id": "idle",
+      "kind": "expressions",
+      "file": "idle.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/idle/idle-approved.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/idle/provenance.txt",
+      "prompt_sha256": "dc79c301500dd5c38395c7591b092420aa5fad0fcbc03c03de96b4b619d42e4d",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          166.0,
+          13.0,
+          956.0,
+          1366.0
+        ],
+        "visible_width_ratio_to_master": 1.0,
+        "visible_height_ratio_to_master": 1.0,
+        "center_x_delta_on_master_canvas": 0.0,
+        "foot_baseline_delta_on_master_canvas": 0.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 907869,
+      "visible_pixels": 631824,
+      "visible_bounds": [
+        164,
+        10,
+        957,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        67,
+        0,
+        1076,
+        1373
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 560.5,
+      "sha256": "ac69bc8ec138e55b206670d835a46001c48a9b7c6f79643e06c56d6333d4483b",
+      "byte_count": 1185809,
+      "pixel_sha256": "39e797fffb1d8dafd034146906fec077040493bd8a7b98b2563d15999eaf7a98",
+      "id": "smile",
+      "kind": "expressions",
+      "file": "smile.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/smile/smile-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/smile/prompt-v1.txt",
+      "prompt_sha256": "9968ddd3da511a61cf12453be38a48996180f00506a4cb44c85b928a289722a2",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          164.0,
+          10.0,
+          957.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.003797,
+        "visible_height_ratio_to_master": 1.002956,
+        "center_x_delta_on_master_canvas": -0.5,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 915872,
+      "visible_pixels": 631297,
+      "visible_bounds": [
+        165,
+        11,
+        957,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        25,
+        0,
+        1068,
+        1372
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 561.0,
+      "sha256": "e0f037da471404671cc4572af7a4ec3c7d9183666185ec7bacd6eb3f1888fd12",
+      "byte_count": 1129587,
+      "pixel_sha256": "1b4e103a7775aed40627b1adb3988a6047779c7b8880299805b0c63e38c3ee40",
+      "id": "happy",
+      "kind": "expressions",
+      "file": "happy.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/happy/happy-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/happy/prompt-v1.txt",
+      "prompt_sha256": "61e1525589e4088e8779ccb6675a36331ac149e0186a93c4113b1675ca95302d",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          165.0,
+          11.0,
+          957.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.002532,
+        "visible_height_ratio_to_master": 1.002217,
+        "center_x_delta_on_master_canvas": 0.0,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 912930,
+      "visible_pixels": 632341,
+      "visible_bounds": [
+        164,
+        11,
+        958,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        23,
+        0,
+        1068,
+        1376
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 561.0,
+      "sha256": "55d8ba9a3fbf7a9ecdabbfe93a6601957830a7301e9df996acf2d80424686c32",
+      "byte_count": 1143123,
+      "pixel_sha256": "5b21f7b0465ff386bdef53c22d0f36be2ceb75ff3668b8d828041c3906e1c999",
+      "id": "shy",
+      "kind": "expressions",
+      "file": "shy.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/shy/shy-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/shy/prompt-v1.txt",
+      "prompt_sha256": "db8a7bb02eba280455a420c7a794f193926fbfe175d5aac4102a776535c5198a",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          164.0,
+          11.0,
+          958.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.005063,
+        "visible_height_ratio_to_master": 1.002217,
+        "center_x_delta_on_master_canvas": 0.0,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 916602,
+      "visible_pixels": 629714,
+      "visible_bounds": [
+        164,
+        12,
+        956,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        65,
+        0,
+        1060,
+        1372
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 560.0,
+      "sha256": "23664de448140a4387a557b33a1117a7e48174e13815e075e6baaa5bc9382ed6",
+      "byte_count": 1139357,
+      "pixel_sha256": "247a18a9f0f24ebcbee77b851153c4ce02e6a3b2d20e5623c81187cf0b3b6e30",
+      "id": "thinking",
+      "kind": "expressions",
+      "file": "thinking.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/thinking/thinking-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/thinking/prompt-v1.txt",
+      "prompt_sha256": "bb317d94f79caea7ca5253a6fa62e554c9609dd6dd9e2dbfe0c3d9d864ee8001",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          164.0,
+          12.0,
+          956.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.002532,
+        "visible_height_ratio_to_master": 1.001478,
+        "center_x_delta_on_master_canvas": -1.0,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 917384,
+      "visible_pixels": 631400,
+      "visible_bounds": [
+        163,
+        12,
+        957,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        67,
+        6,
+        1054,
+        1371
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 560.0,
+      "sha256": "565d6d824d4b1f3b9a3dca7d4d7a48f72ea969f5a3f529c9035985c036f0fc7c",
+      "byte_count": 1137198,
+      "pixel_sha256": "339ec590653601f99305231f9d14a9185e8d1ca82b63a414c0bcefa47c3d843e",
+      "id": "surprised",
+      "kind": "expressions",
+      "file": "surprised.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/surprised/surprised-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/surprised/prompt-v1.txt",
+      "prompt_sha256": "8f8d25eea3f59b3a76e2930b2da80617d0f68c258861b40596e862117314fe23",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          163.0,
+          12.0,
+          957.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.005063,
+        "visible_height_ratio_to_master": 1.001478,
+        "center_x_delta_on_master_canvas": -1.0,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 921892,
+      "visible_pixels": 627624,
+      "visible_bounds": [
+        165,
+        12,
+        957,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        67,
+        0,
+        1052,
+        1376
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 561.0,
+      "sha256": "41b26cf11706ced81c9c19637aaed926d3b06fc11b941523f622b1d45eba5300",
+      "byte_count": 1118295,
+      "pixel_sha256": "9c7c2a6c1520509ce0c46fef988614bf751adf89ffabd6e4898f546a8dbb46bb",
+      "id": "sad",
+      "kind": "expressions",
+      "file": "sad.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/sad/sad-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/sad/prompt-v1.txt",
+      "prompt_sha256": "5537e7d95d0805db44be2e2fe142d538d81104a3834f25eccdd5b7776600fab3",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          165.0,
+          12.0,
+          957.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.002532,
+        "visible_height_ratio_to_master": 1.001478,
+        "center_x_delta_on_master_canvas": 0.0,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 913551,
+      "visible_pixels": 628667,
+      "visible_bounds": [
+        164,
+        12,
+        956,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        81,
+        0,
+        962,
+        1373
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 560.0,
+      "sha256": "3c9fe16c97462347d2cda899d2772ed5b2f09520b27f9f95b39ebbfb2844992a",
+      "byte_count": 1152058,
+      "pixel_sha256": "d31e9320586ab97a80f4851fdb2888646f05d858a4a84c84524a0d1516b00a39",
+      "id": "sleepy",
+      "kind": "expressions",
+      "file": "sleepy.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/sleepy/sleepy-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/sleepy/prompt-v1.txt",
+      "prompt_sha256": "e904aa559610bfeb0697e91a71120d0f738cf08b372ae540329a821461482fa4",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          164.0,
+          12.0,
+          956.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.002532,
+        "visible_height_ratio_to_master": 1.001478,
+        "center_x_delta_on_master_canvas": -1.0,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 916929,
+      "visible_pixels": 629958,
+      "visible_bounds": [
+        164,
+        11,
+        957,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        65,
+        0,
+        962,
+        1372
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 560.5,
+      "sha256": "e64b3c6e0b7a565ee35972c748528f44d7582d61c768a990dfbd0703dc56ca81",
+      "byte_count": 1145071,
+      "pixel_sha256": "1173177d46890ae51887ffd17e8ececd2c30b3e5a737f09228cd873b89af1ff6",
+      "id": "wink",
+      "kind": "expressions",
+      "file": "wink.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/wink/wink-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/wink/prompt-v1.txt",
+      "prompt_sha256": "3ffd190d8f745bc34adfccc6347512c46fa0dcf37777a17bb35d9d69aa89b345",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          164.0,
+          11.0,
+          957.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.003797,
+        "visible_height_ratio_to_master": 1.002217,
+        "center_x_delta_on_master_canvas": -0.5,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 911617,
+      "visible_pixels": 630102,
+      "visible_bounds": [
+        164,
+        10,
+        957,
+        1367
+      ],
+      "nonzero_alpha_bounds": [
+        25,
+        0,
+        1056,
+        1372
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1367,
+      "visible_center_x": 560.5,
+      "sha256": "c9c6b20dde4bab5f8ff5332115112d156917289cd69fff8788ff7fc4c48a5521",
+      "byte_count": 1169927,
+      "pixel_sha256": "557fe2b1989d8129f93272b366ffc151f9213286cdd3d71b422161cc4a1e370c",
+      "id": "starry",
+      "kind": "expressions",
+      "file": "starry.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/starry/starry-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/starry/prompt-v1.txt",
+      "prompt_sha256": "73a10765708588d9bab8ab2c128314ec1436ba01c84857a0e2ef6102272c7f1b",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          164.0,
+          10.0,
+          957.0,
+          1367.0
+        ],
+        "visible_width_ratio_to_master": 1.003797,
+        "visible_height_ratio_to_master": 1.002956,
+        "center_x_delta_on_master_canvas": -0.5,
+        "foot_baseline_delta_on_master_canvas": 1.0
+      }
+    },
+    {
+      "size": [
+        1122,
+        1402
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 915478,
+      "visible_pixels": 631240,
+      "visible_bounds": [
+        164,
+        12,
+        958,
+        1368
+      ],
+      "nonzero_alpha_bounds": [
+        81,
+        0,
+        1020,
+        1376
+      ],
+      "visible_bounds_alpha_threshold": 32,
+      "foot_baseline_y": 1368,
+      "visible_center_x": 561.0,
+      "sha256": "0473156465ca409df8a0c1b11a4f0035f10a1ffd410bfbf6cfe75eeee37bfce0",
+      "byte_count": 1138578,
+      "pixel_sha256": "08082475d6202ce5237cebc299691b7be0357eb2a87d76235fc7c268dbcb13d0",
+      "id": "curious",
+      "kind": "expressions",
+      "file": "curious.png",
+      "source": "output/character-resources/cream_knit_chibi_pixel_v1/source/curious/curious-v1.png",
+      "prompt": "output/character-resources/cream_knit_chibi_pixel_v1/source/curious/prompt-v1.txt",
+      "prompt_sha256": "283b855d0a71a21c6133f8b87b97737122f28d72ba72215983a061d400d4ac3a",
+      "geometry_comparison": {
+        "canvas_scale_to_master": [
+          1.0,
+          1.0
+        ],
+        "visible_bounds_on_master_canvas": [
+          164.0,
+          12.0,
+          958.0,
+          1368.0
+        ],
+        "visible_width_ratio_to_master": 1.005063,
+        "visible_height_ratio_to_master": 1.002217,
+        "center_x_delta_on_master_canvas": 0.0,
+        "foot_baseline_delta_on_master_canvas": 2.0
+      }
+    }
+  ],
+  "geometry_warnings": [],
+  "pixel_processing": "Expression PNGs remain byte-identical. Image 2 redraw supplies the torso, hair, sleeves and hands; a native full-body rig coordinates arms, weight shift and the approved straight-leg artwork.",
+  "native_walking_manifest": "walk_image2_v2/manifest.json"
+}

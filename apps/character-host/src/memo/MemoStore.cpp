@@ -1,4 +1,5 @@
 #include "memo/MemoStore.h"
+#include "memo/LocalCreationStorage.h"
 
 #include "memory/MemoryJson.h"
 #include "memory/LongTermMemoryItem.h"
@@ -6,6 +7,7 @@
 #include <Windows.h>
 #include <objbase.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <fstream>
 #include <sstream>
@@ -48,22 +50,19 @@ std::string ReadString(const MemoryJson::Value& value, const char* name)
 }
 }
 
-std::vector<MemoItem> MemoStore::Load(const std::filesystem::path& path)
+MemoStore::Document MemoStore::LoadDocument(const std::filesystem::path& path)
 {
-    if (path.empty()) throw std::runtime_error("Memo path unavailable");
-    if (!std::filesystem::exists(path)) return {};
-    if (std::filesystem::file_size(path) > MaximumStoreBytes)
-        throw std::runtime_error("Memo file too large");
-    std::ifstream input(path, std::ios::binary);
-    if (!input) throw std::runtime_error("Memo file unavailable");
-    std::ostringstream content;
-    content << input.rdbuf();
-    if (input.bad()) throw std::runtime_error("Memo read failed");
-    const auto root = MemoryJson::Parse(content.str());
+    Document document;
+    auto snapshot = LocalCreationStorage::Read(path);
+    document.baselineBytes.swap(snapshot.bytes); document.baselineExists = snapshot.exists;
+    if (!document.baselineExists) return document;
+    const auto root = MemoryJson::Parse(document.baselineBytes);
     const auto* version = root.FindMember("version");
     const auto* entries = root.FindMember("items");
-    if (!root.HasExactlyMembers({"version", "items"}) || !version
-        || version->type != MemoryJson::ValueType::Integer || version->integerValue != 1
+    if (!version || version->type != MemoryJson::ValueType::Integer
+        || (version->integerValue != 1 && version->integerValue != 2 && version->integerValue != 3)
+        || !(version->integerValue == 1 ? root.HasExactlyMembers({"version", "items"})
+            : root.HasExactlyMembers({"version", "items", "creations"}))
         || !entries || entries->type != MemoryJson::ValueType::Array
         || entries->values.size() > MaximumMemoItems)
         throw std::runtime_error("Unsupported memo document");
@@ -72,11 +71,14 @@ std::vector<MemoItem> MemoStore::Load(const std::filesystem::path& path)
     std::unordered_set<std::wstring> ids;
     for (const auto& entry : entries->values)
     {
-        if (!entry.HasExactlyMembers({"id", "text", "createdAtUtc", "updatedAtUtc"}))
+        if (!(version->integerValue == 3
+            ? entry.HasExactlyMembers({"id", "text", "createdAtUtc", "updatedAtUtc", "attachments"})
+            : entry.HasExactlyMembers({"id", "text", "createdAtUtc", "updatedAtUtc"})))
             throw std::runtime_error("Invalid memo schema");
         MemoItem item{MemoryJson::Utf8ToWide(ReadString(entry, "id")),
             MemoryJson::Utf8ToWide(ReadString(entry, "text")),
             ReadString(entry, "createdAtUtc"), ReadString(entry, "updatedAtUtc")};
+        if (version->integerValue == 3) item.attachments = ParseLocalAttachments(*entry.FindMember("attachments"));
         GUID guid{};
         wchar_t canonicalId[40]{};
         if (item.id.size() != 38 || FAILED(CLSIDFromString(item.id.c_str(), &guid))
@@ -86,22 +88,27 @@ std::vector<MemoItem> MemoStore::Load(const std::filesystem::path& path)
             throw std::runtime_error("Invalid memo content");
         result.push_back(std::move(item));
     }
-    return result;
+    document.items.swap(result);
+    if (version->integerValue >= 2) document.creations = LocalCreationStorage::ParseReceipts(root);
+    return document;
 }
 
-bool MemoStore::Save(const std::filesystem::path& path,
-    const std::vector<MemoItem>& items) noexcept
+std::vector<MemoItem> MemoStore::Load(const std::filesystem::path& path)
+{ return LoadDocument(path).items; }
+
+LocalStoreSaveOutcome MemoStore::SaveDocument(const std::filesystem::path& path,
+    const std::vector<MemoItem>& items, const std::vector<LocalCreateReceipt>& creations,
+    const std::string& baseline, bool baselineExists, std::string* savedBytes) noexcept
 {
-    std::filesystem::path temporary;
     try
     {
-        if (path.empty() || items.size() > MaximumMemoItems) return false;
-        temporary = path;
-        temporary += L".tmp";
-        std::string document = "{\"version\":1,\"items\":[";
+        if (path.empty() || items.size() > MaximumMemoItems) return LocalStoreSaveOutcome::Failed;
+        const bool withAttachments = std::any_of(items.begin(),items.end(),[](const auto& item) { return !item.attachments.empty(); });
+        for (const auto& item : items) if (!ValidLocalAttachments(item.attachments)) return LocalStoreSaveOutcome::Failed;
+        std::string document = withAttachments ? "{\"version\":3,\"items\":[" : creations.empty() ? "{\"version\":1,\"items\":[" : "{\"version\":2,\"items\":[";
         for (const auto& item : items)
         {
-            if (!IsValidMemoText(item.text)) return false;
+            if (!IsValidMemoText(item.text)) return LocalStoreSaveOutcome::Failed;
             if (document.back() != '[') document += ',';
             document += "{\"id\":";
             MemoryJson::AppendEscapedString(document, item.id);
@@ -111,24 +118,29 @@ bool MemoStore::Save(const std::filesystem::path& path,
             MemoryJson::AppendEscapedString(document, item.createdAtUtc);
             document += ",\"updatedAtUtc\":";
             MemoryJson::AppendEscapedString(document, item.updatedAtUtc);
+            if (withAttachments) { document += ",\"attachments\":"; AppendLocalAttachments(document,item.attachments); }
             document += '}';
         }
-        document += "]}\n";
-        if (document.size() > MaximumStoreBytes) return false;
-        std::filesystem::create_directories(path.parent_path());
-        std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-        output.write(document.data(), static_cast<std::streamsize>(document.size()));
-        output.flush();
-        if (!output) throw std::runtime_error("Memo write failed");
-        output.close();
-        if (!output || !MoveFileExW(temporary.c_str(), path.c_str(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-            throw std::runtime_error("Memo replace failed");
-        return true;
+        document += ']';
+        if (withAttachments || !creations.empty()) LocalCreationStorage::AppendReceipts(document, creations);
+        document += "}\n";
+        if (document.size() > MaximumStoreBytes) return LocalStoreSaveOutcome::Failed;
+        return LocalCreationStorage::Save(path, std::move(document), baseline, baselineExists, savedBytes);
     }
     catch (...)
     {
-        if (!temporary.empty()) DeleteFileW(temporary.c_str());
-        return false;
+        return LocalStoreSaveOutcome::Failed;
     }
+}
+
+bool MemoStore::Save(const std::filesystem::path& path, const std::vector<MemoItem>& items) noexcept
+{
+    try
+    {
+        auto document = LoadDocument(path);
+        LocalCreationStorage::Reconcile(document.creations, items);
+        return SaveDocument(path, items, document.creations, document.baselineBytes, document.baselineExists, nullptr)
+            == LocalStoreSaveOutcome::Saved;
+    }
+    catch (...) { return false; }
 }

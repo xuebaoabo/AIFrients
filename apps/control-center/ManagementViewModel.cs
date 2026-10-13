@@ -53,9 +53,13 @@ internal abstract class ManagementViewModel(ControlCenterClient client) : INotif
         {
             Trace.TraceWarning("Control Center management request failed: {0}", exception.GetType().Name);
             HasError = true;
-            StatusMessage = exception is ControlCenterServerException
-                ? exception.Message
-                : "无法连接到 AI Friends Next。请确认小棉正在运行，然后重试。";
+            StatusMessage = exception switch
+            {
+                ControlCenterServerException => exception.Message,
+                OperationCanceledException or TimeoutException => "小棉暂时没有响应。输入已保留，可以稍后重试。",
+                System.IO.InvalidDataException or JsonException => "暂时无法读取小棉返回的设置，请确认程序版本一致后重试。",
+                _ => "无法连接到 AI Friends Next。请确认小棉正在运行，然后重试。"
+            };
             if (notifyFailure) FeedbackRequested?.Invoke(StatusMessage, true);
             return false;
         }

@@ -1,0 +1,2070 @@
+{
+  "schema_version": 1,
+  "scene_pack_id": "chibi_pixel_daily_v1",
+  "appearance_id": "cream_knit_chibi_pixel_v1",
+  "generation": "built-in image_gen",
+  "approved_master": {
+    "source": "output/character-resources/xiaomian_cream_pixel_chibi_v1/xiaomian-cream-pixel-chibi-v1.png",
+    "sha256": "2203649278148ee65ff0baca4eb00f9634d0223b848893a0ae5929af46b43ba5"
+  },
+  "status": "installed_for_user_evaluation",
+  "canvas": [
+    1122,
+    1402
+  ],
+  "scene_viewport": [
+    0,
+    244,
+    1122,
+    1122
+  ],
+  "authored_scenes": [
+    "reading",
+    "tea",
+    "rest",
+    "dance",
+    "fan",
+    "noodles"
+  ],
+  "frame_count": 48,
+  "selection_sha256": "e390bd3787023c77192e08836ea30e2ab0ba49b9672665e5bd30e5c1c979670a",
+  "clips": [
+    {
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "9c534ec82c413aa9b312c019df1c2797ada4c8476b4fbe20af058d775a4319c0",
+      "byte_count": 1926010,
+      "pixel_sha256": "35062a7df31002e86c3a81d55e3f223c15837c13a80b4596d9b75374b091d901",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "grid": [
+        4,
+        2
+      ],
+      "row_boundaries": [
+        0,
+        444,
+        887
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ],
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ]
+      ],
+      "nominal_cell_size": [
+        443.5,
+        443.5
+      ],
+      "uniform_scale": 2.5241844769403823,
+      "virtual_cell_envelope": [
+        -0.5,
+        0.0,
+        444.5,
+        444.0
+      ],
+      "scene_viewport": [
+        0,
+        244,
+        1122,
+        1122
+      ],
+      "cycle_ms": 3700,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            27,
+            14,
+            390,
+            431
+          ],
+          "visible_bounds_on_canvas": [
+            69.415,
+            279.97,
+            985.694,
+            1332.555
+          ],
+          "visible_pixels": 98420,
+          "duration_ms": 900,
+          "trimmed_pixel_size": [
+            363,
+            417
+          ],
+          "trimmed_pixel_sha256": "17785eb888526279ffe1f56723210642a01ba583b33ea2332d9599f4f1d16813"
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            2.524184,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            14,
+            389,
+            432
+          ],
+          "visible_bounds_on_canvas": [
+            68.153,
+            279.97,
+            984.432,
+            1335.079
+          ],
+          "visible_pixels": 98669,
+          "duration_ms": 360,
+          "trimmed_pixel_size": [
+            363,
+            418
+          ],
+          "trimmed_pixel_sha256": "709091a9e9d4a3b2bb8642b7d61acdb5e2d738ae5da477665a22900f7535fbe8"
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            27,
+            14,
+            389,
+            432
+          ],
+          "visible_bounds_on_canvas": [
+            69.415,
+            279.97,
+            983.17,
+            1335.079
+          ],
+          "visible_pixels": 98357,
+          "duration_ms": 260,
+          "trimmed_pixel_size": [
+            362,
+            418
+          ],
+          "trimmed_pixel_sha256": "43723579f682c8928506ecea3123e292a77c81c78348f1859a601ff71ce7fd9d"
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            0.0,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            14,
+            390,
+            432
+          ],
+          "visible_bounds_on_canvas": [
+            65.629,
+            279.97,
+            984.432,
+            1335.079
+          ],
+          "visible_pixels": 98620,
+          "duration_ms": 240,
+          "trimmed_pixel_size": [
+            364,
+            418
+          ],
+          "trimmed_pixel_sha256": "c2fb10d4655aa6d028f80dae3d4579c063c914901e0fd78c0f2fc3112c79cfce"
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            27,
+            13,
+            390,
+            430
+          ],
+          "visible_bounds_on_canvas": [
+            69.415,
+            278.708,
+            985.694,
+            1331.292
+          ],
+          "visible_pixels": 98392,
+          "duration_ms": 260,
+          "trimmed_pixel_size": [
+            363,
+            417
+          ],
+          "trimmed_pixel_sha256": "2958acae1ba5dfa425e7cc8dd4629a9ec2adf0d6a67c9fadbbf43f21f9fbc378"
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            2.524184,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            13,
+            389,
+            430
+          ],
+          "visible_bounds_on_canvas": [
+            68.153,
+            278.708,
+            984.432,
+            1331.292
+          ],
+          "visible_pixels": 98429,
+          "duration_ms": 360,
+          "trimmed_pixel_size": [
+            363,
+            417
+          ],
+          "trimmed_pixel_sha256": "e410b7421b48450edb9fd7752c7003a5cf0a6c2d72a6bdad1cc4d732e414030b"
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            13,
+            389,
+            430
+          ],
+          "visible_bounds_on_canvas": [
+            66.891,
+            278.708,
+            983.17,
+            1331.292
+          ],
+          "visible_pixels": 98352,
+          "duration_ms": 420,
+          "trimmed_pixel_size": [
+            363,
+            417
+          ],
+          "trimmed_pixel_sha256": "05bb133d68fe362fc47caec640f1833f2e7fb9ea930b2e2b3222dae0fa11d10f"
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            0.0,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            26,
+            13,
+            390,
+            430
+          ],
+          "visible_bounds_on_canvas": [
+            65.629,
+            278.708,
+            984.432,
+            1331.292
+          ],
+          "visible_pixels": 98313,
+          "duration_ms": 900,
+          "trimmed_pixel_size": [
+            364,
+            417
+          ],
+          "trimmed_pixel_sha256": "7c19b8b5a0564e3fbf80e40259f636923cb01362e1cf6ffa54146ace1c3565b0"
+        }
+      ],
+      "geometry_warnings": [],
+      "id": "reading",
+      "label": "安静阅读",
+      "file": "reading.png",
+      "loop": true,
+      "source": "output/character-resources/chibi_pixel_daily_v1/source/reading/reading-v1.png",
+      "prompt": "output/character-resources/chibi_pixel_daily_v1/source/reading/prompt-v1.txt",
+      "prompt_sha256": "10e02b8fc219e99e81bc366040bbfae50a22b6447e836ca457d53b3070648b12"
+    },
+    {
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "2555228ff73164f08d7714409eeb812125ddc62316c584d1fdf6d92c13ed59a5",
+      "byte_count": 1857210,
+      "pixel_sha256": "7f3295096a4407c2b9a65cfecc24f208d3b843d35a3037ecebb40320f88a42ff",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "grid": [
+        4,
+        2
+      ],
+      "row_boundaries": [
+        0,
+        444,
+        887
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ],
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ]
+      ],
+      "nominal_cell_size": [
+        443.5,
+        443.5
+      ],
+      "uniform_scale": 2.5241844769403823,
+      "virtual_cell_envelope": [
+        -0.5,
+        0.0,
+        444.5,
+        444.0
+      ],
+      "scene_viewport": [
+        0,
+        244,
+        1122,
+        1122
+      ],
+      "cycle_ms": 3680,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            13,
+            385,
+            434
+          ],
+          "visible_bounds_on_canvas": [
+            89.609,
+            277.445,
+            973.073,
+            1340.127
+          ],
+          "visible_pixels": 89432,
+          "duration_ms": 700,
+          "trimmed_pixel_size": [
+            350,
+            421
+          ],
+          "trimmed_pixel_sha256": "7ad8adac5984bf3f8de8362882664c8dfe63aea5785bda7da289c29ed805f2d3"
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            2.524184,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            13,
+            385,
+            434
+          ],
+          "visible_bounds_on_canvas": [
+            88.346,
+            277.445,
+            974.335,
+            1340.127
+          ],
+          "visible_pixels": 89413,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            351,
+            421
+          ],
+          "trimmed_pixel_sha256": "e3d23ff363f4cd1db22828dd57d062f28f559d84d6749b1fb79c910d0ea71a38"
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            13,
+            385,
+            434
+          ],
+          "visible_bounds_on_canvas": [
+            89.609,
+            277.445,
+            973.073,
+            1340.127
+          ],
+          "visible_pixels": 89443,
+          "duration_ms": 280,
+          "trimmed_pixel_size": [
+            350,
+            421
+          ],
+          "trimmed_pixel_sha256": "cc25c7563a94109b12e24267a7bb7ed11e3bd1db3e3475cf03b5e6eed30b6e62"
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            0.0,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            13,
+            386,
+            434
+          ],
+          "visible_bounds_on_canvas": [
+            88.346,
+            277.445,
+            974.335,
+            1340.127
+          ],
+          "visible_pixels": 89356,
+          "duration_ms": 600,
+          "trimmed_pixel_size": [
+            351,
+            421
+          ],
+          "trimmed_pixel_sha256": "1aec825e17ba2ec94085369cb72d3fe2456ca5e65b8bb8f46c309076ea93b4e9"
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            12,
+            385,
+            432
+          ],
+          "visible_bounds_on_canvas": [
+            89.609,
+            276.183,
+            973.073,
+            1336.341
+          ],
+          "visible_pixels": 89277,
+          "duration_ms": 500,
+          "trimmed_pixel_size": [
+            350,
+            420
+          ],
+          "trimmed_pixel_sha256": "639140f02ce27ee3020c55c80d84fc7081ebe47b6182b27df83981ea032bfcea"
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            2.524184,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            34,
+            12,
+            385,
+            432
+          ],
+          "visible_bounds_on_canvas": [
+            88.346,
+            276.183,
+            974.335,
+            1336.341
+          ],
+          "visible_pixels": 89171,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            351,
+            420
+          ],
+          "trimmed_pixel_sha256": "ce4023e4ce7b009aa6bb07863d7dcce24cb750a135d2be2ac1969ad11d27429c"
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            12,
+            385,
+            432
+          ],
+          "visible_bounds_on_canvas": [
+            89.609,
+            276.183,
+            973.073,
+            1336.341
+          ],
+          "visible_pixels": 89267,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            350,
+            420
+          ],
+          "trimmed_pixel_sha256": "9113d577edaec110c8187a41fd5c62fec2a85e90daced4f6557a1bddbf48ff9f"
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            0.0,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            35,
+            12,
+            386,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            88.346,
+            276.183,
+            974.335,
+            1338.865
+          ],
+          "visible_pixels": 89195,
+          "duration_ms": 700,
+          "trimmed_pixel_size": [
+            351,
+            421
+          ],
+          "trimmed_pixel_sha256": "82a53541043ce68142b4384b8c8b79ea9483866eb3f3bf8bdba85d9de706103f"
+        }
+      ],
+      "geometry_warnings": [],
+      "id": "tea",
+      "label": "暖茶时光",
+      "file": "tea.png",
+      "loop": true,
+      "source": "output/character-resources/chibi_pixel_daily_v1/source/tea/tea-v1.png",
+      "prompt": "output/character-resources/chibi_pixel_daily_v1/source/tea/prompt-v1.txt",
+      "prompt_sha256": "e3685b9ac1ba616a593938cbfaefb7ee698ab127607c42ac5724c84cdd4e8137"
+    },
+    {
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "57a9dc4a2ff0c3fd5146117cb7217a914f4c3b0069d0e812b48928d2ec6ebfc0",
+      "byte_count": 1987100,
+      "pixel_sha256": "f5c5519e929a59a60a0a7101a96d4d301934d20bcf8cf1413b55a48019ca7c26",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "grid": [
+        4,
+        2
+      ],
+      "row_boundaries": [
+        0,
+        444,
+        887
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ],
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ]
+      ],
+      "nominal_cell_size": [
+        443.5,
+        443.5
+      ],
+      "uniform_scale": 2.5241844769403823,
+      "virtual_cell_envelope": [
+        -0.5,
+        0.0,
+        444.5,
+        444.0
+      ],
+      "scene_viewport": [
+        0,
+        244,
+        1122,
+        1122
+      ],
+      "cycle_ms": 3210,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            27,
+            6,
+            379,
+            438
+          ],
+          "visible_bounds_on_canvas": [
+            69.415,
+            259.776,
+            957.928,
+            1350.224
+          ],
+          "visible_pixels": 99038,
+          "duration_ms": 700,
+          "trimmed_pixel_size": [
+            352,
+            432
+          ],
+          "trimmed_pixel_sha256": "1afd41546805c429a24be053c0cb0d4ea69319d80c84d5eaa328df3bc1e13436"
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            2.524184,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            27,
+            6,
+            379,
+            438
+          ],
+          "visible_bounds_on_canvas": [
+            70.677,
+            259.776,
+            959.19,
+            1350.224
+          ],
+          "visible_pixels": 98966,
+          "duration_ms": 180,
+          "trimmed_pixel_size": [
+            352,
+            432
+          ],
+          "trimmed_pixel_sha256": "36a9875f858a5431fa4cabf40c3949f2629ea1a515bcc21a8834b06201c584ad"
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            27,
+            6,
+            379,
+            438
+          ],
+          "visible_bounds_on_canvas": [
+            69.415,
+            259.776,
+            957.928,
+            1350.224
+          ],
+          "visible_pixels": 99064,
+          "duration_ms": 130,
+          "trimmed_pixel_size": [
+            352,
+            432
+          ],
+          "trimmed_pixel_sha256": "c9c859af29f83b095e91f14129856406a4acde6a66c38f71169949a82d68cd3c"
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            0.0,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            6,
+            380,
+            438
+          ],
+          "visible_bounds_on_canvas": [
+            70.677,
+            259.776,
+            959.19,
+            1350.224
+          ],
+          "visible_pixels": 98945,
+          "duration_ms": 200,
+          "trimmed_pixel_size": [
+            352,
+            432
+          ],
+          "trimmed_pixel_sha256": "1a5ac2383772cf60a4d8dbd5af09137674d02fb5c155ad010e409c6c8af30c29"
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            5,
+            379,
+            438
+          ],
+          "visible_bounds_on_canvas": [
+            71.939,
+            258.514,
+            957.928,
+            1351.486
+          ],
+          "visible_pixels": 98912,
+          "duration_ms": 700,
+          "trimmed_pixel_size": [
+            351,
+            433
+          ],
+          "trimmed_pixel_sha256": "3f12ace6d2f0671f9e9f7366ca5b6fa5eab91b5b4a79b43f394edc509229102d"
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            2.524184,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            27,
+            5,
+            379,
+            437
+          ],
+          "visible_bounds_on_canvas": [
+            70.677,
+            258.514,
+            959.19,
+            1348.962
+          ],
+          "visible_pixels": 98882,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            352,
+            432
+          ],
+          "trimmed_pixel_sha256": "81ef58a75202026ee8cad97ca6b4eb91f6376c0e17593fd84282d94bd0f3b744"
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            5,
+            379,
+            438
+          ],
+          "visible_bounds_on_canvas": [
+            71.939,
+            258.514,
+            957.928,
+            1351.486
+          ],
+          "visible_pixels": 99068,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            351,
+            433
+          ],
+          "trimmed_pixel_sha256": "c9ad0467e1833bd28a6e740ab831376d6da90ba1b4c9eccaaa86f363f4a0de07"
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            0.0,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            28,
+            5,
+            380,
+            437
+          ],
+          "visible_bounds_on_canvas": [
+            70.677,
+            258.514,
+            959.19,
+            1348.962
+          ],
+          "visible_pixels": 98750,
+          "duration_ms": 700,
+          "trimmed_pixel_size": [
+            352,
+            432
+          ],
+          "trimmed_pixel_sha256": "10eba4d6f8c5212b6b3279d6afe7a14fcdb16556de86a442f1f986de1d2bc8d9"
+        }
+      ],
+      "geometry_warnings": [],
+      "id": "rest",
+      "label": "软垫陪伴",
+      "file": "rest.png",
+      "loop": true,
+      "source": "output/character-resources/chibi_pixel_daily_v1/source/rest/rest-v1.png",
+      "prompt": "output/character-resources/chibi_pixel_daily_v1/source/rest/prompt-v1.txt",
+      "prompt_sha256": "d419c5b02ee7c3476f92827cc99a41c6b9cf1b7f960e2bba620656718293adb4"
+    },
+    {
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "064d3034781d818ddf7a265e0bbe9f3d2b87787022cdc7df09103da85105e2b0",
+      "byte_count": 1641193,
+      "pixel_sha256": "bf0dee7ee1adcbdacb5a773d67ad47a0e16e24abebbdaa454f6b82a43c914697",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "grid": [
+        4,
+        2
+      ],
+      "row_boundaries": [
+        0,
+        444,
+        887
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ],
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ]
+      ],
+      "nominal_cell_size": [
+        443.5,
+        443.5
+      ],
+      "uniform_scale": 2.5241844769403823,
+      "virtual_cell_envelope": [
+        -0.5,
+        0.0,
+        444.5,
+        444.0
+      ],
+      "scene_viewport": [
+        0,
+        244,
+        1122,
+        1122
+      ],
+      "cycle_ms": 1360,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            84,
+            7,
+            360,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            213.294,
+            262.3,
+            909.969,
+            1337.603
+          ],
+          "visible_pixels": 74024,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            276,
+            426
+          ],
+          "trimmed_pixel_sha256": "c62dd0dca160a6ece627fcde931290e4ade36274f66f1195000da5d803d0f930"
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            2.524184,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            89,
+            7,
+            366,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            227.177,
+            262.3,
+            926.376,
+            1337.603
+          ],
+          "visible_pixels": 74521,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            277,
+            426
+          ],
+          "trimmed_pixel_sha256": "f5dec385193230f1ceae58469dfc18031349d70d7034e64c79c3c05a4db84acd"
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            84,
+            6,
+            362,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            213.294,
+            259.776,
+            915.017,
+            1337.603
+          ],
+          "visible_pixels": 76126,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            278,
+            427
+          ],
+          "trimmed_pixel_sha256": "de5f1ac43d2704969117c1f6cc7f88bb23cc20a18d4cdc937023f310c258d730"
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            0.0,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            87,
+            7,
+            360,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            219.604,
+            262.3,
+            908.706,
+            1337.603
+          ],
+          "visible_pixels": 73644,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            273,
+            426
+          ],
+          "trimmed_pixel_sha256": "541e73efcd829454d05e4f3b76950cffaf254843bda85dbd14ff51f562e9a341"
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            88,
+            6,
+            368,
+            431
+          ],
+          "visible_bounds_on_canvas": [
+            223.39,
+            261.038,
+            930.162,
+            1333.817
+          ],
+          "visible_pixels": 75189,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            280,
+            425
+          ],
+          "trimmed_pixel_sha256": "0b8d7eebeff5bccb485baad2986b7638c7082a762c1481ca3382527f890bd4e4"
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            2.524184,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            84,
+            5,
+            358,
+            431
+          ],
+          "visible_bounds_on_canvas": [
+            214.556,
+            258.514,
+            906.182,
+            1333.817
+          ],
+          "visible_pixels": 74001,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            274,
+            426
+          ],
+          "trimmed_pixel_sha256": "82e6a779f32302f704ae12e5e19d71f314567743951fa9f40e85e7abb37e1785"
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            87,
+            6,
+            360,
+            432
+          ],
+          "visible_bounds_on_canvas": [
+            220.866,
+            261.038,
+            909.969,
+            1336.341
+          ],
+          "visible_pixels": 73716,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            273,
+            426
+          ],
+          "trimmed_pixel_sha256": "bae81553a0758d439b493206dc0759aa4bfa5d1246db86b6bd8c129ad66572ae"
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            0.0,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            86,
+            6,
+            359,
+            431
+          ],
+          "visible_bounds_on_canvas": [
+            217.08,
+            261.038,
+            906.182,
+            1333.817
+          ],
+          "visible_pixels": 73620,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            273,
+            425
+          ],
+          "trimmed_pixel_sha256": "06ff8ed9e3d0edd388da1602c2e63c2b776b69e3be83e78d8f781aa6bcfe0a8d"
+        }
+      ],
+      "geometry_warnings": [],
+      "id": "dance",
+      "label": "轻舞一下",
+      "file": "dance.png",
+      "loop": true,
+      "source": "output/character-resources/chibi_pixel_daily_v1/source/dance/dance-v1.png",
+      "prompt": "output/character-resources/chibi_pixel_daily_v1/source/dance/prompt-v1.txt",
+      "prompt_sha256": "3cd3d04ceb75fd9adaa043ce8291be7addb329cff76fe06e90fa2042989f7823"
+    },
+    {
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "8eab943e1b239df32813c9ef4e96d5dfe6b9ae6b9d12248ba27c479737c3887e",
+      "byte_count": 1755706,
+      "pixel_sha256": "fea0a3baf899ec6593b0fb3ccf15c6d4ca6be557064d3bc61182546940c6a1b6",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "grid": [
+        4,
+        2
+      ],
+      "row_boundaries": [
+        0,
+        444,
+        887
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ],
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ]
+      ],
+      "nominal_cell_size": [
+        443.5,
+        443.5
+      ],
+      "uniform_scale": 2.5241844769403823,
+      "virtual_cell_envelope": [
+        -0.5,
+        0.0,
+        444.5,
+        444.0
+      ],
+      "scene_viewport": [
+        0,
+        244,
+        1122,
+        1122
+      ],
+      "cycle_ms": 1440,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            75,
+            11,
+            373,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            190.576,
+            272.397,
+            942.783,
+            1337.603
+          ],
+          "visible_pixels": 85785,
+          "duration_ms": 190,
+          "trimmed_pixel_size": [
+            298,
+            422
+          ],
+          "trimmed_pixel_sha256": "7a6f248552894212c90c741ef632df3dc2d956fb041bd83fbc0fdc7207ffcc64"
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            2.524184,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            11,
+            373,
+            434
+          ],
+          "visible_bounds_on_canvas": [
+            194.362,
+            272.397,
+            944.045,
+            1340.127
+          ],
+          "visible_pixels": 84286,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            297,
+            423
+          ],
+          "trimmed_pixel_sha256": "3ab0f80a0c03d94da062b0272ae6c953d332085388c245e66ecd97d869aeb0bf"
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            77,
+            11,
+            374,
+            434
+          ],
+          "visible_bounds_on_canvas": [
+            195.624,
+            272.397,
+            945.307,
+            1340.127
+          ],
+          "visible_pixels": 84304,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            297,
+            423
+          ],
+          "trimmed_pixel_sha256": "9c49affd0435cb34e983ada79ae9e1cf111e9209589f5b7eb2986a2b39467541"
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            0.0,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            12,
+            375,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            191.838,
+            274.921,
+            946.569,
+            1337.603
+          ],
+          "visible_pixels": 85439,
+          "duration_ms": 190,
+          "trimmed_pixel_size": [
+            299,
+            421
+          ],
+          "trimmed_pixel_sha256": "d27265c36ebdc2097be351eecda56b6019cb3476df108c08b5495b2ccb354cb6"
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            55,
+            11,
+            373,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            140.092,
+            273.659,
+            942.783,
+            1338.865
+          ],
+          "visible_pixels": 87243,
+          "duration_ms": 190,
+          "trimmed_pixel_size": [
+            318,
+            422
+          ],
+          "trimmed_pixel_sha256": "f3926160c5dcf70f50760353159539a6e0851f44f94ccc1e495e9e9056f8be54"
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            2.524184,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            70,
+            11,
+            373,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            179.217,
+            273.659,
+            944.045,
+            1338.865
+          ],
+          "visible_pixels": 85997,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            303,
+            422
+          ],
+          "trimmed_pixel_sha256": "a9fbd8d2c7c916568d891c5acd45301f1350961fe28c6fc42d5eace81865f83f"
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            11,
+            374,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            193.1,
+            273.659,
+            945.307,
+            1338.865
+          ],
+          "visible_pixels": 84240,
+          "duration_ms": 170,
+          "trimmed_pixel_size": [
+            298,
+            422
+          ],
+          "trimmed_pixel_sha256": "67dd7cef1c9cdfe6209a5e967fe0278690e2185362b7f78dc2d4ab18722d5827"
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            0.0,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            76,
+            11,
+            374,
+            433
+          ],
+          "visible_bounds_on_canvas": [
+            191.838,
+            273.659,
+            944.045,
+            1338.865
+          ],
+          "visible_pixels": 85675,
+          "duration_ms": 190,
+          "trimmed_pixel_size": [
+            298,
+            422
+          ],
+          "trimmed_pixel_sha256": "1c803a7171e396e5b429d0036c2a173fe15157c44197d174fe7d2279fed92163"
+        }
+      ],
+      "geometry_warnings": [],
+      "id": "fan",
+      "label": "清凉摇扇",
+      "file": "fan.png",
+      "loop": true,
+      "source": "output/character-resources/chibi_pixel_daily_v1/source/fan/fan-v1.png",
+      "prompt": "output/character-resources/chibi_pixel_daily_v1/source/fan/prompt-v1.txt",
+      "prompt_sha256": "ebd312edb14cbbb92bffca84567ddee54869d594685a67a6f8df425865ef3d3d"
+    },
+    {
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "19335bba97487f4c14b921d06ee2be8142fe6b9f1bd2bffee04858c7eaec2b5d",
+      "byte_count": 1814312,
+      "pixel_sha256": "0d05a5ab025d6ebf28f2b0f2a60e758e622cd81143ba41efe2d80216dc601f14",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "visible_alpha_threshold": 32,
+      "grid": [
+        4,
+        2
+      ],
+      "row_boundaries": [
+        0,
+        444,
+        887
+      ],
+      "column_boundaries_by_row": [
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ],
+        [
+          0,
+          444,
+          887,
+          1330,
+          1774
+        ]
+      ],
+      "nominal_cell_size": [
+        443.5,
+        443.5
+      ],
+      "uniform_scale": 2.5241844769403823,
+      "virtual_cell_envelope": [
+        -0.5,
+        0.0,
+        444.5,
+        444.0
+      ],
+      "scene_viewport": [
+        0,
+        244,
+        1122,
+        1122
+      ],
+      "cycle_ms": 3350,
+      "frames": [
+        {
+          "index": 0,
+          "source_rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            36,
+            10,
+            385,
+            419
+          ],
+          "visible_bounds_on_canvas": [
+            92.133,
+            269.873,
+            973.073,
+            1302.264
+          ],
+          "visible_pixels": 94741,
+          "duration_ms": 650,
+          "trimmed_pixel_size": [
+            349,
+            409
+          ],
+          "trimmed_pixel_sha256": "c6df322d3f8ee900693b173a4ec76d12384397a3a1c2324631be61d539f38e72"
+        },
+        {
+          "index": 1,
+          "source_rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            2.524184,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            37,
+            10,
+            387,
+            419
+          ],
+          "visible_bounds_on_canvas": [
+            95.919,
+            269.873,
+            979.384,
+            1302.264
+          ],
+          "visible_pixels": 94852,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            350,
+            409
+          ],
+          "trimmed_pixel_sha256": "2fde98adaf2ef8f96fb3ac90ba7f44ba4810b854c415f951f6a3792713686a9d"
+        },
+        {
+          "index": 2,
+          "source_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "destination_rect": [
+            1.262092,
+            244.631046,
+            1118.213723,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            38,
+            10,
+            388,
+            419
+          ],
+          "visible_bounds_on_canvas": [
+            97.181,
+            269.873,
+            980.646,
+            1302.264
+          ],
+          "visible_pixels": 95101,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            350,
+            409
+          ],
+          "trimmed_pixel_sha256": "14cd61a3f4950e381ad554b320c5bf788df75acf93b1fac9d22ed0974e51b2b4"
+        },
+        {
+          "index": 3,
+          "source_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "destination_rect": [
+            0.0,
+            244.631046,
+            1120.737908,
+            1120.737908
+          ],
+          "visible_bounds_in_cell": [
+            40,
+            10,
+            389,
+            419
+          ],
+          "visible_bounds_on_canvas": [
+            100.967,
+            269.873,
+            981.908,
+            1302.264
+          ],
+          "visible_pixels": 94855,
+          "duration_ms": 450,
+          "trimmed_pixel_size": [
+            349,
+            409
+          ],
+          "trimmed_pixel_sha256": "05d515de8e9cb60c3508b0d78a3d8b0d7d4d4f583eb0add828fb33497c79000a"
+        },
+        {
+          "index": 4,
+          "source_rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            36,
+            7,
+            386,
+            418
+          ],
+          "visible_bounds_on_canvas": [
+            92.133,
+            263.562,
+            975.597,
+            1301.002
+          ],
+          "visible_pixels": 94940,
+          "duration_ms": 400,
+          "trimmed_pixel_size": [
+            350,
+            411
+          ],
+          "trimmed_pixel_sha256": "6dc15ddbbf3dc32466802f199babad61900bc44350bb6baaa449ab58ae6bc529"
+        },
+        {
+          "index": 5,
+          "source_rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            2.524184,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            37,
+            5,
+            387,
+            418
+          ],
+          "visible_bounds_on_canvas": [
+            95.919,
+            258.514,
+            979.384,
+            1301.002
+          ],
+          "visible_pixels": 95858,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            350,
+            413
+          ],
+          "trimmed_pixel_sha256": "52de321dd208f30001b305ed5a1b6c6051e034614798a92f1b0e92645a468a28"
+        },
+        {
+          "index": 6,
+          "source_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "destination_rect": [
+            1.262092,
+            245.893138,
+            1118.213723,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            38,
+            10,
+            388,
+            418
+          ],
+          "visible_bounds_on_canvas": [
+            97.181,
+            271.135,
+            980.646,
+            1301.002
+          ],
+          "visible_pixels": 94672,
+          "duration_ms": 300,
+          "trimmed_pixel_size": [
+            350,
+            408
+          ],
+          "trimmed_pixel_sha256": "9d34011d72451e6433de474e56acbfee1692be00c13148d997093ab65fc6236a"
+        },
+        {
+          "index": 7,
+          "source_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "destination_rect": [
+            0.0,
+            245.893138,
+            1120.737908,
+            1118.213723
+          ],
+          "visible_bounds_in_cell": [
+            40,
+            10,
+            390,
+            418
+          ],
+          "visible_bounds_on_canvas": [
+            100.967,
+            271.135,
+            984.432,
+            1301.002
+          ],
+          "visible_pixels": 94578,
+          "duration_ms": 650,
+          "trimmed_pixel_size": [
+            350,
+            408
+          ],
+          "trimmed_pixel_sha256": "82ad106720f8f03eb39b4851c93535236730eb24e3efa0d56455813f4e20619e"
+        }
+      ],
+      "geometry_warnings": [],
+      "id": "noodles",
+      "label": "吃碗拉面",
+      "file": "noodles.png",
+      "loop": true,
+      "source": "output/character-resources/chibi_pixel_daily_v1/source/noodles/noodles-v1.png",
+      "prompt": "output/character-resources/chibi_pixel_daily_v1/source/noodles/prompt-v1.txt",
+      "prompt_sha256": "a8170df87b5bf202970a1bef43a996c254b6f0d4c81a496e7940178aee00a399"
+    }
+  ],
+  "pixel_processing": "Original PNG bytes; source rectangles and one uniform scene scale only; no image edits or synthetic frames",
+  "placement": "Fixed virtual 4x2 scene grid; furniture and character are never individually realigned",
+  "layout_header_sha256": "7ce1c3419b048c07407bad34538488ffe38428b63db34f7306f304dc3ed94145"
+}

@@ -1,0 +1,8 @@
+Use case: precise-object-edit. Input image is a 1254x1254 sixteen-cell (4 columns x4 rows) pixel animation atlas.
+Edit ONLY cells14,15,16: BOTTOM ROW columns2,3,4. This edit is about the MOVING HAND on the arm that originates on the VIEWER'S RIGHT side. Do not confuse it with the stationary hand on the left side of the book.
+In cell13 (bottom-left, unchanged), that moving hand is near the CENTER SPINE of the book after turning a page. In the last3 cells it incorrectly teleports to the far RIGHT book edge. Replace its hand/forearm in cells14-16 with THREE IN-BETWEEN positions:
+cell14: moving-hand palm center at 52% of cell width from left, just to right of spine.
+cell15: palm center at55% of cell width.
+cell16: palm center at58% of cell width.
+Palm vertical position stays just above the flat open page, relaxed fingers releasing it. The book spine is near50% of cell width; the right book edge near68%. DO NOT put this hand at68% yet. The moving hand gradually withdraws toward the right, only a few pixels each frame. Preserve an anatomically plausible connected forearm from the sleeve on viewer right.
+The OTHER hand remains at the LEFT book edge in all three cells. Book pages remain flat; no fresh page turn. No extra hand. Keep all remaining cells1-13, all faces, hair, furniture, legs and backgrounds identical. Preserve canvas size, grid, true transparent alpha and pixel-art detail. No labels/marks or borders.

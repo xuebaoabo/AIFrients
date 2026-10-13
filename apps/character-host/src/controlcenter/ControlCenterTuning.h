@@ -18,6 +18,7 @@ struct ControlCenterTuningContext final
     std::vector<SupportedTtsModel> ttsModels;
     std::wstring modelError;
     bool modelsLoading = false;
+    bool isolatedCharacterOnly = false;
     std::string optionField;
     std::size_t optionOffset = 0;
     bool hasDeepSeekKey = false;
@@ -34,6 +35,10 @@ struct ControlCenterTuningContext final
     std::wstring desktopLifeStatus;
     bool desktopLifePaused = false;
     bool desktopLifeActive = false;
+    std::string currentCompanionState;
+    bool companionSchedulePaused = false;
+    std::wstring companionShortcutDiagnostic;
+    std::wstring chibiEmotionStatus;
 };
 
 // Native presentation metadata is deliberately separate from the persisted
@@ -46,5 +51,7 @@ namespace ControlCenterTuning
 void ApplyValues(
     std::string_view page, const MemoryJson::Value& values,
     AIFriendsRuntimeConfig& config, const ControlCenterTuningContext& context);
+void ApplyCompanionRoutineValues(const MemoryJson::Value& values,
+    CompanionRoutineRuntimeConfig& config);
 void RestoreVoiceBaseline(VoiceRuntimeConfig& voice) noexcept;
 }

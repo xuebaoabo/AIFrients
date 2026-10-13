@@ -24,7 +24,7 @@ constexpr std::size_t Frame = PracticeAsr::VadFrameSamples;
 constexpr std::size_t VadBatch = Frame * 8;    // Evaluate every 256 ms.
 constexpr std::size_t VadWindow = Frame * 32;  // LSTM warm context for v1.8.3's stateless API.
 constexpr std::size_t PreRoll = Frame * 16;    // 512 ms, retains the initial consonant.
-constexpr std::size_t EndSilence = Frame * 75; // 2400 ms for thinking / short pauses.
+constexpr std::size_t EndSilence = Frame * 34; // 1088 ms, allows a brief pause without a long handoff.
 constexpr std::size_t TailPadding = Frame * 10;
 constexpr UINT WaveHeaderBytes = static_cast<UINT>(sizeof(WAVEHDR));
 

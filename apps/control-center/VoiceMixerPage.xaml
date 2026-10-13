@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:AIFriendsControlCenter"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             Background="Transparent">
+             Background="Transparent" Foreground="{DynamicResource XiaomianRefresh.TextPrimaryBrush}">
     <UserControl.Resources>
         <Style x:Key="PresetStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
             <Setter Property="Padding" Value="8,8" />
@@ -12,10 +12,10 @@
             <Setter Property="MinHeight" Value="62" />
             <Setter Property="ToolTip" Value="选择风格后试听；保存更改后保留。" />
             <Style.Triggers>
-                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="cute" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="cute" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
-                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="gentle" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="gentle" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
-                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="lively" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="lively" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
-                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="thoughtful" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="thoughtful" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></MultiDataTrigger>
+                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="cute" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="cute" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></MultiDataTrigger>
+                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="gentle" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="gentle" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></MultiDataTrigger>
+                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="lively" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="lively" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></MultiDataTrigger>
+                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VoicePresetId}" Value="thoughtful" /><Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="thoughtful" /></MultiDataTrigger.Conditions><Setter Property="Background" Value="{DynamicResource XiaomianRefresh.AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource XiaomianRefresh.AccentBrush}" /></MultiDataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="VoiceSpeakerItemStyle" TargetType="ListBoxItem" BasedOn="{StaticResource ChoiceItemStyle}">
@@ -35,7 +35,7 @@
                              MinHeight="34" Padding="7,5" AutomationProperties.Name="{Binding Label}" />
                     <Button Grid.Column="3" Content="复位" Click="OnResetFaderClick" Style="{StaticResource LinkButtonStyle}" Padding="5,3" MinHeight="26" Margin="9,0,0,0" />
                 </Grid>
-                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap"
+                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource XiaomianRefresh.ErrorBrush}" FontSize="11" TextWrapping="Wrap"
                            Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
             </StackPanel>
         </DataTemplate>
@@ -52,7 +52,7 @@
                         IsSnapToTickEnabled="True" Margin="0,8,0,0" AutomationProperties.Name="{Binding Label}" />
                 <Button Content="复位" Click="OnResetFaderClick" Style="{StaticResource LinkButtonStyle}" Padding="0,2" MinHeight="24"
                         HorizontalAlignment="Right" Margin="0,1,0,0" />
-                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap"
+                <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource XiaomianRefresh.ErrorBrush}" FontSize="11" TextWrapping="Wrap"
                            Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
             </StackPanel>
         </DataTemplate>
@@ -68,7 +68,7 @@
                         <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBox Text="{Binding TextValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinHeight="34" VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Label}" /></DataTemplate></Setter.Value></Setter>
                         <Style.Triggers><DataTrigger Binding="{Binding Kind}" Value="choice"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><ListBox ItemsSource="{Binding Options}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding TextValue, Mode=TwoWay}" Style="{StaticResource ChoiceListStyle}" AutomationProperties.Name="{Binding Label}" /></DataTemplate></Setter.Value></Setter></DataTrigger></Style.Triggers>
                     </Style></ContentControl.Style></ContentControl>
-                    <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
+                    <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource XiaomianRefresh.ErrorBrush}" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasValidationError, Converter={StaticResource BooleanVisibilityConverter}}" />
                 </StackPanel>
             </Grid>
         </DataTemplate>
@@ -80,7 +80,7 @@
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="停止试听" Click="OnStopClick" Style="{StaticResource LinkButtonStyle}" Margin="0,0,12,0"
                                 Visibility="{Binding CanStopVoicePreview, Converter={StaticResource BooleanVisibilityConverter}}" />
-                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="13" Padding="12,8" IsEnabled="{Binding CanEdit}" ToolTip="{Binding NativeStatus}">
+                        <Border Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}" CornerRadius="13" Padding="12,8" IsEnabled="{Binding CanEdit}" ToolTip="{Binding NativeStatus}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="启用语音陪伴" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <ui:ToggleSwitch IsChecked="{Binding VoiceEnabledField.BooleanValue, Mode=TwoWay}" AutomationProperties.Name="启用语音陪伴" />
@@ -92,9 +92,9 @@
                             <TextBlock Text="找到喜欢的声线，让每一次陪伴都有熟悉的声音。" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,0" />
                     </StackPanel>
                 </DockPanel>
-                <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="9" Padding="12,8" Margin="0,0,0,12"
+                <Border Background="{DynamicResource XiaomianRefresh.WarningSoftBrush}" CornerRadius="9" Padding="12,8" Margin="0,0,0,12"
                         Visibility="{Binding HasFailure, Converter={StaticResource BooleanVisibilityConverter}}">
-                    <TextBlock Text="{Binding FailureMessage}" Foreground="{DynamicResource WarningBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                    <TextBlock Text="{Binding FailureMessage}" Foreground="{DynamicResource XiaomianRefresh.WarningBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
                 </Border>
                 <TabControl x:Name="MixerTabs" Style="{StaticResource SectionTabsStyle}" ItemContainerStyle="{StaticResource SectionTabItemStyle}">
                     <TabItem Header="调音台">
@@ -105,19 +105,19 @@
                             <WrapPanel IsEnabled="{Binding CanApplyVoicePreset}" Margin="0,0,-8,2">
                                 <Button Tag="cute" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择可爱自然预设">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/CharacterPack/avatar.png" Stretch="Uniform" /></Border>
+                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}"><Image Source="/Resources/CharacterPack/avatar.png" Stretch="Uniform" /></Border>
                                         <StackPanel Margin="7,0,0,0" VerticalAlignment="Center"><TextBlock Text="可爱自然" /><TextBlock Text="甜一点 · 推荐" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
                                     </StackPanel>
                                 </Button>
                                 <Button Tag="gentle" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择温柔陪伴预设">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/gentle-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
+                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}"><Image Source="/Resources/VoicePresets/gentle-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
                                         <StackPanel Margin="7,0,0,0" VerticalAlignment="Center"><TextBlock Text="温柔陪伴" /><TextBlock Text="轻柔 · 放松" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
                                     </StackPanel>
                                 </Button>
                                 <Button Tag="lively" Click="OnPresetClick" Style="{StaticResource PresetStyle}" AutomationProperties.Name="选择元气活泼预设">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/lively-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
+                                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}"><Image Source="/Resources/VoicePresets/lively-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
                                         <StackPanel Margin="7,0,0,0" VerticalAlignment="Center"><TextBlock Text="元气活泼" /><TextBlock Text="明亮 · 俏皮" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
                                     </StackPanel>
                                 </Button>
@@ -127,48 +127,48 @@
                                      IsEnabled="{Binding IsEnabled}" Style="{StaticResource ChoiceListStyle}" ItemContainerStyle="{StaticResource VoiceSpeakerItemStyle}" AutomationProperties.Name="预置声线" Margin="0,0,0,9">
                                 <ListBox.ItemTemplate><DataTemplate>
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentSoftBrush}">
+                                        <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}">
                                             <Grid>
                                                 <Image x:Name="SpeakerPortrait" Visibility="Collapsed" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
-                                                <ui:SymbolIcon x:Name="SpeakerGlyph" Symbol="Person24" FontSize="17" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <ui:SymbolIcon x:Name="SpeakerGlyph" Symbol="Person24" FontSize="17" Foreground="{DynamicResource XiaomianRefresh.AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Grid>
                                         </Border>
                                         <TextBlock Text="{Binding Label}" Margin="7,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding Value}" Value="Serena"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/CharacterPack/avatar.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Value}" Value="Vivian"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/lively-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Value}" Value="Uncle_Fu"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/uncle-fu-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Value}" Value="Dylan"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/dylan-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Value}" Value="Eric"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/eric-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Value}" Value="Ryan"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/ryan-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Value}" Value="Aiden"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/aiden-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Value}" Value="Ono_Anna"><Setter TargetName="SpeakerPortrait" Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/thoughtful-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Serena"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/CharacterPack/avatar.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Vivian"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/VoicePresets/lively-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Uncle_Fu"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/VoicePresets/uncle-fu-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Dylan"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/VoicePresets/dylan-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Eric"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/VoicePresets/eric-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Ryan"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/VoicePresets/ryan-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Aiden"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/VoicePresets/aiden-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Value}" Value="Ono_Anna"><Setter TargetName="SpeakerPortrait" Property="Source" Value="/Resources/VoicePresets/thoughtful-v1.png" /><Setter TargetName="SpeakerPortrait" Property="Visibility" Value="Visible" /><Setter TargetName="SpeakerGlyph" Property="Visibility" Value="Collapsed" /></DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate></ListBox.ItemTemplate>
                             </ListBox>
-                            <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource WorkbenchOutlineBrush}"
+                            <Border Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}" BorderBrush="{DynamicResource XiaomianRefresh.WorkbenchOutlineBrush}"
                                     BorderThickness="1" CornerRadius="16" ClipToBounds="True" Height="190" Margin="0,13,0,0">
                                 <Grid>
-                                    <Rectangle Fill="{DynamicResource WorkbenchDotsBrush}" Opacity="0.55" IsHitTestVisible="False" />
+                                    <Rectangle Fill="{DynamicResource XiaomianRefresh.WorkbenchDotsBrush}" Opacity="0.55" IsHitTestVisible="False" />
                                     <Image Width="150" Height="150" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center"
                                            Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"
                                            AutomationProperties.Name="当前声线插画">
                                         <Image.Style><Style TargetType="Image">
-                                            <Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/CharacterPack/avatar.png" />
+                                            <Setter Property="Source" Value="/Resources/CharacterPack/avatar.png" />
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Vivian"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/lively-v1.png" /></DataTrigger>
-                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Uncle_Fu"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/uncle-fu-v1.png" /></DataTrigger>
-                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Dylan"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/dylan-v1.png" /></DataTrigger>
-                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Eric"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/eric-v1.png" /></DataTrigger>
-                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Ryan"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/ryan-v1.png" /></DataTrigger>
-                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Aiden"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/aiden-v1.png" /></DataTrigger>
-                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Ono_Anna"><Setter Property="Source" Value="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/thoughtful-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Vivian"><Setter Property="Source" Value="/Resources/VoicePresets/lively-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Uncle_Fu"><Setter Property="Source" Value="/Resources/VoicePresets/uncle-fu-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Dylan"><Setter Property="Source" Value="/Resources/VoicePresets/dylan-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Eric"><Setter Property="Source" Value="/Resources/VoicePresets/eric-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Ryan"><Setter Property="Source" Value="/Resources/VoicePresets/ryan-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Aiden"><Setter Property="Source" Value="/Resources/VoicePresets/aiden-v1.png" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding VoiceSpeakerField.TextValue}" Value="Ono_Anna"><Setter Property="Source" Value="/Resources/VoicePresets/thoughtful-v1.png" /></DataTrigger>
                                             </Style.Triggers>
                                         </Style></Image.Style>
                                     </Image>
                                     <StackPanel Margin="19,18,0,0" VerticalAlignment="Top" MaxWidth="240" HorizontalAlignment="Left">
-                                        <TextBlock Text="当前声线" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                        <TextBlock Text="当前声线" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource XiaomianRefresh.AccentBrush}" />
                                         <TextBlock Text="{Binding VoiceSpeakerField.TextValue}" FontSize="23" FontWeight="SemiBold" Margin="0,8,0,0" />
                                     </StackPanel>
                                 </Grid>
@@ -179,7 +179,7 @@
                                     <TextBlock Text="试听与微调" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,17" />
                                     <ContentControl Content="{Binding VoiceVolumeField}" ContentTemplate="{StaticResource InspectorFaderTemplate}" />
                                     <ContentControl Content="{Binding VoiceRateField}" ContentTemplate="{StaticResource InspectorFaderTemplate}" />
-                                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,2,0,13" />
+                                    <Border Height="1" Background="{DynamicResource XiaomianRefresh.BorderBrush}" Margin="0,2,0,13" />
                                     <Button Click="OnPreviewClick" IsEnabled="{Binding CanPreviewVoice}" Style="{StaticResource PrimaryButtonStyle}"
                                             AutomationProperties.Name="加载并试听当前声音" HorizontalAlignment="Stretch">
                                         <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Play24" FontSize="18" /><TextBlock Text="试听当前声音" Margin="6,0,0,0" /></StackPanel>
@@ -209,7 +209,7 @@
                                 <TextBlock Text="更多声音风格" FontWeight="SemiBold" Margin="0,0,0,10" />
                                 <Button Tag="thoughtful" Click="OnPresetClick" Style="{StaticResource PresetStyle}" HorizontalAlignment="Left" Width="220" AutomationProperties.Name="选择知性温和预设" Margin="0,0,0,18">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource AccentSoftBrush}"><Image Source="pack://application:,,,/AIFriendsControlCenter;component/Resources/VoicePresets/thoughtful-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
+                                        <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource XiaomianRefresh.AccentSoftBrush}"><Image Source="/Resources/VoicePresets/thoughtful-v1.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
                                         <StackPanel Margin="9,0,0,0" VerticalAlignment="Center"><TextBlock Text="知性温和" /><TextBlock Text="从容 · 柔和" Style="{StaticResource CaptionTextStyle}" FontSize="11" /></StackPanel>
                                     </StackPanel>
                                 </Button>
@@ -218,7 +218,7 @@
                                          MaxLength="4096" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
                                          MinHeight="90" MaxHeight="150" AutomationProperties.Name="说话风格" Padding="12,9" />
                                 <TextBlock Text="{Binding VoiceStyleHelp}" Style="{StaticResource CaptionTextStyle}" Margin="0,7,0,18" />
-                                <Border Background="{DynamicResource CanvasBrush}" CornerRadius="12" Padding="18">
+                                <Border Background="{DynamicResource XiaomianRefresh.CanvasBrush}" CornerRadius="12" Padding="18">
                                     <StackPanel>
                                         <TextBlock Text="当前运行" FontWeight="SemiBold" />
                                         <TextBlock Text="{Binding [voice.effectiveModel].TextValue}" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,18" />

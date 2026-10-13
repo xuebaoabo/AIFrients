@@ -10,8 +10,9 @@ struct CharacterAppearanceInfo final
     bool pixelArt = false;
 };
 
-inline constexpr std::array<CharacterAppearanceInfo, 24> kCharacterAppearances{{
+inline constexpr std::array<CharacterAppearanceInfo, 25> kCharacterAppearances{{
     {L"chibi_v1", L"经典小棉"},
+    {L"cream_knit_chibi_pixel_v1", L"小棉 · Q版精致像素", true},
     {L"cream_knit_v1", L"奶油针织"},
     {L"winter_v1", L"温暖冬装"},
     {L"pajamas_v1", L"软萌睡衣"},
@@ -37,7 +38,7 @@ inline constexpr std::array<CharacterAppearanceInfo, 24> kCharacterAppearances{{
     {L"future_starlight_pixel_simple_v1", L"未来星光 · 简约像素", true}
 }};
 
-[[nodiscard]] inline constexpr const std::array<CharacterAppearanceInfo, 24>&
+[[nodiscard]] inline constexpr const std::array<CharacterAppearanceInfo, 25>&
 GetCharacterAppearances() noexcept
 {
     // Kept outside CharacterDefinition so settings validation does not need renderer assets.

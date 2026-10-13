@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "method": "Node state-machine simulation; no browser automation",
+  "scene_minutes": [
+    3,
+    10
+  ],
+  "draw_calls": 20654,
+  "directions": [
+    "向右",
+    "向前",
+    "左前",
+    "向左",
+    "左后",
+    "向后",
+    "右后",
+    "右前"
+  ],
+  "pause_freezes_time_and_position": true,
+  "atlas_rectangles_valid": true,
+  "scene_stays_in_canvas": true
+}

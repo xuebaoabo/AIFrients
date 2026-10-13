@@ -1,6 +1,7 @@
 #include "PracticeAsrApi.h"
 #include "installer/Sha256.h"
 #include "whisper.h"
+#include <intrin.h>
 
 #include <algorithm>
 #include <cmath>
@@ -19,10 +20,40 @@ struct Runtime final
     whisper_context* model = nullptr;
     whisper_vad_context* vad = nullptr;
     int threads = 1;
+    std::string backend = "CPU";
     ~Runtime() { if (vad) whisper_vad_free(vad); if (model) whisper_free(model); }
 };
-void QuietLog(ggml_log_level, const char*, void*) {} // Never print audio-derived data.
+thread_local char initializingBackend[64]{};
+void QuietLog(ggml_log_level, const char* message, void*)
+{
+    // Retain only the engine's backend name, never audio or recognized text.
+    constexpr const char* prefix = "whisper_backend_init_gpu: using ";
+    if (message && std::strncmp(message, prefix, std::strlen(prefix)) == 0)
+    {
+        const auto first = message + std::strlen(prefix);
+        const auto length = std::min<std::size_t>(std::strcspn(first, " \r\n"), sizeof(initializingBackend) - 1);
+        std::memcpy(initializingBackend, first, length); initializingBackend[length] = '\0';
+    }
+    if (message && std::strstr(message, "whisper_backend_init_gpu: failed")) initializingBackend[0] = '\0';
+}
 bool Cancelled(PracticeAsr::Abort abort, void* data) { return abort && abort(data); }
+
+bool CpuProfileSupported() noexcept
+{
+#ifdef AIFRIENDS_ASR_AVX2
+    int registers[4]{};
+    __cpuid(registers, 0);
+    if (registers[0] < 7) return false;
+    __cpuid(registers, 1);
+    constexpr int required = (1 << 27) | (1 << 28) | (1 << 12) | (1 << 29);
+    if ((registers[2] & required) != required || (_xgetbv(0) & 6) != 6) return false;
+    __cpuidex(registers, 7, 0);
+    constexpr int avx2AndBmi2 = (1 << 5) | (1 << 8);
+    return (registers[1] & avx2AndBmi2) == avx2AndBmi2;
+#else
+    return true;
+#endif
+}
 
 // Native Unicode paths, no UTF-8 fopen limitation on Windows; read only.
 struct ModelFile final
@@ -48,6 +79,8 @@ R __cdecl Create(const wchar_t* modelPath, const wchar_t* vadPath,
     if (!output) return R::InvalidArguments;
     *output = nullptr;
     if (!modelPath || !vadPath) return R::InvalidArguments;
+    // Check before entering any accelerated ggml code on an unsupported CPU.
+    if (!CpuProfileSupported()) return R::LoadFailed;
     try
     {
         whisper_log_set(QuietLog, nullptr);
@@ -61,12 +94,22 @@ R __cdecl Create(const wchar_t* modelPath, const wchar_t* vadPath,
         auto runtime = std::make_unique<Runtime>();
         runtime->threads = static_cast<int>(std::clamp(std::thread::hardware_concurrency() / 2, 1U, 8U));
         auto modelParams = whisper_context_default_params();
+#ifdef AIFRIENDS_ASR_VULKAN
+        modelParams.use_gpu = true;
+        modelParams.flash_attn = true;
+#else
         modelParams.use_gpu = false;
-        modelParams.flash_attn = false;
+        modelParams.flash_attn = false; // Faster on this CPU in the local fixture comparison.
+#endif
         ModelFile modelFile(modelPath);
         auto modelLoader = modelFile.Loader();
+        initializingBackend[0] = '\0';
         runtime->model = whisper_init_with_params(&modelLoader, modelParams);
         if (!runtime->model || !whisper_is_multilingual(runtime->model)) return R::LoadFailed;
+        if (initializingBackend[0]) runtime->backend = initializingBackend;
+#ifdef AIFRIENDS_ASR_VULKAN
+        if (runtime->backend.rfind("Vulkan", 0) != 0) return R::LoadFailed;
+#endif
         if (Cancelled(abort, abortData)) return R::Cancelled;
         auto vadParams = whisper_vad_default_context_params();
         vadParams.use_gpu = false;
@@ -159,4 +202,9 @@ extern "C" __declspec(dllexport) bool __cdecl AIFriendsGetPracticeAsrApi(std::ui
     if (!api || version != PracticeAsr::ApiVersion || api->size != sizeof(PracticeAsr::Api)) return false;
     *api = {sizeof(PracticeAsr::Api), PracticeAsr::ApiVersion, Create, Destroy, Vad, Transcribe};
     return true;
+}
+
+extern "C" __declspec(dllexport) const char* __cdecl AIFriendsGetPracticeAsrBackend(void* context)
+{
+    return context ? static_cast<Runtime*>(context)->backend.c_str() : "NotLoaded";
 }

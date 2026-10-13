@@ -47,6 +47,18 @@ bool FirstRunFlow::ShouldShow(
         && !config.onboardingCompleted;
 }
 
+bool FirstRunFlow::CanUseTextOnly() const noexcept
+{
+    return draft_.privacyAccepted;
+}
+
+bool FirstRunFlow::PrepareTextOnlySession() noexcept
+{
+    if (!CanUseTextOnly()) return false;
+    draft_.voicePreviewConfirmed = false;
+    return true;
+}
+
 AIFriendsRuntimeConfig FirstRunFlow::BuildCompletedConfig(
     const AIFriendsRuntimeConfig& baseConfig,
     const FirstRunDraft& draft)

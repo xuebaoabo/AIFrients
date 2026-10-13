@@ -1,4 +1,7 @@
 #include "renderer/CharacterRenderer.h"
+#include "character/ChibiPixelScenePresentation.h"
+#include "character/ChibiEmotionComposition.h"
+#include "character/CharacterResourceInspection.h"
 
 #include <d2d1helper.h>
 
@@ -6,6 +9,7 @@
 #include <cmath>
 #include <exception>
 #include <iomanip>
+#include <limits>
 #include <map>
 #include <new>
 #include <sstream>
@@ -21,6 +25,8 @@ namespace
 {
 constexpr float FloatingMotionScaleHeadroom = 0.96f;
 constexpr std::size_t MaximumCachedPoseBitmaps = 6;
+constexpr std::size_t MaximumCachedOptionalBitmaps = 12;
+constexpr std::uint64_t MaximumCachedOptionalBytes = 64ULL * 1024 * 1024;
 
 bool IsGraphicsDeviceLost(HRESULT result) noexcept
 {
@@ -184,10 +190,47 @@ void CharacterRenderer::LoadCharacterAssets(
     const CharacterDefinition& characterDefinition,
     const std::filesystem::path& assetRoot)
 {
+    LoadCharacterAssetsImpl(characterDefinition, assetRoot, {});
+}
+
+void CharacterRenderer::LoadCharacterAssetsChecked(
+    std::shared_ptr<const CharacterResourceInspectionSnapshot> snapshot)
+{
+    if (!snapshot || !snapshot->IsSafe() || !snapshot->CanApply())
+        throw std::invalid_argument("Unsafe resources or an unavailable default cannot be applied.");
+    const auto& definition = snapshot->GetDefinition();
+    const auto& root = snapshot->GetAssetRoot();
+    LoadCharacterAssetsImpl(definition, root, snapshot);
+}
+
+std::shared_ptr<const CharacterResourceInspectionSnapshot>
+CharacterRenderer::GetCheckedInspectionSnapshot() const noexcept
+{
+    return checkedSnapshot_;
+}
+
+void CharacterRenderer::LoadCharacterAssetsImpl(
+    const CharacterDefinition& characterDefinition,
+    const std::filesystem::path& assetRoot,
+    std::shared_ptr<const CharacterResourceInspectionSnapshot> checkedSnapshot)
+{
     if (wicFactory_ == nullptr || d2dDeviceContext_ == nullptr)
     {
         throw std::logic_error("CharacterRenderer must be initialized before loading character assets.");
     }
+
+    const auto load = [&](const std::filesystem::path& relativePath)
+    {
+        return checkedSnapshot ? LoadBitmapFromBytes(checkedSnapshot->GetImageBytes(relativePath))
+            : LoadBitmap(assetRoot / relativePath);
+    };
+    const auto checkedMapping = [&](CharacterResourceMappingKind kind, const auto& matches)
+    {
+        if (!checkedSnapshot) return true;
+        for (const auto& mapping : checkedSnapshot->GetMappings())
+            if (mapping.kind == kind && matches(mapping)) return IsUsableCharacterResourceState(mapping.state);
+        return false;
+    };
 
     const std::vector<CharacterExpressionAsset>& assets =
         characterDefinition.GetExpressionAssets();
@@ -231,7 +274,7 @@ void CharacterRenderer::LoadCharacterAssets(
     }
 
     const std::filesystem::path defaultPath = assetRoot / defaultAsset->relativePath;
-    ComPtr<ID2D1Bitmap1> defaultBitmap = LoadBitmap(defaultPath);
+    ComPtr<ID2D1Bitmap1> defaultBitmap = load(defaultAsset->relativePath);
     ValidateBitmapGeometry(*defaultBitmap.Get(), imageGeometry, defaultPath);
 
     std::unordered_map<CharacterExpression, ComPtr<ID2D1Bitmap1>> loadedBitmaps;
@@ -253,6 +296,9 @@ void CharacterRenderer::LoadCharacterAssets(
         const std::filesystem::path imagePath = assetRoot / asset.relativePath;
         try
         {
+            if (!checkedMapping(CharacterResourceMappingKind::Expression,
+                [&](const auto& mapping) { return mapping.expression == asset.expression; }))
+                throw std::runtime_error("The inspected expression is unavailable.");
             const auto relativePath = asset.relativePath.lexically_normal();
             const auto existing = loadedExpressionFiles.find(relativePath);
             if (existing != loadedExpressionFiles.end())
@@ -260,7 +306,7 @@ void CharacterRenderer::LoadCharacterAssets(
                 loadedBitmaps.emplace(asset.expression, existing->second);
                 continue;
             }
-            ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(imagePath);
+            ComPtr<ID2D1Bitmap1> bitmap = load(asset.relativePath);
             ValidateBitmapGeometry(*bitmap.Get(), imageGeometry, imagePath);
             loadedExpressionFiles.emplace(relativePath, bitmap);
             loadedBitmaps.emplace(asset.expression, std::move(bitmap));
@@ -321,8 +367,24 @@ void CharacterRenderer::LoadCharacterAssets(
         std::filesystem::path failedPath;
         try
         {
-            for (const CharacterAnimationFrame& frame : clip.GetFrames())
+            for (std::size_t frameIndex = 0; frameIndex < clip.GetFrames().size(); ++frameIndex)
             {
+                const CharacterAnimationFrame& frame = clip.GetFrames()[frameIndex];
+                const auto matchesFrame = [&](const auto& mapping)
+                { return mapping.animationKind == clip.GetKind() && mapping.baseExpression == clip.GetBaseExpression()
+                    && mapping.frameIndex == frameIndex; };
+                if (!checkedMapping(CharacterResourceMappingKind::AnimationFrame, matchesFrame))
+                    throw std::runtime_error("The inspected animation frame is unavailable.");
+                if (frame.fixedLayerRelativePath
+                    && !checkedMapping(CharacterResourceMappingKind::FixedLayer, matchesFrame))
+                    throw std::runtime_error("The inspected fixed layer is unavailable.");
+                if (checkedSnapshot)
+                {
+                    // Inspection already checked every authored frame, geometry
+                    // and fixed layer. Retain metadata, not decoded GPU textures.
+                    loadedClip.frames.push_back({{}, std::nullopt, frame.destinationRegion, {}, frame});
+                    continue;
+                }
                 if (!frame.relativePath.has_value())
                 {
                     loadedClip.frames.push_back({baseBitmap->second, std::nullopt, frame.destinationRegion});
@@ -333,12 +395,23 @@ void CharacterRenderer::LoadCharacterAssets(
                 const auto cachedBitmap = loadedAnimationFrameBitmaps.find(
                     *frame.relativePath);
                 ComPtr<ID2D1Bitmap1> bitmap = cachedBitmap != loadedAnimationFrameBitmaps.end()
-                    ? cachedBitmap->second : LoadBitmap(failedPath);
+                    ? cachedBitmap->second : load(*frame.relativePath);
                 const auto sourceRectangle = ResolveAnimationSourceRectangle(
                     *bitmap.Get(), frame, imageGeometry, failedPath);
                 if (cachedBitmap == loadedAnimationFrameBitmaps.end())
                     loadedAnimationFrameBitmaps.emplace(*frame.relativePath, bitmap);
-                loadedClip.frames.push_back({std::move(bitmap), sourceRectangle, frame.destinationRegion});
+                ComPtr<ID2D1Bitmap1> fixedLayer;
+                if (frame.fixedLayerRelativePath)
+                {
+                    if (!checkedMapping(CharacterResourceMappingKind::FixedLayer, matchesFrame))
+                        throw std::runtime_error("The inspected fixed layer is unavailable.");
+                    failedPath = assetRoot / *frame.fixedLayerRelativePath;
+                    const auto cached = loadedAnimationFrameBitmaps.find(*frame.fixedLayerRelativePath);
+                    fixedLayer = cached != loadedAnimationFrameBitmaps.end() ? cached->second : load(*frame.fixedLayerRelativePath);
+                    if (cached == loadedAnimationFrameBitmaps.end())
+                        loadedAnimationFrameBitmaps.emplace(*frame.fixedLayerRelativePath, fixedLayer);
+                }
+                loadedClip.frames.push_back({std::move(bitmap), sourceRectangle, frame.destinationRegion, std::move(fixedLayer)});
             }
             loadedAnimationClips.push_back(std::move(loadedClip));
         }
@@ -381,8 +454,10 @@ void CharacterRenderer::LoadCharacterAssets(
         }
 
         std::error_code error;
-        const bool available = !asset.relativePath.empty()
-            && std::filesystem::is_regular_file(imagePath, error);
+        const bool available = !asset.relativePath.empty() && (checkedSnapshot
+            ? checkedMapping(CharacterResourceMappingKind::Pose,
+                [&](const auto& mapping) { return mapping.pose == asset.pose; })
+            : std::filesystem::is_regular_file(imagePath, error));
         registeredPoses.push_back(RegisteredPose{asset.pose, imagePath, {}, 0, !available});
         if (!available)
         {
@@ -407,6 +482,9 @@ void CharacterRenderer::LoadCharacterAssets(
         }
         try
         {
+            if (!checkedMapping(CharacterResourceMappingKind::Effect,
+                [&](const auto& mapping) { return mapping.effect == asset.effect; }))
+                throw std::runtime_error("The inspected effect is unavailable.");
             if (asset.relativePath.empty()
                 || !std::isfinite(asset.left) || !std::isfinite(asset.top)
                 || !std::isfinite(asset.width) || !std::isfinite(asset.height)
@@ -416,7 +494,13 @@ void CharacterRenderer::LoadCharacterAssets(
             {
                 throw std::invalid_argument("The effect requires a valid destination rectangle and image path.");
             }
-            ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(imagePath);
+            if (checkedSnapshot)
+            {
+                loadedEffects.push_back(LoadedEffect{
+                    asset.effect, {}, asset.left, asset.top, asset.width, asset.height, asset.relativePath});
+                continue;
+            }
+            ComPtr<ID2D1Bitmap1> bitmap = load(asset.relativePath);
             const D2D1_SIZE_U size = bitmap->GetPixelSize();
             if (size.width == 0 || size.height == 0)
             {
@@ -453,12 +537,75 @@ void CharacterRenderer::LoadCharacterAssets(
     animationClips_.swap(loadedAnimationClips);
     poseAssets_.swap(registeredPoses);
     effectAssets_.swap(loadedEffects);
+    optionalBitmapCache_.clear();
+    optionalBitmapUseSequence_ = 0;
+    checkedSnapshot_ = std::move(checkedSnapshot);
+    chibiEmotionComposition_ = characterDefinition.GetAppearanceId() == L"cream_knit_chibi_pixel_v1";
     visualState_ = {};
     poseUseSequence_ = 0;
     deferredGraphicsFailure_.reset();
     characterImageGeometry_ = imageGeometry;
     imageInterpolation_ = characterDefinition.GetImageInterpolation();
     lastCharacterBounds_ = {};
+}
+
+ComPtr<ID2D1Bitmap1> CharacterRenderer::LoadCheckedOptionalBitmap(
+    const std::filesystem::path& relativePath)
+{
+    if (!checkedSnapshot_)
+        throw std::logic_error("Deferred character assets require their checked byte snapshot.");
+    const auto normalized = relativePath.lexically_normal();
+    for (auto& cached : optionalBitmapCache_)
+    {
+        if (cached.relativePath != normalized) continue;
+        cached.lastUsed = ++optionalBitmapUseSequence_;
+        return cached.bitmap;
+    }
+    const auto& files = checkedSnapshot_->GetFiles();
+    const auto file = std::find_if(files.begin(), files.end(), [&](const auto& candidate)
+        { return candidate.relativePath.lexically_normal() == normalized; });
+    if (file == files.end() || !IsUsableCharacterResourceState(file->state))
+        throw std::runtime_error("The deferred image is not available in the checked snapshot.");
+    const auto bytes = static_cast<std::uint64_t>(file->widthPx) * file->heightPx * 4;
+    if (bytes == 0) throw std::runtime_error("The deferred image has no checked pixels.");
+    std::uint64_t cachedBytes = 0;
+    for (const auto& cached : optionalBitmapCache_) cachedBytes += cached.bytes;
+    // Evict before decode. Larger single images remain usable through their
+    // active reference, but never become an over-budget cached entry.
+    while (!optionalBitmapCache_.empty()
+        && (optionalBitmapCache_.size() >= MaximumCachedOptionalBitmaps
+            || bytes > MaximumCachedOptionalBytes
+            || cachedBytes > MaximumCachedOptionalBytes - bytes))
+    {
+        const auto oldest = std::min_element(optionalBitmapCache_.begin(), optionalBitmapCache_.end(),
+            [](const auto& left, const auto& right) { return left.lastUsed < right.lastUsed; });
+        cachedBytes -= oldest->bytes;
+        optionalBitmapCache_.erase(oldest);
+    }
+    auto bitmap = LoadBitmapFromBytes(checkedSnapshot_->GetImageBytes(normalized));
+    if (bytes <= MaximumCachedOptionalBytes)
+        optionalBitmapCache_.push_back({normalized, bitmap, bytes, ++optionalBitmapUseSequence_});
+    return bitmap;
+}
+
+CharacterRenderer::LoadedAnimationFrame CharacterRenderer::ResolveAnimationFrame(
+    const LoadedAnimationFrame& registered, CharacterExpression baseExpression)
+{
+    if (!registered.deferredSource) return registered;
+    const auto& source = *registered.deferredSource;
+    LoadedAnimationFrame frame;
+    frame.destinationRegion = source.destinationRegion;
+    if (!source.relativePath)
+    {
+        frame.bitmap = characterBitmaps_.at(baseExpression);
+        return frame;
+    }
+    frame.bitmap = LoadCheckedOptionalBitmap(*source.relativePath);
+    frame.sourceRectangle = ResolveAnimationSourceRectangle(*frame.bitmap.Get(), source,
+        characterImageGeometry_, checkedSnapshot_->GetAssetRoot() / *source.relativePath);
+    if (source.fixedLayerRelativePath)
+        frame.fixedLayer = LoadCheckedOptionalBitmap(*source.fixedLayerRelativePath);
+    return frame;
 }
 
 void CharacterRenderer::SetExpression(CharacterExpression expression)
@@ -528,7 +675,9 @@ void CharacterRenderer::SetVisualState(const CharacterVisualState& state) noexce
                 leastRecentlyUsed->bitmap.Reset();
             }
 
-            ComPtr<ID2D1Bitmap1> bitmap = LoadBitmap(pose.imagePath);
+            ComPtr<ID2D1Bitmap1> bitmap = checkedSnapshot_
+                ? LoadBitmapFromBytes(checkedSnapshot_->GetImageBytes(pose.imagePath.lexically_relative(checkedSnapshot_->GetAssetRoot())))
+                : LoadBitmap(pose.imagePath);
             ValidateBitmapGeometry(*bitmap.Get(), characterImageGeometry_, pose.imagePath);
             pose.bitmap = std::move(bitmap);
             pose.lastUsed = ++poseUseSequence_;
@@ -565,7 +714,7 @@ bool CharacterRenderer::IsEffectAvailable(CharacterEffect effect) const noexcept
 {
     return effect != CharacterEffect::None
         && std::any_of(effectAssets_.begin(), effectAssets_.end(),
-            [effect](const LoadedEffect& asset) { return asset.effect == effect; });
+            [effect](const LoadedEffect& asset) { return asset.effect == effect && !asset.unavailable; });
 }
 
 bool CharacterRenderer::IsAnimationClipAvailable(
@@ -574,7 +723,7 @@ bool CharacterRenderer::IsAnimationClipAvailable(
 {
     for (const LoadedAnimationClip& clip : animationClips_)
     {
-        if (clip.kind == kind && clip.baseExpression == baseExpression)
+        if (clip.kind == kind && clip.baseExpression == baseExpression && !clip.unavailable)
         {
             return true;
         }
@@ -586,7 +735,7 @@ bool CharacterRenderer::IsAnimationClipAvailable(
 bool CharacterRenderer::SetAnimationFrame(
     CharacterAnimationKind kind,
     CharacterExpression baseExpression,
-    std::size_t frameIndex) noexcept
+    std::size_t frameIndex, float sceneOpacity, bool sceneEyesOnly) noexcept
 {
     if (!currentExpression_.has_value()
         || *currentExpression_ != baseExpression)
@@ -595,17 +744,53 @@ bool CharacterRenderer::SetAnimationFrame(
         return false;
     }
 
-    for (const LoadedAnimationClip& clip : animationClips_)
+    for (LoadedAnimationClip& clip : animationClips_)
     {
         if (clip.kind == kind
             && clip.baseExpression == baseExpression
+            && !clip.unavailable
             && frameIndex < clip.frames.size())
         {
-            const auto& frame = clip.frames[frameIndex];
-            currentAnimationBitmap_ = frame.bitmap;
-            currentAnimationSourceRectangle_ = frame.sourceRectangle;
-            currentAnimationDestinationRegion_ = frame.destinationRegion;
-            return true;
+            try
+            {
+                const auto frame = ResolveAnimationFrame(clip.frames[frameIndex], baseExpression);
+                std::optional<LoadedAnimationFrame> sceneBase;
+                if (GetChibiScenePresentation(kind) != nullptr)
+                    sceneBase = frameIndex == 0 ? frame : ResolveAnimationFrame(clip.frames.front(), baseExpression);
+                currentAnimationBitmap_ = frame.bitmap;
+                currentAnimationFixedLayer_ = frame.fixedLayer;
+                currentAnimationSourceRectangle_ = frame.sourceRectangle;
+                currentAnimationDestinationRegion_ = frame.destinationRegion;
+                currentSceneBase_.reset();
+                currentSceneKind_.reset();
+                if (GetChibiScenePresentation(kind) != nullptr)
+                {
+                    currentSceneBase_ = std::move(sceneBase);
+                    currentSceneKind_ = kind;
+                    currentSceneFrameIndex_ = frameIndex;
+                    currentSceneOpacity_ = std::isfinite(sceneOpacity)
+                        ? std::clamp(sceneOpacity, 0.0f, 1.0f) : 0.0f;
+                    currentSceneEyesOnly_ = sceneEyesOnly;
+                }
+                return true;
+            }
+            catch (const GraphicsDeviceLostError& exception)
+            {
+                deferredGraphicsFailure_ = exception.GetResult();
+                LogAnimationClipIgnored({}, exception.what());
+            }
+            catch (const std::exception& exception)
+            {
+                clip.unavailable = true;
+                LogAnimationClipIgnored({}, exception.what());
+            }
+            catch (...)
+            {
+                clip.unavailable = true;
+                LogAnimationClipIgnored({}, "Unknown deferred animation image load failure.");
+            }
+            ClearAnimationFrame();
+            return false;
         }
     }
 
@@ -616,8 +801,14 @@ bool CharacterRenderer::SetAnimationFrame(
 void CharacterRenderer::ClearAnimationFrame() noexcept
 {
     currentAnimationBitmap_.Reset();
+    currentAnimationFixedLayer_.Reset();
     currentAnimationSourceRectangle_.reset();
     currentAnimationDestinationRegion_.reset();
+    currentSceneBase_.reset();
+    currentSceneKind_.reset();
+    currentSceneFrameIndex_ = 0;
+    currentSceneOpacity_ = 1.0f;
+    currentSceneEyesOnly_ = false;
 }
 
 void CharacterRenderer::Render()
@@ -637,12 +828,28 @@ void CharacterRenderer::Render(const CharacterMotionTransform& motionTransform)
 
     const float viewportWidth = static_cast<float>(viewportWidthPx_);
     const float viewportHeight = static_cast<float>(viewportHeightPx_);
-    Render(
-        CharacterRenderPlacement{
-            viewportWidth * 0.5f,
-            viewportHeight,
-            GetFloatingImageScale()},
-        motionTransform);
+    const CharacterRenderPlacement placement{viewportWidth * 0.5f, viewportHeight, GetFloatingImageScale()};
+    auto fittedMotion = motionTransform;
+    const float baseWidth = imageSize.width * placement.scale;
+    const float baseHeight = imageSize.height * placement.scale;
+    const float anchorHeight = characterImageGeometry_.anchorY * placement.scale;
+    // Keep the original resting placement. Large settings may use only the
+    // available headroom; moving the whole sprite never crops extra pixels.
+    const float maximumScale = std::min(viewportWidth / baseWidth,
+        anchorHeight > 0.0f ? placement.anchorY / anchorHeight : viewportHeight / baseHeight);
+    const float requestedScale = std::isfinite(fittedMotion.scaleMultiplier) ? fittedMotion.scaleMultiplier : 1.0f;
+    fittedMotion.scaleMultiplier = std::clamp(requestedScale, 0.8f, std::max(0.8f, maximumScale));
+    const float renderedScale = placement.scale * fittedMotion.scaleMultiplier;
+    const float left = placement.anchorX - characterImageGeometry_.anchorX * renderedScale;
+    const float top = placement.anchorY - characterImageGeometry_.anchorY * renderedScale;
+    const float right = left + imageSize.width * renderedScale;
+    const float bottom = top + imageSize.height * renderedScale;
+    const float restingBottom = placement.anchorY + (imageSize.height - characterImageGeometry_.anchorY) * placement.scale;
+    fittedMotion.horizontalOffsetRatio = std::clamp(fittedMotion.horizontalOffsetRatio,
+        -left / baseWidth, (viewportWidth - right) / baseWidth);
+    fittedMotion.verticalOffsetRatio = std::clamp(fittedMotion.verticalOffsetRatio,
+        -top / baseHeight, (std::max(viewportHeight, restingBottom) - bottom) / baseHeight);
+    Render(placement, fittedMotion);
 }
 
 float CharacterRenderer::GetFloatingImageScale() const noexcept
@@ -691,7 +898,7 @@ void CharacterRenderer::RenderContent(const DrawContentCallback& drawContent)
     {
         // SetVisualState is noexcept; surface the device loss here so the app's
         // existing renderer recovery path can recreate all appearance resources.
-        ThrowHResult("Deferred character pose image load", *deferredGraphicsFailure_);
+        ThrowHResult("Deferred character image load", *deferredGraphicsFailure_);
     }
     if (characterSurface_ == nullptr || currentCharacterBitmap_ == nullptr)
     {
@@ -741,6 +948,7 @@ void CharacterRenderer::RenderContent(const DrawContentCallback& drawContent)
         try
         {
             drawContent(*d2dDeviceContext_.Get());
+            if (isolatedDrawObserver_) isolatedDrawObserver_(*d2dDeviceContext_.Get());
         }
         catch (...)
         {
@@ -886,6 +1094,10 @@ void CharacterRenderer::Shutdown() noexcept
     animationClips_.clear();
     poseAssets_.clear();
     effectAssets_.clear();
+    optionalBitmapCache_.clear();
+    optionalBitmapUseSequence_ = 0;
+    checkedSnapshot_.reset();
+    chibiEmotionComposition_ = false;
     visualState_ = {};
     poseUseSequence_ = 0;
     deferredGraphicsFailure_.reset();
@@ -1034,8 +1246,28 @@ ComPtr<ID2D1Bitmap1> CharacterRenderer::LoadBitmap(
             decoder.GetAddressOf()),
         "WIC image decoder creation");
 
+    return CreateBitmapFromDecoder(*decoder.Get());
+}
+
+ComPtr<ID2D1Bitmap1> CharacterRenderer::LoadBitmapFromBytes(
+    std::span<const std::uint8_t> bytes)
+{
+    if (bytes.empty() || bytes.size() > static_cast<std::size_t>(std::numeric_limits<DWORD>::max()))
+        throw std::invalid_argument("Checked image bytes are unavailable.");
+    ComPtr<IWICStream> stream;
+    CheckHResult(wicFactory_->CreateStream(stream.GetAddressOf()), "Checked WIC stream creation");
+    CheckHResult(stream->InitializeFromMemory(const_cast<BYTE*>(bytes.data()), static_cast<DWORD>(bytes.size())),
+        "Checked WIC stream initialization");
+    ComPtr<IWICBitmapDecoder> decoder;
+    CheckHResult(wicFactory_->CreateDecoderFromStream(stream.Get(), nullptr, WICDecodeMetadataCacheOnLoad,
+        decoder.GetAddressOf()), "Checked WIC decoder creation");
+    return CreateBitmapFromDecoder(*decoder.Get());
+}
+
+ComPtr<ID2D1Bitmap1> CharacterRenderer::CreateBitmapFromDecoder(IWICBitmapDecoder& decoder)
+{
     ComPtr<IWICBitmapFrameDecode> frame;
-    CheckHResult(decoder->GetFrame(0, frame.GetAddressOf()), "WIC frame decode");
+    CheckHResult(decoder.GetFrame(0, frame.GetAddressOf()), "WIC frame decode");
 
     ComPtr<IWICFormatConverter> converter;
     CheckHResult(
@@ -1105,23 +1337,137 @@ void CharacterRenderer::DrawCharacter(
     const auto interpolation = imageInterpolation_ == CharacterImageInterpolation::NearestNeighbor
         ? D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR : D2D1_BITMAP_INTERPOLATION_MODE_LINEAR;
 
-    deviceContext.DrawBitmap(
-        activeBitmap,
-        imageDestination,
-        1.0f,
-        interpolation,
-        animationActive && currentAnimationSourceRectangle_ ? &*currentAnimationSourceRectangle_ : nullptr);
+    const auto* scene = animationActive && currentSceneKind_
+        ? GetChibiScenePresentation(*currentSceneKind_) : nullptr;
+    if (scene != nullptr && currentSceneBase_ && currentSceneBase_->destinationRegion)
+    {
+        // Isolate COPY/ADD patch composition so transparent gesture pixels never
+        // erase a desktop room/background that was drawn before the character.
+        D2D1_LAYER_PARAMETERS1 sceneLayer{};
+        sceneLayer.contentBounds = destination;
+        sceneLayer.maskAntialiasMode = D2D1_ANTIALIAS_MODE_ALIASED;
+        sceneLayer.maskTransform = D2D1::Matrix3x2F::Identity();
+        sceneLayer.opacity = 1.0f;
+        sceneLayer.layerOptions = D2D1_LAYER_OPTIONS1_NONE;
+        deviceContext.PushLayer(&sceneLayer, nullptr);
+        const auto& plate = *currentSceneBase_;
+        const auto& plateRegion = *plate.destinationRegion;
+        const auto plateDestination = D2D1::RectF(
+            left + plateRegion.left * renderedScale, top + plateRegion.top * renderedScale,
+            left + (plateRegion.left + plateRegion.width) * renderedScale,
+            top + (plateRegion.top + plateRegion.height) * renderedScale);
+        const auto* plateSource = plate.sourceRectangle ? &*plate.sourceRectangle : nullptr;
+        deviceContext.DrawBitmap(plate.bitmap.Get(), plateDestination, 1.0f, interpolation, plateSource);
 
-    if (visualState_.effect == CharacterEffect::None
+        if (currentSceneFrameIndex_ != 0 && currentSceneOpacity_ > 0.0f
+            && currentAnimationDestinationRegion_ && currentAnimationSourceRectangle_)
+        {
+            const auto& registration = scene->registrations[std::min<std::size_t>(47, currentSceneFrameIndex_)];
+            const auto& region = *currentAnimationDestinationRegion_;
+            const auto registeredDestination = D2D1::RectF(
+                left + (region.left * registration.scale + registration.offsetX) * renderedScale,
+                top + (region.top * registration.scale + registration.offsetY) * renderedScale,
+                left + ((region.left + region.width) * registration.scale + registration.offsetX) * renderedScale,
+                top + ((region.top + region.height) * registration.scale + registration.offsetY) * renderedScale);
+            const auto previousBlend = deviceContext.GetPrimitiveBlend();
+            const auto count = currentSceneEyesOnly_ ? 2U : scene->regionCount;
+            const auto drawPatch = [&](const D2D1_RECT_F& clip, float weight)
+            {
+                deviceContext.PushAxisAlignedClip(clip, D2D1_ANTIALIAS_MODE_ALIASED);
+                const auto amount = currentSceneOpacity_ * weight;
+                deviceContext.SetPrimitiveBlend(D2D1_PRIMITIVE_BLEND_COPY);
+                deviceContext.DrawBitmap(plate.bitmap.Get(), plateDestination,
+                    1.0f - amount, interpolation, plateSource);
+                deviceContext.SetPrimitiveBlend(D2D1_PRIMITIVE_BLEND_ADD);
+                deviceContext.DrawBitmap(activeBitmap, registeredDestination,
+                    amount, interpolation, &*currentAnimationSourceRectangle_);
+                deviceContext.PopAxisAlignedClip();
+            };
+            for (std::size_t step = 0; step < count; ++step)
+            {
+                // Hands are composited first; the two precisely registered eye
+                // patches are last, so a nearby cup cannot reintroduce a head shift.
+                const auto index = currentSceneEyesOnly_ ? step : (step + 2) % count;
+                // Dancing moves the head and torso together inside a single
+                // actor region; avoid stamping independent eyes over that pose.
+                if (*currentSceneKind_ == CharacterAnimationKind::SceneDance && index < 2) continue;
+                const auto& patch = scene->regions[index];
+                auto rectangle = D2D1::RectF(
+                    left + patch.x * 1122.0f * renderedScale,
+                    top + (244.0f + patch.y * 1122.0f) * renderedScale,
+                    left + (patch.x + patch.width) * 1122.0f * renderedScale,
+                    top + (244.0f + (patch.y + patch.height) * 1122.0f) * renderedScale);
+                const float feather = std::min({12.0f * renderedScale,
+                    (rectangle.right - rectangle.left) * .18f,
+                    (rectangle.bottom - rectangle.top) * .18f}) / 3.0f;
+                for (int band = 0; band < 3; ++band)
+                {
+                    const auto inner = D2D1::RectF(rectangle.left + feather, rectangle.top + feather,
+                        rectangle.right - feather, rectangle.bottom - feather);
+                    const auto weight = static_cast<float>(band + 1) / 4.0f;
+                    drawPatch(D2D1::RectF(rectangle.left, rectangle.top, rectangle.right, inner.top), weight);
+                    drawPatch(D2D1::RectF(rectangle.left, inner.bottom, rectangle.right, rectangle.bottom), weight);
+                    drawPatch(D2D1::RectF(rectangle.left, inner.top, inner.left, inner.bottom), weight);
+                    drawPatch(D2D1::RectF(inner.right, inner.top, rectangle.right, inner.bottom), weight);
+                    rectangle = inner;
+                }
+                drawPatch(rectangle, 1.0f);
+            }
+            deviceContext.SetPrimitiveBlend(previousBlend);
+        }
+        deviceContext.PopLayer();
+    }
+    else
+    {
+        deviceContext.DrawBitmap(activeBitmap, imageDestination, 1.0f, interpolation,
+            animationActive && currentAnimationSourceRectangle_ ? &*currentAnimationSourceRectangle_ : nullptr);
+        if (animationActive && currentAnimationFixedLayer_)
+            deviceContext.DrawBitmap(currentAnimationFixedLayer_.Get(), destination, 1.0f, interpolation, nullptr);
+    }
+
+    auto selectedEffect = chibiEmotionComposition_
+        ? visualState_.compositionEffectOverride.value_or(visualState_.effect) : visualState_.effect;
+    if (selectedEffect == CharacterEffect::None && chibiEmotionComposition_ && currentExpression_
+        && !visualState_.compositionEffectOverride)
+        selectedEffect = GetChibiEmotionComposition(*currentExpression_).effect;
+    if (selectedEffect == CharacterEffect::None
         || visualState_.effectOpacity <= 0.0f || visualState_.effectScale <= 0.0f)
     {
         return;
     }
-    for (const LoadedEffect& effect : effectAssets_)
+    const float effectBodyOffsetY = chibiEmotionComposition_ && animationActive
+        && !currentAnimationSourceRectangle_ && currentAnimationDestinationRegion_
+        ? currentAnimationDestinationRegion_->top : 0.0f;
+    for (LoadedEffect& effect : effectAssets_)
     {
-        if (effect.effect != visualState_.effect)
+        if (effect.effect != selectedEffect || effect.unavailable)
         {
             continue;
+        }
+        ComPtr<ID2D1Bitmap1> effectBitmap;
+        try
+        {
+            effectBitmap = effect.deferredSource
+                ? LoadCheckedOptionalBitmap(*effect.deferredSource) : effect.bitmap;
+        }
+        catch (const GraphicsDeviceLostError& exception)
+        {
+            deferredGraphicsFailure_ = exception.GetResult();
+            LogOptionalAssetIgnored(L"effect", effect.deferredSource.value_or(std::filesystem::path{}), exception.what());
+            return;
+        }
+        catch (const std::exception& exception)
+        {
+            effect.unavailable = true;
+            LogOptionalAssetIgnored(L"effect", effect.deferredSource.value_or(std::filesystem::path{}), exception.what());
+            return;
+        }
+        catch (...)
+        {
+            effect.unavailable = true;
+            LogOptionalAssetIgnored(L"effect", effect.deferredSource.value_or(std::filesystem::path{}),
+                "Unknown deferred effect image load failure.");
+            return;
         }
         // Scale the sprite around its configured center, then transform it with
         // the same source-canvas origin as the body. Decorations never alter
@@ -1130,7 +1476,7 @@ void CharacterRenderer::DrawCharacter(
         const float effectHeight = effect.height * visualState_.effectScale;
         const float effectLeft = effect.left + ((effect.width - effectWidth) * 0.5f);
         const float effectTop = effect.top + ((effect.height - effectHeight) * 0.5f)
-            + visualState_.effectOffsetY;
+            + visualState_.effectOffsetY + effectBodyOffsetY;
         const D2D1_RECT_F effectDestination = D2D1::RectF(
             left + (effectLeft * renderedScale),
             top + (effectTop * renderedScale),
@@ -1140,7 +1486,7 @@ void CharacterRenderer::DrawCharacter(
             && std::isfinite(effectDestination.right) && std::isfinite(effectDestination.bottom))
         {
             deviceContext.DrawBitmap(
-                effect.bitmap.Get(), effectDestination, visualState_.effectOpacity,
+                effectBitmap.Get(), effectDestination, visualState_.effectOpacity,
                 interpolation);
         }
         return;

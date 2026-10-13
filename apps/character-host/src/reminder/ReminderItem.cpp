@@ -90,6 +90,19 @@ std::wstring TrimReminderText(std::wstring_view text)
     return std::wstring(text.substr(first, last - first));
 }
 
+std::size_t CountReminderTextCharacters(std::wstring_view text) noexcept
+{
+    std::size_t characters = 0;
+    for (std::size_t index = 0; index < text.size(); ++index)
+    {
+        if (text[index] >= 0xD800 && text[index] <= 0xDBFF
+            && index + 1 < text.size() && text[index + 1] >= 0xDC00 && text[index + 1] <= 0xDFFF)
+            ++index;
+        ++characters;
+    }
+    return characters;
+}
+
 bool IsSafeReminderText(std::wstring_view text) noexcept
 {
     std::size_t characters = 0;

@@ -95,6 +95,25 @@ struct ReminderRuntimeConfig final
     bool voiceEnabled = false;
 };
 
+struct CompanionRoutineRuntimeConfig final
+{
+    static constexpr int MinutesPerDay = 24 * 60;
+    static constexpr int MaximumFocusMinutes = 240;
+    static constexpr int MaximumRestMinutes = 120;
+
+    std::wstring mode = L"off";
+    int workStartMinutes = 9 * 60;
+    int studyStartMinutes = 19 * 60;
+    int restStartMinutes = 22 * 60;
+    std::wstring focusState = L"work";
+    int focusMinutes = 25;
+    int restMinutes = 5;
+
+    [[nodiscard]] bool HasDistinctDailyStarts() const noexcept;
+    void Validate() noexcept;
+    [[nodiscard]] bool operator==(const CompanionRoutineRuntimeConfig&) const = default;
+};
+
 struct LoopMotionRuntimeConfig final
 {
     static constexpr float MinimumHorizontalAmplitudeRatio = 0.0f;
@@ -313,6 +332,7 @@ struct AIFriendsRuntimeConfig final
     DialogueRuntimeConfig dialogue;
     ProactiveRuntimeConfig proactive;
     ReminderRuntimeConfig reminder;
+    CompanionRoutineRuntimeConfig companionRoutine;
     VoiceRuntimeConfig voice;
 
     [[nodiscard]] static AIFriendsRuntimeConfig BuiltInDefaults() noexcept;
